@@ -29,22 +29,29 @@ private def formatReview (listAll : Bool) (r : CTRRecord) (suffix : Option Char)
     else
       formatRefCreators listAll r.creators ++
       [.plain (CleanText.concat [ct " ", yr, ct " '", revTitle, ct "'. "])]
-  let workSeg : List RefSegment := match r.description with
+  let workOpt := nonEmpty r.description
+  let workSeg : List RefSegment := match workOpt with
     | none => []
-    | some w => if w.isEmpty then [] else [.plain (ct "Review of "), .italic w]
-  let attribSeg : List RefSegment := match r.recipient with
-    | none => if workSeg.isEmpty then [] else [.plain (ct ".")]
+    | some w => [.plain (ct "Review of "), .italic w]
+  let workDot : List RefSegment := match workOpt with
+    | none => []
+    | some w => [.plain (periodOrEmpty w)]
+  let attribSeg : List RefSegment := match nonEmpty r.recipient with
+    | none => workDot
     | some a =>
-      if a.isEmpty then (if workSeg.isEmpty then [] else [.plain (ct ".")])
+      if workSeg.isEmpty then [.plain (CleanText.concat [a, periodOrEmpty a])]
       else [.plain (CleanText.concat [ct ", ", a, periodOrEmpty a])]
   let venueSeg := optPlainClause r.venue
-  let pubSeg : List RefSegment := match r.containerTitle with
+  let pubSeg : List RefSegment := match nonEmptyContainer r.containerTitle with
     | none => []
     | some p =>
       let vi := volumeIssueText r.volume r.issue
       let dm := reviewDateMeta r
       let locOpt := r.locator.map (fun l => l.renderInRef)
-      [.plain (ct " "), .italic p.render] ++ parenClause r.edition ++
+      let leadSpace : List RefSegment :=
+        if workSeg.isEmpty && attribSeg.isEmpty && venueSeg.isEmpty then []
+        else [.plain (ct " ")]
+      leadSpace ++ [.italic p.render] ++ parenClause r.edition ++
       commaTail [vi, dm, locOpt]
   lead ++ workSeg ++ attribSeg ++ venueSeg ++ pubSeg ++
   availabilitySegments r.doi r.url r.accessedDate forceAccessedWithDoi
@@ -72,7 +79,7 @@ def requireAccessedForDoi : G05Sub → Bool
 def diagnose (sub : G05Sub) (r : CTRRecord) : List Diagnostic :=
   match sub with
   | .g5_1 | .g5_2 | .g5_3 | .g5_4 =>
-    if r.description.isNone then
+    if isMissingText r.description then
       [missingDiag "MISSING_REVIEWED_WORK"
         "Review (G5.1-G5.4) should specify the title of the reviewed work in description." r.id]
     else []

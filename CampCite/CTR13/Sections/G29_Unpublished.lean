@@ -22,7 +22,9 @@ def format (listAll : Bool) (r : CTRRecord) (suffix : Option Char) : List RefSeg
   let orgParts := commaParts [r.publisher, r.venue]
   let orgSeg : List RefSegment :=
     if orgParts.isEmpty then []
-    else [.plain (CleanText.concat [ct " ", CleanText.intercalate (ct ", ") orgParts, ct "."])]
+    else
+      let body := CleanText.intercalate (ct ", ") orgParts
+      [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])]
   head ++ orgSeg ++ [.plain (ct " Unpublished.")]
 
 def requireAccessedForDoi : Bool := false
@@ -33,7 +35,7 @@ def diagnose (r : CTRRecord) : List Diagnostic :=
       [missingDiag "MISSING_TITLE" "Required unpublished document title is missing." r.id]
     else []
   let missOrg :=
-    if r.publisher.isNone then
+    if isMissingText r.publisher then
       [missingDiag "MISSING_PUBLISHER"
         "Unpublished document (G29) should specify an organisation." r.id .warning]
     else []

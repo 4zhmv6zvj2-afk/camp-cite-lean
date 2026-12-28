@@ -57,7 +57,7 @@ def diagnose (r : CTRRecord) : List Diagnostic :=
         "Interview (G6) should identify the interviewee." r.id .warning]
     else []
   let missContainer :=
-    if r.containerTitle.isNone then
+    if isMissingContainer r.containerTitle then
       [missingDiag "MISSING_CONTAINER_TITLE"
         "Required publication or broadcast title is missing for interview (G6)." r.id]
     else []

@@ -18,16 +18,9 @@ def requireAccessedForDoi : G19Sub → Bool
 
 private def pickTag (primary : Option CleanText) (secondary : Option CleanText)
     (fallback : CleanText) : CleanText :=
-  match primary with
-  | some t =>
-    if !t.isEmpty then t
-    else match secondary with
-      | some s => if s.isEmpty then fallback else s
-      | none => fallback
-  | none =>
-    match secondary with
-    | some s => if s.isEmpty then fallback else s
-    | none => fallback
+  match firstNonEmptyOpt primary secondary with
+  | some t => t
+  | none => fallback
 
 private def formatIllustrationSource (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
@@ -118,11 +111,9 @@ private def formatMedicalImage (listAll : Bool) (r : CTRRecord) (suffix : Option
       | c :: _ =>
         [.plain (CleanText.concat [bracketCreator c, ct " ", yr, ct " "])] ++ titleSeg
     let tag := pickTag r.medium r.formatTag (ct "X-ray")
-    let locInst : List RefSegment := match r.venue, r.publisher with
+    let locInst : List RefSegment := match nonEmpty r.venue, nonEmpty r.publisher with
       | some v, some p =>
-        if v.isEmpty then optPlainClause (some p)
-        else if p.isEmpty then optPlainClause (some v)
-        else [.plain (CleanText.concat [ct " ", v, ct ": ", p, ct "."])]
+        [.plain (CleanText.concat [ct " ", v, ct ": ", p, periodOrEmpty p])]
       | some v, none => optPlainClause (some v)
       | none, some p => optPlainClause (some p)
       | none, none => []
@@ -196,7 +187,7 @@ def diagnose (sub : G19Sub) (r : CTRRecord) : List Diagnostic :=
             "Online image entry should provide a DOI or URL." r.id .warning]
         else []
       | .g19_20 =>
-        if r.containerTitle.isNone then
+        if isMissingContainer r.containerTitle then
           [missingDiag "MISSING_PUBLICATION"
             "Cartoon (G19.20) should specify the host publication title." r.id .warning]
         else []

@@ -12,30 +12,32 @@ namespace G02
 
 private def formatJournalArticle (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  let yr := yearParen r.date suffix
   let artTitle := r.title.renderSentenceCase
-  let head : List RefSegment :=
-    if r.creators.isEmpty then
-      [.plain (CleanText.concat [ct "'", artTitle, ct "' ", yr, ct ", "])]
-    else
-      formatRefCreators listAll r.creators ++
-      [.plain (CleanText.concat [ct " ", yr, ct " '", artTitle, ct "', "])]
-  let journalSeg : List RefSegment := match r.containerTitle with
+  let contOpt := nonEmptyContainer r.containerTitle
+  let journalSeg : List RefSegment := match contOpt with
     | none => []
     | some j => [.italic j.render]
   let metaParts : List CleanText :=
     (match volumeIssueText r.volume r.issue with | some vi => [vi] | none => []) ++
-    (match r.series with | some s => if s.isEmpty then [] else [s] | none => []) ++
+    (match nonEmpty r.series with | some s => [s] | none => []) ++
     (match r.locator with | some loc => [loc.renderInRef] | none => [])
+  let hasBody := !journalSeg.isEmpty || !metaParts.isEmpty
+  let head := articleHeadTerm listAll r suffix artTitle hasBody
   let bodyEnd : List RefSegment :=
-    if metaParts.isEmpty then [.plain (ct ".")]
-    else [.plain (CleanText.concat [ct ", ", CleanText.intercalate (ct ", ") metaParts, ct "."])]
+    if metaParts.isEmpty then
+      match contOpt with
+      | some j => [.plain (periodOrEmpty j.render)]
+      | none => []
+    else
+      let body := CleanText.intercalate (ct ", ") metaParts
+      let lead := if journalSeg.isEmpty then ct "" else ct ", "
+      [.plain (CleanText.concat [lead, body, periodOrEmpty body])]
   head ++ journalSeg ++ bodyEnd ++
   availabilitySegments r.doi r.url r.accessedDate false
 
 private def advanceOnlineTag (r : CTRRecord) : CleanText :=
-  match r.formatTag with
-  | some t => if t.isEmpty then ct "in press" else t
+  match nonEmpty r.formatTag with
+  | some t => t
   | none =>
     match r.date with
     | .inPress => ct "in press"
@@ -47,15 +49,17 @@ private def formatAdvanceOnline (listAll : Bool) (r : CTRRecord) (suffix : Optio
     List RefSegment :=
   let yr := yearParen r.date suffix
   let artTitle := r.title.renderSentenceCase
-  let head : List RefSegment :=
-    if r.creators.isEmpty then
-      [.plain (CleanText.concat [ct "'", artTitle, ct "' ", yr, ct ", "])]
-    else
-      formatRefCreators listAll r.creators ++
-      [.plain (CleanText.concat [ct " ", yr, ct " '", artTitle, ct "', "])]
-  let journalSeg : List RefSegment := match r.containerTitle with
+  let contOpt := nonEmptyContainer r.containerTitle
+  let journalSeg : List RefSegment := match contOpt with
     | none => []
     | some j => [.italic j.render]
+  let sep := if journalSeg.isEmpty then ct "" else ct ", "
+  let head : List RefSegment :=
+    if r.creators.isEmpty then
+      [.plain (CleanText.concat [ct "'", artTitle, ct "' ", yr, sep])]
+    else
+      formatRefCreators listAll r.creators ++
+      [.plain (CleanText.concat [ct " ", yr, ct " '", artTitle, ct "'", sep])]
   let tag := advanceOnlineTag r
   -- CTR 13th G2.2: state version in parentheses and always include accessed date with URL or DOI.
   head ++ journalSeg ++ [.plain (CleanText.concat [ct " (", tag, ct ")."])] ++
@@ -245,7 +249,7 @@ def diagnose (sub : G02Sub) (r : CTRRecord) : List Diagnostic :=
         [missingDiag "MISSING_TITLE" "Required article title is missing." r.id]
       else []
     let missJournal :=
-      if r.containerTitle.isNone then
+      if isMissingContainer r.containerTitle then
         [missingDiag "MISSING_JOURNAL_TITLE" "Required journal title is missing." r.id]
       else []
     let missAvailG22 :=
@@ -259,14 +263,14 @@ def diagnose (sub : G02Sub) (r : CTRRecord) : List Diagnostic :=
       | _ => []
     missTitle ++ missJournal ++ missAvailG22
   | .g2_4 | .g2_7 =>
-    if r.containerTitle.isNone then
+    if isMissingContainer r.containerTitle then
       [missingDiag "MISSING_CONTAINER_TITLE" "Required periodical title is missing." r.id]
     else []
   | .g2_5 | .g2_6 =>
     (if r.title.isEmpty then
       [missingDiag "MISSING_TITLE" "Required article or review title is missing." r.id]
      else []) ++
-    (if r.containerTitle.isNone then
+    (if isMissingContainer r.containerTitle then
       [missingDiag "MISSING_CONTAINER_TITLE" "Required database or magazine title is missing." r.id]
      else [])
   | .g2_8 =>

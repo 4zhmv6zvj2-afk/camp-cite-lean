@@ -36,7 +36,7 @@ def diagnose (r : CTRRecord) : List Diagnostic :=
       [missingDiag "MISSING_TITLE" "Required treaty or convention title is missing." r.id]
     else []
   let missSeries :=
-    if r.containerTitle.isNone then
+    if isMissingContainer r.containerTitle then
       [missingDiag "MISSING_PUBLICATION_TITLE"
         "Treaty (G13) should specify a treaty series publication title." r.id .warning]
     else []

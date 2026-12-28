@@ -54,6 +54,19 @@ def unsupportedDiagnostic (r : CTRRecord) : Diagnostic :=
     recordId := some r.id
     message := CleanText.concat [ct "Section '", sid, ct "' is explicitly unsupported in this kernel."] }
 
+private def hasBlankCreator (cs : List Contributor) : Bool :=
+  cs.any fun c => match c with
+    | .person p => CleanText.isBlank p.surname
+    | .organisation o => CleanText.isBlank o.name
+
+private def usesRecordLocator : CTRSection → Bool
+  | .g01 .g1_6 | .g01 .g1_7b
+  | .g02 _ | .g03 _ | .g05 _ | .g06
+  | .g07 .g7_7 | .g07 .g7_8
+  | .g08 _ | .g10 _ | .g11 _ | .g13
+  | .g17 .g17_5 | .g17 .g17_6 | .g19 .g19_5 => true
+  | _ => false
+
 private abbrev dateAccessedDiags (strictAccessed : Bool) (requireAccessedForDoi : Bool)
     (r : CTRRecord) : List Diagnostic :=
   let dateDiag :=
@@ -61,6 +74,14 @@ private abbrev dateAccessedDiags (strictAccessed : Bool) (requireAccessedForDoi 
       [{ code := ct "INVALID_DATE", severity := .error, recordId := some r.id,
          message := ct "Date fields fail calendar validity bounds." }]
     else []
+  let accessedInvalidDiag :=
+    match r.accessedDate with
+    | some acc =>
+      if !acc.isValid then
+        [{ code := ct "INVALID_ACCESSED_DATE", severity := .error, recordId := some r.id,
+           message := ct "Accessed date fails calendar validity bounds." }]
+      else []
+    | none => []
   let accessedDiag :=
     let needsAcc :=
       (r.url.isSome && r.doi.isNone) ||
@@ -71,7 +92,22 @@ private abbrev dateAccessedDiags (strictAccessed : Bool) (requireAccessedForDoi 
       [{ code := ct "MISSING_ACCESSED_DATE", severity := sev, recordId := some r.id,
          message := ct "Accessed date is recommended for URL-only or advance-online records." }]
     else []
-  dateDiag ++ accessedDiag
+  let creatorDiag :=
+    if hasBlankCreator r.creators || hasBlankCreator r.editors then
+      [{ code := ct "EMPTY_CREATOR_NAME", severity := .error, recordId := some r.id,
+         message := ct "Creator or editor name must not be empty or blank." }]
+    else []
+  let locDiag :=
+    if usesRecordLocator r.ctrSection then
+      match r.locator with
+      | some l =>
+        if !l.isValid then
+          [{ code := ct "INVALID_LOCATOR", severity := .error, recordId := some r.id,
+             message := ct "Record locator is empty, zero, or has an inverted range." }]
+        else []
+      | none => []
+    else []
+  dateDiag ++ accessedInvalidDiag ++ accessedDiag ++ creatorDiag ++ locDiag
 
 abbrev diagnoseCommon (strictAccessed : Bool) (requireAccessedForDoi : Bool)
     (r : CTRRecord) (groupDiags : List Diagnostic) : List Diagnostic :=
@@ -81,126 +117,168 @@ def diagnoseRecord (strictAccessed : Bool) (r : CTRRecord) : List Diagnostic :=
   if r.ctrSection.isUnsupported then
     [unsupportedDiagnostic r]
   else
-    match r.ctrSection with
+    let nr := FormatNormalize.normalizeOptionalFields r
+    match nr.ctrSection with
     | .g01 sub =>
-      diagnoseCommon strictAccessed false r (Sections.G01.diagnose sub r)
+      diagnoseCommon strictAccessed false nr (Sections.G01.diagnose sub nr)
     | .g02 sub =>
-      diagnoseCommon strictAccessed (Sections.G02.requireAccessedForDoi sub) r (Sections.G02.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G02.requireAccessedForDoi sub) nr (Sections.G02.diagnose sub nr)
     | .g03 sub =>
-      diagnoseCommon strictAccessed (Sections.G03.requireAccessedForDoi sub) r (Sections.G03.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G03.requireAccessedForDoi sub) nr (Sections.G03.diagnose sub nr)
     | .g04 =>
-      diagnoseCommon strictAccessed Sections.G04.requireAccessedForDoi r (Sections.G04.diagnose r)
+      diagnoseCommon strictAccessed Sections.G04.requireAccessedForDoi nr (Sections.G04.diagnose nr)
     | .g05 sub =>
-      diagnoseCommon strictAccessed (Sections.G05.requireAccessedForDoi sub) r (Sections.G05.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G05.requireAccessedForDoi sub) nr (Sections.G05.diagnose sub nr)
     | .g06 =>
-      diagnoseCommon strictAccessed Sections.G06.requireAccessedForDoi r (Sections.G06.diagnose r)
+      diagnoseCommon strictAccessed Sections.G06.requireAccessedForDoi nr (Sections.G06.diagnose nr)
     | .g07 sub =>
       match sub with
       | .g7_1 | .g7_2 | .g7_3 | .g7_4 | .g7_5 =>
-        diagnoseCommon strictAccessed (Sections.G07a.requireAccessedForDoi sub) r (Sections.G07a.diagnose sub r)
+        diagnoseCommon strictAccessed (Sections.G07a.requireAccessedForDoi sub) nr (Sections.G07a.diagnose sub nr)
       | _ =>
-        diagnoseCommon strictAccessed (Sections.G07b.requireAccessedForDoi sub) r (Sections.G07b.diagnose sub r)
+        diagnoseCommon strictAccessed (Sections.G07b.requireAccessedForDoi sub) nr (Sections.G07b.diagnose sub nr)
     | .g08 sub =>
-      diagnoseCommon strictAccessed (Sections.G08.requireAccessedForDoi sub r) r (Sections.G08.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G08.requireAccessedForDoi sub nr) nr (Sections.G08.diagnose sub nr)
     | .g09 sub =>
-      diagnoseCommon strictAccessed (Sections.G09.requireAccessedForDoi sub) r (Sections.G09.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G09.requireAccessedForDoi sub) nr (Sections.G09.diagnose sub nr)
     | .g10 sub =>
       match sub with
       | .g10_10 | .g10_11 | .g10_12 | .g10_13a | .g10_13b | .g10_13c | .g10_14 =>
-        diagnoseCommon strictAccessed (Sections.G10b.requireAccessedForDoi sub) r (Sections.G10b.diagnose sub r)
+        diagnoseCommon strictAccessed (Sections.G10b.requireAccessedForDoi sub) nr (Sections.G10b.diagnose sub nr)
       | _ =>
-        diagnoseCommon strictAccessed (Sections.G10a.requireAccessedForDoi sub) r (Sections.G10a.diagnose sub r)
+        diagnoseCommon strictAccessed (Sections.G10a.requireAccessedForDoi sub) nr (Sections.G10a.diagnose sub nr)
     | .g11 sub =>
-      diagnoseCommon strictAccessed (Sections.G11.requireAccessedForDoi sub) r (Sections.G11.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G11.requireAccessedForDoi sub) nr (Sections.G11.diagnose sub nr)
     | .g12 =>
-      diagnoseCommon strictAccessed Sections.G12.requireAccessedForDoi r (Sections.G12.diagnose r)
+      diagnoseCommon strictAccessed Sections.G12.requireAccessedForDoi nr (Sections.G12.diagnose nr)
     | .g13 =>
-      diagnoseCommon strictAccessed Sections.G13.requireAccessedForDoi r (Sections.G13.diagnose r)
+      diagnoseCommon strictAccessed Sections.G13.requireAccessedForDoi nr (Sections.G13.diagnose nr)
     | .g14 =>
-      diagnoseCommon strictAccessed Sections.G14.requireAccessedForDoi r (Sections.G14.diagnose r)
-    | .g15 => [unsupportedDiagnostic r]
+      diagnoseCommon strictAccessed Sections.G14.requireAccessedForDoi nr (Sections.G14.diagnose nr)
+    | .g15 => [unsupportedDiagnostic nr]
     | .g16 =>
-      diagnoseCommon strictAccessed Sections.G16.requireAccessedForDoi r (Sections.G16.diagnose r)
+      diagnoseCommon strictAccessed Sections.G16.requireAccessedForDoi nr (Sections.G16.diagnose nr)
     | .g17 sub =>
-      diagnoseCommon strictAccessed (Sections.G17.requireAccessedForDoi sub) r (Sections.G17.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G17.requireAccessedForDoi sub) nr (Sections.G17.diagnose sub nr)
     | .g18 sub =>
-      diagnoseCommon strictAccessed (Sections.G18.requireAccessedForDoi sub) r (Sections.G18.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G18.requireAccessedForDoi sub) nr (Sections.G18.diagnose sub nr)
     | .g19 sub =>
       match sub with
       | .g19_1a | .g19_1b | .g19_2 | .g19_3 | .g19_4 =>
-        diagnoseCommon strictAccessed (Sections.G19a.requireAccessedForDoi sub) r (Sections.G19a.diagnose sub r)
+        diagnoseCommon strictAccessed (Sections.G19a.requireAccessedForDoi sub) nr (Sections.G19a.diagnose sub nr)
       | _ =>
-        diagnoseCommon strictAccessed (Sections.G19b.requireAccessedForDoi sub) r (Sections.G19b.diagnose sub r)
+        diagnoseCommon strictAccessed (Sections.G19b.requireAccessedForDoi sub) nr (Sections.G19b.diagnose sub nr)
     | .g20 sub =>
-      diagnoseCommon strictAccessed (Sections.G20.requireAccessedForDoi sub) r (Sections.G20.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G20.requireAccessedForDoi sub) nr (Sections.G20.diagnose sub nr)
     | .g21 sub =>
-      diagnoseCommon strictAccessed (Sections.G21.requireAccessedForDoi sub) r (Sections.G21.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G21.requireAccessedForDoi sub) nr (Sections.G21.diagnose sub nr)
     | .g22 sub =>
       match sub with
       | .g22_3d | .g22_3e | .g22_4 | .g22_5 | .g22_6 | .g22_7 =>
-        diagnoseCommon strictAccessed (Sections.G22b.requireAccessedForDoi sub) r (Sections.G22b.diagnose sub r)
+        diagnoseCommon strictAccessed (Sections.G22b.requireAccessedForDoi sub) nr (Sections.G22b.diagnose sub nr)
       | _ =>
-        diagnoseCommon strictAccessed (Sections.G22a.requireAccessedForDoi sub) r (Sections.G22a.diagnose sub r)
+        diagnoseCommon strictAccessed (Sections.G22a.requireAccessedForDoi sub) nr (Sections.G22a.diagnose sub nr)
     | .g23 sub =>
-      diagnoseCommon strictAccessed (Sections.G23.requireAccessedForDoi sub) r (Sections.G23.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G23.requireAccessedForDoi sub) nr (Sections.G23.diagnose sub nr)
     | .g24 sub =>
-      diagnoseCommon strictAccessed (Sections.G24.requireAccessedForDoi sub) r (Sections.G24.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G24.requireAccessedForDoi sub) nr (Sections.G24.diagnose sub nr)
     | .g25 sub =>
-      diagnoseCommon strictAccessed (Sections.G25.requireAccessedForDoi sub) r (Sections.G25.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G25.requireAccessedForDoi sub) nr (Sections.G25.diagnose sub nr)
     | .g26 sub =>
-      diagnoseCommon strictAccessed (Sections.G26.requireAccessedForDoi sub) r (Sections.G26.diagnose sub r)
-    | .g27 _ => [unsupportedDiagnostic r]
+      diagnoseCommon strictAccessed (Sections.G26.requireAccessedForDoi sub) nr (Sections.G26.diagnose sub nr)
+    | .g27 _ => [unsupportedDiagnostic nr]
     | .g28 sub =>
-      diagnoseCommon strictAccessed (Sections.G28.requireAccessedForDoi sub) r (Sections.G28.diagnose sub r)
+      diagnoseCommon strictAccessed (Sections.G28.requireAccessedForDoi sub) nr (Sections.G28.diagnose sub nr)
     | .g29 =>
-      diagnoseCommon strictAccessed Sections.G29.requireAccessedForDoi r (Sections.G29.diagnose r)
+      diagnoseCommon strictAccessed Sections.G29.requireAccessedForDoi nr (Sections.G29.diagnose nr)
     | .g30 =>
-      diagnoseCommon strictAccessed Sections.G30.requireAccessedForDoi r (Sections.G30.diagnose r)
+      diagnoseCommon strictAccessed Sections.G30.requireAccessedForDoi nr (Sections.G30.diagnose nr)
     | .g31 =>
-      diagnoseCommon strictAccessed Sections.G31.requireAccessedForDoi r (Sections.G31.diagnose r)
+      diagnoseCommon strictAccessed Sections.G31.requireAccessedForDoi nr (Sections.G31.diagnose nr)
     | .g32 =>
-      diagnoseCommon strictAccessed Sections.G32.requireAccessedForDoi r (Sections.G32.diagnose r)
+      diagnoseCommon strictAccessed Sections.G32.requireAccessedForDoi nr (Sections.G32.diagnose nr)
     | .g33 sub =>
-      diagnoseCommon strictAccessed (Sections.G33.requireAccessedForDoi sub) r (Sections.G33.diagnose sub r)
-    | .explicitlyUnsupported _ => [unsupportedDiagnostic r]
+      diagnoseCommon strictAccessed (Sections.G33.requireAccessedForDoi sub) nr (Sections.G33.diagnose sub nr)
+    | .explicitlyUnsupported _ => [unsupportedDiagnostic nr]
 
-def diagnoseCluster (records : List CTRRecord) (c : CitationCluster) : List Diagnostic :=
-  c.items.flatMap fun item =>
+def diagnoseClusterWithLookup (lookup : RecordId → Option CTRRecord) (c : CitationCluster) :
+    List Diagnostic :=
+  let emptyClusterDiag :=
+    if c.items.isEmpty then
+      [{ code := ct "EMPTY_CLUSTER", severity := .error, recordId := none,
+         message := ct "Citation cluster must contain at least one citation item." }]
+    else []
+  let itemDiags := c.items.flatMap fun item =>
     let missingPrimary :=
-      if (lookupRecord? records item.recordId).isNone then
+      if (lookup item.recordId).isNone then
         [{ code := ct "UNKNOWN_RECORD_ID", severity := .error, recordId := some item.recordId,
            message := ct "Citation references an unknown record ID." }]
       else []
     let missingSecondary :=
       match item.secondaryOf with
       | some secId =>
-        if (lookupRecord? records secId).isNone then
-          [{ code := ct "UNKNOWN_SECONDARY_ID", severity := .error, recordId := some secId,
-             message := ct "Secondary 'cited in' reference points to an unknown record ID." }]
+        let unknownDiag :=
+          if (lookup secId).isNone then
+            [{ code := ct "UNKNOWN_SECONDARY_ID", severity := .error, recordId := some secId,
+               message := ct "Secondary 'cited in' reference points to an unknown record ID." }]
+          else []
+        let selfRefDiag :=
+          if secId == item.recordId then
+            [{ code := ct "SELF_SECONDARY_REFERENCE", severity := .error, recordId := some item.recordId,
+               message := ct "Secondary 'cited in' reference must not point to the same record ID." }]
+          else []
+        unknownDiag ++ selfRefDiag
+      | none => []
+    let invalidLocator :=
+      match item.locator with
+      | some l =>
+        if !l.isValid then
+          [{ code := ct "INVALID_LOCATOR", severity := .error, recordId := some item.recordId,
+             message := ct "Citation locator is empty, zero, or has an inverted range." }]
         else []
       | none => []
+    let hasValidLocator := match item.locator with
+      | some l => l.isValid
+      | none => false
     let quoteLocator :=
-      if c.mode == .quote && item.locator.isNone then
+      if c.mode == .quote && !hasValidLocator then
         [{ code := ct "QUOTE_MISSING_LOCATOR", severity := .warning, recordId := some item.recordId,
            message := ct "Direct quotation citation should include a page or paragraph locator." }]
       else []
-    missingPrimary ++ missingSecondary ++ quoteLocator
+    missingPrimary ++ missingSecondary ++ invalidLocator ++ quoteLocator
+  emptyClusterDiag ++ itemDiags
+
+def diagnoseCluster (records : List CTRRecord) (c : CitationCluster) : List Diagnostic :=
+  diagnoseClusterWithLookup (lookupRecord? records) c
 
 def hasDuplicateIds (records : List CTRRecord) : List Diagnostic :=
-  let rec go (seen : List RecordId) : List CTRRecord → List Diagnostic
-    | [] => []
-    | r :: rs =>
-      if seen.contains r.id then
-        { code := ct "DUPLICATE_RECORD_ID", severity := .error, recordId := some r.id,
-          message := ct "Duplicate record ID in CitationDocument." } :: go seen rs
+  let sorted := mergeSort (fun a b => cmpCharList a.chars b.chars) (records.map CTRRecord.id)
+  let rec go : List RecordId → List Diagnostic
+    | [] | [_] => []
+    | a :: b :: rest =>
+      if a == b then
+        { code := ct "DUPLICATE_RECORD_ID", severity := .error, recordId := some b,
+          message := ct "Duplicate record ID in CitationDocument." } :: go (b :: rest)
       else
-        go (r.id :: seen) rs
-  go [] records
+        go (b :: rest)
+  go sorted
 
-def diagnoseDocument (doc : CitationDocument) : List Diagnostic :=
+def overflowSuffixDiags (idx : DocIndex) : List Diagnostic :=
+  idx.overflowGroupIds.map fun rid =>
+    { code := ct "TOO_MANY_SAME_YEAR_WORKS"
+      severity := .warning
+      recordId := some rid
+      message := ct "More than 26 works share the same author and year; suffixes beyond 'z' cannot be assigned." }
+
+def diagnoseDocumentWithIndex (idx : DocIndex) (doc : CitationDocument) : List Diagnostic :=
   hasDuplicateIds doc.records ++
   doc.records.flatMap (diagnoseRecord doc.strictAccessedDate) ++
-  doc.clusters.flatMap (diagnoseCluster doc.records)
+  doc.clusters.flatMap (diagnoseClusterWithLookup idx.lookupRecord) ++
+  overflowSuffixDiags idx
+
+def diagnoseDocument (doc : CitationDocument) : List Diagnostic :=
+  let idx := buildDocIndex doc.records doc.clusters
+  diagnoseDocumentWithIndex idx doc
 
 def computeVerdict (doc : CitationDocument) (diags : List Diagnostic) : Verdict :=
   if doc.records.any (fun r => r.ctrSection.isUnsupported) then

@@ -11,18 +11,19 @@ open CampCite.CTR13.FormatCommon
 namespace G26
 
 private def platformTag (r : CTRRecord) : CleanText :=
-  match r.medium, r.formatTag with
-  | some m, _ => if m.isEmpty then ct "Social media" else m
-  | none, some t => if t.isEmpty then ct "Social media" else t
-  | none, none => ct "Social media"
+  match firstNonEmptyOpt r.medium r.formatTag with
+  | some t => t
+  | none => ct "Social media"
 
 private def formatSocialSite (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
   let tag := platformTag r
   let head : List RefSegment :=
     if r.title.isEmpty then
-      formatRefCreators listAll r.creators ++
-      [.plain (CleanText.append (ct " ") (yearParen r.date suffix))]
+      if r.creators.isEmpty then [.plain (yearParen r.date suffix)]
+      else
+        formatRefCreators listAll r.creators ++
+        [.plain (CleanText.append (ct " ") (yearParen r.date suffix))]
     else
       italicWorkHead listAll r suffix r.title.renderSentenceCase
   head ++ [.plain (CleanText.concat [ct " [", tag, ct "]."])] ++
@@ -39,14 +40,16 @@ private def formatSocialPost (listAll : Bool) (r : CTRRecord) (suffix : Option C
     else
       formatRefCreators listAll r.creators ++
       [.plain (CleanText.concat [ct " ", yr, ct " '", postTitle, ct "'"])]
-  let channelSeg : List RefSegment := match r.containerTitle with
+  let channelSeg : List RefSegment := match nonEmptyContainer r.containerTitle with
     | some ch => [.plain (ct ", "), .italic ch.render]
     | none => []
   let tag := platformTag r
   let dtParts := commaParts [dateStatusDayMonth r.date, r.eventDate]
   let dtSeg : List RefSegment :=
     if dtParts.isEmpty then [.plain (ct ".")]
-    else [.plain (CleanText.concat [ct " ", CleanText.intercalate (ct ", ") dtParts, ct "."])]
+    else
+      let body := CleanText.intercalate (ct ", ") dtParts
+      [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])]
   head ++ channelSeg ++ [.plain (CleanText.concat [ct " [", tag, ct "]"])] ++
   dtSeg ++ availabilitySegments r.doi r.url r.accessedDate true
 

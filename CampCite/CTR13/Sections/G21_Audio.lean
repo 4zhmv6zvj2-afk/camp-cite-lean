@@ -17,16 +17,9 @@ def requireAccessedForDoi : G21Sub → Bool
 
 private def pickTag (primary : Option CleanText) (secondary : Option CleanText)
     (fallback : CleanText) : CleanText :=
-  match primary with
-  | some t =>
-    if !t.isEmpty then t
-    else match secondary with
-      | some s => if s.isEmpty then fallback else s
-      | none => fallback
-  | none =>
-    match secondary with
-    | some s => if s.isEmpty then fallback else s
-    | none => fallback
+  match firstNonEmptyOpt primary secondary with
+  | some t => t
+  | none => fallback
 
 private def formatRadio (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
@@ -65,11 +58,15 @@ private def trackOrAlbumHead (listAll : Bool) (r : CTRRecord) (suffix : Option C
 private def formatStreaming (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
   let head := trackOrAlbumHead listAll r suffix
-  let avail := match r.collectionName, r.doi, r.url with
-    | some svc, none, none =>
-      if svc.isEmpty then [] else serviceAvailableAt (some svc) false r.accessedDate
+  let avail := match nonEmpty r.collectionName, r.doi, r.url with
+    | some svc, none, none => serviceAvailableAt (some svc) false r.accessedDate
     | _, _, _ => availabilitySegments r.doi r.url r.accessedDate true
-  head ++ [.plain (ct ".")] ++ avail
+  let endDot : List RefSegment := match nonEmptyContainer r.containerTitle with
+    | some album => [.plain (periodOrEmpty album.render)]
+    | none =>
+      if r.creators.isEmpty then [.plain (ct ".")]
+      else [.plain (periodOrEmpty r.title.renderSentenceCase)]
+  head ++ endDot ++ avail
 
 private def formatPhysicalRecording (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
@@ -129,12 +126,12 @@ def diagnose (sub : G21Sub) (r : CTRRecord) : List Diagnostic :=
           "Podcast (G21.2) should provide a URL." r.id .warning]
       else []
     | .g21_3 =>
-      if r.collectionName.isNone && r.doi.isNone && r.url.isNone then
+      if isMissingText r.collectionName && r.doi.isNone && r.url.isNone then
         [missingDiag "MISSING_STREAMING_SERVICE"
           "Music streaming entry (G21.3) should specify a streaming service or URL." r.id .warning]
       else []
     | .g21_7 =>
-      if r.containerTitle.isNone then
+      if isMissingContainer r.containerTitle then
         [missingDiag "MISSING_CONTAINER_TITLE"
           "Liner notes (G21.7) require the host recording title." r.id]
       else []

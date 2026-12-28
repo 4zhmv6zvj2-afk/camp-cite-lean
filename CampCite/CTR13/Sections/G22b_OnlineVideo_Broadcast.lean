@@ -66,20 +66,30 @@ private def formatDirectorsCommentary (listAll : Bool) (r : CTRRecord) (suffix :
 private def formatDirectorInterview (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
   let yr := yearParen r.date suffix
-  let titlePart : List RefSegment :=
-    if r.title.isEmpty then []
-    else
-      let t := r.title.renderSentenceCase
-      [.plain (CleanText.concat [ct " '", t, ct "'", periodOrEmpty t])]
   let head : List RefSegment :=
-    formatRefCreators listAll r.creators ++ [.plain (CleanText.append (ct " ") yr)] ++ titlePart
+    if r.creators.isEmpty then
+      if r.title.isEmpty then [.plain yr]
+      else
+        let t := r.title.renderSentenceCase
+        [.plain (CleanText.concat [ct "'", t, ct "' ", yr, ct "."])]
+    else
+      let titlePart : List RefSegment :=
+        if r.title.isEmpty then []
+        else
+          let t := r.title.renderSentenceCase
+          [.plain (CleanText.concat [ct " '", t, ct "'", periodOrEmpty t])]
+      formatRefCreators listAll r.creators ++ [.plain (CleanText.append (ct " ") yr)] ++ titlePart
   let iviewSeg := optPlainClause (interviewerClause r)
-  let filmSeg : List RefSegment := match r.containerTitle with
+  let contOpt := nonEmptyContainer r.containerTitle
+  let filmSeg : List RefSegment := match contOpt with
     | some f => [.plain (ct " "), .italic f.render]
     | none => []
   let tagSeg : List RefSegment := match firstNonEmptyOpt r.formatTag r.medium with
     | some t => [.plain (CleanText.concat [ct " [", t, ct "]."])]
-    | none => [.plain (ct ".")]
+    | none =>
+      match contOpt with
+      | some f => [.plain (periodOrEmpty f.render)]
+      | none => []
   head ++ iviewSeg ++ filmSeg ++ tagSeg ++ optPlainClause r.publisher ++ onlineOrService r
 
 private def formatOnlineVideoShare (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
@@ -130,7 +140,7 @@ def diagnose (sub : G22Sub) (r : CTRRecord) : List Diagnostic :=
     let missFilm :=
       match sub with
       | .g22_3d | .g22_3e =>
-        if r.containerTitle.isNone then
+        if isMissingContainer r.containerTitle then
           [missingDiag "MISSING_CONTAINER_TITLE" "Required film title is missing." r.id]
         else []
       | _ => []

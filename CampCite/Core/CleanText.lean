@@ -3,8 +3,25 @@ namespace CampCite.Core
 def isForbiddenControl (c : Char) : Bool :=
   let n := c.toNat
   n <= 0x1F || (0x7F <= n && n <= 0x9F) ||
-  n == 0x061C || n == 0x200E || n == 0x200F ||
-  (0x202A <= n && n <= 0x202E) || (0x2066 <= n && n <= 0x2069)
+  n == 0x061C || n == 0x200B || n == 0x200E || n == 0x200F ||
+  (0x2028 <= n && n <= 0x202E) || (0x2060 <= n && n <= 0x2064) ||
+  (0x2066 <= n && n <= 0x2069) || n == 0xFEFF ||
+  (0xE0000 <= n && n <= 0xE007F)
+
+def isUnicodeWhitespace (c : Char) : Bool :=
+  if c == ' ' then true
+  else
+    let n := c.toNat
+    if 0x21 <= n && n <= 0x7E then false
+    else
+      n == 0x09 || n == 0x0A || n == 0x0D || n == 0x0B || n == 0x0C ||
+      n == 0x00A0 || n == 0x1680 || (0x2000 <= n && n <= 0x200A) ||
+      n == 0x2028 || n == 0x2029 || n == 0x202F || n == 0x205F || n == 0x3000
+
+def isIllegalUrlChar (c : Char) : Bool :=
+  isForbiddenControl c || isUnicodeWhitespace c ||
+  c == '<' || c == '>' || c == '"' || c == '\\' ||
+  c == '{' || c == '}' || c == '|' || c == '^' || c == '`'
 
 def isCleanChars (cs : List Char) : Bool :=
   cs.all (fun c => !isForbiddenControl c)
@@ -26,8 +43,69 @@ def endsWithDotChars (cs : List Char) : Bool :=
 def endsWithDot (s : String) : Bool :=
   endsWithDotChars s.toList
 
+def stripHttpSchemeChars : List Char → Option (List Char)
+  | 'h' :: 't' :: 't' :: 'p' :: 's' :: ':' :: '/' :: '/' :: rest => some rest
+  | 'h' :: 't' :: 't' :: 'p' :: ':' :: '/' :: '/' :: rest => some rest
+  | _ => none
+
+private def isAsciiDigit (c : Char) : Bool :=
+  '0' <= c && c <= '9'
+
+private def isAsciiHex (c : Char) : Bool :=
+  isAsciiDigit c || ('a' <= c && c <= 'f') || ('A' <= c && c <= 'F')
+
+private def isHostChar (c : Char) : Bool :=
+  isAsciiDigit c || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') ||
+  c == '-' || c == '.' || c == '_' || c.toNat >= 0x80
+
+private def hasDoubleDot : List Char → Bool
+  | '.' :: '.' :: _ => true
+  | _ :: cs => hasDoubleDot cs
+  | [] => false
+
+private def validPortChars (port : List Char) : Bool :=
+  !port.isEmpty && port.length <= 5 && port.all isAsciiDigit
+
+private def validHostChars (host : List Char) : Bool :=
+  match host with
+  | [] => false
+  | h :: _ =>
+    h != '.' && h != '-' &&
+    host.getLast? != some '.' && host.getLast? != some '-' &&
+    !hasDoubleDot host && host.all isHostChar
+
+private def validAuthorityChars (auth : List Char) : Bool :=
+  if auth.isEmpty || auth.contains '@' then false
+  else
+    match auth with
+    | '[' :: rest =>
+      let inside := rest.takeWhile (fun c => c != ']')
+      let after := rest.drop inside.length
+      match after with
+      | ']' :: tail =>
+        !inside.isEmpty && inside.all (fun c => isAsciiHex c || c == ':' || c == '.') &&
+        match tail with
+        | [] => true
+        | ':' :: port => validPortChars port
+        | _ => false
+      | _ => false
+    | _ =>
+      let host := auth.takeWhile (fun c => c != ':')
+      let after := auth.drop host.length
+      validHostChars host &&
+      match after with
+      | [] => true
+      | ':' :: port => validPortChars port
+      | _ => false
+
 def hasHttpSchemeChars (cs : List Char) : Bool :=
-  listHasPrefix cs "https://".toList || listHasPrefix cs "http://".toList
+  match stripHttpSchemeChars cs with
+  | none => false
+  | some rest =>
+    if !rest.all (fun c => !isIllegalUrlChar c) then false
+    else
+      let auth := rest.takeWhile (fun c => c != '/' && c != '?' && c != '#')
+      validAuthorityChars auth
 
 def hasHttpScheme (s : String) : Bool :=
   hasHttpSchemeChars s.toList
@@ -35,6 +113,31 @@ def hasHttpScheme (s : String) : Bool :=
 def isDoiUrlChars (cs : List Char) : Bool :=
   listHasPrefix cs "https://doi.org/".toList || listHasPrefix cs "http://doi.org/".toList ||
   listHasPrefix cs "https://dx.doi.org/".toList || listHasPrefix cs "http://dx.doi.org/".toList
+
+def stripDoiPrefixChars (cs : List Char) : Option (List Char) :=
+  if listHasPrefix cs "https://doi.org/".toList then some (cs.drop 16)
+  else if listHasPrefix cs "http://doi.org/".toList then some (cs.drop 15)
+  else if listHasPrefix cs "https://dx.doi.org/".toList then some (cs.drop 19)
+  else if listHasPrefix cs "http://dx.doi.org/".toList then some (cs.drop 18)
+  else none
+
+private def validDoiReg (reg : List Char) : Bool :=
+  let leadDigits := reg.takeWhile isAsciiDigit
+  leadDigits.length >= 4 &&
+  reg.all (fun c => isAsciiDigit c || c == '.') &&
+  reg.getLast? != some '.' && !hasDoubleDot reg
+
+def isValidDoiChars (cs : List Char) : Bool :=
+  match stripDoiPrefixChars cs with
+  | none => false
+  | some ('1' :: '0' :: '.' :: after10) =>
+    let reg := after10.takeWhile (fun c => c != '/')
+    let afterReg := after10.drop reg.length
+    match afterReg with
+    | '/' :: s0 :: _ =>
+      validDoiReg reg && s0 != '?' && s0 != '#' && s0 != '/'
+    | _ => false
+  | some _ => false
 
 theorem isCleanChars_append (a b : List Char) :
     isCleanChars (a ++ b) = (isCleanChars a && isCleanChars b) := by
@@ -61,6 +164,12 @@ def empty : CleanText := ⟨[], rfl⟩
 
 def isEmpty (t : CleanText) : Bool :=
   t.chars.isEmpty
+
+def isWhitespaceChar (c : Char) : Bool :=
+  isUnicodeWhitespace c
+
+def isBlank (t : CleanText) : Bool :=
+  t.chars.all isUnicodeWhitespace
 
 def ofChars? (cs : List Char) : Option CleanText :=
   if h : isCleanChars cs = true then
@@ -251,6 +360,9 @@ namespace NormalizedUrl
 
 def isDoi (u : NormalizedUrl) : Bool :=
   isDoiUrlChars u.raw.chars
+
+def isValidDoi (u : NormalizedUrl) : Bool :=
+  u.isDoi && isValidDoiChars u.raw.chars
 
 def ofString? (s : String) : Option NormalizedUrl :=
   match CleanText.ofString? s with

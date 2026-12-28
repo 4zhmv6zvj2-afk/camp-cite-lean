@@ -123,11 +123,16 @@ private def formatTvEpisodeDvd (listAll : Bool) (r : CTRRecord) (suffix : Option
 
 private def formatStreamedTv (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  let head := italicWorkHead listAll r suffix r.title.renderSentenceCase
+  let title := r.title.renderSentenceCase
+  let head := italicWorkHead listAll r suffix title
   let epParts := seriesEpisodeParts r
   let epSeg : List RefSegment :=
-    if epParts.isEmpty then [.plain (ct ".")]
-    else [.plain (CleanText.concat [ct " ", CleanText.intercalate (ct ", ") epParts, ct "."])]
+    if epParts.isEmpty then
+      if r.creators.isEmpty then [.plain (ct ".")]
+      else [.plain (periodOrEmpty title)]
+    else
+      let body := CleanText.intercalate (ct ", ") epParts
+      [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])]
   head ++ epSeg ++ optPlainClause r.publisher ++ onlineOrService r
 
 private def formatStreamedTvEpisode (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
@@ -201,12 +206,12 @@ def diagnose (sub : G22Sub) (r : CTRRecord) : List Diagnostic :=
     let missContainer :=
       match sub with
       | .g22_1d | .g22_2b =>
-        if r.containerTitle.isNone then
+        if isMissingContainer r.containerTitle then
           [missingDiag "MISSING_CONTAINER_TITLE" "Required series title is missing for episode." r.id]
         else []
       | _ => []
     let missService :=
-      if requireAccessedForDoi sub && r.collectionName.isNone && r.url.isNone && r.doi.isNone then
+      if requireAccessedForDoi sub && isMissingText r.collectionName && r.url.isNone && r.doi.isNone then
         [missingDiag "MISSING_STREAMING_SERVICE"
           "Streamed audiovisual work should specify a service name or URL." r.id .warning]
       else []

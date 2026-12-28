@@ -109,6 +109,7 @@ theorem assignYearSuffix_unique_in_group (records : List CTRRecord) (clusters : 
   have hGt : ¬((matchingGroup records clusters (collisionKey records r1)).length ≤ 1) := by omega
   simp only [hGt, ↓reduceIte]
   intro hEq
+  simp only [suffixChar?, hi1, hi2, ↓reduceIte] at hEq
   have hCharEq : suffixChar i1 = suffixChar i2 := Option.some.inj hEq
   have hIdxEq := suffixChar_injective i1 i2 hi1 hi2 hCharEq
   exact indexOfRecordId_neq_of_ne_id r1.id r2.id _ hNeId i1 i2 hIdx1 hIdx2 hIdxEq
@@ -150,7 +151,10 @@ theorem distinct_initials_trigger_needsLeadInitial (records : List CTRRecord)
   rw [hLead1]
   rw [List.any_eq_true]
   refine ⟨r2, hMem2, ?_⟩
-  simp only [hInc2, hLead2, hSameSur, hSameDate, beq_self_eq_true, Bool.true_and]
+  have hNotUnsup : (!r2.ctrSection.isUnsupported) = true := by
+    simp only [includeInBibliography, Bool.and_eq_true] at hInc2
+    exact hInc2.2
+  simp only [hNotUnsup, hLead2, hSameSur, hSameDate, beq_self_eq_true, Bool.true_and]
   exact bne_iff_ne.mpr hDiffInit
 
 end CampCite.CTR13.Proofs

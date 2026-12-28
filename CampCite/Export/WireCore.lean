@@ -102,12 +102,24 @@ def decodeTitleToken (v : JsonVal) : Except WireError TitleToken := do
   | "punct" => .ok (.punct txt)
   | _ => .error (.invalidValue "titleToken.kind" kind.val)
 
+def maxTitleChars : Nat := 4096
+
+def titleTokenCharCount : TitleToken → Nat
+  | .plainWord t | .properNoun t | .acronym t | .quotedSpan t | .punct t => t.chars.length
+
+def workTitleCharCount (wt : WorkTitle) : Nat :=
+  wt.tokens.foldl (fun acc tok => acc + titleTokenCharCount tok) 0
+
 def encodeWorkTitle (wt : WorkTitle) : JsonVal :=
   .jarr (wt.tokens.map encodeTitleToken)
 
 def decodeWorkTitle (v : JsonVal) : Except WireError WorkTitle := do
   let toks ← decodeList "title" decodeTitleToken v
-  .ok { tokens := toks }
+  let wt : WorkTitle := { tokens := toks }
+  if workTitleCharCount wt > maxTitleChars then
+    .error .stringTooLong
+  else
+    .ok wt
 
 def encodeRole : ContributorRole → JsonVal
   | .author => .jstr "author"

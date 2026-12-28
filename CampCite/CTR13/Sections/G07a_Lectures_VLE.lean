@@ -16,19 +16,16 @@ private def teachingDayMonth (r : CTRRecord) : Option CleanText :=
   | none => dateStatusDayMonth r.date
 
 private def institution (r : CTRRecord) : Option CleanText :=
-  match r.publisher, r.venue with
-  | some p, _ => if p.isEmpty then r.venue else some p
-  | none, v => v
+  firstNonEmptyOpt r.publisher r.venue
 
 private def taggedHead (listAll : Bool) (r : CTRRecord) (suffix : Option Char)
     (defaultTag : String) (hTag : isCleanChars defaultTag.toList = true := by decide) :
     List RefSegment :=
   let yr := yearParen r.date suffix
   let title := r.title.renderSentenceCase
-  let tag := match r.medium, r.formatTag with
-    | some m, _ => if m.isEmpty then ct defaultTag hTag else m
-    | none, some t => if t.isEmpty then ct defaultTag hTag else t
-    | none, none => ct defaultTag hTag
+  let tag := match firstNonEmptyOpt r.medium r.formatTag with
+    | some t => t
+    | none => ct defaultTag hTag
   if r.creators.isEmpty then
     [.plain (CleanText.concat [ct "'", title, ct "' ", yr, ct " [", tag, ct "]."])]
   else
@@ -36,11 +33,11 @@ private def taggedHead (listAll : Bool) (r : CTRRecord) (suffix : Option Char)
     [.plain (CleanText.concat [ct " ", yr, ct " '", title, ct "' [", tag, ct "]."])]
 
 private def moduleSeg (leadingSpace : Bool) (r : CTRRecord) : List RefSegment :=
-  match r.containerTitle with
+  match nonEmptyContainer r.containerTitle with
   | none => []
   | some m =>
-    if leadingSpace then [.plain (ct " "), .italic m.render, .plain (ct ".")]
-    else [.italic m.render, .plain (ct ".")]
+    if leadingSpace then [.plain (ct " "), .italic m.render, .plain (periodOrEmpty m.render)]
+    else [.italic m.render, .plain (periodOrEmpty m.render)]
 
 private def formatLecture (listAll : Bool) (r : CTRRecord) (suffix : Option Char)
     (defaultTag : String) (includeAvail : Bool)
@@ -52,12 +49,14 @@ private def formatLecture (listAll : Bool) (r : CTRRecord) (suffix : Option Char
 
 private def formatHandout (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  articleHead listAll r suffix r.title.renderSentenceCase ++ moduleSeg false r ++
+  let hasMod := (nonEmptyContainer r.containerTitle).isSome
+  articleHeadTerm listAll r suffix r.title.renderSentenceCase hasMod ++ moduleSeg false r ++
   optPlainClause (institution r) ++ [.plain (ct " Unpublished.")]
 
 private def formatVleNotes (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  articleHead listAll r suffix r.title.renderSentenceCase ++ moduleSeg false r ++
+  let hasMod := (nonEmptyContainer r.containerTitle).isSome
+  articleHeadTerm listAll r suffix r.title.renderSentenceCase hasMod ++ moduleSeg false r ++
   optPlainClause (institution r) ++
   availabilitySegments r.doi r.url r.accessedDate true
 
