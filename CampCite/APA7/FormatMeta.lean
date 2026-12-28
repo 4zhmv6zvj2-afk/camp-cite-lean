@@ -174,16 +174,16 @@ def stackedBracketsText (descriptors : List CleanText) (genre : Option CleanText
     (fun lbl acc => CleanText.append (ct " [") (CleanText.append lbl (CleanText.append (ct "]") acc)))
     CleanText.empty
 
-def stripLeadingPrefixes (prefixes : List (List Char)) (t : CleanText) : CleanText :=
+def stripLeadingPrefixes (prefixes : List (List Char)) (t : CleanText)
+    (fallbackOriginal : Bool := true) : CleanText :=
   let cs := t.chars
   let low := cs.map Title.asciiToLower
-  match prefixes.find? (fun p => listHasPrefix low p) with
+  let trimmed := match prefixes.find? (fun p => listHasPrefix low p) with
+    | none => cs.dropWhile (fun c => c == ' ')
+    | some p => (cs.drop p.length).dropWhile (fun c => c == ' ')
+  match CleanText.ofChars? trimmed with
+  | some r => if fallbackOriginal && r.isEmpty then t else r
   | none => t
-  | some p =>
-    let rest := (cs.drop p.length).dropWhile (fun c => c == ' ')
-    match CleanText.ofChars? rest with
-    | some r => if r.isEmpty then t else r
-    | none => t
 
 def formatBookVolume (v : CleanText) : CleanText :=
   let cs := v.chars

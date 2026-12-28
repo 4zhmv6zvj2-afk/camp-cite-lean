@@ -11,7 +11,7 @@ open CampCite.APA7.FormatCommon
 open CampCite.APA7.FormatMeta
 
 private def stripArxivPrefix (t : CleanText) : CleanText :=
-  stripLeadingPrefixes (["arxiv:", "arxiv "].map String.toList) t
+  stripLeadingPrefixes (["arxiv:", "arxiv "].map String.toList) t false
 
 private def arxivUrl? (aidOpt : Option CleanText) : Option NormalizedUrl :=
   match aidOpt with

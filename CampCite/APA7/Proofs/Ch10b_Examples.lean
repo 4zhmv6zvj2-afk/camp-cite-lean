@@ -53,6 +53,10 @@ theorem apa_10_8_preprint_example :
     (renderReference recPreprint none).plainChars =
     ch ["Cho, E. (2024). Fast spectral wave solvers. arXiv. https://arxiv.org/abs/2405.01234"] := by decide
 
+theorem apa_10_8_preprint_empty_arxiv_prefix_omits_url :
+    (renderReference { recPreprint with arxivId := some (c "arXiv:") } none).plainChars =
+    ch ["Cho, E. (2024). Fast spectral wave solvers. arXiv."] := by decide
+
 private def recManuscript : APARecord :=
   { id := c "ms1", apaSection := .ch10_8_manuscript
     creators := [p "Gomez" "R."]
