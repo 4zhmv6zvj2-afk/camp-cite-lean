@@ -1,6 +1,6 @@
 # Architecture
 
-`camp-cite-lean` is the formally verified referencing kernel upstream of `essay-writer`. It formalizes *Cite Them Right* (13th ed., 2025) across Sections E, F, and G (`G1`-`G33`) in Lean 4.
+`camp-cite-lean` is the formally verified referencing kernel upstream of `essay-writer`. It formalizes *Cite Them Right* ("CTR", 13th ed., 2025) across Sections E, F, and G (`G1`-`G33`) in Lean 4.
 
 ## Two-Problem Boundary
 
