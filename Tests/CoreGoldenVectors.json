@@ -1,0 +1,4477 @@
+{
+  "schemaVersion": 1,
+  "description": "Synthetic, copyright-clean Harvard (CTR 13th) golden CLI regression vectors covering real-world citation scenarios.",
+  "vectors": [
+    {
+      "name": "g1_1_single_author_book_edition_and_no_city",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "b1",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "McCormick",
+                "initials": "J.M.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Applied"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Environmental"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Law"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Policy"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Practice"
+              }
+            ],
+            "edition": "7th edn.",
+            "publisherPlace": "London",
+            "publisher": "Northbridge Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_par",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "b1",
+                "locator": {
+                  "kind": "single",
+                  "page": 14
+                }
+              }
+            ]
+          },
+          {
+            "id": "cl_nar",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "b1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_par",
+          "plain": "(McCormick, 2024, p. 14)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_nar",
+          "plain": "McCormick (2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "b1",
+          "plain": "McCormick, J.M. (2024) Applied environmental law: policy in practice. 7th edn. Northbridge Press.",
+          "expectedItalics": [
+            "Applied environmental law: policy in practice"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g1_1_two_and_three_author_books_named_in_text",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "b3",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Adams",
+                "initials": "A.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Baker",
+                "initials": "B.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Clark",
+                "initials": "C.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Drivers"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Sustainable"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Supply"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Chains"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Methods"
+              },
+              {
+                "kind": "plainWord",
+                "text": "and"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Models"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "b2",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Doran",
+                "initials": "R.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Kerr",
+                "initials": "G.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Practical"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Field"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Surveying"
+              }
+            ],
+            "edition": "3rd edn.",
+            "publisher": "Estuary Academic"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "b2"
+              }
+            ]
+          },
+          {
+            "id": "cl_3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "b3"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_2",
+          "plain": "(Doran and Kerr, 2025)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_3",
+          "plain": "(Adams, Baker and Clark, 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "b3",
+          "plain": "Adams, A., Baker, B. and Clark, C. (2023) Drivers of sustainable supply chains: methods and models. Harbour Press.",
+          "expectedItalics": [
+            "Drivers of sustainable supply chains: methods and models"
+          ]
+        },
+        {
+          "recordId": "b2",
+          "plain": "Doran, R. and Kerr, G. (2025) Practical field surveying. 3rd edn. Estuary Academic.",
+          "expectedItalics": [
+            "Practical field surveying"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g1_1_four_authors_etal_text_all_named_refs",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "listAllAuthorsInRefs": true,
+        "records": [
+          {
+            "id": "b4",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alpha",
+                "initials": "A.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Beta",
+                "initials": "B.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Gamma",
+                "initials": "C.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Delta",
+                "initials": "D.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Collaborative"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Urban"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Design"
+              }
+            ],
+            "publisher": "Civic Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_par",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "b4"
+              }
+            ]
+          },
+          {
+            "id": "cl_nar",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "b4"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_par",
+          "plain": "(Alpha et al., 2022)",
+          "expectedItalics": [
+            "et al."
+          ]
+        },
+        {
+          "id": "cl_nar",
+          "plain": "Alpha et al. (2022)",
+          "expectedItalics": [
+            "et al."
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "b4",
+          "plain": "Alpha, A., Beta, B., Gamma, C. and Delta, D. (2022) Collaborative urban design. Civic Press.",
+          "expectedItalics": [
+            "Collaborative urban design"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g1_1_four_authors_etal_in_refs_option",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "listAllAuthorsInRefs": false,
+        "records": [
+          {
+            "id": "b4_short",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alpha",
+                "initials": "A.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Beta",
+                "initials": "B.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Gamma",
+                "initials": "C.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Delta",
+                "initials": "D.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Collaborative"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Urban"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Design"
+              }
+            ],
+            "publisher": "Civic Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_par",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "b4_short"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_par",
+          "plain": "(Alpha et al., 2022)",
+          "expectedItalics": [
+            "et al."
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "b4_short",
+          "plain": "Alpha, A. et al. (2022) Collaborative urban design. Civic Press.",
+          "expectedItalics": [
+            "et al.",
+            "Collaborative urban design"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g1_1_edited_books_single_and_multi_editors",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "ed1",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R.",
+                "role": "editor"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Public"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Finance"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Debates"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "ed2",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "King",
+                "initials": "L.",
+                "role": "editor"
+              },
+              {
+                "kind": "person",
+                "surname": "Scott",
+                "initials": "M.",
+                "role": "editor"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Climate"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Governance"
+              }
+            ],
+            "publisher": "Northern University Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ed1"
+              }
+            ]
+          },
+          {
+            "id": "cl_2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ed2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Patel, 2021)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_2",
+          "plain": "(King and Scott, 2020)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ed2",
+          "plain": "King, L. and Scott, M. (eds) (2020) Climate governance. Northern University Press.",
+          "expectedItalics": [
+            "Climate governance"
+          ]
+        },
+        {
+          "recordId": "ed1",
+          "plain": "Patel, R. (ed.) (2021) Public finance debates. Harbour Press.",
+          "expectedItalics": [
+            "Public finance debates"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g1_6_book_chapters_print_and_doi",
+      "category": "chapters",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "ch1",
+            "section": "G1.6",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Black",
+                "initials": "J.",
+                "role": "author"
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Baldwin",
+                "initials": "R.",
+                "role": "editor"
+              },
+              {
+                "kind": "person",
+                "surname": "Cave",
+                "initials": "M.",
+                "role": "editor"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "The"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Role"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Risk"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Regulation"
+              }
+            ],
+            "containerTitle": "Handbook of Coastal Regulation",
+            "publisherPlace": "Oxford",
+            "publisher": "Estuary Academic",
+            "locator": {
+              "kind": "numericRange",
+              "start": 29,
+              "finish": 42
+            }
+          },
+          {
+            "id": "ch2",
+            "section": "G1.6",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Green",
+                "initials": "H.",
+                "role": "author"
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Jones",
+                "initials": "A.",
+                "role": "editor"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Fiscal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Policy"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Tools"
+              }
+            ],
+            "containerTitle": "Handbook of Public Finance",
+            "publisher": "Harbour Press",
+            "locator": {
+              "kind": "numericRange",
+              "start": 90,
+              "finish": 99
+            },
+            "doi": "https://doi.org/10.5555/example.chap.90",
+            "accessedDate": {
+              "year": 2025,
+              "month": 1,
+              "day": 10
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_ch1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ch1",
+                "locator": {
+                  "kind": "numericRange",
+                  "start": 31,
+                  "finish": 34
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_ch1",
+          "plain": "(Black, 2023, pp. 31–34)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ch1",
+          "plain": "Black, J. (2023) 'The role of risk in regulation', in R. Baldwin and M. Cave (eds), Handbook of Coastal Regulation. Estuary Academic, pp. 29–42.",
+          "expectedItalics": [
+            "Handbook of Coastal Regulation"
+          ]
+        },
+        {
+          "recordId": "ch2",
+          "plain": "Green, H. (2024) 'Fiscal policy tools', in A. Jones (ed.), Handbook of Public Finance. Harbour Press, pp. 90–99. Available at: https://doi.org/10.5555/example.chap.90",
+          "expectedItalics": [
+            "Handbook of Public Finance"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_1_journal_doi_pages_and_article_number",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "j1",
+            "section": "G2.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Lee",
+                "initials": "M.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Grid"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Decarbonisation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Pathways"
+              }
+            ],
+            "containerTitle": "Energy Policy Review",
+            "volume": "180",
+            "issue": "4",
+            "locator": {
+              "kind": "numericRange",
+              "start": 565,
+              "finish": 578
+            },
+            "doi": "https://doi.org/10.5555/example.epr.565",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 1
+            }
+          },
+          {
+            "id": "j2",
+            "section": "G2.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Urban"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Heat"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Resilience"
+              }
+            ],
+            "containerTitle": "Environmental Telemetry Letters",
+            "volume": "19",
+            "issue": "2",
+            "locator": {
+              "kind": "articleNumber",
+              "number": "1157"
+            },
+            "doi": "https://doi.org/10.5555/example.etl.1157"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_j1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j1"
+              }
+            ]
+          },
+          {
+            "id": "cl_j2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_j1",
+          "plain": "(Lee, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_j2",
+          "plain": "(Patel, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j1",
+          "plain": "Lee, M. (2024) 'Grid decarbonisation pathways', Energy Policy Review, 180(4), pp. 565–578. Available at: https://doi.org/10.5555/example.epr.565",
+          "expectedItalics": [
+            "Energy Policy Review"
+          ]
+        },
+        {
+          "recordId": "j2",
+          "plain": "Patel, R. (2024) 'Urban heat resilience', Environmental Telemetry Letters, 19(2), article 1157. Available at: https://doi.org/10.5555/example.etl.1157",
+          "expectedItalics": [
+            "Environmental Telemetry Letters"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_1_journal_url_only_with_accessed",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "j_url",
+            "section": "G2.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Khan",
+                "initials": "A.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Transit"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Equity"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Practice"
+              }
+            ],
+            "containerTitle": "Civic Studies Journal",
+            "volume": "60",
+            "issue": "3",
+            "locator": {
+              "kind": "numericRange",
+              "start": 400,
+              "finish": 418
+            },
+            "url": "https://example.org/civic-studies/60-3",
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 12
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_j",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j_url"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_j",
+          "plain": "(Khan, 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j_url",
+          "plain": "Khan, A. (2023) 'Transit equity in practice', Civic Studies Journal, 60(3), pp. 400–418. Available at: https://example.org/civic-studies/60-3 (Accessed: 12 May 2024).",
+          "expectedItalics": [
+            "Civic Studies Journal"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_2_journal_in_press_with_doi_and_accessed",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "j_press",
+            "section": "G2.2",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "M.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "in_press"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Forthcoming"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Clinical"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Outcomes"
+              }
+            ],
+            "containerTitle": "Clinical Systems Review",
+            "doi": "https://doi.org/10.5555/example.csr.inpress",
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 6
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_press",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j_press"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_press",
+          "plain": "(Chen, in press)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j_press",
+          "plain": "Chen, M. (in press) 'Forthcoming clinical outcomes', Clinical Systems Review (in press). Available at: https://doi.org/10.5555/example.csr.inpress (Accessed: 6 May 2024).",
+          "expectedItalics": [
+            "Clinical Systems Review"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_2_preprint_with_url_and_accessed",
+      "category": "preprints",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "pre1",
+            "section": "G2.2",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Green",
+                "initials": "G.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Spatial"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Transit"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Routing"
+              }
+            ],
+            "containerTitle": "Open Preprint Archive",
+            "formatTag": "preprint",
+            "url": "https://example.org/preprints/2025/001",
+            "accessedDate": {
+              "year": 2025,
+              "month": 1,
+              "day": 5
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_pre",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "pre1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_pre",
+          "plain": "(Green, 2025)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "pre1",
+          "plain": "Green, G. (2025) 'Spatial transit routing', Open Preprint Archive (preprint). Available at: https://example.org/preprints/2025/001 (Accessed: 5 January 2025).",
+          "expectedItalics": [
+            "Open Preprint Archive"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_2_strict_accessed_date_needs_input",
+      "category": "validation",
+      "input": {
+        "schemaVersion": 1,
+        "strictAccessedDate": true,
+        "records": [
+          {
+            "id": "pre_no_acc",
+            "section": "G2.2",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "L.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "in_press"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Autonomous"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Routing"
+              }
+            ],
+            "containerTitle": "Ocean Robotics Review",
+            "doi": "https://doi.org/10.5555/example.orr.2025"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pre_no_acc",
+          "plain": "Chen, L. (in press) 'Autonomous routing', Ocean Robotics Review (in press). Available at: https://doi.org/10.5555/example.orr.2025",
+          "expectedItalics": [
+            "Ocean Robotics Review"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [
+        "MISSING_ACCESSED_DATE"
+      ]
+    },
+    {
+      "name": "g2_7_newspaper_article_online",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "news1",
+            "section": "G2.7",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Foster",
+                "initials": "F.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 3,
+                "day": 14
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Rail"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Fares"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Frozen"
+              }
+            ],
+            "containerTitle": "The Northern Chronicle",
+            "url": "https://example.org/news/rail-fares",
+            "accessedDate": {
+              "year": 2024,
+              "month": 3,
+              "day": 15
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_n",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "news1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_n",
+          "plain": "Foster (2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "news1",
+          "plain": "Foster, F. (2024) 'Rail fares frozen', The Northern Chronicle, 14 March. Available at: https://example.org/news/rail-fares (Accessed: 15 March 2024).",
+          "expectedItalics": [
+            "The Northern Chronicle"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "disambig_same_author_same_year_first_cited_and_suppress",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "s_alpha",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Novak",
+                "initials": "C.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Alpha"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Models"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "s_beta",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Novak",
+                "initials": "C.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Beta"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Models"
+              }
+            ],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_first",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "s_beta",
+                "locator": {
+                  "kind": "single",
+                  "page": 12
+                }
+              }
+            ]
+          },
+          {
+            "id": "cl_second",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "s_alpha"
+              }
+            ]
+          },
+          {
+            "id": "cl_sup",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "s_beta",
+                "locator": {
+                  "kind": "single",
+                  "page": 19
+                },
+                "suppressAuthor": true
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_first",
+          "plain": "(Novak, 2024a, p. 12)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_second",
+          "plain": "Novak (2024b)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_sup",
+          "plain": "(2024a, p. 19)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "s_beta",
+          "plain": "Novak, C. (2024a) Beta estuary models. Harbour Press.",
+          "expectedItalics": [
+            "Beta estuary models"
+          ]
+        },
+        {
+          "recordId": "s_alpha",
+          "plain": "Novak, C. (2024b) Alpha estuary models. Harbour Press.",
+          "expectedItalics": [
+            "Alpha estuary models"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "disambig_same_surname_different_initials_mixed",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "p1",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Zalewski",
+                "initials": "A.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Alpha"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Work"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "p2",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Zalewski",
+                "initials": "A.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Beta"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Work"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "p3",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Zalewski",
+                "initials": "B.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Gamma"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Work"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "p4",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Zalewski",
+                "initials": "V.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Earlier"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Work"
+              }
+            ],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "p2"
+              }
+            ]
+          },
+          {
+            "id": "cl_2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "p1"
+              }
+            ]
+          },
+          {
+            "id": "cl_3",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "p3"
+              }
+            ]
+          },
+          {
+            "id": "cl_4",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "p4"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(A. Zalewski, 2023a)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_2",
+          "plain": "(A. Zalewski, 2023b)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_3",
+          "plain": "B. Zalewski (2023)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_4",
+          "plain": "(Zalewski, 2020)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "p2",
+          "plain": "Zalewski, A. (2023a) Beta work. Harbour Press.",
+          "expectedItalics": [
+            "Beta work"
+          ]
+        },
+        {
+          "recordId": "p1",
+          "plain": "Zalewski, A. (2023b) Alpha work. Harbour Press.",
+          "expectedItalics": [
+            "Alpha work"
+          ]
+        },
+        {
+          "recordId": "p3",
+          "plain": "Zalewski, B. (2023) Gamma work. Harbour Press.",
+          "expectedItalics": [
+            "Gamma work"
+          ]
+        },
+        {
+          "recordId": "p4",
+          "plain": "Zalewski, V. (2020) Earlier work. Harbour Press.",
+          "expectedItalics": [
+            "Earlier work"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g16_corporate_author_with_short_name",
+      "category": "corporate_authors",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "org_sn",
+            "section": "G16",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "National Board for Clinical Standards",
+                "shortName": "NBCS"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Winter"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Respiratory"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Care"
+              }
+            ],
+            "identifier": "CS204",
+            "url": "https://example.org/guidance/cs204",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 18
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_org",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "org_sn"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_org",
+          "plain": "(National Board for Clinical Standards, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "org_sn",
+          "plain": "National Board for Clinical Standards [NBCS] (2024) Winter respiratory care. CS204. Available at: https://example.org/guidance/cs204 (Accessed: 18 May 2025).",
+          "expectedItalics": [
+            "Winter respiratory care"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "no_author_and_no_date_works",
+      "category": "no_author_no_date",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "anon_book",
+            "section": "G1.1",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1990
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Atlas"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Northern"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Isles"
+              }
+            ],
+            "publisher": "Cartographic Association"
+          },
+          {
+            "id": "nd_book",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "A.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Field"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Manual"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "nd_web",
+            "section": "G24.4",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "City Maritime Council"
+              }
+            ],
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Clean"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Guidance"
+              }
+            ],
+            "url": "https://example.org/harbour-guidance",
+            "accessedDate": {
+              "year": 2025,
+              "month": 6,
+              "day": 1
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_anon",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "anon_book"
+              }
+            ]
+          },
+          {
+            "id": "cl_nd",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "nd_book"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_anon",
+          "plain": "(Coastal atlas of Northern Isles, 1990)",
+          "expectedItalics": [
+            "Coastal atlas of Northern Isles"
+          ]
+        },
+        {
+          "id": "cl_nd",
+          "plain": "(Mercer, no date)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "nd_web",
+          "plain": "City Maritime Council (no date) Clean harbour guidance. Available at: https://example.org/harbour-guidance (Accessed: 1 June 2025).",
+          "expectedItalics": [
+            "Clean harbour guidance"
+          ]
+        },
+        {
+          "recordId": "anon_book",
+          "plain": "Coastal atlas of Northern Isles (1990) Cartographic Association.",
+          "expectedItalics": [
+            "Coastal atlas of Northern Isles"
+          ]
+        },
+        {
+          "recordId": "nd_book",
+          "plain": "Mercer, A. (no date) Field manual. Harbour Press.",
+          "expectedItalics": [
+            "Field manual"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g24_5_bare_url_no_author_no_title",
+      "category": "no_author_no_date",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "bare_url",
+            "section": "G24.5",
+            "date": {
+              "status": "no_date"
+            },
+            "url": "https://example.org/untitled-portal",
+            "accessedDate": {
+              "year": 2025,
+              "month": 4,
+              "day": 5
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_bare",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bare_url"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_bare",
+          "plain": "(https://example.org/untitled-portal, no date)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "bare_url",
+          "plain": "https://example.org/untitled-portal (no date) (Accessed: 5 April 2025).",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "secondary_cited_in_in_text_only",
+      "category": "secondary_citations",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "prim_work",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Voss",
+                "initials": "H.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1985
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Foundations"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Public"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Law"
+              }
+            ],
+            "publisher": "Heritage Press",
+            "inTextOnly": true
+          },
+          {
+            "id": "sec_work",
+            "section": "G1.6",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Brown",
+                "initials": "C.",
+                "role": "author"
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Green",
+                "initials": "D.",
+                "role": "editor"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Constitutional"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Foundations"
+              }
+            ],
+            "containerTitle": "Handbook of Public Law",
+            "publisher": "Harbour Press",
+            "locator": {
+              "kind": "numericRange",
+              "start": 15,
+              "finish": 32
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_par",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "prim_work",
+                "secondaryOf": "sec_work",
+                "locator": {
+                  "kind": "single",
+                  "page": 22
+                }
+              }
+            ]
+          },
+          {
+            "id": "cl_nar",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "prim_work",
+                "secondaryOf": "sec_work",
+                "locator": {
+                  "kind": "single",
+                  "page": 22
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_par",
+          "plain": "(Voss, 1985, cited in Brown, 2020, p. 22)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_nar",
+          "plain": "Voss (1985, cited in Brown, 2020, p. 22)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sec_work",
+          "plain": "Brown, C. (2020) 'Constitutional foundations', in D. Green (ed.), Handbook of Public Law. Harbour Press, pp. 15–32.",
+          "expectedItalics": [
+            "Handbook of Public Law"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g3_2_conference_paper_and_locators",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "conf1",
+            "section": "G3.2",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Garcia",
+                "initials": "E.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Adaptive"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Smart"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Grids"
+              }
+            ],
+            "containerTitle": "Proceedings of the European Energy Conference",
+            "venue": "Valencia (Spain)",
+            "eventDate": "19–22 June",
+            "publisherPlace": "New York",
+            "publisher": "Grid Institute",
+            "locator": {
+              "kind": "numericRange",
+              "start": 683,
+              "finish": 690
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_p1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "conf1",
+                "locator": {
+                  "kind": "para",
+                  "start": 5
+                }
+              }
+            ]
+          },
+          {
+            "id": "cl_p2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "conf1",
+                "locator": {
+                  "kind": "para",
+                  "start": 4,
+                  "finish": 6
+                }
+              }
+            ]
+          },
+          {
+            "id": "cl_pp",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "conf1",
+                "locator": {
+                  "kind": "numericRange",
+                  "start": 12,
+                  "finish": 15
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_p1",
+          "plain": "(Garcia, 2024, para. 5)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_p2",
+          "plain": "(Garcia, 2024, paras. 4–6)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_pp",
+          "plain": "(Garcia, 2024, pp. 12–15)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "conf1",
+          "plain": "Garcia, E. (2024) 'Adaptive smart grids', Proceedings of the European Energy Conference. Valencia (Spain), 19–22 June. Grid Institute, pp. 683–690.",
+          "expectedItalics": [
+            "Proceedings of the European Energy Conference"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g3_5_and_g3_6_poster_and_live_lecture",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "post1",
+            "section": "G3.5",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Silva",
+                "initials": "M.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Salinity"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Maps"
+              }
+            ],
+            "containerTitle": "Annual Hydrology Assembly",
+            "venue": "Leeds",
+            "eventDate": "18 July",
+            "url": "https://example.org/posters/silva24",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 3
+            }
+          },
+          {
+            "id": "live1",
+            "section": "G3.6",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Bauer",
+                "initials": "H.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 3,
+                "day": 14
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Mapping"
+              },
+              {
+                "kind": "plainWord",
+                "text": "River"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Basins"
+              }
+            ],
+            "containerTitle": "Northern Cartography Forum",
+            "venue": "York"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_post",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "post1"
+              }
+            ]
+          },
+          {
+            "id": "cl_live",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "live1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_post",
+          "plain": "(Silva, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_live",
+          "plain": "(Bauer, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "live1",
+          "plain": "Bauer, H. (2024) 'Mapping river basins' [Lecture]. Northern Cartography Forum, York, 14 March.",
+          "expectedItalics": [
+            "Northern Cartography Forum"
+          ]
+        },
+        {
+          "recordId": "post1",
+          "plain": "Silva, M. (2024) 'Estuary salinity maps' [Poster presentation]. Annual Hydrology Assembly, Leeds, 18 July. Available at: https://example.org/posters/silva24 (Accessed: 3 February 2025).",
+          "expectedItalics": [
+            "Annual Hydrology Assembly"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g4_thesis_phd_and_roman_locator",
+      "category": "theses",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "th1",
+            "section": "G4",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Evans",
+                "initials": "E.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Bus"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Rapid"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Transit"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Adoption"
+              }
+            ],
+            "description": "PhD thesis",
+            "publisher": "University of Northbridge",
+            "url": "https://example.org/theses/evans2023",
+            "accessedDate": {
+              "year": 2025,
+              "month": 1,
+              "day": 14
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_th",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "th1",
+                "locator": {
+                  "kind": "roman",
+                  "value": "iv–vi"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_th",
+          "plain": "(Evans, 2023, pp. iv–vi)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "th1",
+          "plain": "Evans, E. (2023) Bus rapid transit adoption. PhD thesis. University of Northbridge. Available at: https://example.org/theses/evans2023 (Accessed: 14 January 2025).",
+          "expectedItalics": [
+            "Bus rapid transit adoption"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g9_government_and_research_reports",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "rep_gov",
+            "section": "G9.1",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Department for Maritime Affairs"
+              }
+            ],
+            "jurisdiction": "United Kingdom",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Flood"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Resilience"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Review"
+              }
+            ],
+            "identifier": "DMA-2024-08",
+            "publisher": "Official Stationery Press"
+          },
+          {
+            "id": "rep_res",
+            "section": "G9.3",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Coastal Policy Institute"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Port"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Electrification"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Outlook"
+              }
+            ],
+            "series": "Working Paper Series",
+            "identifier": "WP-44",
+            "url": "https://example.org/reports/wp-44",
+            "accessedDate": {
+              "year": 2025,
+              "month": 3,
+              "day": 2
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_gov",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "rep_gov"
+              }
+            ]
+          },
+          {
+            "id": "cl_res",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "rep_res"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_gov",
+          "plain": "(Department for Maritime Affairs, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_res",
+          "plain": "(Coastal Policy Institute, 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "rep_res",
+          "plain": "Coastal Policy Institute (2023) Port electrification outlook. Working Paper Series. WP-44. Available at: https://example.org/reports/wp-44 (Accessed: 2 March 2025).",
+          "expectedItalics": [
+            "Port electrification outlook"
+          ]
+        },
+        {
+          "recordId": "rep_gov",
+          "plain": "Department for Maritime Affairs (United Kingdom) (2024) Flood resilience review. DMA-2024-08. Official Stationery Press.",
+          "expectedItalics": [
+            "Flood resilience review"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g10_uk_statute_and_case_law",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "uk_act",
+            "section": "G10.5",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Harbour"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Safety"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              },
+              {
+                "kind": "properNoun",
+                "text": "2024"
+              }
+            ],
+            "identifier": "c. 7",
+            "url": "https://example.org/acts/2024/7",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 17
+            }
+          },
+          {
+            "id": "uk_case",
+            "section": "G10.13b",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Ortega"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "properNoun",
+                "text": "Customs"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Board"
+              }
+            ],
+            "identifier": "Supreme Court, case 27",
+            "collectionName": "Legal Archive",
+            "url": "https://example.org/cases/2021/27",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 17
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "uk_act",
+          "plain": "Harbour Safety Act 2024, c. 7. Available at: https://example.org/acts/2024/7 (Accessed: 17 May 2025).",
+          "expectedItalics": [
+            "Harbour Safety Act 2024, c. 7"
+          ]
+        },
+        {
+          "recordId": "uk_case",
+          "plain": "'Ortega v. Customs Board' (2021) Supreme Court, case 27. Legal Archive. Available at: https://example.org/cases/2021/27 (Accessed: 17 May 2025).",
+          "expectedItalics": [
+            "Legal Archive"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g11_eu_regulation_and_case_law",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "eu_reg",
+            "section": "G11.1",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022,
+                "month": 6,
+                "day": 14
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Regulation"
+              },
+              {
+                "kind": "punct",
+                "text": "("
+              },
+              {
+                "kind": "acronym",
+                "text": "EU"
+              },
+              {
+                "kind": "punct",
+                "text": ")"
+              },
+              {
+                "kind": "plainWord",
+                "text": "2022/410"
+              }
+            ],
+            "containerTitle": "Official Journal",
+            "series": "L",
+            "issue": "142",
+            "locator": {
+              "kind": "numericRange",
+              "start": 1,
+              "finish": 18
+            }
+          },
+          {
+            "id": "eu_case",
+            "section": "G11.3",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Nordic"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Ports"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Maritime"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Board"
+              }
+            ],
+            "identifier": "Case C-204/20",
+            "containerTitle": "European Court Reports",
+            "volume": "3",
+            "locator": {
+              "kind": "numericRange",
+              "start": 45,
+              "finish": 62
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "eu_case",
+          "plain": "'Nordic Ports v Maritime Board' (2021) Case C-204/20. European Court Reports, 3, pp. 45–62.",
+          "expectedItalics": [
+            "European Court Reports"
+          ]
+        },
+        {
+          "recordId": "eu_reg",
+          "plain": "Regulation (EU) 2022/410 (2022) Official Journal L 142, 14 June, pp. 1–18.",
+          "expectedItalics": [
+            "Regulation (EU) 2022/410",
+            "Official Journal"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g17_3_dataset_roman_quoted_title",
+      "category": "datasets_and_standards",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "ds1",
+            "section": "G17.3",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Coastal Data Archive"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Surveillance"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Hydrology"
+              },
+              {
+                "kind": "plainWord",
+                "text": "and"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Tidal"
+              },
+              {
+                "kind": "punct",
+                "text": "("
+              },
+              {
+                "kind": "acronym",
+                "text": "SHT"
+              },
+              {
+                "kind": "punct",
+                "text": ")"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Data"
+              },
+              {
+                "kind": "plainWord",
+                "text": "1973-2024"
+              }
+            ],
+            "url": "https://example.org/datasets/sht-data",
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 14
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_ds",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ds1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_ds",
+          "plain": "(Coastal Data Archive, 2021)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ds1",
+          "plain": "Coastal Data Archive (2021) 'Surveillance hydrology and tidal (SHT) data 1973-2024'. Available at: https://example.org/datasets/sht-data (Accessed: 14 May 2024).",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g17_1_standard_with_identifier",
+      "category": "datasets_and_standards",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "std1",
+            "section": "G17.1",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "National Standards Institution"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Basis"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Structural"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Design"
+              }
+            ],
+            "identifier": "NS EN 1990:2020",
+            "publisher": "NSI"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_std",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "std1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_std",
+          "plain": "(National Standards Institution, 2020)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "std1",
+          "plain": "National Standards Institution (2020) NS EN 1990:2020: Basis of structural design. NSI.",
+          "expectedItalics": [
+            "NS EN 1990:2020: Basis of structural design"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g22_film_cinema_and_tv_episode",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "film1",
+            "section": "G22.3a",
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Khan",
+                "initials": "Z.",
+                "role": "editor"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Moving"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Harbours"
+              }
+            ],
+            "publisher": "Metro Pictures"
+          },
+          {
+            "id": "tv1",
+            "section": "G22.1b",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023,
+                "month": 11,
+                "day": 12
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Storm"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Front"
+              }
+            ],
+            "containerTitle": "Coastal Watch",
+            "series": "Series 2",
+            "issue": "episode 4",
+            "publisher": "Northern Television",
+            "eventDate": "21:00"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_film",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "film1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_film",
+          "plain": "(Moving harbours, 2022)",
+          "expectedItalics": [
+            "Moving harbours"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "film1",
+          "plain": "Moving harbours (2022) Directed by Z. Khan. [Feature film]. Metro Pictures.",
+          "expectedItalics": [
+            "Moving harbours"
+          ]
+        },
+        {
+          "recordId": "tv1",
+          "plain": "'Storm front' (2023) Coastal Watch, Series 2, episode 4. Northern Television. 12 November, 21:00.",
+          "expectedItalics": [
+            "Coastal Watch"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g21_2_podcast_and_g22_4_online_video",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "pod1",
+            "section": "G21.2",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Rao",
+                "initials": "S.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 14
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Tidal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Forecasting"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Notes"
+              }
+            ],
+            "url": "https://example.org/podcasts/tidal-44",
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 1
+            }
+          },
+          {
+            "id": "vid1",
+            "section": "G22.4",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Harbour Science Channel"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 2,
+                "day": 10
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "How"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Surge"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Barriers"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Work"
+              }
+            ],
+            "url": "https://example.org/videos/surge-barriers",
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 2
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_pod",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "pod1"
+              }
+            ]
+          },
+          {
+            "id": "cl_vid",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "vid1",
+                "locator": {
+                  "kind": "timestamp",
+                  "value": "01:12:05"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_pod",
+          "plain": "(Rao, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_vid",
+          "plain": "(Harbour Science Channel, 2024, 01:12:05)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "vid1",
+          "plain": "Harbour Science Channel (2024) How surge barriers work. 10 February. Available at: https://example.org/videos/surge-barriers (Accessed: 2 June 2024).",
+          "expectedItalics": [
+            "How surge barriers work"
+          ]
+        },
+        {
+          "recordId": "pod1",
+          "plain": "Rao, S. (2024) Tidal forecasting notes [Podcast]. 14 May. Available at: https://example.org/podcasts/tidal-44 (Accessed: 1 June 2024).",
+          "expectedItalics": [
+            "Tidal forecasting notes"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g23_software_and_mobile_app_title_case",
+      "category": "software_and_ai",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "sw1",
+            "section": "G23.2",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "TransitTools"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Route"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Sim"
+              },
+              {
+                "kind": "plainWord",
+                "text": "for"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Rail"
+              }
+            ],
+            "edition": "Version 2.0",
+            "url": "https://example.org/routesim",
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 2
+            }
+          },
+          {
+            "id": "app1",
+            "section": "G23.3",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "TransitLab"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "CityRail"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Planner"
+              }
+            ],
+            "edition": "Version 4.2",
+            "publisher": "TransitLab Ltd",
+            "url": "https://example.org/cityrail-app",
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 3
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_sw",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "sw1"
+              }
+            ]
+          },
+          {
+            "id": "cl_app",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "app1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_sw",
+          "plain": "(TransitTools, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_app",
+          "plain": "(TransitLab, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "app1",
+          "plain": "TransitLab (2024) CityRail Planner (Version 4.2) [Mobile app]. TransitLab Ltd. Available at: https://example.org/cityrail-app (Accessed: 3 May 2024).",
+          "expectedItalics": [
+            "CityRail Planner"
+          ]
+        },
+        {
+          "recordId": "sw1",
+          "plain": "TransitTools (2024) Route Sim for Coastal Rail (Version 2.0) [Computer program]. Available at: https://example.org/routesim (Accessed: 2 May 2024).",
+          "expectedItalics": [
+            "Route Sim for Coastal Rail"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g33_generative_ai_private_art_and_prompted",
+      "category": "software_and_ai",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "ai1",
+            "section": "G33.1",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "SynthAI"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 4,
+                "day": 2
+              }
+            },
+            "medium": "Assistant response",
+            "recipient": "Alex Student"
+          },
+          {
+            "id": "ai2",
+            "section": "G33.2",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "PixelForge AI"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "at"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Dawn"
+              }
+            ],
+            "formatTag": "Digital art",
+            "url": "https://example.org/ai-art/1",
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 10
+            }
+          },
+          {
+            "id": "ai3",
+            "section": "G33.3a",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "NorthModel"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 23
+              }
+            },
+            "description": "NorthChat 4",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Explain"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Transit"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Equity"
+              }
+            ],
+            "url": "https://example.org/share/1",
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 24
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_ai1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai1"
+              }
+            ]
+          },
+          {
+            "id": "cl_ai2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai2"
+              }
+            ]
+          },
+          {
+            "id": "cl_ai3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai3"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_ai1",
+          "plain": "(SynthAI, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_ai2",
+          "plain": "(PixelForge AI, 2023)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_ai3",
+          "plain": "(NorthModel, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ai3",
+          "plain": "NorthModel (2024) AI-generated text by NorthChat 4 with prompt 'Explain transit equity', 23 May. Available at: https://example.org/share/1 (Accessed: 24 May 2024).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "ai2",
+          "plain": "PixelForge AI (2023) Harbour at dawn [Digital art]. Available at: https://example.org/ai-art/1 (Accessed: 10 May 2024).",
+          "expectedItalics": [
+            "Harbour at dawn"
+          ]
+        },
+        {
+          "recordId": "ai1",
+          "plain": "SynthAI (2024) Assistant response to Alex Student, 2 April.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g24_webpage_blog_and_wiki",
+      "category": "web_and_social",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "web1",
+            "section": "G24.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Amos",
+                "initials": "J.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Climate"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Change"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "quotedSpan",
+                "text": "'ice bumps'"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Reveal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "History"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Antarctic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Melting"
+              }
+            ],
+            "url": "https://example.org/antarctic-ice",
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 1
+            }
+          },
+          {
+            "id": "blog1",
+            "section": "G24.6",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Nolan",
+                "initials": "T.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 4,
+                "day": 18
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Measuring"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Tidal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Surges"
+              }
+            ],
+            "containerTitle": "Coastal Science Blog",
+            "url": "https://example.org/blog/tidal-surges",
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 2
+            }
+          },
+          {
+            "id": "wiki1",
+            "section": "G24.7",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Tidal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Bore"
+              }
+            ],
+            "containerTitle": "Open Encyclopedia",
+            "url": "https://example.org/wiki/Tidal_bore",
+            "accessedDate": {
+              "year": 2025,
+              "month": 3,
+              "day": 10
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_web",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "web1"
+              }
+            ]
+          },
+          {
+            "id": "cl_blog",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "blog1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_web",
+          "plain": "(Amos, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_blog",
+          "plain": "(Nolan, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "web1",
+          "plain": "Amos, J. (2024) Climate change: 'ice bumps' reveal history of Antarctic melting. Available at: https://example.org/antarctic-ice (Accessed: 1 June 2024).",
+          "expectedItalics": [
+            "Climate change: 'ice bumps' reveal history of Antarctic melting"
+          ]
+        },
+        {
+          "recordId": "blog1",
+          "plain": "Nolan, T. (2024) 'Measuring tidal surges', Coastal Science Blog, 18 April. Available at: https://example.org/blog/tidal-surges (Accessed: 2 June 2024).",
+          "expectedItalics": [
+            "Coastal Science Blog"
+          ]
+        },
+        {
+          "recordId": "wiki1",
+          "plain": "'Tidal bore' (2024) Open Encyclopedia. Available at: https://example.org/wiki/Tidal_bore (Accessed: 10 March 2025).",
+          "expectedItalics": [
+            "Open Encyclopedia"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g26_2_social_media_post",
+      "category": "web_and_social",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "sm1",
+            "section": "G26.2",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Metro Authority [@MetroAuth]"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 14
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Line"
+              },
+              {
+                "kind": "plainWord",
+                "text": "2"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Service"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Update"
+              }
+            ],
+            "medium": "X",
+            "url": "https://example.org/metro/status/1",
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 15
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_sm",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "sm1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_sm",
+          "plain": "(Metro Authority [@MetroAuth], 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sm1",
+          "plain": "Metro Authority [@MetroAuth] (2024) 'Line 2 service update' [X] 14 May. Available at: https://example.org/metro/status/1 (Accessed: 15 May 2024).",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "title_casing_proper_nouns_acronyms_subtitles",
+      "category": "title_casing",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "tc1",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Sato",
+                "initials": "K.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Effects"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "acronym",
+                "text": "NHS"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Policy"
+              },
+              {
+                "kind": "plainWord",
+                "text": "on"
+              },
+              {
+                "kind": "acronym",
+                "text": "MRI"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Access"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "the"
+              },
+              {
+                "kind": "acronym",
+                "text": "UK"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "plainWord",
+                "text": "a"
+              },
+              {
+                "kind": "acronym",
+                "text": "WHO"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Review"
+              }
+            ],
+            "publisher": "Civic Health Press"
+          },
+          {
+            "id": "tc2",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Okafor",
+                "initials": "T.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Can"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Baltic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Ports"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Survive"
+              },
+              {
+                "kind": "acronym",
+                "text": "CO2"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Targets"
+              },
+              {
+                "kind": "punct",
+                "text": "?"
+              }
+            ],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "tc2",
+          "plain": "Okafor, T. (2023) Can Baltic ports survive CO2 targets? Harbour Press.",
+          "expectedItalics": [
+            "Can Baltic ports survive CO2 targets?"
+          ]
+        },
+        {
+          "recordId": "tc1",
+          "plain": "Sato, K. (2024) Effects of NHS policy on MRI access in the UK: a WHO review. Civic Health Press.",
+          "expectedItalics": [
+            "Effects of NHS policy on MRI access in the UK: a WHO review"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "cluster_chronological_collapse_and_quote_mode",
+      "category": "clusters_and_locators",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "m1",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Silva",
+                "initials": "M.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Design"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "m2",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Silva",
+                "initials": "M.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Design"
+              }
+            ],
+            "edition": "2nd edn.",
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "m3",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Bauer",
+                "initials": "H.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "River"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Basins"
+              }
+            ],
+            "publisher": "North Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_multi",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "m2"
+              },
+              {
+                "recordId": "m3"
+              },
+              {
+                "recordId": "m1"
+              }
+            ]
+          },
+          {
+            "id": "cl_same_auth",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "m2"
+              },
+              {
+                "recordId": "m1"
+              }
+            ]
+          },
+          {
+            "id": "cl_affix",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "m3",
+                "prefixText": "see ",
+                "suffixText": " for overview"
+              }
+            ]
+          },
+          {
+            "id": "cl_quote_ok",
+            "mode": "quote",
+            "items": [
+              {
+                "recordId": "m1",
+                "locator": {
+                  "kind": "single",
+                  "page": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "cl_quote_warn",
+            "mode": "quote",
+            "items": [
+              {
+                "recordId": "m1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_multi",
+          "plain": "(Silva, 2020; Bauer, 2022; Silva, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_same_auth",
+          "plain": "(Silva, 2020, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_affix",
+          "plain": "(see Bauer, 2022 for overview)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_quote_ok",
+          "plain": "(Silva, 2020, p. 8)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_quote_warn",
+          "plain": "(Silva, 2020)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "m3",
+          "plain": "Bauer, H. (2022) River basins. North Press.",
+          "expectedItalics": [
+            "River basins"
+          ]
+        },
+        {
+          "recordId": "m1",
+          "plain": "Silva, M. (2020) Harbour design. Harbour Press.",
+          "expectedItalics": [
+            "Harbour design"
+          ]
+        },
+        {
+          "recordId": "m2",
+          "plain": "Silva, M. (2024) Harbour design. 2nd edn. Harbour Press.",
+          "expectedItalics": [
+            "Harbour design"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [
+        "QUOTE_MISSING_LOCATOR"
+      ]
+    },
+    {
+      "name": "sort_order_diacritics_and_surname_particle",
+      "category": "sort_order",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "s_z",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Zalewski",
+                "initials": "T.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Tidal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Gates"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "s_e",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Éclair",
+                "initials": "M.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Marine"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Optics"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "s_a",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Álvarez",
+                "initials": "L.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Flows"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "s_v",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Berg",
+                "initials": "A.",
+                "role": "author",
+                "particle": "van der"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Hydrology"
+              }
+            ],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_v",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "s_v"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_v",
+          "plain": "(Berg, 2021)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "s_a",
+          "plain": "Álvarez, L. (2023) Estuary flows. Harbour Press.",
+          "expectedItalics": [
+            "Estuary flows"
+          ]
+        },
+        {
+          "recordId": "s_v",
+          "plain": "Berg, A. van der (2021) Coastal hydrology. Harbour Press.",
+          "expectedItalics": [
+            "Coastal hydrology"
+          ]
+        },
+        {
+          "recordId": "s_e",
+          "plain": "Éclair, M. (2023) Marine optics. Harbour Press.",
+          "expectedItalics": [
+            "Marine optics"
+          ]
+        },
+        {
+          "recordId": "s_z",
+          "plain": "Zalewski, T. (2023) Tidal gates. Harbour Press.",
+          "expectedItalics": [
+            "Tidal gates"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "explicitly_unsupported_sections_refused",
+      "category": "refusals",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "u1",
+            "section": "G19.18",
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Synthetic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Work"
+              }
+            ]
+          },
+          {
+            "id": "u2",
+            "section": "G99.1",
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Unknown"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Section"
+              }
+            ]
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": [],
+      "expectedBibliography": [],
+      "expectedDiagnosticCodes": [
+        "UNSUPPORTED_SECTION",
+        "UNSUPPORTED_SECTION"
+      ]
+    },
+    {
+      "name": "validation_duplicate_and_unknown_record_id",
+      "category": "validation",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "dup",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "First"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Book"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "dup",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Second"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Book"
+              }
+            ],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_bad",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "missing_rec"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [
+        {
+          "id": "cl_bad",
+          "plain": "(missing_rec)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "dup",
+          "plain": "Patel, R. (2023) First book. Harbour Press.",
+          "expectedItalics": [
+            "First book"
+          ]
+        },
+        {
+          "recordId": "dup",
+          "plain": "Patel, R. (2024) Second book. Harbour Press.",
+          "expectedItalics": [
+            "Second book"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [
+        "DUPLICATE_RECORD_ID",
+        "UNKNOWN_RECORD_ID"
+      ]
+    }
+  ]
+}
