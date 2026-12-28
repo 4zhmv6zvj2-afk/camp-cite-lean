@@ -11,7 +11,7 @@
 - Run every local gate (prints exact fix hints and a plain-English proof summary): `python3 scripts/run_gates.py`
 - Activate the pre-push hook once per clone: `git config core.hooksPath .githooks`
 
-Do not wire into `essay-writer-public` during Stages 0-3.
+Do not wire into `essay-writer` during Stages 0-3.
 
 ## Non-mechanical boundaries (not caught by gates alone)
 

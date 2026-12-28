@@ -1,10 +1,10 @@
 # Architecture
 
-`camp-cite-lean` is the formally verified referencing kernel upstream of `essay-writer-public`. It formalizes *Cite Them Right* (13th ed., 2025) across Sections E, F, and G (`G1`-`G33`) in Lean 4.
+`camp-cite-lean` is the formally verified referencing kernel upstream of `essay-writer`. It formalizes *Cite Them Right* (13th ed., 2025) across Sections E, F, and G (`G1`-`G33`) in Lean 4.
 
 ## Two-Problem Boundary
 
-| Boundary | Problem 1: `camp-cite-lean` (proved) | Problem 2: `essay-writer-public` (`camp_cite`) |
+| Boundary | Problem 1: `camp-cite-lean` (proved) | Problem 2: `essay-writer` (`camp_cite`) |
 | :--- | :--- | :--- |
 | **Responsibility** | Pure deterministic document-level referencing kernel (`CitationDocument` -> `DocumentPlan`) and structural CTR 13th lints. | PDF/DOI/API extraction, raw-text parsing, NLP casing helpers, **Unicode NFC normalization**, `.docx` OpenXML I/O, MCP tools, and packaging. |
 | **Inputs** | Clean, NFC-normalized typed records (`CleanText`, `TitleToken`, `Contributor`, `PartialDate`, `Locator`, `CitationCluster`). | Unstructured text, PDFs, `.docx` files, API JSON, user forms. |
@@ -37,7 +37,7 @@ CampCite.Core     (data model primitives; zero IO; zero Lean.*)
 
 - **Nested section enums:** `CTRSection` nests by top-level Section G group (`G01`-`G33`) so each group's formatter, wire codec, and proofs stay modular.
 - **Explicit unsupported handling:** Per §9 recommended default, `explicitlyUnsupported` constructors are allowed in design so ultra-niche TOC entries return a proved `refused` diagnostic rather than silently falling back. The final cut is made at the end of Stage 2.
-- **Private-to-public handoff (deferred to Stage 4):** Stages 0-3 run in a private repository (`4zhmv6zvj2-afk/camp-cite-lean`) with zero wiring into `essay-writer-public`.
+- **Private-to-public handoff (deferred to Stage 4):** Stages 0-3 run in a private repository (`4zhmv6zvj2-afk/camp-cite-lean`) with zero wiring into `essay-writer`.
 
 ## Trusted Computing Base (TCB)
 
