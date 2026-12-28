@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate 8: Validate contracts/ctr13-wire-schema.json and run golden CLI vectors."""
+"""Gate 8: Validate contracts/ctr13-wire-schema.json and contracts/apa7-wire-schema.json and run golden CLI vectors."""
 
 from __future__ import annotations
 
@@ -10,6 +10,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SCHEMA_FILES: tuple[tuple[str, str], ...] = (
+    ("ctr13", "contracts/ctr13-wire-schema.json"),
+    ("apa7", "contracts/apa7-wire-schema.json"),
+)
 
 
 def run_cli(cli_bin: Path, raw_input: str) -> subprocess.CompletedProcess[str]:
@@ -23,19 +27,21 @@ def run_cli(cli_bin: Path, raw_input: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def validate_contract(root: Path, cli_bin: Path | None = None) -> tuple[list[str], int, int]:
-    schema_path = root / "contracts" / "ctr13-wire-schema.json"
+def validate_schema_file(
+    root: Path, rel_schema: str, cli_bin: Path | None = None
+) -> tuple[list[str], int, int]:
+    schema_path = root / rel_schema
     if not schema_path.exists():
-        return ["contracts/ctr13-wire-schema.json is missing"], 0, 0
+        return [f"{rel_schema} is missing"], 0, 0
     try:
         contract = json.loads(schema_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
-        return [f"contracts/ctr13-wire-schema.json is invalid JSON: {exc}"], 0, 0
+        return [f"{rel_schema} is invalid JSON: {exc}"], 0, 0
 
     errors: list[str] = []
     for req_key in ("schemaVersion", "bounds", "goldenValidVectors", "goldenRejectionVectors"):
         if req_key not in contract:
-            errors.append(f"contracts/ctr13-wire-schema.json missing key '{req_key}'")
+            errors.append(f"{rel_schema} missing key '{req_key}'")
     if errors:
         return errors, 0, 0
 
@@ -48,7 +54,7 @@ def validate_contract(root: Path, cli_bin: Path | None = None) -> tuple[list[str
     reject_vectors = contract["goldenRejectionVectors"]
 
     for vec in valid_vectors:
-        name = vec["name"]
+        name = f"{rel_schema}:{vec['name']}"
         raw = json.dumps(vec["input"], ensure_ascii=False)
         proc = run_cli(cli_bin, raw)
         if proc.returncode != 0:
@@ -80,7 +86,7 @@ def validate_contract(root: Path, cli_bin: Path | None = None) -> tuple[list[str
             )
 
     for vec in reject_vectors:
-        name = vec["name"]
+        name = f"{rel_schema}:{vec['name']}"
         proc = run_cli(cli_bin, vec["rawInput"])
         if proc.returncode == 0:
             errors.append(f"rejection vector '{name}' unexpectedly succeeded with stdout: {proc.stdout.strip()}")
@@ -98,23 +104,48 @@ def validate_contract(root: Path, cli_bin: Path | None = None) -> tuple[list[str
     return errors, len(valid_vectors), len(reject_vectors)
 
 
+def validate_contract(root: Path, cli_bin: Path | None = None) -> tuple[list[str], int, int]:
+    all_errors: list[str] = []
+    total_valid = 0
+    total_reject = 0
+    for _, rel_schema in SCHEMA_FILES:
+        errs, nv, nr = validate_schema_file(root, rel_schema, cli_bin)
+        all_errors.extend(errs)
+        total_valid += nv
+        total_reject += nr
+    return all_errors, total_valid, total_reject
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--cli", type=Path, default=None)
     args = parser.parse_args(argv)
-    errors, n_valid, n_reject = validate_contract(args.root.resolve(), args.cli)
-    if errors:
-        print(f"check_wire_contract: FAIL ({len(errors)} violation(s))")
-        for err in errors:
+    resolved_root = args.root.resolve()
+    all_errors: list[str] = []
+    parts: list[str] = []
+    total_valid = 0
+    total_reject = 0
+    for label, rel_schema in SCHEMA_FILES:
+        errs, nv, nr = validate_schema_file(resolved_root, rel_schema, args.cli)
+        all_errors.extend(errs)
+        total_valid += nv
+        total_reject += nr
+        parts.append(f"{label}: {nv} valid + {nr} reject")
+    if all_errors:
+        print(f"check_wire_contract: FAIL ({len(all_errors)} violation(s))")
+        for err in all_errors:
             print(f"  - {err}")
         print(
-            "Fix: align CampCite/Export/WireCodec.lean and contracts/ctr13-wire-schema.json, "
-            "rebuild with 'lake build', and re-run python3 scripts/check_wire_contract.py."
+            "Fix: align CampCite/Export/WireCodec*.lean, CampCite/Export/WireDispatch.lean, "
+            "and contracts/*-wire-schema.json, rebuild with 'lake build', and re-run "
+            "python3 scripts/check_wire_contract.py."
         )
         return 1
+    detail = "; ".join(parts)
     print(
-        f"check_wire_contract: PASS ({n_valid} valid golden vectors + {n_reject} malformed-input rejection vectors)"
+        f"check_wire_contract: PASS ({detail}; total {total_valid} valid golden vectors + "
+        f"{total_reject} malformed-input rejection vectors)"
     )
     return 0
 

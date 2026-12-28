@@ -14,7 +14,7 @@ def run_audit(
     root: Path,
     modules: str = "CampCite,Tests.Smoke,Tests.WireVectors",
     check_prefixes: str = "CampCite,Tests",
-    pure_prefixes: str = "CampCite.Core,CampCite.CTR13,CampCite.Export",
+    pure_prefixes: str = "CampCite.Core,CampCite.CTR13,CampCite.APA7,CampCite.Export",
     allow_std: str = "",
     verbose: bool = False,
 ) -> subprocess.CompletedProcess[str]:
@@ -42,7 +42,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
     parser.add_argument("--modules", default="CampCite,Tests.Smoke,Tests.WireVectors")
     parser.add_argument("--check-prefixes", default="CampCite,Tests")
-    parser.add_argument("--pure-prefixes", default="CampCite.Core,CampCite.CTR13,CampCite.Export")
+    parser.add_argument(
+        "--pure-prefixes", default="CampCite.Core,CampCite.CTR13,CampCite.APA7,CampCite.Export"
+    )
     parser.add_argument("--allow-std", default="")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)

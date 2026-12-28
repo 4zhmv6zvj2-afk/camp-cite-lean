@@ -176,51 +176,6 @@ def reqSectionField (kvs : List (String × JsonVal)) (k : String) : Except WireE
   | some sv => decodeSection sv
   | none => .error (.missingField k)
 
-def optContributorsField (kvs : List (String × JsonVal)) (k : String) :
-    Except WireError (List Contributor) :=
-  match objField? kvs k with
-  | none | some .jnull => .ok []
-  | some cv => decodeList k decodeContributor cv
-
-def optDateStatusField (kvs : List (String × JsonVal)) (k : String) : Except WireError DateStatus :=
-  match objField? kvs k with
-  | none | some .jnull => .ok DateStatus.noDate
-  | some dv => decodeDateStatus dv
-
-def optWorkTitleField (kvs : List (String × JsonVal)) (k : String) : Except WireError WorkTitle :=
-  match objField? kvs k with
-  | none | some .jnull => .ok { tokens := [] }
-  | some tv => decodeWorkTitle tv
-
-def optLocatorField (kvs : List (String × JsonVal)) (k : String) :
-    Except WireError (Option Locator) :=
-  match objField? kvs k with
-  | none | some .jnull => .ok none
-  | some lv => some <$> decodeLocator lv
-
-def optPartialDateField (kvs : List (String × JsonVal)) (k : String) :
-    Except WireError (Option PartialDate) :=
-  match objField? kvs k with
-  | none | some .jnull => .ok none
-  | some av => some <$> decodePartialDate av
-
-def optDoiField (kvs : List (String × JsonVal)) (k : String) :
-    Except WireError (Option NormalizedUrl) :=
-  match objField? kvs k with
-  | none | some .jnull => .ok none
-  | some v => do
-    let s ← reqStr k v
-    match NormalizedUrl.ofString? s with
-    | some u =>
-      if u.isValidDoi then .ok (some u)
-      else .error (.invalidUrl k)
-    | none => .error (.invalidUrl k)
-
-def maxTotalClusterItems : Nat := 4096
-
-def totalClusterItems (clusters : List CitationCluster) : Nat :=
-  clusters.foldl (fun acc c => acc + c.items.length) 0
-
 def decodeWireRecord (v : JsonVal) : Except WireError WireRecord := do
   let kvs ← reqObj "record" v
   checkAllowedKeys recordAllowedKeys kvs
@@ -279,12 +234,16 @@ def encodeDocument (doc : CitationDocument) : JsonVal :=
 def decodeDocumentVal (v : JsonVal) : Except WireError CitationDocument := do
   let kvs ← reqObj "document" v
   checkAllowedKeys
-    ["schemaVersion", "records", "clusters", "listAllAuthorsInRefs", "strictAccessedDate", "forceAccessedWithDoi"]
+    ["schemaVersion", "style", "records", "clusters", "listAllAuthorsInRefs", "strictAccessedDate", "forceAccessedWithDoi"]
     kvs
   match objField? kvs "schemaVersion" with
   | none => .ok ()
   | some (.jnat 1) => .ok ()
   | some _ => .error (.invalidValue "schemaVersion" "expected 1")
+  match objField? kvs "style" with
+  | none | some .jnull | some (.jstr "harvard_ctr") => .ok ()
+  | some (.jstr s) => .error (.invalidValue "style" s)
+  | some _ => .error (.invalidValue "style" "expected string")
   let records ← match objField? kvs "records" with
     | some rv => decodeList "records" decodeRecord rv
     | none => .error (.missingField "records")

@@ -7,7 +7,10 @@ structure PartialDate where
   month : Option Nat := none
   day : Option Nat := none
   endYear : Option Nat := none
+  endMonth : Option Nat := none
+  endDay : Option Nat := none
   season : Option CleanText := none
+  circa : Bool := false
   deriving DecidableEq, Repr
 
 namespace PartialDate
@@ -31,10 +34,26 @@ def isValid (d : PartialDate) : Bool :=
     | none, _ => true
     | some _, none => false
     | some day, some m => 1 <= day && day <= daysInMonth d.year m
-  let endOk := match d.endYear with
+  let endYearOk := match d.endYear with
     | none => true
     | some ey => d.year <= ey && ey <= 9999
-  yearOk && monthOk && dayOk && endOk
+  let effEndYear := d.endYear.getD d.year
+  let endMonthOk := match d.endMonth, d.month with
+    | none, _ => true
+    | some _, none => false
+    | some em, some m =>
+      1 <= em && em <= 12 && (effEndYear != d.year || m <= em)
+  let effEndMonth := match d.endMonth with
+    | some em => some em
+    | none => d.month
+  let endDayOk := match d.endDay, d.day, effEndMonth with
+    | none, _, _ => true
+    | some _, none, _ => false
+    | some _, some _, none => false
+    | some ed, some sd, some em =>
+      1 <= ed && ed <= daysInMonth effEndYear em &&
+      (effEndYear != d.year || em != d.month.getD 0 || sd <= ed)
+  yearOk && monthOk && dayOk && endYearOk && endMonthOk && endDayOk
 
 def yearText (d : PartialDate) : CleanText :=
   let startTxt := CleanText.ofNat d.year

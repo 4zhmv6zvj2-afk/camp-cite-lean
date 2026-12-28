@@ -1,6 +1,5 @@
 import CampCite.Core
 import CampCite.CTR13.Section
-import CampCite.CTR13.MergeSort
 
 namespace CampCite.CTR13
 

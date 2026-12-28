@@ -120,6 +120,36 @@ class TestCompartmentsGate(unittest.TestCase):
             errors, _ = check_compartments.check_repo(root)
             self.assertTrue(any("external dependency" in e for e in errors), errors)
 
+    def test_rejects_ctr13_apa7_cross_imports_and_allows_sibling_dag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_min_repo(root)
+            (root / "CampCite.lean").write_text(
+                "import CampCite.Core\nimport CampCite.CTR13\nimport CampCite.APA7\n"
+                "import CampCite.Export\nimport CampCite.CLI.Main\n",
+                encoding="utf-8",
+            )
+            for rel, body in (
+                ("CampCite/CTR13.lean", "import CampCite.Core\nimport CampCite.APA7\n"),
+                ("CampCite/APA7.lean", "import CampCite.Core\nimport CampCite.CTR13\n"),
+                ("CampCite/Export.lean", "import CampCite.Core\nimport CampCite.CTR13\nimport CampCite.APA7\n"),
+                ("CampCite/CLI/Main.lean", "import CampCite.Core\nimport CampCite.APA7\nimport CampCite.Export\n"),
+            ):
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(body, encoding="utf-8")
+            errors, _ = check_compartments.check_repo(root)
+            joined = "\n".join(errors)
+            self.assertIn("CampCite.CTR13 (CTR13): forbidden upward/cross-compartment import 'CampCite.APA7'", joined)
+            self.assertIn("CampCite.APA7 (APA7): forbidden upward/cross-compartment import 'CampCite.CTR13'", joined)
+            self.assertNotIn("CampCite.Export", joined)
+            self.assertNotIn("CampCite.CLI.Main", joined)
+
+            (root / "CampCite/CTR13.lean").write_text("import CampCite.Core\n", encoding="utf-8")
+            (root / "CampCite/APA7.lean").write_text("import CampCite.Core\n", encoding="utf-8")
+            errors_ok, _ = check_compartments.check_repo(root)
+            self.assertEqual(errors_ok, [], errors_ok)
+
 
 class TestFileSizesGate(unittest.TestCase):
     def test_rejects_oversized_lean_py_and_agents(self) -> None:
@@ -335,7 +365,9 @@ class TestStage1Gates(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             errors, _, _ = check_wire_contract.validate_contract(Path(tmp))
-            self.assertTrue(any("missing" in e for e in errors), errors)
+            joined = "\n".join(errors)
+            self.assertIn("contracts/ctr13-wire-schema.json is missing", joined)
+            self.assertIn("contracts/apa7-wire-schema.json is missing", joined)
 
 
 if __name__ == "__main__":

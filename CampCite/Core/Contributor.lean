@@ -18,11 +18,14 @@ structure Person where
   particle : Option CleanText := none
   suffix : Option CleanText := none
   role : ContributorRole := .author
+  isStaticOrder : Bool := false
+  isMononym : Bool := false
   deriving DecidableEq, Repr
 
 structure Organisation where
   name : CleanText
   shortName : Option CleanText := none
+  parentName : Option CleanText := none
   deriving DecidableEq, Repr
 
 inductive Contributor where
