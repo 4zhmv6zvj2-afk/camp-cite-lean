@@ -177,20 +177,13 @@ def personInitialsFirst (p : Person) : CleanText :=
   else if CleanText.isBlank withPart then p.initials
   else CleanText.append p.initials (CleanText.append space withPart)
 
+/-- CTR 13th G1.8 / Section E: demoted `particle` appears after initials in References and is omitted in-text; non-dropping particles belong in `surname`. -/
 def personInTextName (withInitials : Bool) (p : Person) : CleanText :=
   if CleanText.isBlank p.surname then CleanText.empty
+  else if withInitials && !CleanText.isBlank p.initials then
+    CleanText.append p.initials (CleanText.append (CleanText.mkClean " ") p.surname)
   else
-    let space := CleanText.mkClean " "
-    let withPart :=
-      match p.particle with
-      | none => p.surname
-      | some part =>
-        if CleanText.isBlank part then p.surname
-        else CleanText.append part (CleanText.append space p.surname)
-    if withInitials && !CleanText.isBlank p.initials then
-      CleanText.append p.initials (CleanText.append space withPart)
-    else
-      withPart
+    p.surname
 
 def contributorInTextName (withInitials : Bool) : Contributor → CleanText
   | .person p => personInTextName withInitials p

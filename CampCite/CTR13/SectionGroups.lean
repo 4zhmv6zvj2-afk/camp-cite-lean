@@ -216,6 +216,13 @@ def isNonItalicWork : CTRSection → Bool
   | .g01 .g1_12 => true
   | _ => false
 
+/-- CTR 13th G10.5–G10.9: Acts and Statutory Instruments include the enactment year in the title, so in-text citations omit repeating it. -/
+def omitsYearInTextWhenInTitle : CTRSection → Bool
+  | .g10 .g10_5 | .g10 .g10_6 | .g10 .g10_7a | .g10 .g10_7b
+  | .g10 .g10_8 | .g10 .g10_8a | .g10 .g10_9a | .g10 .g10_9b
+  | .g10 .g10_9c | .g10 .g10_9d => true
+  | _ => false
+
 end CTRSection
 
 end CampCite.CTR13

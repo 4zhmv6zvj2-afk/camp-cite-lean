@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "CTR 13th Kernel Wire Contract (Stage 2 Freeze)",
+  "title": "CTR 13th Kernel Wire Contract",
   "schemaVersion": 1,
   "bounds": {
     "maxBytes": 1048576,
@@ -8,12 +8,8 @@
     "maxStringLen": 16384,
     "maxElements": 1024
   },
-  "supportedSectionsStage2": [
-    "G1.1", "G1.2", "G1.3", "G1.4", "G1.5", "G1.6",
-    "G1.7a", "G1.7b", "G1.7c", "G1.8", "G1.9", "G1.10",
-    "G1.11", "G1.12", "G1.13", "G1.14a", "G1.14b", "G1.15", "G1.16",
-    "G2.1", "G2.2"
-  ],
+  "implementedSectionCount": 176,
+  "explicitlyUnsupportedSectionCount": 24,
   "inputTopLevelFields": [
     "schemaVersion",
     "records",
