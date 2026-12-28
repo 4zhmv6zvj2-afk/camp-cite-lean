@@ -14,16 +14,23 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  PYTHONUTF8: "1"
   ELAN_VERSION: v4.5.0
+  ELAN_MACOS_ARM64_SHA256: 168e74a381e01c4d6d322f04dc72ab08fec416cbfb3aaa7805f209231f61acf6
   ELAN_LINUX_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+  ELAN_WINDOWS_SHA256: 299606d5465efeb44be5601366c4867e668ca0bad96cf3d4e25654f8e271853c
   LEAN_VERSION: v4.37.1
+  LEAN_MACOS_ARM64_SHA256: 9a8b6e4ada5a92736a48dbb841fe7ce8a87a716adaa1b55cf84734e6c73f409d
   LEAN_LINUX_SHA256: dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
+  LEAN_WINDOWS_SHA256: 9d68c16e1b2c98cc7ffd6540ffaa1c4bc58cb0690263a7d7c892fe9d329df463
 
 jobs:
   gates:
     name: Gates (ubuntu-24.04)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    outputs:
+      docs_only: ${{ steps.changes.outputs.docs_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -216,3 +223,175 @@ jobs:
           python3 scripts/check_file_sizes.py
           python3 scripts/check_hygiene.py
           python3 scripts/check_release_version.py
+
+  smoke-macos:
+    name: CLI smoke (macOS arm64)
+    needs: gates
+    if: needs.gates.outputs.docs_only != 'true'
+    runs-on: macos-15
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - name: Assert Apple Silicon arm64 host
+        run: |
+          set -euo pipefail
+          arch=$(uname -m)
+          if [ "$arch" != "arm64" ]; then
+            echo "ERROR: expected arm64 runner, got '$arch' (Intel macOS is unsupported)." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Cache Lean toolchain
+        id: cache-elan
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: ${{ runner.os }}-arm64-elan-${{ hashFiles('lean-toolchain') }}-${{ env.ELAN_VERSION }}-${{ env.ELAN_MACOS_ARM64_SHA256 }}-${{ env.LEAN_VERSION }}-${{ env.LEAN_MACOS_ARM64_SHA256 }}
+
+      - name: Install hash-pinned arm64 elan and Lean toolchain
+        if: steps.cache-elan.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+
+          curl -fsSL "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-aarch64-apple-darwin.tar.gz" \
+            -o "$tmpdir/elan.tar.gz"
+          echo "${ELAN_MACOS_ARM64_SHA256}  $tmpdir/elan.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir"
+          "$tmpdir/elan-init" -y --no-modify-path --default-toolchain none
+
+          curl -fsSL "https://github.com/leanprover/lean4/releases/download/${LEAN_VERSION}/lean-${LEAN_VERSION#v}-darwin_aarch64.zip" \
+            -o "$tmpdir/lean.zip"
+          echo "${LEAN_MACOS_ARM64_SHA256}  $tmpdir/lean.zip" | shasum -a 256 -c -
+          mkdir -p "$tmpdir/lean_extract" "$HOME/.elan/toolchains"
+          unzip -q "$tmpdir/lean.zip" -d "$tmpdir/lean_extract"
+          inner=$(find "$tmpdir/lean_extract" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          mv "$inner" "$HOME/.elan/toolchains/leanprover--lean4---${LEAN_VERSION}"
+          "$HOME/.elan/bin/elan" default "leanprover/lean4:${LEAN_VERSION}"
+
+      - name: Verify Lean toolchain on PATH
+        run: |
+          set -euo pipefail
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" --version
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Cache Lake build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: ${{ runner.os }}-arm64-cli-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ hashFiles('CampCite/**/*.lean', 'contracts/**') }}
+          restore-keys: |
+            ${{ runner.os }}-arm64-cli-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-
+
+      - name: Build CLI and verify wire contract
+        run: |
+          set -euo pipefail
+          lake build camp-cite-cli
+          python3 scripts/check_wire_contract.py --cli .lake/build/bin/camp-cite-cli
+
+  smoke-windows:
+    name: CLI smoke (Windows x64)
+    needs: gates
+    if: needs.gates.outputs.docs_only != 'true'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Cache Lean toolchain
+        id: cache-elan
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: ${{ runner.os }}-x64-elan-${{ hashFiles('lean-toolchain') }}-${{ env.ELAN_VERSION }}-${{ env.ELAN_WINDOWS_SHA256 }}-${{ env.LEAN_VERSION }}-${{ env.LEAN_WINDOWS_SHA256 }}
+
+      - name: Install hash-pinned Windows elan and Lean toolchain
+        if: steps.cache-elan.outputs.cache-hit != 'true'
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tmpDir = Join-Path $env:RUNNER_TEMP ("lean-install-" + [Guid]::NewGuid().ToString("N"))
+          New-Item -ItemType Directory -Path $tmpDir | Out-Null
+          try {
+            $elanZip = Join-Path $tmpDir "elan.zip"
+            Invoke-WebRequest -Uri "https://github.com/leanprover/elan/releases/download/$($env:ELAN_VERSION)/elan-x86_64-pc-windows-msvc.zip" -OutFile $elanZip
+            $elanHash = (Get-FileHash -Algorithm SHA256 $elanZip).Hash.ToLowerInvariant()
+            if ($elanHash -ne $env:ELAN_WINDOWS_SHA256) {
+              throw "elan SHA-256 mismatch: expected $($env:ELAN_WINDOWS_SHA256), got $elanHash"
+            }
+            $elanExtract = Join-Path $tmpDir "elan"
+            New-Item -ItemType Directory -Path $elanExtract -Force | Out-Null
+            tar -xf $elanZip -C $elanExtract
+            if ($LASTEXITCODE -ne 0) { throw "tar extraction of elan archive failed with exit code $LASTEXITCODE" }
+            & (Join-Path $elanExtract "elan-init.exe") -y --no-modify-path --default-toolchain none
+            if ($LASTEXITCODE -ne 0) { throw "elan-init failed with exit code $LASTEXITCODE" }
+
+            $leanVerNum = $env:LEAN_VERSION.TrimStart("v")
+            $leanZip = Join-Path $tmpDir "lean.zip"
+            Invoke-WebRequest -Uri "https://github.com/leanprover/lean4/releases/download/$($env:LEAN_VERSION)/lean-$leanVerNum-windows.zip" -OutFile $leanZip
+            $leanHash = (Get-FileHash -Algorithm SHA256 $leanZip).Hash.ToLowerInvariant()
+            if ($leanHash -ne $env:LEAN_WINDOWS_SHA256) {
+              throw "lean SHA-256 mismatch: expected $($env:LEAN_WINDOWS_SHA256), got $leanHash"
+            }
+            $leanExtract = Join-Path $tmpDir "lean_extract"
+            New-Item -ItemType Directory -Path $leanExtract -Force | Out-Null
+            tar -xf $leanZip -C $leanExtract
+            if ($LASTEXITCODE -ne 0) { throw "tar extraction of lean archive failed with exit code $LASTEXITCODE" }
+            $inner = (Get-ChildItem -Path $leanExtract -Directory | Select-Object -First 1).FullName
+            $toolchainsDir = Join-Path $HOME ".elan\toolchains"
+            New-Item -ItemType Directory -Path $toolchainsDir -Force | Out-Null
+            $dest = Join-Path $toolchainsDir ("leanprover--lean4---" + $env:LEAN_VERSION)
+            if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
+            Move-Item -Path $inner -Destination $dest
+            & (Join-Path $HOME ".elan\bin\elan.exe") default ("leanprover/lean4:" + $env:LEAN_VERSION)
+            if ($LASTEXITCODE -ne 0) { throw "elan default failed with exit code $LASTEXITCODE" }
+          } finally {
+            if (Test-Path $tmpDir) { Remove-Item -Recurse -Force $tmpDir }
+          }
+
+      - name: Verify Lean toolchain on PATH
+        run: |
+          $ErrorActionPreference = "Stop"
+          $elanBin = Join-Path $HOME ".elan\bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $elanBin
+          & (Join-Path $elanBin "elan.exe") --version
+          & (Join-Path $elanBin "lean.exe") --version
+          & (Join-Path $elanBin "lake.exe") --version
+
+      - name: Cache Lake build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: ${{ runner.os }}-x64-cli-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ hashFiles('CampCite/**/*.lean', 'contracts/**') }}
+          restore-keys: |
+            ${{ runner.os }}-x64-cli-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-
+
+      - name: Build CLI and verify wire contract
+        run: |
+          $ErrorActionPreference = "Stop"
+          lake build camp-cite-cli
+          if ($LASTEXITCODE -ne 0) { throw "lake build camp-cite-cli failed" }
+          python scripts/check_wire_contract.py --cli .lake/build/bin/camp-cite-cli.exe
+          if ($LASTEXITCODE -ne 0) { throw "check_wire_contract failed on Windows CLI binary" }
