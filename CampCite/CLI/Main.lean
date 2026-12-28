@@ -204,7 +204,7 @@ def runCli (args : List String) : IO UInt32 := do
         IO.eprintln (encodeWireErrorJson err)
         return 2
       | .ok req =>
-        if exceedsEstimatedOutput req (2 * defaultBounds.maxBytes) then
+        if exceedsEstimatedOutput req defaultBounds.maxBytes then
           IO.eprintln (encodeWireErrorJson .outputTooLarge)
           return 2
         else
