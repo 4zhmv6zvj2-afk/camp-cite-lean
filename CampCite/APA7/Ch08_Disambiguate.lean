@@ -10,8 +10,14 @@ namespace CampCite.APA7
 
 open CampCite.Core
 
+def isPersonalComm (r : APARecord) : Bool :=
+  r.inTextOnly && !r.secondaryOnly
+
+def isExcludedFromIndex (r : APARecord) : Bool :=
+  r.apaSection.isUnsupported || r.inTextOnly || r.secondaryOnly
+
 def includeInBibliography (r : APARecord) : Bool :=
-  !r.inTextOnly && !r.apaSection.isUnsupported
+  !isExcludedFromIndex r
 
 def normalizedCreators (r : APARecord) : List Contributor :=
   (FormatMeta.effectiveCreators r).1
@@ -131,7 +137,7 @@ private def isDupInTree (dupTree : BST (List Char)) (rid : RecordId) : Bool :=
 
 private def buildCollidingOrgShortNames (records : List APARecord) : BST (List Char) :=
   let pairs := records.flatMap fun r =>
-    if r.apaSection.isUnsupported || r.inTextOnly then []
+    if isExcludedFromIndex r then []
     else
       (normalizedCreators r).filterMap fun c =>
         match c with
@@ -164,7 +170,7 @@ private def lookupInRecordMap (tree : BST (RecordId × APARecord)) (rid : Record
 /-- APA 7th §8.20: lead-author initials disambiguate different first authors sharing a surname across ALL years. -/
 private def buildLeadInitSurnames (records : List APARecord) : BST (List Char) :=
   let pairs := records.filterMap fun r =>
-    if r.apaSection.isUnsupported || r.inTextOnly then none
+    if isExcludedFromIndex r then none
     else match leadPerson? r with
       | none => none
       | some p => some (foldSortChars p.surname.chars, normalizeInitialsKey p.initials.chars)
@@ -252,7 +258,7 @@ private def recordDateCollisionKey (r : APARecord) : List Char :=
 private def buildEtAlCountMap (dupTree : BST (List Char)) (leadTree : BST (List Char))
     (records : List APARecord) : BST (RecordId × Nat) :=
   let items : List EtAlItem := records.filterMap fun r =>
-    if r.apaSection.isUnsupported || r.inTextOnly || isDupInTree dupTree r.id then none
+    if isExcludedFromIndex r || isDupInTree dupTree r.id then none
     else
       let cs := normalizedCreators r
       if cs.length < 3 && !(r.hasEtAl && !cs.isEmpty) then none

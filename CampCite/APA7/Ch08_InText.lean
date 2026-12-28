@@ -128,7 +128,7 @@ private def renderCreatorsTracked (idx : APADocIndex) (seenOrgs : OrgSet)
   else
     let cs := normalizedCreators r
     if cs.isEmpty then (renderNoAuthorHeading r, seenOrgs)
-    else if r.inTextOnly then ({ segs := renderPersonalCommCreators useAmp r.hasEtAl cs }, seenOrgs)
+    else if isPersonalComm r then ({ segs := renderPersonalCommCreators useAmp r.hasEtAl cs }, seenOrgs)
     else
       let withInit := idx.needsLeadInitial r
       if !r.hasEtAl && cs.length == 1 then
@@ -157,7 +157,7 @@ private def renderCreatorsTracked (idx : APADocIndex) (seenOrgs : OrgSet)
           ({ segs := [.plain (CleanText.append joined (ct ", et al."))] }, seen')
 
 private def recordDateTextOpt (idx : APADocIndex) (r : APARecord) : Option CleanText :=
-  if r.inTextOnly then some (FormatDates.personalCommDateText r.genre r.date)
+  if isPersonalComm r then some (FormatDates.personalCommDateText r.genre r.date)
   else if r.apaSection.isLegal then Ch11_Legal.legalInTextDate r (idx.suffixFor r.id)
   else some (FormatDates.inTextDate r.date r.originalDate (idx.suffixFor r.id))
 
@@ -300,7 +300,7 @@ private def canCollapseSameAuthor (idx : APADocIndex) (prev curr : CitationItem)
   else
     match idx.lookupRecord prev.recordId, idx.lookupRecord curr.recordId with
     | some ra, some rb =>
-      if ra.inTextOnly || rb.inTextOnly || ra.apaSection.isLegal || rb.apaSection.isLegal then false
+      if isExcludedFromIndex ra || isExcludedFromIndex rb || ra.apaSection.isLegal || rb.apaSection.isLegal then false
       else if prev.suppressAuthor then true
       else
         let ca := normalizedCreators ra

@@ -39,11 +39,15 @@ theorem planDocument_bib_normalized (doc : APADocument) :
 theorem explicitlyUnsupported_excluded (r : APARecord)
     (h : r.apaSection.isUnsupported = true) :
     includeInBibliography r = false := by
-  simp [includeInBibliography, h]
+  simp [includeInBibliography, isExcludedFromIndex, h]
 
 theorem inTextOnly_excluded (r : APARecord) (h : r.inTextOnly = true) :
     includeInBibliography r = false := by
-  simp [includeInBibliography, h]
+  simp [includeInBibliography, isExcludedFromIndex, h]
+
+theorem secondaryOnly_excluded (r : APARecord) (h : r.secondaryOnly = true) :
+    includeInBibliography r = false := by
+  simp [includeInBibliography, isExcludedFromIndex, h]
 
 theorem explicitlyUnsupported_format_empty (r : APARecord) (suf : Option Char)
     (h : r.apaSection.isUnsupported = true) :

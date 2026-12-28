@@ -209,6 +209,7 @@ structure APARecord where
   accessedDate : Option PartialDate := none
   isDynamicWeb : Bool := false
   inTextOnly : Bool := false
+  secondaryOnly : Bool := false
   deriving DecidableEq, Repr
 
 structure APADocument where

@@ -102,11 +102,12 @@ private theorem apaRecordFields_lookup (r : APARecord) :
     objField? kvs "arxivId" = r.arxivId.map (fun t => .jstr t.val) ∧
     objField? kvs "accessedDate" = r.accessedDate.map encodePartialDate ∧
     objField? kvs "isDynamicWeb" = (if r.isDynamicWeb then some (.jbool true) else none) ∧
-    objField? kvs "inTextOnly" = (if r.inTextOnly then some (.jbool true) else none) := by
+    objField? kvs "inTextOnly" = (if r.inTextOnly then some (.jbool true) else none) ∧
+    objField? kvs "secondaryOnly" = (if r.secondaryOnly then some (.jbool true) else none) := by
   dsimp only
   refine ⟨checkAllowedKeys_optFields apaRecordAllowedKeys (encodeAPARecordFields r) rfl,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals first
     | exact objField?_optFields_not_mem _ (encodeAPARecordFields r) rfl
     | (unfold encodeAPARecordFields
@@ -124,7 +125,7 @@ theorem decodeAPARecord_encodeAPARecord (r : APARecord) (hRec : validAPARecordFo
   have ⟨hKeys, hId, hSecF, hCr, hEd, hTr, hOth, hEtAl, hDate, hODate, hOTitle, hTitle, hTPres,
         hShort, hTrans, hCont, hCPres, hVTitle, hVPres, hColl, hEdn, hVol, hIss, hSupp, hArt,
         hLoc, hPub, hPlace, hInst, hArch, hArchId, hRep, hVer, hGenre, hDesc, hHandle, hPart,
-        hConfN, hConfL, hJur, hLeg, hCourt, hDoi, hUrl, hArxiv, hAcc, hDyn, hInText⟩ :=
+        hConfN, hConfL, hJur, hLeg, hCourt, hDoi, hUrl, hArxiv, hAcc, hDyn, hInText, hSecOnly⟩ :=
     apaRecordFields_lookup r
   have hIdDec : reqCleanField (optFields (encodeAPARecordFields r)) "id" = .ok r.id := by
     simp [reqCleanField, hId, reqClean_of_clean]
@@ -181,6 +182,7 @@ theorem decodeAPARecord_encodeAPARecord (r : APARecord) (hRec : validAPARecordFo
     optPartialDateField_of_map _ "accessedDate" r.accessedDate hAcc,
     optBoolField_of_ite _ "isDynamicWeb" r.isDynamicWeb hDyn,
     optBoolField_of_ite _ "inTextOnly" r.inTextOnly hInText,
+    optBoolField_of_ite _ "secondaryOnly" r.secondaryOnly hSecOnly,
     map_ok, wireToApaRecord]
   have hContId : Option.map (fun t => ({ text := t } : ContainerTitle))
       (Option.map ContainerTitle.text r.containerTitle) = r.containerTitle := by

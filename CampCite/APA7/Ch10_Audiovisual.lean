@@ -102,17 +102,17 @@ private def mergeAvRoles (cs : List Contributor) : List (Contributor × List Cle
   byOrder.map (fun (_, c, rs) => (c, rs))
 
 /-- APA 7th §10.12–10.14: single-role plural `(Directors)` or mixed-role `Writer, A. (Writer), & Director, B. (Director)`. -/
-def formatAvCreators (cs : List Contributor) : CleanText :=
+def formatAvCreators (cs : List Contributor) (hasEtAl : Bool := false) : CleanText :=
   if cs.isEmpty then CleanText.empty
   else
     let rKeys := cs.map contributorRoleKey
     if rKeys.all List.isEmpty then
-      joinRefAuthorsAPA (cs.map contributorRefNameAPA |>.filter (fun n => !n.isEmpty))
+      joinRefAuthorsWithEtAl hasEtAl (cs.map contributorRefNameAPA |>.filter (fun n => !n.isEmpty))
     else
       match rKeys with
       | k0 :: ks =>
         if !k0.isEmpty && ks.all (fun k => k == k0) then
-          let names := joinRefAuthorsAPA (cs.map contributorRefNameAPA |>.filter (fun n => !n.isEmpty))
+          let names := joinRefAuthorsWithEtAl hasEtAl (cs.map contributorRefNameAPA |>.filter (fun n => !n.isEmpty))
           match cs.head?.bind (contributorRoleLabel (cs.length > 1)) with
           | some lbl => CleanText.concat [names, ct " (", lbl, ct ")"]
           | none => names
@@ -123,7 +123,7 @@ def formatAvCreators (cs : List Contributor) : CleanText :=
             if nm.isEmpty then none
             else if roles.isEmpty then some nm
             else some (CleanText.concat [nm, ct " (", CleanText.intercalate (ct " & ") roles, ct ")"])
-          joinRefAuthorsAPA entries
+          joinRefAuthorsWithEtAl hasEtAl entries
       | [] => CleanText.empty
 
 private def formatAvHead (r : APARecord) (suffix : Option Char)
@@ -133,7 +133,7 @@ private def formatAvHead (r : APARecord) (suffix : Option Char)
   let handleOpt := r.handle.bind normalizeHandleAPA?
   let creatorText : CleanText :=
     if !avCs.isEmpty then
-      let cStr := formatAvCreators avCs
+      let cStr := formatAvCreators avCs r.hasEtAl
       match handleOpt with
       | some h => CleanText.concat [cStr, ct " [", h, ct "]."]
       | none => appendPeriodSafe cStr
@@ -142,7 +142,7 @@ private def formatAvHead (r : APARecord) (suffix : Option Char)
       | none =>
         let eds := r.editors.filterMap Core.FormatNormalize.normalizeContributor?
         if !eds.isEmpty then
-          let edStr := joinRefAuthorsAPA (eds.map contributorRefNameAPA |>.filter (fun n => !n.isEmpty))
+          let edStr := joinRefAuthorsWithEtAl r.hasEtAl (eds.map contributorRefNameAPA |>.filter (fun n => !n.isEmpty))
           let lbl := if eds.length > 1 then ct " (Eds.)." else ct " (Ed.)."
           CleanText.append edStr lbl
         else CleanText.empty

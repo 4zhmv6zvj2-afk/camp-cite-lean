@@ -136,7 +136,7 @@ def diagnoseRecord (r : APARecord) : List Diagnostic :=
     [unsupportedDiagnostic r]
   else
     let nr := FormatNormalize.normalizeOptionalFields r
-    let secDiags := if nr.inTextOnly then [] else diagnoseSection nr ++ rawFieldDiags r
+    let secDiags := if nr.inTextOnly || nr.secondaryOnly then [] else diagnoseSection nr ++ rawFieldDiags r
     secDiags ++ commonRecordDiags nr
 
 def diagnoseClusterWithLookup (lookup : RecordId → Option APARecord) (c : CitationCluster) :
