@@ -131,7 +131,7 @@ theorem diagnoseRecord_ignores_accessedDate_when_not_dynamic
   unfold Audit.diagnoseRecord Audit.diagnoseSection FormatNormalize.normalizeOptionalFields
   cases hSec : r.apaSection <;>
     simp only [APASection.isUnsupported, Bool.false_eq_true, ↓reduceIte, hNotDyn,
-      Audit.unsupportedDiagnostic, Audit.commonRecordDiags,
+      Audit.unsupportedDiagnostic, Audit.commonRecordDiags, Audit.rawFieldDiags,
       Ch10_Periodicals.diagnoseJournal, Ch10_Periodicals.diagnosePeriodical,
       Ch10_Books.diagnose, Ch10_Chapters.diagnose, Ch10_Reports.diagnose,
       Ch10_Conferences.diagnose, Ch10_Theses.diagnose, Ch10_Preprints.diagnose,

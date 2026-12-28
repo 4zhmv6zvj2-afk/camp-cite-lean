@@ -36,7 +36,66 @@ private def hasBlankCreator (cs : List Contributor) : Bool :=
     | .person p => CleanText.isBlank p.surname
     | .organisation o => CleanText.isBlank o.name
 
+private def isAsciiAlnum (c : Char) : Bool :=
+  ('0' <= c && c <= '9') || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
+
+private def isAsciiDigit (c : Char) : Bool :=
+  '0' <= c && c <= '9'
+
+private def hasDoubleChar (ch : Char) : List Char → Bool
+  | a :: b :: rest => (a == ch && b == ch) || hasDoubleChar ch (b :: rest)
+  | _ => false
+
+private def stripArxivInputPrefix (cs : List Char) : List Char :=
+  let low := cs.map Title.asciiToLower
+  let prefixes := ["https://arxiv.org/abs/", "http://arxiv.org/abs/", "arxiv:", "arxiv "].map String.toList
+  match prefixes.find? (fun p => listHasPrefix low p) with
+  | some p => (cs.drop p.length).dropWhile isUnicodeWhitespace
+  | none => cs
+
+private def isValidArxivId (raw : CleanText) : Bool :=
+  let trimmed := (raw.chars.dropWhile isUnicodeWhitespace).reverse.dropWhile isUnicodeWhitespace |>.reverse
+  let bare := stripArxivInputPrefix trimmed
+  !bare.isEmpty &&
+  bare.all (fun c => isAsciiAlnum c || c == '.' || c == '-' || c == '/') &&
+  bare.any isAsciiDigit &&
+  bare.head? != some '.' && bare.head? != some '/' &&
+  bare.getLast? != some '.' && bare.getLast? != some '/' &&
+  !hasDoubleChar '.' bare && !hasDoubleChar '/' bare
+
+private def isBareAtHandle (raw : CleanText) : Bool :=
+  let compact := raw.chars.filter (fun c => !isUnicodeWhitespace c)
+  !compact.isEmpty && compact.all (fun c => c == '@')
+
+def rawFieldDiags (r : APARecord) : List Diagnostic :=
+  let arxivDiag :=
+    if r.apaSection == .ch10_8_preprint then
+      match r.arxivId with
+      | some aid =>
+        if !isValidArxivId aid then
+          [{ code := ct "INVALID_ARXIV_ID", severity := .error, recordId := some r.id,
+             message := ct "Preprint arXiv ID is empty, prefix-only, or malformed." }]
+        else []
+      | none => []
+    else []
+  let handleDiag :=
+    if r.apaSection == .ch10_15_social then
+      match r.handle with
+      | some h =>
+        if isBareAtHandle h then
+          [{ code := ct "INVALID_HANDLE", severity := .error, recordId := some r.id,
+             message := ct "Social media handle must include a username after '@'." }]
+        else []
+      | none => []
+    else []
+  arxivDiag ++ handleDiag
+
 def commonRecordDiags (r : APARecord) : List Diagnostic :=
+  let idDiag :=
+    if CleanText.isBlank r.id then
+      [{ code := ct "EMPTY_RECORD_ID", severity := .error, recordId := some r.id,
+         message := ct "Record ID must not be empty or blank." }]
+    else []
   let dateDiag :=
     if !r.date.isValid then
       [{ code := ct "INVALID_DATE", severity := .error, recordId := some r.id,
@@ -75,7 +134,7 @@ def commonRecordDiags (r : APARecord) : List Diagnostic :=
            message := ct "Record locator is empty, zero, or has an inverted range." }]
       else []
     | none => []
-  dateDiag ++ origDateDiag ++ accessedDiag ++ creatorDiag ++ locDiag
+  idDiag ++ dateDiag ++ origDateDiag ++ accessedDiag ++ creatorDiag ++ locDiag
 
 def diagnoseSection (nr : APARecord) : List Diagnostic :=
   match nr.apaSection with
@@ -104,7 +163,7 @@ def diagnoseRecord (r : APARecord) : List Diagnostic :=
     [unsupportedDiagnostic r]
   else
     let nr := FormatNormalize.normalizeOptionalFields r
-    let secDiags := if nr.inTextOnly then [] else diagnoseSection nr
+    let secDiags := if nr.inTextOnly then [] else diagnoseSection nr ++ rawFieldDiags r
     secDiags ++ commonRecordDiags nr
 
 def diagnoseClusterWithLookup (lookup : RecordId → Option APARecord) (c : CitationCluster) :
@@ -174,9 +233,13 @@ def overflowSuffixDiags (idx : APADocIndex) : List Diagnostic :=
       message := ct "More than 26 works share the same author and year; suffixes beyond 'z' cannot be assigned." }
 
 def diagnoseDocumentWithIndex (idx : APADocIndex) (doc : APADocument) : List Diagnostic :=
+  let clusterDiags := doc.clusters.flatMap (diagnoseClusterWithLookup idx.lookupRecord)
+    |>.filter fun d =>
+      !(d.code == ct "UNKNOWN_RECORD_ID" || d.code == ct "UNKNOWN_SECONDARY_ID") ||
+      (d.recordId.map (fun rid => !idx.isDuplicateId rid)).getD true
   hasDuplicateIds doc.records ++
   doc.records.flatMap diagnoseRecord ++
-  doc.clusters.flatMap (diagnoseClusterWithLookup idx.lookupRecord) ++
+  clusterDiags ++
   overflowSuffixDiags idx
 
 def computeVerdict (doc : APADocument) (diags : List Diagnostic) : Verdict :=

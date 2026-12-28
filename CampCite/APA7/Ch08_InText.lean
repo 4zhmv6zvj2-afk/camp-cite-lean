@@ -53,36 +53,38 @@ private def joinNamesInText (useAmp : Bool) (names : List CleanText) : CleanText
       | mid :: more => CleanText.concat [ct ", ", mid, go more]
     CleanText.append a (go rest)
 
-/-- APA 7th §8.21: parenthetical `(Org [ABBR], 2020)` vs narrative `Org (ABBR, 2020)`, then `ABBR`. -/
-private def orgInTextDisplay (seenOrgs : OrgSet) (isNarrativeSingle : Bool) (o : Organisation) :
-    CleanText × Option CleanText × OrgSet :=
+/-- APA 7th §8.21: parenthetical `(Org [ABBR], 2020)` vs narrative `Org (ABBR, 2020)` or `Org (ABBR)`, then `ABBR`. -/
+private def orgInTextDisplay (idx : APADocIndex) (seenOrgs : OrgSet) (isNarrative isSingle : Bool)
+    (o : Organisation) : CleanText × Option CleanText × OrgSet :=
   let o' := Core.FormatNormalize.normalizeOrg o
   if o'.name.isEmpty then (CleanText.empty, none, seenOrgs)
   else
     match o'.shortName with
     | some sn =>
-      let key := foldSortChars o'.name.chars
-      if seenOrgs.contains cmpCharList key then
+      let nameKey := normalizeOrgKey o'.name
+      let snKey := normalizeOrgKey sn
+      if snKey.isEmpty || snKey == nameKey || idx.isCollidingOrgShortName sn then
+        (o'.name, none, seenOrgs)
+      else if seenOrgs.contains cmpCharList nameKey then
         (sn, none, seenOrgs)
       else
-        let seen' := seenOrgs.insert cmpCharList key
-        if isNarrativeSingle then
-          (o'.name, some sn, seen')
-        else
-          (CleanText.concat [o'.name, ct " [", sn, ct "]"], none, seen')
+        let seen' := seenOrgs.insert cmpCharList nameKey
+        if isNarrative && isSingle then (o'.name, some sn, seen')
+        else if isNarrative then (CleanText.concat [o'.name, ct " (", sn, ct ")"], none, seen')
+        else (CleanText.concat [o'.name, ct " [", sn, ct "]"], none, seen')
     | none => (o'.name, none, seenOrgs)
 
-private def contributorTracked (seenOrgs : OrgSet) (isNarrativeSingle : Bool)
-    (withInit : Bool) : Contributor → CleanText × Option CleanText × OrgSet
+private def contributorTracked (idx : APADocIndex) (seenOrgs : OrgSet)
+    (isNarrative isSingle withInit : Bool) : Contributor → CleanText × Option CleanText × OrgSet
   | .person p => (personInTextNameAPA withInit p, none, seenOrgs)
-  | .organisation o => orgInTextDisplay seenOrgs isNarrativeSingle o
+  | .organisation o => orgInTextDisplay idx seenOrgs isNarrative isSingle o
 
-private def mapContributorsTracked (seenOrgs : OrgSet) (withLeadInit : Bool)
-    (cs : List Contributor) : List CleanText × OrgSet :=
+private def mapContributorsTracked (idx : APADocIndex) (seenOrgs : OrgSet)
+    (isNarrative withLeadInit : Bool) (cs : List Contributor) : List CleanText × OrgSet :=
   let rec go (isFirst : Bool) (seen : OrgSet) : List Contributor → List CleanText × OrgSet
     | [] => ([], seen)
     | c :: rest =>
-      let (nm, _, s1) := contributorTracked seen false (isFirst && withLeadInit) c
+      let (nm, _, s1) := contributorTracked idx seen isNarrative false (isFirst && withLeadInit) c
       let (more, s2) := go false s1 rest
       (nm :: more, s2)
   go true seenOrgs cs
@@ -93,26 +95,29 @@ private structure CreatorRender where
   narrativeAbbrev : Option CleanText := none
 
 private def renderNoAuthorHeading (r : APARecord) : CreatorRender :=
-  let wt := match r.shortTitle with
-    | some st => if st.isEmpty then FormatMeta.shortenNoAuthorTitle r.title else st
-    | none => FormatMeta.shortenNoAuthorTitle r.title
-  let txt := renderTitleCase wt
+  let txt := renderNoAuthorTitleText r
   if !txt.isEmpty then
     if FormatMeta.isStandaloneWorkRecord r then
-      { segs := [.italic txt], isQuotedTitle := false }
+      { segs := [.italic txt] }
     else
       { segs := [.plain (CleanText.concat [ct "\"", txt, ct "\""])], isQuotedTitle := true }
-  else
-    match r.url with
-    | some u => { segs := [.plain u.raw] }
-    | none => match r.doi with
-      | some d => { segs := [.plain d.raw] }
-      | none => { segs := [] }
+  else match reviewGenreBracket? r with
+    | some g => { segs := [.plain g] }
+    | none => match r.url with
+      | some u => { segs := [.plain u.raw] }
+      | none => match r.doi with
+        | some d => { segs := [.plain d.raw] }
+        | none => { segs := [] }
 
-private def renderPersonalCommCreators (useAmp : Bool) (cs : List Contributor) : List APASegment :=
+private def renderPersonalCommCreators (useAmp hasEtAl : Bool) (cs : List Contributor) :
+    List APASegment :=
   let names := cs.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
-  if names.isEmpty then []
-  else [.plain (joinNamesInText useAmp names)]
+  match names with
+  | [] => []
+  | [n] => if hasEtAl then [.plain (CleanText.append n (ct " et al."))] else [.plain n]
+  | n :: _ =>
+    if hasEtAl || names.length >= 3 then [.plain (CleanText.append n (ct " et al."))]
+    else [.plain (joinNamesInText useAmp names)]
 
 private def renderCreatorsTracked (idx : APADocIndex) (seenOrgs : OrgSet)
     (useAmp : Bool) (isNarrative : Bool) (r : APARecord) : CreatorRender × OrgSet :=
@@ -122,45 +127,37 @@ private def renderCreatorsTracked (idx : APADocIndex) (seenOrgs : OrgSet)
     ({ segs := [seg] }, seenOrgs)
   else
     let cs := normalizedCreators r
-    if cs.isEmpty then
-      (renderNoAuthorHeading r, seenOrgs)
-    else if r.inTextOnly then
-      ({ segs := renderPersonalCommCreators useAmp cs }, seenOrgs)
+    if cs.isEmpty then (renderNoAuthorHeading r, seenOrgs)
+    else if r.inTextOnly then ({ segs := renderPersonalCommCreators useAmp r.hasEtAl cs }, seenOrgs)
     else
       let withInit := idx.needsLeadInitial r
-      match cs with
-      | [c] =>
-        let (nm, abbr, seen') := contributorTracked seenOrgs isNarrative withInit c
+      if !r.hasEtAl && cs.length == 1 then
+        let c := cs.head?.getD (.organisation { name := CleanText.empty })
+        let (nm, abbr, seen') := contributorTracked idx seenOrgs isNarrative true withInit c
         if nm.isEmpty then ({ segs := [] }, seen')
         else ({ segs := [.plain nm], narrativeAbbrev := abbr }, seen')
-      | [c1, c2] =>
-        let (names, seen') := mapContributorsTracked seenOrgs withInit [c1, c2]
+      else if !r.hasEtAl && cs.length == 2 then
+        let (names, seen') := mapContributorsTracked idx seenOrgs isNarrative withInit cs
         ({ segs := [.plain (joinNamesInText useAmp names)] }, seen')
-      | _ =>
+      else
         let k := idx.etAlDisplayCount r
         if k >= cs.length then
-          let (names, seen') := mapContributorsTracked seenOrgs withInit cs
-          ({ segs := [.plain (joinNamesInText useAmp names)] }, seen')
+          let (names, seen') := mapContributorsTracked idx seenOrgs isNarrative withInit cs
+          if r.hasEtAl then
+            let suf := if names.length <= 1 then ct " et al." else ct ", et al."
+            ({ segs := [.plain (CleanText.append (CleanText.intercalate (ct ", ") names) suf)] }, seen')
+          else ({ segs := [.plain (joinNamesInText useAmp names)] }, seen')
         else if k <= 1 then
           let lead := cs.head?.getD (.organisation { name := CleanText.empty })
-          let (nm, _, seen') := contributorTracked seenOrgs false withInit lead
+          let (nm, _, seen') := contributorTracked idx seenOrgs isNarrative false withInit lead
           ({ segs := [.plain (CleanText.append nm (ct " et al."))] }, seen')
         else
-          let (names, seen') := mapContributorsTracked seenOrgs withInit (cs.take k)
+          let (names, seen') := mapContributorsTracked idx seenOrgs isNarrative withInit (cs.take k)
           let joined := CleanText.intercalate (ct ", ") names
           ({ segs := [.plain (CleanText.append joined (ct ", et al."))] }, seen')
 
-private def personalCommDateText (r : APARecord) : CleanText :=
-  let label := match Core.FormatNormalize.optTrimNonBlank r.genre with
-    | some g => g
-    | none => ct "personal communication"
-  let dateTxt := match r.date with
-    | .published d | .advanceOnline d => FormatDates.formatMonthDayYear d
-    | ds => FormatDates.dateBaseText ds
-  CleanText.concat [label, ct ", ", dateTxt]
-
 private def recordDateTextOpt (idx : APADocIndex) (r : APARecord) : Option CleanText :=
-  if r.inTextOnly then some (personalCommDateText r)
+  if r.inTextOnly then some (FormatDates.personalCommDateText r.genre r.date)
   else if r.apaSection.isLegal then Ch11_Legal.legalInTextDate r (idx.suffixFor r.id)
   else some (FormatDates.inTextDate r.date r.originalDate (idx.suffixFor r.id))
 
@@ -271,23 +268,44 @@ def sortClusterItemsWithIndex (idx : APADocIndex) (items : List CitationItem) : 
   let keyed := items.map fun it => (makeClusterItemKey idx it, it)
   (mergeSort (fun a b => cmpClusterItemKey a.1 b.1) keyed).map Prod.snd
 
-private def isPlainClusterItem (item : CitationItem) : Bool :=
+private def hasNoAffixes (item : CitationItem) : Bool :=
   item.secondaryOf.isNone &&
-  item.locator.isNone &&
-  !item.suppressAuthor &&
   (match item.prefixText with | some p => CleanText.isBlank p | none => true) &&
   (match item.suffixText with | some s => CleanText.isBlank s | none => true)
 
+private def sameClusterItem (a b : CitationItem) : Bool :=
+  a.recordId == b.recordId && a.secondaryOf == b.secondaryOf &&
+  a.locator == b.locator && a.suppressAuthor == b.suppressAuthor &&
+  Core.FormatNormalize.optTrimNonBlank a.prefixText == Core.FormatNormalize.optTrimNonBlank b.prefixText &&
+  Core.FormatNormalize.optTrimNonBlank a.suffixText == Core.FormatNormalize.optTrimNonBlank b.suffixText
+
+private def dedupSortedClusterItems : List CitationItem → List CitationItem
+  | [] => []
+  | x :: xs =>
+    let rec go (run : List CitationItem) : List CitationItem → List CitationItem
+      | [] => run.reverse
+      | y :: ys =>
+        match run with
+        | head :: _ =>
+          if head.recordId == y.recordId then
+            if run.any (sameClusterItem y) then go run ys
+            else go (y :: run) ys
+          else run.reverse ++ go [y] ys
+        | [] => go [y] ys
+    go [x] xs
+
 private def canCollapseSameAuthor (idx : APADocIndex) (prev curr : CitationItem) : Bool :=
-  if !isPlainClusterItem prev || !isPlainClusterItem curr then false
+  if !hasNoAffixes prev || !hasNoAffixes curr || prev.locator.isSome then false
+  else if prev.suppressAuthor != curr.suppressAuthor then false
   else
     match idx.lookupRecord prev.recordId, idx.lookupRecord curr.recordId with
     | some ra, some rb =>
       if ra.inTextOnly || rb.inTextOnly || ra.apaSection.isLegal || rb.apaSection.isLegal then false
+      else if prev.suppressAuthor then true
       else
         let ca := normalizedCreators ra
         let cb := normalizedCreators rb
-        !ca.isEmpty && ca == cb &&
+        !ca.isEmpty && sameContributorList ca cb && ra.hasEtAl == rb.hasEtAl &&
         idx.needsLeadInitial ra == idx.needsLeadInitial rb &&
         idx.etAlDisplayCount ra == idx.etAlDisplayCount rb
     | _, _ => false
@@ -302,16 +320,16 @@ private def renderParentheticalItems (idx : APADocIndex) (seenOrgs : OrgSet) :
         List CitationItem → List APASegment × OrgSet
       | [] => ([], seen)
       | y :: ys =>
-        if canCollapseSameAuthor idx prev y then
-          match idx.lookupRecord y.recordId |>.bind (recordDateTextOpt idx) with
-          | some dt =>
-            let (tail, seen') := go y seen ys
-            ([.plain (CleanText.append (ct ", ") dt)] ++ tail, seen')
-          | none =>
-            let (ySegs, seen1) := renderParentheticalItem idx seen y
-            let (tail, seen2) := go y seen1 ys
-            ([.plain (ct "; ")] ++ ySegs ++ tail, seen2)
-        else
+        let collapsedDt :=
+          if canCollapseSameAuthor idx prev y then
+            (idx.lookupRecord y.recordId).bind (fun ry =>
+              dateWithLocatorOpt (recordDateTextOpt idx ry) y.locator)
+          else none
+        match collapsedDt with
+        | some dt =>
+          let (tail, seen') := go y seen ys
+          ([.plain (CleanText.append (ct ", ") dt)] ++ tail, seen')
+        | none =>
           let (ySegs, seen1) := renderParentheticalItem idx seen y
           let (tail, seen2) := go y seen1 ys
           ([.plain (ct "; ")] ++ ySegs ++ tail, seen2)
@@ -341,36 +359,34 @@ private def renderNarrativeItems (idx : APADocIndex) (seenOrgs : OrgSet)
       match fuel with
       | 0 => ([], seen)
       | fuel' + 1 =>
-        if !isPlainClusterItem x then
+        let stepOne :=
           let (s1, seen1) := renderNarrativeItem idx seen x
           let (rest, seen2) := collectGroups fuel' seen1 xs
           (s1 :: rest, seen2)
+        if !hasNoAffixes x || x.locator.isSome then stepOne
         else
           match idx.lookupRecord x.recordId with
-          | none =>
-            let (s1, seen1) := renderNarrativeItem idx seen x
-            let (rest, seen2) := collectGroups fuel' seen1 xs
-            (s1 :: rest, seen2)
+          | none => stepOne
           | some rx =>
             let rec takeCollapsed (prev : CitationItem) :
-                List CitationItem → List APARecord × List CitationItem
+                List CitationItem → List (APARecord × Option Locator) × List CitationItem
               | [] => ([], [])
               | y :: ys =>
                 if canCollapseSameAuthor idx prev y then
                   match idx.lookupRecord y.recordId with
                   | some ry =>
                     let (more, rem) := takeCollapsed y ys
-                    (ry :: more, rem)
+                    ((ry, y.locator) :: more, rem)
                   | none => ([], y :: ys)
                 else ([], y :: ys)
             let (extra, rem) := takeCollapsed x xs
-            if extra.isEmpty then
-              let (s1, seen1) := renderNarrativeItem idx seen x
-              let (rest, seen2) := collectGroups fuel' seen1 xs
-              (s1 :: rest, seen2)
+            if extra.isEmpty then stepOne
             else
-              let (cr, seen1) := renderCreatorsTracked idx seen false true rx
-              let dates := (rx :: extra).filterMap (recordDateTextOpt idx)
+              let (cr, seen1) :=
+                if x.suppressAuthor then ({ segs := [] }, seen)
+                else renderCreatorsTracked idx seen false true rx
+              let dates := ((rx, x.locator) :: extra).filterMap
+                (fun p => dateWithLocatorOpt (recordDateTextOpt idx p.1) p.2)
               let yrText := CleanText.intercalate (ct ", ") dates
               let inner := match cr.narrativeAbbrev with
                 | some sn => CleanText.concat [sn, ct ", ", yrText]
@@ -395,7 +411,7 @@ def renderClusterWithIndex (idx : APADocIndex) (seenOrgs : OrgSet)
     else
       let orderedItems :=
         if supported.length <= 1 then supported
-        else sortClusterItemsWithIndex idx supported
+        else dedupSortedClusterItems (sortClusterItemsWithIndex idx supported)
       match cluster.mode with
       | .narrative => renderNarrativeItems idx seenOrgs orderedItems
       | .parenthetical | .quote =>
