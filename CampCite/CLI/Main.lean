@@ -1,5 +1,6 @@
 import CampCite.CTR13.Plan
 import CampCite.APA7.Plan
+import CampCite.APA7.Ch10_SocialWeb
 import CampCite.Export.WireDispatch
 
 namespace CampCite.CLI
@@ -31,30 +32,12 @@ private def estWorkTitleJsonBytes (wt : WorkTitle) : Nat :=
         estJsonTextBytes t) 0
   body + wt.tokens.length
 
-private def isEmojiBaseChar (c : Char) : Bool :=
-  let n := c.toNat
-  (0x1F300 <= n && n <= 0x1FAFF) ||
-  (0x2600 <= n && n <= 0x27BF) ||
-  (0x2300 <= n && n <= 0x23FF) ||
-  (0x2B05 <= n && n <= 0x2B55) ||
-  (0x1F1E6 <= n && n <= 0x1F1FF)
-
-private def isEmojiModChar (c : Char) : Bool :=
-  let n := c.toNat
-  n == 0xFE0F || n == 0x20E3 || (0x1F3FB <= n && n <= 0x1F3FF) || n == 0x200D
-
-private def estEmojiSplitsChars (initInEmoji hasPrev : Bool) (cs : List Char) :
-    Bool × Bool × Nat :=
-  cs.foldl (fun (inEm, prev, splits) c =>
-    let curEm := isEmojiBaseChar c || (inEm && isEmojiModChar c)
-    let splits' := if prev && curEm != inEm then splits + 1 else splits
-    (curEm, true, splits')) (initInEmoji, hasPrev, 0)
-
 private def estWorkTitleEmojiSplitBytes (wt : WorkTitle) : Nat :=
   let (_, _, splits) := wt.tokens.foldl (fun (inEm, hasPrev, acc) tok =>
     let chars := match tok with
       | .plainWord t | .properNoun t | .acronym t | .quotedSpan t | .punct t => t.chars
-    let (inEm', hasPrev', d) := estEmojiSplitsChars inEm hasPrev chars
+    let (inEm', hasPrev', d) :=
+      CampCite.APA7.Ch10_SocialWeb.estEmojiSplitTransitions inEm hasPrev chars
     (inEm', hasPrev', acc + d)) (false, false, 0)
   (splits + 1) * 32
 

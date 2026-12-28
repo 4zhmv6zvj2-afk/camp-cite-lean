@@ -1,5 +1,6 @@
 import CampCite.Core
 import CampCite.APA7.Section
+import CampCite.APA7.FormatText
 
 namespace CampCite.APA7
 
@@ -71,49 +72,14 @@ private def fmtMonthDay (m : Nat) (dayOpt : Option Nat) : Option CleanText :=
     | some day => some (CleanText.concat [mn, ct " ", CleanText.ofNat day])
     | none => some mn
 
-private theorem isCleanChars_rev (cs : List Char) (h : isCleanChars cs = true) :
-    isCleanChars cs.reverse = true := by
-  simpa [isCleanChars, List.all_reverse] using h
-
 private def splitSeasonParts (t : CleanText) : List CleanText :=
-  let rec go (cur : List Char) (hCur : isCleanChars cur = true) (acc : List CleanText) :
-      (cs : List Char) → isCleanChars cs = true → List CleanText
-    | [], _ =>
-      let finalAcc := if cur.isEmpty then acc else ⟨cur.reverse, isCleanChars_rev cur hCur⟩ :: acc
-      finalAcc.reverse
-    | c :: rest, hAll =>
-      have hSplit : (!isForbiddenControl c) = true ∧ isCleanChars rest = true := by
-        simpa only [isCleanChars, List.all_cons, Bool.and_eq_true] using hAll
-      if c == '-' || c == '–' then
-        let acc' := if cur.isEmpty then acc else ⟨cur.reverse, isCleanChars_rev cur hCur⟩ :: acc
-        go [] rfl acc' rest hSplit.2
-      else
-        go (c :: cur) (by simp only [isCleanChars, List.all_cons, hSplit.1, Bool.true_and]; exact hCur)
-          acc rest hSplit.2
-  go [] rfl [] t.chars t.clean
+  (FormatCommon.splitOnCharClean '-' true t).flatMap (FormatCommon.splitOnCharClean '–' true)
 
 private def capitalizeSeasonPart (part : CleanText) : Option CleanText :=
   match Core.FormatNormalize.optTrimNonBlank (some part) with
   | none => none
   | some p =>
-    let rec splitWords (cur : List Char) (hCur : isCleanChars cur = true) (acc : List CleanText) :
-        (cs : List Char) → isCleanChars cs = true → List CleanText
-      | [], _ =>
-        let finalAcc := if cur.isEmpty then acc
-          else Title.capitalizeClean ⟨cur.reverse, isCleanChars_rev cur hCur⟩ :: acc
-        finalAcc.reverse
-      | c :: rest, hAll =>
-        have hSplit : (!isForbiddenControl c) = true ∧ isCleanChars rest = true := by
-          simpa only [isCleanChars, List.all_cons, Bool.and_eq_true] using hAll
-        if c == ' ' then
-          let acc' := if cur.isEmpty then acc
-            else Title.capitalizeClean ⟨cur.reverse, isCleanChars_rev cur hCur⟩ :: acc
-          splitWords [] rfl acc' rest hSplit.2
-        else
-          splitWords (c :: cur)
-            (by simp only [isCleanChars, List.all_cons, hSplit.1, Bool.true_and]; exact hCur)
-            acc rest hSplit.2
-    let words := splitWords [] rfl [] p.chars p.clean
+    let words := (FormatCommon.splitWordsClean p).map Title.capitalizeClean
     if words.isEmpty then none else some (CleanText.intercalate (ct " ") words)
 
 private def normalizeSeasonClean (s : CleanText) : Option CleanText :=

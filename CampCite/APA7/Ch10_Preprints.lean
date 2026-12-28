@@ -10,17 +10,32 @@ open CampCite.Core
 open CampCite.APA7.FormatCommon
 open CampCite.APA7.FormatMeta
 
-private def stripArxivPrefix (t : CleanText) : CleanText :=
+def stripArxivPrefix (t : CleanText) : CleanText :=
   stripLeadingPrefixes
     (["https://arxiv.org/abs/", "http://arxiv.org/abs/",
       "https://arxiv.org/pdf/", "http://arxiv.org/pdf/",
       "arxiv:", "arxiv "].map String.toList)
     (Title.trimCollapseClean t) false
 
-private def hasDoubleDot : List Char → Bool
-  | '.' :: '.' :: _ => true
-  | _ :: rest => hasDoubleDot rest
+private def isAsciiAlnum (c : Char) : Bool :=
+  ('0' <= c && c <= '9') || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
+
+private def isAsciiDigit (c : Char) : Bool :=
+  '0' <= c && c <= '9'
+
+private def hasDoubleSlash : List Char → Bool
+  | '/' :: '/' :: _ => true
+  | _ :: rest => hasDoubleSlash rest
   | [] => false
+
+def isValidArxivId (raw : CleanText) : Bool :=
+  let bare := (stripArxivPrefix raw).chars
+  !bare.isEmpty &&
+  bare.all (fun c => isAsciiAlnum c || c == '.' || c == '-' || c == '/') &&
+  bare.any isAsciiDigit &&
+  bare.head? != some '.' && bare.head? != some '/' &&
+  bare.getLast? != some '.' && bare.getLast? != some '/' &&
+  !hasDoubleDot bare && !hasDoubleSlash bare
 
 private def arxivUrl? (aidOpt : Option CleanText) : Option NormalizedUrl :=
   match aidOpt with

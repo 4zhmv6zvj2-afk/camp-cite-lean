@@ -243,7 +243,7 @@ private def normalizeToken (tok : TitleToken) : Option TitleToken :=
     let p' := trimCollapseClean p
     if p'.isEmpty then none else some (.punct p')
 
-private def isStraightDoubleQuote : TitleToken → Bool
+def isStraightDoubleQuote : TitleToken → Bool
   | .punct p => p.chars == ['"']
   | _ => false
 

@@ -11,7 +11,7 @@ open CampCite.Core
 open CampCite.APA7.FormatCommon
 open CampCite.APA7.FormatMeta
 
-private def isEmojiBase (c : Char) : Bool :=
+def isEmojiBase (c : Char) : Bool :=
   let n := c.toNat
   (0x1F300 <= n && n <= 0x1FAFF) ||
   (0x2600 <= n && n <= 0x27BF) ||
@@ -19,19 +19,32 @@ private def isEmojiBase (c : Char) : Bool :=
   (0x2B05 <= n && n <= 0x2B55) ||
   (0x1F100 <= n && n <= 0x1F1FF)
 
-private def isKeycapBase (c : Char) : Bool :=
+def isKeycapBase (c : Char) : Bool :=
   ('0' <= c && c <= '9') || c == '#' || c == '*'
 
-private def startsKeycap (c : Char) (rest : List Char) : Bool :=
+def startsKeycap (c : Char) (rest : List Char) : Bool :=
   isKeycapBase c &&
   match rest with
   | m1 :: m2 :: _ => m1.toNat == 0xFE0F && m2.toNat == 0x20E3
   | m1 :: _ => m1.toNat == 0x20E3
   | [] => false
 
-private def isEmojiMod (c : Char) : Bool :=
+def isEmojiMod (c : Char) : Bool :=
   let n := c.toNat
   n == 0xFE0F || n == 0x20E3 || (0x1F3FB <= n && n <= 0x1F3FF) || n == 0x200D
+
+private def isEmojiAt (inEmoji : Bool) (c : Char) (rest : List Char) : Bool :=
+  isEmojiBase c || startsKeycap c rest || (inEmoji && isEmojiMod c)
+
+def estEmojiSplitTransitions (initInEmoji hasPrev : Bool) (cs : List Char) :
+    Bool × Bool × Nat :=
+  let rec go (inEm prev : Bool) (splits : Nat) : List Char → Bool × Bool × Nat
+    | [] => (inEm, prev, splits)
+    | c :: rest =>
+      let curEm := isEmojiAt inEm c rest
+      let splits' := if prev && curEm != inEm then splits + 1 else splits
+      go curEm true splits' rest
+  go initInEmoji hasPrev 0 cs
 
 /-- APA 7th §10.15: keep emoji codepoint runs upright `.plain` inside italic social media text. -/
 def italicPreservingEmojis (t : CleanText) : List APASegment :=
@@ -47,7 +60,7 @@ def italicPreservingEmojis (t : CleanText) : List APASegment :=
     | c :: rest, hAll =>
       have hSplit : (!isForbiddenControl c) = true ∧ isCleanChars rest = true := by
         simpa only [isCleanChars, List.all_cons, Bool.and_eq_true] using hAll
-      let cIsEmoji := isEmojiBase c || startsKeycap c rest || (inEmoji && isEmojiMod c)
+      let cIsEmoji := isEmojiAt inEmoji c rest
       if cur.isEmpty then
         go cIsEmoji [c] (by simp only [isCleanChars, List.all_cons, hSplit.1]; rfl) acc rest hSplit.2
       else if cIsEmoji == inEmoji then
@@ -70,9 +83,11 @@ private theorem removeFirstMatchRev_clean (pred : Char → Bool) (cs : List Char
     simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
     unfold removeFirstMatchRev
     cases pred c
-    · simp only [Bool.false_eq_true, ↓reduceIte, isCleanChars, List.all_cons, h.1, Bool.true_and]
+    case false =>
+      simp only [Bool.false_eq_true, ↓reduceIte, isCleanChars, List.all_cons, h.1, Bool.true_and]
       exact ih h.2
-    · exact h.2
+    case true =>
+      exact h.2
 
 private def stripTrailingTruncPunct (t : CleanText) : CleanText :=
   let pred := fun c => Title.isDanglingEndPunct c || isUnicodeWhitespace c
@@ -85,14 +100,14 @@ private def stripUnclosedQuotesAtTrunc (t : CleanText) : CleanText :=
   let straightCount := t.chars.foldl (fun n c => if c == '"' then n + 1 else n) 0
   let t1 : CleanText :=
     if straightCount % 2 == 1 then
-      ⟨(removeFirstMatchRev (· == '"') t.chars.reverse).reverse, by
+      ⟨(removeFirstMatchRev (fun c => c == '"') t.chars.reverse).reverse, by
         rw [isCleanChars_reverse_eq]
         exact removeFirstMatchRev_clean _ _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
     else t
   let openCurly := t1.chars.foldl (fun n c => if c == '“' then n + 1 else n) 0
   let closeCurly := t1.chars.foldl (fun n c => if c == '”' then n + 1 else n) 0
   if openCurly > closeCurly then
-    ⟨(removeFirstMatchRev (· == '“') t1.chars.reverse).reverse, by
+    ⟨(removeFirstMatchRev (fun c => c == '“') t1.chars.reverse).reverse, by
       rw [isCleanChars_reverse_eq]
       exact removeFirstMatchRev_clean _ _ (by rw [isCleanChars_reverse_eq]; exact t1.clean)⟩
   else t1

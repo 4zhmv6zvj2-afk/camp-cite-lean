@@ -1628,6 +1628,446 @@
         "UNSUPPORTED_SECTION",
         "UNSUPPORTED_SECTION"
       ]
+    },
+    {
+      "name": "apa_reg_has_et_al_non_collision",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "ea1",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Patel", "initials": "R."}],
+            "hasEtAl": true,
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Field"}, {"kind": "plainWord", "text": "notes"}],
+            "containerTitle": "Ocean Science",
+            "volume": "12"
+          },
+          {
+            "id": "ea2",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Patel", "initials": "R."}],
+            "hasEtAl": false,
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Solo"}, {"kind": "plainWord", "text": "note"}],
+            "containerTitle": "Ocean Science",
+            "volume": "12"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "ea1"}]},
+          {"id": "c2", "mode": "parenthetical", "items": [{"recordId": "ea2"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(Patel et al., 2024)", "expectedItalics": []},
+        {"id": "c2", "plain": "(Patel, 2024)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ea1",
+          "plain": "Patel, R. (2024). Field notes. Ocean Science, 12.",
+          "expectedItalics": ["Ocean Science", "12"]
+        },
+        {
+          "recordId": "ea2",
+          "plain": "Patel, R. (2024). Solo note. Ocean Science, 12.",
+          "expectedItalics": ["Ocean Science", "12"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_original_date_non_collision",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "o1",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Avery", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "originalDate": {"year": 1920},
+            "title": [{"kind": "plainWord", "text": "Classic"}, {"kind": "plainWord", "text": "work"}],
+            "publisher": "North Press"
+          },
+          {
+            "id": "o2",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Avery", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Modern"}, {"kind": "plainWord", "text": "work"}],
+            "publisher": "North Press"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "o1"}]},
+          {"id": "c2", "mode": "parenthetical", "items": [{"recordId": "o2"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(Avery, 1920/2023)", "expectedItalics": []},
+        {"id": "c2", "plain": "(Avery, 2023)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "o1",
+          "plain": "Avery, M. (2023). Classic work. North Press. (Original work published 1920)",
+          "expectedItalics": ["Classic work"]
+        },
+        {
+          "recordId": "o2",
+          "plain": "Avery, M. (2023). Modern work. North Press.",
+          "expectedItalics": ["Modern work"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_statute_section_1983_no_fabricated_year",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "s1983",
+            "section": "11.5",
+            "title": [
+              {"kind": "plainWord", "text": "Civil"}, {"kind": "plainWord", "text": "Action"},
+              {"kind": "plainWord", "text": "for"}, {"kind": "plainWord", "text": "Deprivation"},
+              {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "Rights"}
+            ],
+            "legalCitation": "42 U.S.C. § 1983",
+            "date": {"status": "no_date"}
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "s1983"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(Civil Action for Deprivation of Rights)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "s1983",
+          "plain": "Civil Action for Deprivation of Rights, 42 U.S.C. § 1983.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_unreported_case_full_date",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "uc1",
+            "section": "11.4",
+            "title": [{"kind": "plainWord", "text": "North"}, {"kind": "plainWord", "text": "v."}, {"kind": "plainWord", "text": "Harbour"}],
+            "legalCitation": "No. 24-1234",
+            "court": "U.S. District Court",
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+            "url": "https://example.org/cases/24-1234"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "uc1"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(North v. Harbour, 2024)", "expectedItalics": ["North v. Harbour"]}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "uc1",
+          "plain": "North v. Harbour, No. 24-1234 (U.S. District Court May 14, 2024). https://example.org/cases/24-1234",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_vol_article_edition_normalization",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "b_norm",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Kerr", "initials": "D."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Wave"}, {"kind": "plainWord", "text": "theory"}],
+            "edition": "2nd edn.",
+            "volume": "Vol. 3",
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "j_norm",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Kerr", "initials": "D."}],
+            "date": {"status": "published", "date": {"year": 2025}},
+            "title": [{"kind": "plainWord", "text": "Tide"}, {"kind": "plainWord", "text": "data"}],
+            "containerTitle": "Ocean Telemetry",
+            "volume": "9",
+            "articleNumber": "Article e456."
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "b_norm",
+          "plain": "Kerr, D. (2024). Wave theory (2nd ed., Vol. 3). Harbour Press.",
+          "expectedItalics": ["Wave theory"]
+        },
+        {
+          "recordId": "j_norm",
+          "plain": "Kerr, D. (2025). Tide data. Ocean Telemetry, 9, Article e456.",
+          "expectedItalics": ["Ocean Telemetry", "9"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_same_entity_trailing_dot",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "org_dot",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Harbour Standards Co."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Safety"}, {"kind": "plainWord", "text": "guide"}],
+            "publisher": "Harbour Standards Co"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "org_dot",
+          "plain": "Harbour Standards Co. (2024). Safety guide.",
+          "expectedItalics": ["Safety guide"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_social_image_attached_post_dedup",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "soc_img",
+            "section": "10.15",
+            "creators": [{"kind": "organisation", "name": "Bay Lab"}],
+            "handle": "baylab",
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 1}},
+            "descriptors": ["[image attached]", "Image attached"],
+            "genre": "[post]",
+            "containerTitle": "ExampleNet",
+            "url": "https://example.org/baylab/1"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "soc_img",
+          "plain": "Bay Lab [@baylab]. (2024, June 1). [Image attached] [Post]. ExampleNet. https://example.org/baylab/1",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_duplicate_id_safety",
+      "category": "diagnostics",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "dup1",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Avery", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "First"}],
+            "publisher": "North Press"
+          },
+          {
+            "id": "dup1",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Berger", "initials": "N."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Second"}],
+            "publisher": "North Press"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "dup1"}]}]
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [{"id": "c1", "plain": "(dup1)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {"recordId": "dup1", "plain": "Avery, M. (2024). First. North Press.", "expectedItalics": ["First"]},
+        {"recordId": "dup1", "plain": "Berger, N. (2024). Second. North Press.", "expectedItalics": ["Second"]}
+      ],
+      "expectedDiagnosticCodes": ["DUPLICATE_RECORD_ID"]
+    },
+    {
+      "name": "apa_reg_creatorless_double_dot_cleanup",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "soc_na",
+            "section": "10.15",
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+            "title": [
+              {"kind": "plainWord", "text": "Summit"},
+              {"kind": "plainWord", "text": "alert"},
+              {"kind": "plainWord", "text": "🆕"},
+              {"kind": "plainWord", "text": "2️⃣"},
+              {"kind": "plainWord", "text": "now.."}
+            ],
+            "containerTitle": "Pulse",
+            "url": "https://example.org/posts/1"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "soc_na"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(Summit Alert 🆕 2️⃣ Now, 2024)", "expectedItalics": ["Summit Alert 🆕 2️⃣ Now"]}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "soc_na",
+          "plain": "Summit alert 🆕 2️⃣ now [Post]. (2024, May 14). Pulse. https://example.org/posts/1",
+          "expectedItalics": ["Summit alert ", " ", " now"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_editors_21_plus_cap",
+      "category": "chapters",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "ch_ed21",
+            "section": "10.3",
+            "creators": [{"kind": "person", "surname": "Diaz", "initials": "S."}],
+            "editors": [
+              {"kind": "person", "surname": "E01", "initials": "A."},
+              {"kind": "person", "surname": "E02", "initials": "A."},
+              {"kind": "person", "surname": "E03", "initials": "A."},
+              {"kind": "person", "surname": "E04", "initials": "A."},
+              {"kind": "person", "surname": "E05", "initials": "A."},
+              {"kind": "person", "surname": "E06", "initials": "A."},
+              {"kind": "person", "surname": "E07", "initials": "A."},
+              {"kind": "person", "surname": "E08", "initials": "A."},
+              {"kind": "person", "surname": "E09", "initials": "A."},
+              {"kind": "person", "surname": "E10", "initials": "A."},
+              {"kind": "person", "surname": "E11", "initials": "A."},
+              {"kind": "person", "surname": "E12", "initials": "A."},
+              {"kind": "person", "surname": "E13", "initials": "A."},
+              {"kind": "person", "surname": "E14", "initials": "A."},
+              {"kind": "person", "surname": "E15", "initials": "A."},
+              {"kind": "person", "surname": "E16", "initials": "A."},
+              {"kind": "person", "surname": "E17", "initials": "A."},
+              {"kind": "person", "surname": "E18", "initials": "A."},
+              {"kind": "person", "surname": "E19", "initials": "A."},
+              {"kind": "person", "surname": "E20", "initials": "A."},
+              {"kind": "person", "surname": "E21", "initials": "A."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Sensor"}, {"kind": "plainWord", "text": "chapter"}],
+            "containerTitle": "Coastal handbook",
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ch_ed21",
+          "plain": "Diaz, S. (2024). Sensor chapter. In A. E01, A. E02, A. E03, A. E04, A. E05, A. E06, A. E07, A. E08, A. E09, A. E10, A. E11, A. E12, A. E13, A. E14, A. E15, A. E16, A. E17, A. E18, A. E19, ... A. E21 (Eds.), Coastal handbook. Harbour Press.",
+          "expectedItalics": ["Coastal handbook"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_preprint_arxiv_pdf_prefix_parity",
+      "category": "preprints_reviews",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "pre_pdf",
+            "section": "10.8_preprint",
+            "creators": [{"kind": "person", "surname": "Cho", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Wave"}, {"kind": "plainWord", "text": "notes"}],
+            "arxivId": "https://arxiv.org/pdf/2405.01234"
+          },
+          {
+            "id": "pre_bad",
+            "section": "10.8_preprint",
+            "creators": [{"kind": "person", "surname": "Kim", "initials": "S."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Empty"}, {"kind": "plainWord", "text": "link"}],
+            "arxivId": "https://arxiv.org/pdf/"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pre_pdf",
+          "plain": "Cho, E. (2024). Wave notes. arXiv. https://arxiv.org/abs/2405.01234",
+          "expectedItalics": ["Wave notes"]
+        },
+        {
+          "recordId": "pre_bad",
+          "plain": "Kim, S. (2024). Empty link.",
+          "expectedItalics": ["Empty link"]
+        }
+      ],
+      "expectedDiagnosticCodes": ["INVALID_ARXIV_ID"]
     }
   ]
 }

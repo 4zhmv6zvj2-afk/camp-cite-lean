@@ -111,9 +111,11 @@ private theorem hyphenToEnDash_clean (cs : List Char) (h : isCleanChars cs = tru
   | cons c rest ih =>
     simp only [isCleanChars, List.all_cons, List.map_cons, Bool.and_eq_true, Bool.not_eq_true'] at h ⊢
     constructor
-    · unfold hyphenToEnDash
+    case left =>
+      unfold hyphenToEnDash
       split <;> first | rfl | exact h.1
-    · exact ih h.2
+    case right =>
+      exact ih h.2
 
 def normalizeHyphensClean (t : CleanText) : CleanText :=
   ⟨t.chars.map hyphenToEnDash, hyphenToEnDash_clean t.chars t.clean⟩

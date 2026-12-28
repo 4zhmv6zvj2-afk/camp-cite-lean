@@ -42,24 +42,25 @@ private def stripFullReportPrefixOpt (t : CleanText) : Option CleanText :=
 private def titleCaseClean (t : CleanText) : CleanText :=
   renderContainerTitle false { text := t }
 
-private def reportIdentifier (r : APARecord) : Option CleanText :=
+private def formatReportNumberOpt (r : APARecord) : Option CleanText :=
+  match r.reportNumber.bind nonEmptyField? with
+  | none => none
+  | some rn =>
+    if reportFullPrefixes.any (fun p => hasWordPrefix rn.chars p) then
+      if (stripFullReportPrefixOpt rn).isSome then some rn else none
+    else
+      match stripNoPrefixOpt rn with
+      | none => none
+      | some numClean =>
+        match r.genre.bind cleanGenre? with
+        | some g => some (CleanText.concat [titleCaseClean g, ct " No. ", numClean])
+        | none => some (CleanText.append (ct "Report No. ") numClean)
+
+private def reportIdentifier (r : APARecord) (repGroup : Option CleanText) : Option CleanText :=
   let trGroup : Option CleanText :=
     let names := r.translators.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
     if names.isEmpty then none
     else some (CleanText.append (joinNaturalNamesAPA names) (ct ", Trans."))
-  let repGroup : Option CleanText :=
-    match r.reportNumber.bind nonEmptyField? with
-    | none => none
-    | some rn =>
-      if reportFullPrefixes.any (fun p => hasWordPrefix rn.chars p) then
-        if (stripFullReportPrefixOpt rn).isSome then some rn else none
-      else
-        match stripNoPrefixOpt rn with
-        | none => none
-        | some numClean =>
-          match r.genre.bind cleanGenre? with
-          | some g => some (CleanText.concat [titleCaseClean g, ct " No. ", numClean])
-          | none => some (CleanText.append (ct "Report No. ") numClean)
   let vtOpt := r.volumeTitle.bind fun vt =>
     substantiveText? (renderTextSentence r.volumeTitlePreserveCase vt)
   let volOpt := if vtOpt.isSome then none else r.volume.bind formatBookVolume?
@@ -79,17 +80,12 @@ def formatReport (r : APARecord) (suffix : Option Char) : List APASegment :=
   let titleSegs : List APASegment :=
     if titleTxt.isEmpty then []
     else
-      let parenSeg : List APASegment := match reportIdentifier r with
+      let repNumOpt := formatReportNumberOpt r
+      let parenSeg : List APASegment := match reportIdentifier r repNumOpt with
         | some idTxt => [.plain (CleanText.concat [ct " (", idTxt, ct ")"])]
         | none => []
-      let hasValidRepNum := match r.reportNumber.bind nonEmptyField? with
-        | none => false
-        | some rn =>
-          if reportFullPrefixes.any (fun p => hasWordPrefix rn.chars p) then
-            (stripFullReportPrefixOpt rn).isSome
-          else (stripNoPrefixOpt rn).isSome
       let brackets :=
-        if hasValidRepNum then stackedBracketsText r.descriptors none
+        if repNumOpt.isSome then stackedBracketsText r.descriptors none
         else stackedBracketsText r.descriptors r.genre
       let tb := CleanText.concat [translatedTitleText r, brackets]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]

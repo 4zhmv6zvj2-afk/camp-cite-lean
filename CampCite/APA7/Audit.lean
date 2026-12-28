@@ -36,33 +36,6 @@ private def hasBlankCreator (cs : List Contributor) : Bool :=
     | .person p => CleanText.isBlank p.surname
     | .organisation o => CleanText.isBlank o.name
 
-private def isAsciiAlnum (c : Char) : Bool :=
-  ('0' <= c && c <= '9') || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
-
-private def isAsciiDigit (c : Char) : Bool :=
-  '0' <= c && c <= '9'
-
-private def hasDoubleChar (ch : Char) : List Char → Bool
-  | a :: b :: rest => (a == ch && b == ch) || hasDoubleChar ch (b :: rest)
-  | _ => false
-
-private def stripArxivInputPrefix (cs : List Char) : List Char :=
-  let low := cs.map Title.asciiToLower
-  let prefixes := ["https://arxiv.org/abs/", "http://arxiv.org/abs/", "arxiv:", "arxiv "].map String.toList
-  match prefixes.find? (fun p => listHasPrefix low p) with
-  | some p => (cs.drop p.length).dropWhile isUnicodeWhitespace
-  | none => cs
-
-private def isValidArxivId (raw : CleanText) : Bool :=
-  let trimmed := (raw.chars.dropWhile isUnicodeWhitespace).reverse.dropWhile isUnicodeWhitespace |>.reverse
-  let bare := stripArxivInputPrefix trimmed
-  !bare.isEmpty &&
-  bare.all (fun c => isAsciiAlnum c || c == '.' || c == '-' || c == '/') &&
-  bare.any isAsciiDigit &&
-  bare.head? != some '.' && bare.head? != some '/' &&
-  bare.getLast? != some '.' && bare.getLast? != some '/' &&
-  !hasDoubleChar '.' bare && !hasDoubleChar '/' bare
-
 private def isBareAtHandle (raw : CleanText) : Bool :=
   let compact := raw.chars.filter (fun c => !isUnicodeWhitespace c)
   !compact.isEmpty && compact.all (fun c => c == '@')
@@ -72,7 +45,7 @@ def rawFieldDiags (r : APARecord) : List Diagnostic :=
     if r.apaSection == .ch10_8_preprint then
       match r.arxivId with
       | some aid =>
-        if !isValidArxivId aid then
+        if !Ch10_Preprints.isValidArxivId aid then
           [{ code := ct "INVALID_ARXIV_ID", severity := .error, recordId := some r.id,
              message := ct "Preprint arXiv ID is empty, prefix-only, or malformed." }]
         else []

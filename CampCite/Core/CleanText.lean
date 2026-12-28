@@ -69,7 +69,7 @@ private def splitOnChar (sep : Char) (cs : List Char) : List (List Char) :=
       else go (c :: cur) acc rest
   go [] [] cs
 
-private def hasDoubleDot : List Char → Bool
+def hasDoubleDot : List Char → Bool
   | '.' :: '.' :: _ => true
   | _ :: cs => hasDoubleDot cs
   | [] => false
@@ -104,7 +104,7 @@ private def ipv6GroupCount (allowIpv4 : Bool) : List (List Char) → Option Nat
     else if allowIpv4 && validIpv4Chars g then some 2
     else none
   | g :: rest =>
-    if validH16 g then (ipv6GroupCount allowIpv4 rest).map (· + 1)
+    if validH16 g then (ipv6GroupCount allowIpv4 rest).map (fun n => n + 1)
     else none
 
 private def findDoubleColon (revLeft : List Char) : List Char → Option (List Char × List Char)

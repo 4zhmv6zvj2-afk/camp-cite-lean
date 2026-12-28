@@ -78,7 +78,8 @@ def renderNoAuthorTitleText (r : APARecord) : CleanText :=
     | some st => if st.isEmpty then FormatMeta.shortenNoAuthorTitle r.title else st
     | none => FormatMeta.shortenNoAuthorTitle r.title
   let wt' := if r.titlePreserveCase then { tokens := wt.tokens.map preserveMixedWord } else wt
-  FormatCommon.renderTitleCase wt'
+  FormatCommon.stripTrailingDotClean
+    (FormatCommon.collapseTerminalPunctClean (FormatCommon.renderTitleCase wt'))
 
 def reviewGenreBracket? (r : APARecord) : Option CleanText :=
   if r.apaSection != .ch10_7_review then none

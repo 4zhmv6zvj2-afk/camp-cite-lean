@@ -25,8 +25,8 @@ private theorem isCleanChars_dropWhile (p : Char → Bool) (cs : List Char)
     simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
     unfold List.dropWhile
     cases p c
-    · simp only [isCleanChars, List.all_cons, h.1, h.2, Bool.and_self]
-    · exact ih h.2
+    case false => simp only [isCleanChars, List.all_cons, h.1, h.2, Bool.and_self]
+    case true => exact ih h.2
 
 private def stripTrailingNoiseRev (stripDot : Bool) (cs : List Char) : List Char :=
   cs.dropWhile fun c => c == ',' || isUnicodeWhitespace c || (stripDot && c == '.')
@@ -57,8 +57,8 @@ private theorem finishCollapseDot_clean (rest : List Char) (h : isCleanChars res
     rw [hS] at hRest
     dsimp only
     split
-    · exact hRest
-    · simp only [isCleanChars, List.all_cons, hDot, Bool.true_and]; exact hRest
+    case isTrue => exact hRest
+    case isFalse => simp only [isCleanChars, List.all_cons, hDot, Bool.true_and]; exact hRest
 
 private def collapseTermRev (cs : List Char) : List Char :=
   match cs with
@@ -77,17 +77,21 @@ private theorem collapseTermRev_clean (cs : List Char) (h : isCleanChars cs = tr
   | [c] =>
     dsimp only
     split
-    · decide
-    · exact h
+    case isTrue => decide
+    case isFalse => exact h
   | c1 :: c2 :: rest =>
     dsimp only
     simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
     split
-    · exact finishCollapseDot_clean (c2 :: rest) (by simp only [isCleanChars, List.all_cons, h.2.1, h.2.2, Bool.and_self])
-    · split
-      · simp only [isCleanChars, List.all_cons, h.1, Bool.true_and]
+    case isTrue =>
+      exact finishCollapseDot_clean (c2 :: rest) (by simp only [isCleanChars, List.all_cons, h.2.1, h.2.2, Bool.and_self])
+    case isFalse =>
+      split
+      case isTrue =>
+        simp only [isCleanChars, List.all_cons, h.1, Bool.true_and]
         exact finishCollapseDot_clean rest h.2.2
-      · simp only [isCleanChars, List.all_cons, h.1, h.2.1, h.2.2, Bool.and_self]
+      case isFalse =>
+        simp only [isCleanChars, List.all_cons, h.1, h.2.1, h.2.2, Bool.and_self]
 
 def collapseTerminalPunctClean (t : CleanText) : CleanText :=
   ⟨(collapseTermRev t.chars.reverse).reverse, by
@@ -220,7 +224,7 @@ private def titleCaseWord (capNow : Bool) (w : CleanText) : CleanText :=
       | [last] => [titleCasePart (if idx == 0 then capNow else true) false last]
       | p :: rest =>
         let isMid := idx > 0
-        titleCasePart (if idx == 0 then capNow else !isMid) isMid p :: go (idx + 1) rest
+        titleCasePart (if idx == 0 then capNow else false) isMid p :: go (idx + 1) rest
     CleanText.intercalate (ct "-") (go 0 parts)
 
 private def renderTokAPA (titleCase preserveCase capNow : Bool) (tok : TitleToken) : CleanText :=
@@ -232,13 +236,17 @@ private def renderTokAPA (titleCase preserveCase capNow : Bool) (tok : TitleToke
   | .properNoun w | .acronym w | .quotedSpan w | .punct w => w
 
 private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToken) : CleanText :=
-  let rec collect (capNext hasPrev prevOpen : Bool) (revAcc : List CleanText) :
+  let rec collect (capNext hasPrev prevOpen inDQuote : Bool) (revAcc : List CleanText) :
       List TitleToken → List CleanText
     | [] => revAcc
     | tok :: rest =>
       let piece := renderTokAPA titleCase preserveCase capNext tok
+      let isDQ := Title.isStraightDoubleQuote tok
+      let addSpace :=
+        if isDQ && inDQuote then false
+        else hasPrev && Title.needsLeadingSpace prevOpen tok
       let revAcc' :=
-        if hasPrev && Title.needsLeadingSpace prevOpen tok then piece :: ct " " :: revAcc
+        if addSpace then piece :: ct " " :: revAcc
         else piece :: revAcc
       let nextCap :=
         match tok with
@@ -246,11 +254,13 @@ private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToke
         | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
           endsWithHardSubtitleBreak w.chars
       let nextOpen :=
-        match tok with
-        | .punct p => Title.isOpeningPunct p.chars
-        | _ => false
-      collect nextCap true nextOpen revAcc' rest
-  let revPieces := collect true false false [] (toks.filterMap normalizeToken)
+        if isDQ then !inDQuote
+        else match tok with
+          | .punct p => Title.isOpeningPunct p.chars
+          | _ => false
+      let nextInDQ := if isDQ then !inDQuote else inDQuote
+      collect nextCap true nextOpen nextInDQ revAcc' rest
+  let revPieces := collect true false false false [] (toks.filterMap normalizeToken)
   revPieces.foldl (fun acc x => CleanText.append x acc) CleanText.empty
 
 def renderTitleSentence (preserveCase : Bool) (wt : WorkTitle) : CleanText :=
@@ -284,7 +294,7 @@ private def containerCaseWord (capNow : Bool) (w : CleanText) : CleanText :=
       | [last] => [containerCasePart (if idx == 0 then capNow else true) false last]
       | p :: rest =>
         let isMid := idx > 0
-        containerCasePart (if idx == 0 then capNow else !isMid) isMid p :: go (idx + 1) rest
+        containerCasePart (if idx == 0 then capNow else false) isMid p :: go (idx + 1) rest
     CleanText.intercalate (ct "-") (go 0 parts)
 
 def renderContainerTitle (preserveCase : Bool) (c : ContainerTitle) : CleanText :=
