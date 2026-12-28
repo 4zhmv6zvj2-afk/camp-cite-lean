@@ -10,7 +10,7 @@ These are review-time judgement bars only. Mechanical checks, banned constructs,
 ## 2. Minimal, purposeful comments
 
 - Fix types, constructor names, and helper boundaries before reaching for a comment.
-- Comment only tool directives or counterintuitive *Cite Them Right* (13th ed.) rules, citing the exact section ID (for example, `CTR 13th G17.3`).
+- Comment only tool directives or counterintuitive *Cite Them Right* ("CTR", 13th ed.) rules, citing the exact section ID (for example, `CTR 13th G17.3`).
 - Avoid section banners and line-by-line narration of what code already shows.
 
 ## 3. Section-aligned organization
