@@ -51,18 +51,55 @@ private def contributorRoleLabel (plural : Bool) : Contributor → Option CleanT
   | .person p => (roleDisplayPair p.role).map (fun (s, pl) => if plural then pl else s)
   | .organisation _ => none
 
+private structure IndexedAvEntry where
+  key : ContributorSortKey
+  idx : Nat
+  contrib : Contributor
+  roleOpt : Option CleanText
+
+private def zipAvEntries (n : Nat) : List Contributor → List IndexedAvEntry
+  | [] => []
+  | c :: rest =>
+    { key := contributorSortKey c
+      idx := n
+      contrib := c
+      roleOpt := contributorRoleLabel false c } :: zipAvEntries (n + 1) rest
+
+private def coalesceAvSorted : List IndexedAvEntry → List (Nat × Contributor × List CleanText)
+  | [] => []
+  | first :: rest =>
+    let initRoles : List CleanText := match first.roleOpt with | some r => [r] | none => []
+    let initSeen : KeySet (List Char) := match first.roleOpt with
+      | some r => KeySet.empty.insert cmpCharList r.chars
+      | none => .empty
+    let rec go (curKey : ContributorSortKey) (curIdx : Nat) (curC : Contributor)
+        (seenRoles : KeySet (List Char)) (revRoles : List CleanText) :
+        List IndexedAvEntry → List (Nat × Contributor × List CleanText)
+      | [] => [(curIdx, curC, revRoles.reverse)]
+      | e :: es =>
+        if e.key == curKey then
+          match e.roleOpt with
+          | some r =>
+            if seenRoles.contains cmpCharList r.chars then
+              go curKey curIdx curC seenRoles revRoles es
+            else
+              go curKey curIdx curC (seenRoles.insert cmpCharList r.chars) (r :: revRoles) es
+          | none => go curKey curIdx curC seenRoles revRoles es
+        else
+          let nextRoles := match e.roleOpt with | some r => [r] | none => []
+          let nextSeen := match e.roleOpt with
+            | some r => KeySet.empty.insert cmpCharList r.chars
+            | none => .empty
+          (curIdx, curC, revRoles.reverse) :: go e.key e.idx e.contrib nextSeen nextRoles es
+    go first.key first.idx first.contrib initSeen initRoles rest
+
 private def mergeAvRoles (cs : List Contributor) : List (Contributor × List CleanText) :=
-  let rec insertOne (c : Contributor) (rOpt : Option CleanText) :
-      List (Contributor × List CleanText) → List (Contributor × List CleanText)
-    | [] => [(c, match rOpt with | some r => [r] | none => [])]
-    | (e, rs) :: rest =>
-      if contributorSortKey e == contributorSortKey c then
-        let rs' := match rOpt with
-          | some r => if rs.contains r then rs else rs ++ [r]
-          | none => rs
-        (e, rs') :: rest
-      else (e, rs) :: insertOne c rOpt rest
-  cs.foldl (fun acc c => insertOne c (contributorRoleLabel false c) acc) []
+  let indexed := zipAvEntries 0 cs
+  let byKey := mergeSort
+    (fun a b => lexOrd (cmpContributorSortKey a.key b.key) (cmpNat a.idx b.idx)) indexed
+  let coalesced := coalesceAvSorted byKey
+  let byOrder := mergeSort (fun a b => cmpNat a.1 b.1) coalesced
+  byOrder.map (fun (_, c, rs) => (c, rs))
 
 /-- APA 7th §10.12–10.14: single-role plural `(Directors)` or mixed-role `Writer, A. (Writer), & Director, B. (Director)`. -/
 def formatAvCreators (cs : List Contributor) : CleanText :=
@@ -156,9 +193,11 @@ private def formatAvEpisode (r : APARecord) (suffix : Option Char)
       let brSeg : List APASegment := if brackets.isEmpty then [] else [.plain brackets]
       appendTerminalPeriodSegs ([.plain titleTxt] ++ transSeg ++ partSeg ++ brSeg)
   let head := formatAvHead r suffix titleSegs
-  let avKeys := (avPrimaryCreators r).map contributorSortKey
+  let avKeySet : KeySet ContributorSortKey :=
+    (avPrimaryCreators r).foldl
+      (fun s c => s.insert cmpContributorSortKey (contributorSortKey c)) .empty
   let execProds := r.otherContributors.filter fun c =>
-    isExecProducer c && !avKeys.contains (contributorSortKey c)
+    isExecProducer c && !avKeySet.contains cmpContributorSortKey (contributorSortKey c)
   let seriesPart : List APASegment := match r.containerTitle with
     | none => []
     | some c =>

@@ -22,20 +22,7 @@ private def hasWordPrefix (cs pref : List Char) : Bool :=
   else false
 
 private def stripNoPrefix (t : CleanText) : CleanText :=
-  let cs := t.chars
-  let low := cs.map Title.asciiToLower
-  let dropCount : Nat :=
-    if listHasPrefix low "number ".toList then 7
-    else if listHasPrefix low "no. ".toList then 4
-    else if listHasPrefix low "no ".toList then 3
-    else if listHasPrefix low "no.".toList then 3
-    else 0
-  if dropCount == 0 then t
-  else
-    let rest := (cs.drop dropCount).dropWhile (fun c => c == ' ')
-    match CleanText.ofChars? rest with
-    | some r => if r.isEmpty then t else r
-    | none => t
+  stripLeadingPrefixes (["number ", "no. ", "no ", "no."].map String.toList) t
 
 private def titleCaseClean (t : CleanText) : CleanText :=
   renderContainerTitle false { text := t }

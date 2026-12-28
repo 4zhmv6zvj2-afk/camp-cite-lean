@@ -11,22 +11,9 @@ open CampCite.APA7.FormatCommon
 open CampCite.APA7.FormatMeta
 
 private def stripPubNoPrefix (t : CleanText) : CleanText :=
-  let cs := t.chars
-  let low := cs.map Title.asciiToLower
-  let dropCount : Nat :=
-    if listHasPrefix low "publication number ".toList then 19
-    else if listHasPrefix low "publication no. ".toList then 16
-    else if listHasPrefix low "publication no ".toList then 15
-    else if listHasPrefix low "number ".toList then 7
-    else if listHasPrefix low "no. ".toList then 4
-    else if listHasPrefix low "no ".toList then 3
-    else 0
-  if dropCount == 0 then t
-  else
-    let rest := (cs.drop dropCount).dropWhile (fun c => c == ' ')
-    match CleanText.ofChars? rest with
-    | some r => if r.isEmpty then t else r
-    | none => t
+  stripLeadingPrefixes
+    (["publication number ", "publication no. ", "publication no ", "number ", "no. ", "no "].map String.toList)
+    t
 
 /-- APA 7th §10.6 published thesis/dissertation: `*Title* (Publication No. ...) [Doctoral dissertation, University]. Archive. URL` -/
 def formatPublished (r : APARecord) (suffix : Option Char) : List APASegment :=

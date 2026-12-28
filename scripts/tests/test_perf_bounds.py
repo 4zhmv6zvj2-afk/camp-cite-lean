@@ -178,6 +178,37 @@ class TestCliPerfBounds(unittest.TestCase):
                     "date": {"status": "published", "date": {"year": 2024}},
                 },
             ),
+            (
+                "otherContributors",
+                {
+                    "id": "av1",
+                    "section": "10.12_film",
+                    "otherContributors": [
+                        {"kind": "person", "surname": "D" * 10000, "initials": "A.", "role": {"custom": "director"}}
+                    ],
+                    "date": {"status": "published", "date": {"year": 2024}},
+                },
+            ),
+            (
+                "editors",
+                {
+                    "id": "ed1",
+                    "section": "10.2",
+                    "editors": [
+                        {"kind": "person", "surname": "E" * 10000, "initials": "A."}
+                    ],
+                    "date": {"status": "published", "date": {"year": 2024}},
+                },
+            ),
+            (
+                "publisher",
+                {
+                    "id": "wp1",
+                    "section": "10.16",
+                    "publisher": "P" * 10000,
+                    "date": {"status": "published", "date": {"year": 2024}},
+                },
+            ),
         ):
             with self.subTest(field=label):
                 payload = {
@@ -201,6 +232,84 @@ class TestCliPerfBounds(unittest.TestCase):
                 self.assertEqual(proc.returncode, 2, f"{label}: expected exit 2, got {proc.returncode}")
                 err = json.loads(proc.stderr)
                 self.assertEqual(err.get("error"), "OUTPUT_TOO_LARGE")
+
+    def test_apa7_long_legal_citation_and_near_matching_court_fast(self) -> None:
+        long_cit = ("a" * 12000) + "b"
+        near_court = ("a" * 4000) + "c"
+        records = []
+        for i in range(12):
+            if i % 2 == 0:
+                records.append(
+                    {
+                        "id": f"lc{i}",
+                        "section": "11.4",
+                        "title": [{"kind": "plainWord", "text": f"Case{i}"}],
+                        "legalCitation": long_cit,
+                        "court": near_court,
+                        "date": {"status": "published", "date": {"year": 2024}},
+                    }
+                )
+            else:
+                records.append(
+                    {
+                        "id": f"lg{i}",
+                        "section": "11.5",
+                        "title": [{"kind": "plainWord", "text": f"Act{i}"}],
+                        "legalCitation": long_cit,
+                        "jurisdiction": near_court,
+                        "date": {"status": "published", "date": {"year": 2024}},
+                    }
+                )
+        plan, elapsed = self._run_timed({"schemaVersion": 1, "style": "apa7", "records": records, "clusters": []})
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(len(plan.get("bibliography", [])), 12)
+        self.assertLess(elapsed, 2.0, f"Long legal KMP check took {elapsed:.3f}s (expected < 2.0s)")
+
+    def test_apa7_500_descriptors_fast(self) -> None:
+        records = [
+            {
+                "id": "d500",
+                "section": "10.15",
+                "creators": [{"kind": "organisation", "name": "Coastal Observatory"}],
+                "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+                "title": [{"kind": "plainWord", "text": "Update"}],
+                "descriptors": [f"Tag {i:03d}" for i in range(500)],
+                "containerTitle": "X",
+                "url": "https://example.org/status/500",
+            }
+        ]
+        plan, elapsed = self._run_timed({"schemaVersion": 1, "style": "apa7", "records": records, "clusters": []})
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(len(plan.get("bibliography", [])), 1)
+        self.assertLess(elapsed, 2.0, f"500-descriptor format took {elapsed:.3f}s (expected < 2.0s)")
+
+    def test_apa7_300_mixed_role_audiovisual_contributors_fast(self) -> None:
+        roles = ["writer", "director", "producer", "executive_producer"]
+        contribs = [
+            {
+                "kind": "person",
+                "surname": f"Creator{i % 150:03d}",
+                "initials": "A.",
+                "role": {"custom": roles[i % len(roles)]},
+            }
+            for i in range(300)
+        ]
+        records = [
+            {
+                "id": "av300",
+                "section": "10.12_tv_episode",
+                "otherContributors": contribs,
+                "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+                "title": [{"kind": "plainWord", "text": "Episode"}, {"kind": "plainWord", "text": "one"}],
+                "partLabel": "Season 1, Episode 1",
+                "containerTitle": "Tidewater",
+                "publisher": "Beacon Television",
+            }
+        ]
+        plan, elapsed = self._run_timed({"schemaVersion": 1, "style": "apa7", "records": records, "clusters": []})
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(len(plan.get("bibliography", [])), 1)
+        self.assertLess(elapsed, 2.0, f"300-contributor AV format took {elapsed:.3f}s (expected < 2.0s)")
 
     def test_apa7_16000_digit_volume_completes_fast(self) -> None:
         records = [

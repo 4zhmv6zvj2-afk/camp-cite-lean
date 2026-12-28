@@ -214,6 +214,15 @@ class TestApa7TraceabilityGate(unittest.TestCase):
             self.assertIn("ctrDivergences", joined)
             self.assertIn("99.9", joined)
 
+    def test_rejects_unknown_ctr_divergence_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries = _full_valid_entries()
+            entries[2]["ctrDivergence"] = "nonexistent_override"
+            _write_fixture(root, entries)
+            errors, _ = check_apa7_traceability.validate_traceability(root)
+            self.assertTrue(any("nonexistent_override" in e for e in errors), errors)
+
     def test_cli_strict_freeze_passes_on_repo(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS / "check_apa7_traceability.py"), "--strict-freeze"],

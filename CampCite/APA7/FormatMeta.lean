@@ -46,13 +46,13 @@ def avPrimaryCreators (r : APARecord) : List Contributor :=
       | _ => oth
 
 def dedupeContributors (cs : List Contributor) : List Contributor :=
-  let rec go (seen : List ContributorSortKey) : List Contributor → List Contributor
+  let rec go (seen : KeySet ContributorSortKey) : List Contributor → List Contributor
     | [] => []
     | c :: rest =>
       let k := contributorSortKey c
-      if seen.contains k then go seen rest
-      else c :: go (k :: seen) rest
-  go [] cs
+      if seen.contains cmpContributorSortKey k then go seen rest
+      else c :: go (seen.insert cmpContributorSortKey k) rest
+  go .empty cs
 
 /-- Resolve primary creators & optional lead role suffix across all APA 7th sections. -/
 def effectiveCreators (r : APARecord) : List Contributor × Option CleanText :=
@@ -153,16 +153,16 @@ def translatedTitleText (r : APARecord) : CleanText :=
 def stackedBracketsText (descriptors : List CleanText) (genre : Option CleanText)
     (defaultGenre : Option CleanText := none) : CleanText :=
   let rawList := descriptors ++ (match genre with | some g => [g] | none => [])
-  let rec dedup (seen : List (List Char)) : List CleanText → List CleanText
+  let rec dedup (seen : KeySet (List Char)) : List CleanText → List CleanText
     | [] => []
     | x :: xs =>
       let cleaned := stripOuterBracketsClean x
       if cleaned.isEmpty then dedup seen xs
       else
         let key := foldSortChars cleaned.chars
-        if seen.contains key then dedup seen xs
-        else capitalizeFirstChar cleaned :: dedup (key :: seen) xs
-  let labels := dedup [] rawList
+        if seen.contains cmpCharList key then dedup seen xs
+        else capitalizeFirstChar cleaned :: dedup (seen.insert cmpCharList key) xs
+  let labels := dedup .empty rawList
   let finalLabels :=
     if !labels.isEmpty then labels
     else match defaultGenre with
@@ -170,7 +170,20 @@ def stackedBracketsText (descriptors : List CleanText) (genre : Option CleanText
         let cleaned := stripOuterBracketsClean d
         if cleaned.isEmpty then [] else [capitalizeFirstChar cleaned]
       | none => []
-  CleanText.concat (finalLabels.map fun lbl => CleanText.concat [ct " [", lbl, ct "]"])
+  finalLabels.foldr
+    (fun lbl acc => CleanText.append (ct " [") (CleanText.append lbl (CleanText.append (ct "]") acc)))
+    CleanText.empty
+
+def stripLeadingPrefixes (prefixes : List (List Char)) (t : CleanText) : CleanText :=
+  let cs := t.chars
+  let low := cs.map Title.asciiToLower
+  match prefixes.find? (fun p => listHasPrefix low p) with
+  | none => t
+  | some p =>
+    let rest := (cs.drop p.length).dropWhile (fun c => c == ' ')
+    match CleanText.ofChars? rest with
+    | some r => if r.isEmpty then t else r
+    | none => t
 
 def formatBookVolume (v : CleanText) : CleanText :=
   let cs := v.chars

@@ -11,16 +11,7 @@ open CampCite.APA7.FormatCommon
 open CampCite.APA7.FormatMeta
 
 private def stripArxivPrefix (t : CleanText) : CleanText :=
-  let cs := t.chars
-  let low := cs.map Title.asciiToLower
-  let dropped :=
-    if listHasPrefix low "arxiv:".toList then cs.drop 6
-    else if listHasPrefix low "arxiv ".toList then cs.drop 6
-    else cs
-  let trimmed := dropped.dropWhile (fun c => c == ' ')
-  match CleanText.ofChars? trimmed with
-  | some r => r
-  | none => t
+  stripLeadingPrefixes (["arxiv:", "arxiv "].map String.toList) t
 
 private def arxivUrl? (aidOpt : Option CleanText) : Option NormalizedUrl :=
   match aidOpt with

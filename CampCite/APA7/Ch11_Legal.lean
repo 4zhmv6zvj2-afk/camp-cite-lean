@@ -19,13 +19,45 @@ private def isAsciiLetter (c : Char) : Bool :=
 private def toLowerAsciiList (cs : List Char) : List Char :=
   cs.map Title.asciiToLower
 
+private def kmpBuildLpsAux (pat : Array Char) (m : Nat) :
+    Nat → Nat → Nat → Array Nat → Array Nat
+  | 0, _, _, lps => lps
+  | fuel + 1, i, len, lps =>
+    if i >= m then lps
+    else if pat.getD i '\x00' == pat.getD len '\x00' then
+      let len' := len + 1
+      kmpBuildLpsAux pat m fuel (i + 1) len' (lps.setIfInBounds i len')
+    else if len > 0 then
+      kmpBuildLpsAux pat m fuel i (lps.getD (len - 1) 0) lps
+    else
+      kmpBuildLpsAux pat m fuel (i + 1) 0 lps
+
+private def kmpSearchList (pat : Array Char) (lps : Array Nat) (m : Nat) :
+    Nat → List Char → Nat → Bool
+  | 0, _, _ => false
+  | _, [], _ => false
+  | fuel + 1, c :: cs, j =>
+    if c == pat.getD j '\x00' then
+      if j + 1 >= m then true
+      else kmpSearchList pat lps m fuel cs (j + 1)
+    else if j > 0 then
+      kmpSearchList pat lps m fuel (c :: cs) (lps.getD (j - 1) 0)
+    else
+      kmpSearchList pat lps m fuel cs 0
+
+/-- Total O(|hay| + |needle|) KMP substring search using bounded total array indexing. -/
 private def containsSublist (hay needle : List Char) : Bool :=
-  if needle.isEmpty then true
-  else
-    let rec go : List Char → Bool
-      | [] => false
-      | c :: cs => if listHasPrefix (c :: cs) needle then true else go cs
-    go hay
+  match needle with
+  | [] => true
+  | [p0] => hay.contains p0
+  | _ =>
+    let pat := needle.toArray
+    let m := pat.size
+    let n := hay.length
+    if m > n then false
+    else
+      let lps := kmpBuildLpsAux pat m (2 * m) 1 0 (Array.replicate m 0)
+      kmpSearchList pat lps m (2 * n + 1) hay 0
 
 private def isCalendarYear (a b c d : Char) : Bool :=
   isDigit a && isDigit b && isDigit c && isDigit d &&
@@ -197,17 +229,26 @@ def legalInTextDate (r : APARecord) (suffix : Option Char) : Option CleanText :=
       none
     else some yr
 
+private def assembleLegalReference (title cit sep : CleanText)
+    (parenParts : List CleanText) (r : APARecord) : List APASegment :=
+  let trans := translatedTitleText r
+  let headBase :=
+    if !title.isEmpty then
+      let titleWithTrans := CleanText.append title trans
+      if cit.isEmpty then titleWithTrans
+      else CleanText.concat [titleWithTrans, sep, cit]
+    else cit
+  let filteredParen := parenParts.filter (fun t => !t.isEmpty)
+  let withParen :=
+    if filteredParen.isEmpty then headBase
+    else CleanText.concat [headBase, ct " (", CleanText.intercalate (ct " ") filteredParen, ct ")"]
+  let body := if withParen.isEmpty then [] else [.plain (appendPeriodSafe withParen)]
+  body ++ availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+
 /-- APA §11.4 case law: roman reference with US Bluebook + UK/HK/CN/AU/EU adaptations. -/
 def formatCase (r : APARecord) (suffix : Option Char) : List APASegment :=
   let caseName := legalTitleVerbatim r
   let cit := r.legalCitation.getD CleanText.empty
-  let trans := translatedTitleText r
-  let headBase :=
-    if !caseName.isEmpty then
-      let nameWithTrans := CleanText.append caseName trans
-      if cit.isEmpty then nameWithTrans
-      else CleanText.concat [nameWithTrans, ct ", ", cit]
-    else cit
   let rawYr : CleanText :=
     match r.date with
     | .noDate =>
@@ -230,28 +271,15 @@ def formatCase (r : APARecord) (suffix : Option Char) : List APASegment :=
   let courtTxt := match r.court with
     | some c => if courtIsEncoded c.chars cit.chars then CleanText.empty else c
     | none => CleanText.empty
-  let parenParts := [courtTxt, finalYr].filter (fun t => !t.isEmpty)
-  let withParen :=
-    if parenParts.isEmpty then headBase
-    else CleanText.concat [headBase, ct " (", CleanText.intercalate (ct " ") parenParts, ct ")"]
-  let body := if withParen.isEmpty then [] else [.plain (appendPeriodSafe withParen)]
-  body ++ availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+  assembleLegalReference caseName cit (ct ", ") [courtTxt, finalYr] r
 
 /-- APA §11.5 legislation: roman reference with US Bluebook + UK/HK/CN/AU/EU adaptations. -/
 def formatLegislation (r : APARecord) (suffix : Option Char) : List APASegment :=
   let title := legalTitleVerbatim r
   let cit := r.legalCitation.getD CleanText.empty
-  let trans := translatedTitleText r
-  let headBase :=
-    if !title.isEmpty then
-      let titleWithTrans := CleanText.append title trans
-      if cit.isEmpty then titleWithTrans
-      else
-        let sep := match cit.chars.head? with
-          | some '(' | some '[' | some '（' => ct " "
-          | _ => ct ", "
-        CleanText.concat [titleWithTrans, sep, cit]
-    else cit
+  let sep := match cit.chars.head? with
+    | some '(' | some '[' | some '（' => ct " "
+    | _ => ct ", "
   let combined := CleanText.concat [title, ct " ", cit]
   let isUsCode := isUsCodeCitation cit.chars
   let rawYr : CleanText :=
@@ -275,12 +303,7 @@ def formatLegislation (r : APARecord) (suffix : Option Char) : List APASegment :
   let jurTxt := match r.jurisdiction with
     | some j => if jurisdictionIsObvious j.chars combined.chars then CleanText.empty else j
     | none => CleanText.empty
-  let parenParts := [jurTxt, finalYr].filter (fun t => !t.isEmpty)
-  let withParen :=
-    if parenParts.isEmpty then headBase
-    else CleanText.concat [headBase, ct " (", CleanText.intercalate (ct " ") parenParts, ct ")"]
-  let body := if withParen.isEmpty then [] else [.plain (appendPeriodSafe withParen)]
-  body ++ availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+  assembleLegalReference title cit sep [jurTxt, finalYr] r
 
 def diagnoseCase (r : APARecord) : List Diagnostic :=
   if r.title.isEmpty && Core.FormatNormalize.isMissingText r.legalCitation then
