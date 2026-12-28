@@ -12,6 +12,16 @@ structure PartialDate where
 
 namespace PartialDate
 
+private def isLeapYear (y : Nat) : Bool :=
+  (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+
+private def daysInMonth (y m : Nat) : Nat :=
+  match m with
+  | 1 | 3 | 5 | 7 | 8 | 10 | 12 => 31
+  | 4 | 6 | 9 | 11 => 30
+  | 2 => if isLeapYear y then 29 else 28
+  | _ => 0
+
 def isValid (d : PartialDate) : Bool :=
   let yearOk := d.year > 0 && d.year <= 9999
   let monthOk := match d.month with
@@ -20,7 +30,7 @@ def isValid (d : PartialDate) : Bool :=
   let dayOk := match d.day, d.month with
     | none, _ => true
     | some _, none => false
-    | some day, some _ => 1 <= day && day <= 31
+    | some day, some m => 1 <= day && day <= daysInMonth d.year m
   let endOk := match d.endYear with
     | none => true
     | some ey => d.year <= ey && ey <= 9999
@@ -90,30 +100,36 @@ def displayText : DateStatus → CleanText
   | .advanceOnline d => d.yearText
   | .noDate => CleanText.mkClean "no date"
 
+def isPhraseStatus : DateStatus → Bool
+  | .inPress | .forthcoming | .noDate => true
+  | .published _ | .advanceOnline _ => false
+
 def withSuffix (ds : DateStatus) (suffix : Option Char) : CleanText :=
   let base := ds.displayText
   match suffix with
   | none => base
   | some ch =>
-    if h : isCleanChars [ch] = true then
-      CleanText.append base ⟨[ch], h⟩
+    if ds.isPhraseStatus then
+      if h : isCleanChars [' ', ch] = true then
+        CleanText.append base ⟨[' ', ch], h⟩
+      else
+        base
     else
-      base
+      if h : isCleanChars [ch] = true then
+        CleanText.append base ⟨[ch], h⟩
+      else
+        base
 
-/-- Section F date ordering: dated works precede undated works; older years precede newer. -/
-def sortKey : DateStatus → Nat × Nat
-  | .published d => (0, d.year)
-  | .advanceOnline d => (0, d.year)
-  | .inPress => (1, 0)
-  | .forthcoming => (1, 1)
-  | .noDate => (2, 0)
+/-- Section F date ordering: dated works precede undated; older years precede newer; single year precedes range. -/
+def sortKey : DateStatus → Nat × Nat × Nat
+  | .published d => (0, d.year, d.endYear.getD 0)
+  | .advanceOnline d => (0, d.year, d.endYear.getD 0)
+  | .inPress => (1, 0, 0)
+  | .forthcoming => (1, 1, 0)
+  | .noDate => (2, 0, 0)
 
-def collisionKey : DateStatus → List Char
-  | .published d => ['p', ':'] ++ d.yearText.chars
-  | .advanceOnline d => ['a', ':'] ++ d.yearText.chars
-  | .inPress => ['i']
-  | .forthcoming => ['f']
-  | .noDate => ['n']
+def collisionKey (ds : DateStatus) : List Char :=
+  ds.displayText.chars
 
 def requiresAccessedDate : DateStatus → Bool
   | .inPress => true

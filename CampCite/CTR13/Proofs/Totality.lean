@@ -5,46 +5,18 @@ namespace CampCite.CTR13.Proofs
 open CampCite.Core
 open CampCite.CTR13
 
-private theorem mem_insertRecordWithSuffix (records : List CTRRecord)
-    (clusters : List CitationCluster) (r x : CTRRecord) (xs : List CTRRecord) :
-    x ∈ insertRecordWithSuffix records clusters r xs ↔ x = r ∨ x ∈ xs := by
-  induction xs with
-  | nil => simp [insertRecordWithSuffix]
-  | cons y ys ih =>
-    unfold insertRecordWithSuffix
-    cases ctrCompareRecordWithSuffix records clusters r y with
-    | gt =>
-      simp only [List.mem_cons, ih]
-      exact ⟨fun h => match h with
-        | .inl h1 => .inr (.inl h1)
-        | .inr (.inl h2) => .inl h2
-        | .inr (.inr h3) => .inr (.inr h3),
-       fun h => match h with
-        | .inl h1 => .inr (.inl h1)
-        | .inr (.inl h2) => .inl h2
-        | .inr (.inr h3) => .inr (.inr h3)⟩
-    | lt =>
-      simp only [List.mem_cons]
-    | eq =>
-      simp only [List.mem_cons]
-
-private theorem mem_sortRecordsWithSuffix (records : List CTRRecord)
-    (clusters : List CitationCluster) (x : CTRRecord) (rs : List CTRRecord) :
-    x ∈ sortRecordsWithSuffix records clusters rs ↔ x ∈ rs := by
-  induction rs with
-  | nil => simp [sortRecordsWithSuffix]
-  | cons r rest ih =>
-    simp only [sortRecordsWithSuffix, mem_insertRecordWithSuffix, List.mem_cons, ih]
-
 theorem renderBibliography_only_included (listAll : Bool) (rs : List CTRRecord)
     (clusters : List CitationCluster)
     (e : RenderedEntry) (he : e ∈ renderBibliography listAll rs clusters) :
     ∃ r ∈ rs, r.id = e.recordId ∧ includeInBibliography r = true := by
-  unfold renderBibliography sortedIncludedWithSuffix at he
+  unfold renderBibliography renderBibliographyFast at he
   rw [List.mem_map] at he
-  rcases he with ⟨r, hrMem, hrEq⟩
-  rw [mem_sortRecordsWithSuffix, List.mem_filter] at hrMem
-  exact ⟨r, hrMem.1, congrArg RenderedEntry.recordId hrEq, hrMem.2⟩
+  rcases he with ⟨⟨_, _, r⟩, hrMem, hrEq⟩
+  rw [mem_mergeSort, List.mem_map] at hrMem
+  rcases hrMem with ⟨r', hr'Mem, hr'Eq⟩
+  rw [List.mem_filter] at hr'Mem
+  cases hr'Eq
+  exact ⟨r, hr'Mem.1, congrArg RenderedEntry.recordId hrEq, hr'Mem.2⟩
 
 theorem explicitlyUnsupported_excluded (r : CTRRecord)
     (h : r.ctrSection.isUnsupported = true) :
@@ -59,6 +31,26 @@ theorem explicitlyUnsupported_format_empty (listAll : Bool) (r : CTRRecord)
 theorem explicitlyUnsupported_yields_refused (doc : CitationDocument) (r : CTRRecord)
     (hMem : r ∈ doc.records) (hUnsup : r.ctrSection.isUnsupported = true) :
     (planDocument doc).verdict = .refused := by
+  unfold planDocument Audit.computeVerdict
+  have hAny : doc.records.any (fun x => x.ctrSection.isUnsupported) = true := by
+    rw [List.any_eq_true]
+    exact ⟨r, hMem, hUnsup⟩
+  simp [hAny]
+
+/-- When any record is unsupported, `planDocument` suppresses all in-text cluster output. -/
+theorem explicitlyUnsupported_clusters_empty (doc : CitationDocument) (r : CTRRecord)
+    (hMem : r ∈ doc.records) (hUnsup : r.ctrSection.isUnsupported = true) :
+    (planDocument doc).renderedClusters = [] := by
+  unfold planDocument Audit.computeVerdict
+  have hAny : doc.records.any (fun x => x.ctrSection.isUnsupported) = true := by
+    rw [List.any_eq_true]
+    exact ⟨r, hMem, hUnsup⟩
+  simp [hAny]
+
+/-- When any record is unsupported, `planDocument` suppresses all bibliography output. -/
+theorem explicitlyUnsupported_bib_empty (doc : CitationDocument) (r : CTRRecord)
+    (hMem : r ∈ doc.records) (hUnsup : r.ctrSection.isUnsupported = true) :
+    (planDocument doc).bibliography = [] := by
   unfold planDocument Audit.computeVerdict
   have hAny : doc.records.any (fun x => x.ctrSection.isUnsupported) = true := by
     rw [List.any_eq_true]
@@ -102,15 +94,18 @@ theorem missing_title_emits_error_g01 (strict : Bool) (sub : G01Sub) (r : CTRRec
     (hSec : r.ctrSection = .g01 sub) (hEmp : r.title.isEmpty = true) :
     ∃ d ∈ Audit.diagnoseRecord strict r,
       d.severity = .error ∧ d.code = FormatCommon.ct "MISSING_TITLE" := by
-  simp [Audit.diagnoseRecord, Sections.G01.diagnose, hSec, hEmp, CTRSection.isUnsupported]
+  simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields, Sections.G01.diagnose,
+    hSec, hEmp, CTRSection.isUnsupported]
 
 theorem missing_title_emits_error_g02 (strict : Bool) (r : CTRRecord)
     (hSec : r.ctrSection = .g02 .g2_1 ∨ r.ctrSection = .g02 .g2_2) (hEmp : r.title.isEmpty = true) :
     ∃ d ∈ Audit.diagnoseRecord strict r,
       d.severity = .error ∧ d.code = FormatCommon.ct "MISSING_TITLE" := by
   rcases hSec with h1 | h2
-  . simp [Audit.diagnoseRecord, Sections.G02.diagnose, FormatCommon.missingDiag, h1, hEmp, CTRSection.isUnsupported]
-  . simp [Audit.diagnoseRecord, Sections.G02.diagnose, FormatCommon.missingDiag, h2, hEmp, CTRSection.isUnsupported]
+  . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields, Sections.G02.diagnose,
+      FormatCommon.missingDiag, h1, hEmp, CTRSection.isUnsupported]
+  . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields, Sections.G02.diagnose,
+      FormatCommon.missingDiag, h2, hEmp, CTRSection.isUnsupported]
 
 theorem missing_journal_emits_error_g02 (strict : Bool) (r : CTRRecord)
     (hSec : r.ctrSection = .g02 .g2_1 ∨ r.ctrSection = .g02 .g2_2) (hNone : r.containerTitle = none) :
@@ -121,8 +116,14 @@ theorem missing_journal_emits_error_g02 (strict : Bool) (r : CTRRecord)
             recordId := some r.id
             message := FormatCommon.ct "Required journal title is missing." }, ?_, rfl, rfl⟩
   rcases hSec with h1 | h2
-  . simp [Audit.diagnoseRecord, Sections.G02.diagnose, FormatCommon.missingDiag, h1, hNone, CTRSection.isUnsupported]
-  . simp [Audit.diagnoseRecord, Sections.G02.diagnose, FormatCommon.missingDiag, h2, hNone, CTRSection.isUnsupported]
+  . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields,
+      FormatNormalize.optTrimContainer, FormatCommon.isMissingContainer,
+      FormatNormalize.isMissingContainer, Sections.G02.diagnose,
+      FormatCommon.missingDiag, h1, hNone, CTRSection.isUnsupported]
+  . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields,
+      FormatNormalize.optTrimContainer, FormatCommon.isMissingContainer,
+      FormatNormalize.isMissingContainer, Sections.G02.diagnose,
+      FormatCommon.missingDiag, h2, hNone, CTRSection.isUnsupported]
 
 theorem missing_accessed_url_only_emits_diagnostic (strict : Bool) (sub : G01Sub)
     (r : CTRRecord) (u : NormalizedUrl)
@@ -135,6 +136,6 @@ theorem missing_accessed_url_only_emits_diagnostic (strict : Bool) (sub : G01Sub
             severity := if strict then Severity.error else Severity.warning
             recordId := some r.id
             message := FormatCommon.ct "Accessed date is recommended for URL-only or advance-online records." }, ?_, rfl, rfl⟩
-  simp [Audit.diagnoseRecord, hSec, hNoDoi, hUrl, hNoAcc, CTRSection.isUnsupported]
+  simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields, hSec, hNoDoi, hUrl, hNoAcc, CTRSection.isUnsupported]
 
 end CampCite.CTR13.Proofs

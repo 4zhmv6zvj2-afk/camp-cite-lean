@@ -1,5 +1,6 @@
 import CampCite.Core
 import CampCite.CTR13.Section
+import CampCite.CTR13.FormatNormalize
 
 namespace CampCite.CTR13
 
@@ -63,26 +64,29 @@ def joinNamesAnd (names : List CleanText) : CleanText :=
   match names with
   | [] => CleanText.empty
   | [a] => a
-  | [a, b] => CleanText.concat [a, ct " and ", b]
+  | [a, b] => CleanText.append a (CleanText.append (ct " and ") b)
   | a :: rest =>
-    let rec go (prev : CleanText) : List CleanText → CleanText
-      | [] => prev
-      | [last] => CleanText.concat [prev, ct " and ", last]
-      | mid :: more => go (CleanText.concat [prev, ct ", ", mid]) more
-    go a rest
+    let rec go : List CleanText → CleanText
+      | [] => CleanText.empty
+      | [last] => CleanText.append (ct " and ") last
+      | mid :: more => CleanText.append (ct ", ") (CleanText.append mid (go more))
+    CleanText.append a (go rest)
 
 def endsWithTerminalPunct (cs : List Char) : Bool :=
   match cs.getLast? with
   | some '.' | some '?' | some '!' => true
   | _ => false
 
-def hasDistinctPersonRoles : List Contributor → Bool
+def needsPerPersonRoles : List Contributor → Bool
   | [] | [_] => false
   | .person p :: rest =>
     rest.any fun c => match c with
       | .person q => q.role != p.role
+      | .organisation _ => p.role != .author
+  | .organisation _ :: rest =>
+    rest.any fun c => match c with
+      | .person q => q.role != .author
       | .organisation _ => false
-  | .organisation _ :: _ => false
 
 def personRefNameWithOwnRole (p : Person) : CleanText :=
   let base := personRefName p
@@ -91,7 +95,7 @@ def personRefNameWithOwnRole (p : Person) : CleanText :=
   | some suf => CleanText.append base suf
 
 def formatRefCreators (listAll : Bool) (cs : List Contributor) : List RefSegment :=
-  if hasDistinctPersonRoles cs then
+  if needsPerPersonRoles cs && (listAll || cs.length < 4) then
     let names := cs.map fun c => match c with
       | .person p => personRefNameWithOwnRole p
       | .organisation o => o.name
@@ -127,6 +131,18 @@ def formatRefCreators (listAll : Bool) (cs : List Contributor) : List RefSegment
         match leadRoleSuffix cs with
         | none => baseSegs
         | some suf => baseSegs ++ [.plain suf]
+
+def editedByClause (es : List Contributor) : List RefSegment :=
+  match es with
+  | [] => []
+  | _ =>
+    let names := es.map fun c => match c with
+      | .person p => personInitialsFirst p
+      | .organisation o => o.name
+    let joined := joinNamesAnd names
+    if joined.isEmpty then []
+    else [.plain (CleanText.concat [ct " Edited by ", joined,
+      if endsWithTerminalPunct joined.chars then ct "" else ct "."])]
 
 def formatInBookEditors (es : List Contributor) : Option CleanText :=
   match es with
@@ -182,48 +198,47 @@ def availabilitySegments (doi : Option NormalizedUrl) (url : Option NormalizedUr
       | none => [.url u]
     | none => []
 
+abbrev isMissingText (v : Option CleanText) : Bool :=
+  FormatNormalize.isMissingText v
+
+abbrev isMissingContainer (c : Option ContainerTitle) : Bool :=
+  FormatNormalize.isMissingContainer c
+
 def nonEmpty (v : Option CleanText) : Option CleanText :=
-  match v with
-  | some t => if t.isEmpty then none else some t
-  | none => none
+  FormatNormalize.optTrimNonBlank v
+
+def nonEmptyContainer (c : Option ContainerTitle) : Option ContainerTitle :=
+  FormatNormalize.optTrimContainer c
 
 def firstNonEmptyOpt (a b : Option CleanText) : Option CleanText :=
-  match a with
-  | some t => if t.isEmpty then b else some t
-  | none => b
+  match nonEmpty a with
+  | some t => some t
+  | none => nonEmpty b
+
+def periodOrEmpty (t : CleanText) : CleanText :=
+  if endsWithTerminalPunct t.chars then ct "" else ct "."
 
 def optSentence (prefixTxt : String) (h : isCleanChars prefixTxt.toList = true := by decide)
     (v : Option CleanText) : List RefSegment :=
-  match v with
+  match nonEmpty v with
   | none => []
   | some t =>
-    if t.isEmpty then []
-    else
-      let suffix := if endsWithDotChars t.chars then ct "" else ct "."
-      [.plain (CleanText.concat [ct " ", ct prefixTxt h, t, suffix])]
+    [.plain (CleanText.concat [ct " ", ct prefixTxt h, t, periodOrEmpty t])]
 
 def optPlainClause (v : Option CleanText) : List RefSegment :=
-  match v with
+  match nonEmpty v with
   | none => []
   | some t =>
-    if t.isEmpty then []
-    else
-      let suffix := if endsWithDotChars t.chars then ct "" else ct "."
-      [.plain (CleanText.concat [ct " ", t, suffix])]
+    [.plain (CleanText.concat [ct " ", t, periodOrEmpty t])]
 
 def translatorClause (lang : Option CleanText) (tr : Option CleanText) : List RefSegment :=
-  match tr with
+  match nonEmpty tr with
   | none => []
   | some t =>
-    if t.isEmpty then []
-    else
-      let lead := match lang with
-        | some l =>
-          if l.isEmpty then ct " Translated by "
-          else CleanText.concat [ct " Translated from the ", l, ct " by "]
-        | none => ct " Translated by "
-      let suffix := if endsWithDotChars t.chars then ct "" else ct "."
-      [.plain (CleanText.concat [lead, t, suffix])]
+    let lead := match nonEmpty lang with
+      | some l => CleanText.concat [ct " Translated from the ", l, ct " by "]
+      | none => ct " Translated by "
+    [.plain (CleanText.concat [lead, t, periodOrEmpty t])]
 
 def publisherClause (pub : Option CleanText) (series : Option CleanText) : List RefSegment :=
   let pubSeg : List RefSegment := optPlainClause pub
@@ -277,39 +292,71 @@ def serviceAvailableAt (service : Option CleanText) (italicService : Bool)
         | none => []
       svcSegs ++ accSeg
 
-def periodOrEmpty (t : CleanText) : CleanText :=
-  if endsWithTerminalPunct t.chars then ct "" else ct "."
-
 def volumeIssueText (vol : Option CleanText) (iss : Option CleanText) : Option CleanText :=
-  match vol, iss with
-  | some v, some i =>
-    if v.isEmpty then
-      if i.isEmpty then none else some (CleanText.concat [ct "(", i, ct ")"])
-    else if i.isEmpty then some v
-    else some (CleanText.concat [v, ct "(", i, ct ")"])
-  | some v, none => if v.isEmpty then none else some v
-  | none, some i => if i.isEmpty then none else some (CleanText.concat [ct "(", i, ct ")"])
+  match nonEmpty vol, nonEmpty iss with
+  | some v, some i => some (CleanText.concat [v, ct "(", i, ct ")"])
+  | some v, none => some v
+  | none, some i => some (CleanText.concat [ct "(", i, ct ")"])
   | none, none => none
 
 def commaParts (parts : List (Option CleanText)) : List CleanText :=
-  parts.filterMap fun p =>
-    match p with
-    | some t => if t.isEmpty then none else some t
-    | none => none
+  parts.filterMap nonEmpty
 
 def commaTail (parts : List (Option CleanText)) : List RefSegment :=
   let ps := commaParts parts
   if ps.isEmpty then [.plain (ct ".")]
-  else [.plain (CleanText.concat [ct ", ", CleanText.intercalate (ct ", ") ps, ct "."])]
+  else
+    let body := CleanText.intercalate (ct ", ") ps
+    [.plain (CleanText.concat [ct ", ", body, periodOrEmpty body])]
+
+def articleHeadTerm (listAll : Bool) (r : CTRRecord) (suffix : Option Char)
+    (title : CleanText) (hasFollowing : Bool) : List RefSegment :=
+  let yr := yearParen r.date suffix
+  let sep := if hasFollowing then ct ", " else ct "."
+  if r.creators.isEmpty then
+    [.plain (CleanText.concat [ct "'", title, ct "' ", yr, sep])]
+  else
+    formatRefCreators listAll r.creators ++
+    [.plain (CleanText.concat [ct " ", yr, ct " '", title, ct "'", sep])]
 
 def articleHead (listAll : Bool) (r : CTRRecord) (suffix : Option Char) (title : CleanText) :
     List RefSegment :=
-  let yr := yearParen r.date suffix
-  if r.creators.isEmpty then
-    [.plain (CleanText.concat [ct "'", title, ct "' ", yr, ct ", "])]
-  else
-    formatRefCreators listAll r.creators ++
-    [.plain (CleanText.concat [ct " ", yr, ct " '", title, ct "', "])]
+  articleHeadTerm listAll r suffix title true
+
+private def startsWithSingleDot : List Char → Bool
+  | '.' :: '.' :: _ => false
+  | '.' :: _ => true
+  | _ => false
+
+private def segEndsWithTermPunct : Option RefSegment → Bool
+  | none => false
+  | some (.plain t) => endsWithTerminalPunct t.chars
+  | some (.italic t) => endsWithTerminalPunct t.chars
+  | some (.doi u) => endsWithTerminalPunct u.raw.chars
+  | some (.url u) => endsWithTerminalPunct u.raw.chars
+  | some (.accessed _) => true
+
+private def dedupBoundaryDotsAux (prev : Option RefSegment) : List RefSegment → List RefSegment
+  | [] => []
+  | seg :: rest =>
+    match seg with
+    | .plain t =>
+      if t.isEmpty then dedupBoundaryDotsAux prev rest
+      else if startsWithSingleDot t.chars && segEndsWithTermPunct prev then
+        let t' := FormatNormalize.stripLeadingSingleDotClean t
+        if t'.isEmpty then dedupBoundaryDotsAux prev rest
+        else .plain t' :: dedupBoundaryDotsAux (some (.plain t')) rest
+      else
+        .plain t :: dedupBoundaryDotsAux (some (.plain t)) rest
+    | .italic t =>
+      let nextPrev := if t.isEmpty then prev else some (.italic t)
+      .italic t :: dedupBoundaryDotsAux nextPrev rest
+    | .doi u => .doi u :: dedupBoundaryDotsAux (some (.doi u)) rest
+    | .url u => .url u :: dedupBoundaryDotsAux (some (.url u)) rest
+    | .accessed d => .accessed d :: dedupBoundaryDotsAux (some (.accessed d)) rest
+
+def dedupBoundaryDots (segs : List RefSegment) : List RefSegment :=
+  dedupBoundaryDotsAux none segs
 
 def italicWorkHead (listAll : Bool) (r : CTRRecord) (suffix : Option Char) (title : CleanText) :
     List RefSegment :=

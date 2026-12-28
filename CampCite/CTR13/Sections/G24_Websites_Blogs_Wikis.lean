@@ -34,22 +34,29 @@ private def formatBareUrlSite (r : CTRRecord) (suffix : Option Char) : List RefS
 private def formatBlogPost (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
   let title := r.title.renderSentenceCase
-  let head := articleHead listAll r suffix title
-  let siteSeg : List RefSegment := match r.containerTitle with
+  let contOpt := nonEmptyContainer r.containerTitle
+  let dmOpt := dateStatusDayMonth r.date
+  let head := articleHeadTerm listAll r suffix title (contOpt.isSome || dmOpt.isSome)
+  let siteSeg : List RefSegment := match contOpt with
     | some s => [.italic s.render]
     | none => []
-  let dmSeg : List RefSegment := match dateStatusDayMonth r.date with
-    | some dm => [.plain (CleanText.concat [ct ", ", dm, ct "."])]
-    | none => [.plain (ct ".")]
+  let dmSeg : List RefSegment := match dmOpt with
+    | some dm =>
+      let lead := if siteSeg.isEmpty then ct "" else ct ", "
+      [.plain (CleanText.concat [lead, dm, periodOrEmpty dm])]
+    | none =>
+      match contOpt with
+      | some s => [.plain (periodOrEmpty s.render)]
+      | none => []
   head ++ siteSeg ++ dmSeg ++ availabilitySegments r.doi r.url r.accessedDate true
 
 private def formatWiki (r : CTRRecord) (suffix : Option Char) : List RefSegment :=
   let yr := yearParen r.date suffix
   let artTitle := r.title.renderSentenceCase
-  let wikiSeg : List RefSegment := match r.containerTitle with
-    | some w => [.italic w.render, .plain (ct ".")]
-    | none => []
-  [.plain (CleanText.concat [ct "'", artTitle, ct "' ", yr, ct " "])] ++
+  let wikiSeg : List RefSegment := match nonEmptyContainer r.containerTitle with
+    | some w => [.plain (ct " "), .italic w.render, .plain (periodOrEmpty w.render)]
+    | none => [.plain (ct ".")]
+  [.plain (CleanText.concat [ct "'", artTitle, ct "' ", yr])] ++
   wikiSeg ++ availabilitySegments r.doi r.url r.accessedDate true
 
 def format (listAll : Bool) (sub : G24Sub) (r : CTRRecord) (suffix : Option Char) :
@@ -73,7 +80,7 @@ def diagnose (sub : G24Sub) (r : CTRRecord) : List Diagnostic :=
   let missContainer :=
     match sub with
     | .g24_6 | .g24_7 =>
-      if r.containerTitle.isNone then
+      if isMissingContainer r.containerTitle then
         [missingDiag "MISSING_CONTAINER_TITLE" "Required site or wiki name is missing." r.id]
       else []
     | _ => []

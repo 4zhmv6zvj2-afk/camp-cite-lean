@@ -33,16 +33,13 @@ def format (listAll : Bool) (r : CTRRecord) (suffix : Option Char) : List RefSeg
       [.plain (CleanText.concat [ct " ", yr, ct " "])] ++
       titleSeg ++ [.plain (periodOrEmpty title)]
   let locPubSeg : List RefSegment :=
-    match r.venue, r.publisher with
+    match nonEmpty r.venue, nonEmpty r.publisher with
     | some v, some p =>
-      if v.isEmpty && p.isEmpty then []
-      else if v.isEmpty then [.plain (CleanText.concat [ct " ", ensureBrackets p, ct "."])]
-      else if p.isEmpty then [.plain (CleanText.concat [ct " ", v, ct "."])]
-      else [.plain (CleanText.concat [ct " ", v, ct ": ", ensureBrackets p, ct "."])]
+      [.plain (CleanText.concat [ct " ", v, ct ": ", ensureBrackets p, ct "."])]
     | some v, none =>
-      if v.isEmpty then [] else [.plain (CleanText.concat [ct " ", v, ct "."])]
+      [.plain (CleanText.concat [ct " ", v, periodOrEmpty v])]
     | none, some p =>
-      if p.isEmpty then [] else [.plain (CleanText.concat [ct " ", ensureBrackets p, ct "."])]
+      [.plain (CleanText.concat [ct " ", ensureBrackets p, ct "."])]
     | none, none => []
   head ++ locPubSeg ++ [.plain (ct " Unpublished.")]
 

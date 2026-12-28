@@ -116,7 +116,7 @@ def diagnose (sub : G17Sub) (r : CTRRecord) : List Diagnostic :=
     else []
   let missExtra := match sub with
     | .g17_1 | .g17_2 | .g17_4 =>
-      if r.identifier.isNone then
+      if isMissingText r.identifier then
         [missingDiag "MISSING_IDENTIFIER"
           "Standard/patent/RFC entry should provide a document or reference number." r.id .warning]
       else []

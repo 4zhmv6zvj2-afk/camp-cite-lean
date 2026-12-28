@@ -26,17 +26,21 @@ private def formatIndividualManuscript (listAll : Bool) (r : CTRRecord) (suffix 
   let collParts := commaParts [r.collectionName, r.identifier, r.venue]
   let collSeg : List RefSegment :=
     if collParts.isEmpty then []
-    else [.plain (CleanText.concat [ct " ", CleanText.intercalate (ct ", ") collParts, ct "."])]
+    else
+      let body := CleanText.intercalate (ct ", ") collParts
+      [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])]
   head ++ leadDateSeg ++ collSeg
 
 -- CTR 13th G28.2: whole manuscript collections omit the date entirely.
 private def formatManuscriptCollection (r : CTRRecord) : List RefSegment :=
-  let coll := match r.collectionName with
-    | some c => if c.isEmpty then (if r.title.isEmpty then none else some r.title.renderSentenceCase) else some c
+  let coll := match nonEmpty r.collectionName with
+    | some c => some c
     | none => if r.title.isEmpty then none else some r.title.renderSentenceCase
   let parts := commaParts [r.venue, coll]
   if parts.isEmpty then []
-  else [.plain (CleanText.append (CleanText.intercalate (ct ", ") parts) (ct "."))]
+  else
+    let body := CleanText.intercalate (ct ", ") parts
+    [.plain (CleanText.append body (periodOrEmpty body))]
 
 private def formatDigitalManuscript (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
@@ -80,18 +84,18 @@ def diagnose (sub : G28Sub) (r : CTRRecord) : List Diagnostic :=
         [missingDiag "MISSING_TITLE" "Required manuscript title is missing." r.id]
       else []
     let missVenue :=
-      if r.venue.isNone then
+      if isMissingText r.venue then
         [missingDiag "MISSING_VENUE"
           "Individual manuscript (G28.1) should specify repository and location." r.id .warning]
       else []
     missTitle ++ missVenue
   | .g28_2 =>
     let missVenue :=
-      if r.venue.isNone then
+      if isMissingText r.venue then
         [missingDiag "MISSING_VENUE" "Manuscript collection (G28.2) requires a repository." r.id]
       else []
     let missColl :=
-      if r.collectionName.isNone && r.title.isEmpty then
+      if isMissingText r.collectionName && r.title.isEmpty then
         [missingDiag "MISSING_COLLECTION" "Manuscript collection (G28.2) requires a collection name." r.id]
       else []
     missVenue ++ missColl
@@ -101,7 +105,7 @@ def diagnose (sub : G28Sub) (r : CTRRecord) : List Diagnostic :=
         [missingDiag "MISSING_TITLE" "Required digital manuscript title is missing." r.id]
       else []
     let missSvc :=
-      if r.collectionName.isNone && r.url.isNone && r.doi.isNone then
+      if isMissingText r.collectionName && r.url.isNone && r.doi.isNone then
         [missingDiag "MISSING_ONLINE_LOCATION"
           "Digital manuscript (G28.3) should specify a digital collection or URL." r.id .warning]
       else []

@@ -41,11 +41,9 @@ namespace CampCite.CTR13
 
 open CampCite.Core
 
-/-- Total hierarchical dispatch over frozen CTRSection groups (no wildcard fallback). -/
-def formatReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
+private def dispatchReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  if r.ctrSection.isUnsupported then []
-  else match r.ctrSection with
+  match r.ctrSection with
   | .g01 sub => Sections.G01.format listAll sub r suffix
   | .g02 sub => Sections.G02.format listAll sub r suffix
   | .g03 sub => Sections.G03.format listAll sub r suffix
@@ -94,6 +92,14 @@ def formatReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix : Option Ch
   | .g32 => Sections.G32.format listAll r suffix
   | .g33 sub => Sections.G33.format listAll sub r suffix
   | .explicitlyUnsupported _ => []
+
+/-- Total hierarchical dispatch over frozen CTRSection groups (no wildcard fallback). -/
+def formatReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
+    List RefSegment :=
+  if r.ctrSection.isUnsupported then []
+  else
+    let nr := FormatNormalize.normalizeRecord r
+    FormatCommon.dedupBoundaryDots (dispatchReferenceSegments listAll nr suffix)
 
 def renderReference (listAll : Bool) (r : CTRRecord) (suffix : Option Char) : StyledText :=
   FormatCommon.renderSegments (formatReferenceSegments listAll r suffix)

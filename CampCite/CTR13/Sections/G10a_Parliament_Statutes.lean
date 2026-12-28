@@ -40,14 +40,22 @@ private def joinSeriesAndId (ser : Option CleanText) (id : Option CleanText) : O
 
 private def formatHansardEntry (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  let head := articleHead listAll r suffix r.title.renderSentenceCase
   let sourceSeg : List RefSegment := match r.containerTitle with
     | some c => [.italic c.render]
     | none => []
   let datePart := match nonEmpty r.eventDate with
     | some d => some d
     | none => dateStatusDayMonth r.date
-  let tail := commaTail [datePart, nonEmpty r.volume, nonEmpty r.identifier, r.locator.map Locator.renderInRef]
+  let tailItems := commaParts [datePart, nonEmpty r.volume, nonEmpty r.identifier, r.locator.map Locator.renderInRef]
+  let hasFollowing := !sourceSeg.isEmpty || !tailItems.isEmpty
+  let head := articleHeadTerm listAll r suffix r.title.renderSentenceCase hasFollowing
+  let tail :=
+    if !hasFollowing then []
+    else if sourceSeg.isEmpty then
+      let body := CleanText.intercalate (ct ", ") tailItems
+      [.plain (CleanText.append body (periodOrEmpty body))]
+    else
+      commaTail [datePart, nonEmpty r.volume, nonEmpty r.identifier, r.locator.map Locator.renderInRef]
   head ++ sourceSeg ++ tail ++ availabilitySegments r.doi r.url r.accessedDate false
 
 private def formatBill (r : CTRRecord) (suffix : Option Char) : List RefSegment :=
@@ -122,7 +130,7 @@ def diagnose (sub : G10Sub) (r : CTRRecord) : List Diagnostic :=
     let missContainer :=
       match sub with
       | .g10_3a | .g10_3b =>
-        if r.containerTitle.isNone then
+        if isMissingContainer r.containerTitle then
           [missingDiag "MISSING_SOURCE_TITLE"
             "Parliamentary debate or written record (G10.3) requires a source title." r.id]
         else []
@@ -131,7 +139,7 @@ def diagnose (sub : G10Sub) (r : CTRRecord) : List Diagnostic :=
       match sub with
       | .g10_1 | .g10_4 | .g10_6 | .g10_7a | .g10_7b | .g10_8a
       | .g10_9a | .g10_9b | .g10_9c | .g10_9d =>
-        if (nonEmpty r.identifier).isNone then
+        if isMissingText r.identifier then
           [missingDiag "MISSING_IDENTIFIER"
             "Paper, bill, or statutory instrument number is recommended." r.id .warning]
         else []

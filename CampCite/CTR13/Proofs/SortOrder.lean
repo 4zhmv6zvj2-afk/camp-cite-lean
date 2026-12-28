@@ -99,21 +99,62 @@ private theorem cmpCharList_trans :
     . exact Or.inl h2
     . exact Or.inr ⟨rfl, cmpCharList_trans xs ys zs h1 h2⟩
 
-private theorem cmpCharListList_eq_iff : ∀ xs ys : List (List Char), cmpCharListList xs ys = .eq ↔ xs = ys
-  | [], [] => by simp [cmpCharListList]
-  | [], _ :: _ => by simp [cmpCharListList]
-  | _ :: _, [] => by simp [cmpCharListList]
-  | x :: xs, y :: ys => by
-    simp only [cmpCharListList, lexOrd_eq_iff, cmpCharList_eq_iff, cmpCharListList_eq_iff xs ys, List.cons.injEq]
+private theorem cmpContributorSortKey_eq_iff (a b : ContributorSortKey) :
+    cmpContributorSortKey a b = .eq ↔ a = b := by
+  rcases a with ⟨p1, s1, t1⟩; rcases b with ⟨p2, s2, t2⟩
+  simp [cmpContributorSortKey, lexOrd_eq_iff, cmpCharList_eq_iff]
 
-private theorem cmpCharListList_asymm :
-    ∀ xs ys : List (List Char), cmpCharListList xs ys = .lt ↔ cmpCharListList ys xs = .gt
-  | [], [] => by simp [cmpCharListList]
-  | [], _ :: _ => by simp [cmpCharListList]
-  | _ :: _, [] => by simp [cmpCharListList]
+private theorem cmpContributorSortKey_asymm (a b : ContributorSortKey) :
+    cmpContributorSortKey a b = .lt ↔ cmpContributorSortKey b a = .gt := by
+  rcases a with ⟨p1, s1, t1⟩; rcases b with ⟨p2, s2, t2⟩
+  simp only [cmpContributorSortKey, lexOrd_lt_iff, lexOrd_gt_iff,
+    cmpCharList_asymm p1 p2, cmpCharList_eq_iff,
+    cmpCharList_asymm s1 s2, cmpCharList_asymm t1 t2]
+  constructor
+  . rintro (h | ⟨rfl, h | ⟨rfl, h⟩⟩)
+    . exact Or.inl h
+    . exact Or.inr ⟨rfl, Or.inl h⟩
+    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, h⟩⟩
+  . rintro (h | ⟨rfl, h | ⟨rfl, h⟩⟩)
+    . exact Or.inl h
+    . exact Or.inr ⟨rfl, Or.inl h⟩
+    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, h⟩⟩
+
+private theorem cmpContributorSortKey_trans (a b c : ContributorSortKey) :
+    cmpContributorSortKey a b = .lt → cmpContributorSortKey b c = .lt →
+    cmpContributorSortKey a c = .lt := by
+  rcases a with ⟨p1, s1, t1⟩; rcases b with ⟨p2, s2, t2⟩; rcases c with ⟨p3, s3, t3⟩
+  simp only [cmpContributorSortKey, lexOrd_lt_iff, cmpCharList_eq_iff]
+  rintro (h1 | ⟨rfl, h1 | ⟨rfl, h1⟩⟩) (h2 | ⟨rfl, h2 | ⟨rfl, h2⟩⟩)
+  . exact Or.inl (cmpCharList_trans p1 p2 p3 h1 h2)
+  . exact Or.inl h1
+  . exact Or.inl h1
+  . exact Or.inl h2
+  . exact Or.inr ⟨rfl, Or.inl (cmpCharList_trans s1 s2 s3 h1 h2)⟩
+  . exact Or.inr ⟨rfl, Or.inl h1⟩
+  . exact Or.inl h2
+  . exact Or.inr ⟨rfl, Or.inl h2⟩
+  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, cmpCharList_trans t1 t2 t3 h1 h2⟩⟩
+
+private theorem cmpContributorSortKeyList_eq_iff :
+    ∀ xs ys : List ContributorSortKey, cmpContributorSortKeyList xs ys = .eq ↔ xs = ys
+  | [], [] => by simp [cmpContributorSortKeyList]
+  | [], _ :: _ => by simp [cmpContributorSortKeyList]
+  | _ :: _, [] => by simp [cmpContributorSortKeyList]
   | x :: xs, y :: ys => by
-    simp only [cmpCharListList, lexOrd_lt_iff, lexOrd_gt_iff, cmpCharList_asymm x y,
-      cmpCharList_eq_iff, cmpCharListList_asymm xs ys]
+    simp only [cmpContributorSortKeyList, lexOrd_eq_iff, cmpContributorSortKey_eq_iff,
+      cmpContributorSortKeyList_eq_iff xs ys, List.cons.injEq]
+
+private theorem cmpContributorSortKeyList_asymm :
+    ∀ xs ys : List ContributorSortKey,
+      cmpContributorSortKeyList xs ys = .lt ↔ cmpContributorSortKeyList ys xs = .gt
+  | [], [] => by simp [cmpContributorSortKeyList]
+  | [], _ :: _ => by simp [cmpContributorSortKeyList]
+  | _ :: _, [] => by simp [cmpContributorSortKeyList]
+  | x :: xs, y :: ys => by
+    simp only [cmpContributorSortKeyList, lexOrd_lt_iff, lexOrd_gt_iff,
+      cmpContributorSortKey_asymm x y, cmpContributorSortKey_eq_iff,
+      cmpContributorSortKeyList_asymm xs ys]
     constructor
     . rintro (h | ⟨rfl, h⟩)
       . exact Or.inl h
@@ -122,53 +163,56 @@ private theorem cmpCharListList_asymm :
       . exact Or.inl h
       . exact Or.inr ⟨rfl, h⟩
 
-private theorem cmpCharListList_trans :
-    ∀ xs ys zs : List (List Char),
-      cmpCharListList xs ys = .lt → cmpCharListList ys zs = .lt → cmpCharListList xs zs = .lt
-  | [], [], _ => by simp [cmpCharListList]
-  | [], _ :: _, [] => by simp [cmpCharListList]
-  | [], _ :: _, _ :: _ => by simp [cmpCharListList]
-  | _ :: _, [], _ => by simp [cmpCharListList]
-  | _ :: _, _ :: _, [] => by simp [cmpCharListList]
+private theorem cmpContributorSortKeyList_trans :
+    ∀ xs ys zs : List ContributorSortKey,
+      cmpContributorSortKeyList xs ys = .lt → cmpContributorSortKeyList ys zs = .lt →
+      cmpContributorSortKeyList xs zs = .lt
+  | [], [], _ => by simp [cmpContributorSortKeyList]
+  | [], _ :: _, [] => by simp [cmpContributorSortKeyList]
+  | [], _ :: _, _ :: _ => by simp [cmpContributorSortKeyList]
+  | _ :: _, [], _ => by simp [cmpContributorSortKeyList]
+  | _ :: _, _ :: _, [] => by simp [cmpContributorSortKeyList]
   | x :: xs, y :: ys, z :: zs => by
-    simp only [cmpCharListList, lexOrd_lt_iff, cmpCharList_eq_iff]
+    simp only [cmpContributorSortKeyList, lexOrd_lt_iff, cmpContributorSortKey_eq_iff]
     rintro (h1 | ⟨rfl, h1⟩) (h2 | ⟨rfl, h2⟩)
-    . exact Or.inl (cmpCharList_trans x y z h1 h2)
+    . exact Or.inl (cmpContributorSortKey_trans x y z h1 h2)
     . exact Or.inl h1
     . exact Or.inl h2
-    . exact Or.inr ⟨rfl, cmpCharListList_trans xs ys zs h1 h2⟩
+    . exact Or.inr ⟨rfl, cmpContributorSortKeyList_trans xs ys zs h1 h2⟩
 
-private theorem cmpNatPair_eq_iff (a b : Nat × Nat) : cmpNatPair a b = .eq ↔ a = b := by
-  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩
-  simp [cmpNatPair, lexOrd_eq_iff, cmpNat_eq_iff]
+private theorem cmpNatTriple_eq_iff (a b : Nat × Nat × Nat) : cmpNatTriple a b = .eq ↔ a = b := by
+  rcases a with ⟨a1, a2, a3⟩; rcases b with ⟨b1, b2, b3⟩
+  simp [cmpNatTriple, lexOrd_eq_iff, cmpNat_eq_iff]
 
-private theorem cmpNatPair_asymm (a b : Nat × Nat) :
-    cmpNatPair a b = .lt ↔ cmpNatPair b a = .gt := by
-  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩
-  simp only [cmpNatPair, lexOrd_lt_iff, lexOrd_gt_iff, cmpNat_lt_iff, cmpNat_gt_iff, cmpNat_eq_iff]
+private theorem cmpNatTriple_asymm (a b : Nat × Nat × Nat) :
+    cmpNatTriple a b = .lt ↔ cmpNatTriple b a = .gt := by
+  rcases a with ⟨a1, a2, a3⟩; rcases b with ⟨b1, b2, b3⟩
+  simp only [cmpNatTriple, lexOrd_lt_iff, lexOrd_gt_iff, cmpNat_lt_iff, cmpNat_gt_iff, cmpNat_eq_iff]
   constructor
-  . rintro (h | ⟨rfl, h⟩)
+  . rintro (h | ⟨rfl, h | ⟨rfl, h⟩⟩)
     . exact Or.inl h
-    . exact Or.inr ⟨rfl, h⟩
-  . rintro (h | ⟨rfl, h⟩)
+    . exact Or.inr ⟨rfl, Or.inl h⟩
+    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, h⟩⟩
+  . rintro (h | ⟨rfl, h | ⟨rfl, h⟩⟩)
     . exact Or.inl h
-    . exact Or.inr ⟨rfl, h⟩
+    . exact Or.inr ⟨rfl, Or.inl h⟩
+    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, h⟩⟩
 
-private theorem cmpNatPair_trans (a b c : Nat × Nat) :
-    cmpNatPair a b = .lt → cmpNatPair b c = .lt → cmpNatPair a c = .lt := by
-  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩; rcases c with ⟨c1, c2⟩
-  simp only [cmpNatPair, lexOrd_lt_iff, cmpNat_lt_iff, cmpNat_eq_iff]
+private theorem cmpNatTriple_trans (a b c : Nat × Nat × Nat) :
+    cmpNatTriple a b = .lt → cmpNatTriple b c = .lt → cmpNatTriple a c = .lt := by
+  rcases a with ⟨a1, a2, a3⟩; rcases b with ⟨b1, b2, b3⟩; rcases c with ⟨c1, c2, c3⟩
+  simp only [cmpNatTriple, lexOrd_lt_iff, cmpNat_lt_iff, cmpNat_eq_iff]
   omega
 
 theorem ctrCompareKey_eq_iff (k1 k2 : SortKey) : ctrCompareKey k1 k2 = .eq ↔ k1 = k2 := by
   rcases k1 with ⟨c1, d1, t1⟩; rcases k2 with ⟨c2, d2, t2⟩
-  simp [ctrCompareKey, lexOrd_eq_iff, cmpCharListList_eq_iff, cmpNatPair_eq_iff, cmpCharList_eq_iff]
+  simp [ctrCompareKey, lexOrd_eq_iff, cmpContributorSortKeyList_eq_iff, cmpNatTriple_eq_iff, cmpCharList_eq_iff]
 
 theorem ctrCompareKey_asymm (k1 k2 : SortKey) :
     ctrCompareKey k1 k2 = .lt ↔ ctrCompareKey k2 k1 = .gt := by
   rcases k1 with ⟨c1, d1, t1⟩; rcases k2 with ⟨c2, d2, t2⟩
-  simp only [ctrCompareKey, lexOrd_lt_iff, lexOrd_gt_iff, cmpCharListList_asymm c1 c2,
-    cmpCharListList_eq_iff, cmpNatPair_asymm d1 d2, cmpNatPair_eq_iff, cmpCharList_asymm t1 t2]
+  simp only [ctrCompareKey, lexOrd_lt_iff, lexOrd_gt_iff, cmpContributorSortKeyList_asymm c1 c2,
+    cmpContributorSortKeyList_eq_iff, cmpNatTriple_asymm d1 d2, cmpNatTriple_eq_iff, cmpCharList_asymm t1 t2]
   constructor
   . rintro (h | ⟨rfl, h | ⟨rfl, h⟩⟩)
     . exact Or.inl h
@@ -187,13 +231,13 @@ theorem ctrCompareKey_lt_irrefl (k : SortKey) : ctrCompareKey k k ≠ .lt := by
 theorem ctrCompareKey_lt_trans (k1 k2 k3 : SortKey) :
     ctrCompareKey k1 k2 = .lt → ctrCompareKey k2 k3 = .lt → ctrCompareKey k1 k3 = .lt := by
   rcases k1 with ⟨c1, d1, t1⟩; rcases k2 with ⟨c2, d2, t2⟩; rcases k3 with ⟨c3, d3, t3⟩
-  simp only [ctrCompareKey, lexOrd_lt_iff, cmpCharListList_eq_iff, cmpNatPair_eq_iff]
+  simp only [ctrCompareKey, lexOrd_lt_iff, cmpContributorSortKeyList_eq_iff, cmpNatTriple_eq_iff]
   rintro (h1 | ⟨rfl, h1 | ⟨rfl, h1⟩⟩) (h2 | ⟨rfl, h2 | ⟨rfl, h2⟩⟩)
-  . exact Or.inl (cmpCharListList_trans c1 c2 c3 h1 h2)
+  . exact Or.inl (cmpContributorSortKeyList_trans c1 c2 c3 h1 h2)
   . exact Or.inl h1
   . exact Or.inl h1
   . exact Or.inl h2
-  . exact Or.inr ⟨rfl, Or.inl (cmpNatPair_trans d1 d2 d3 h1 h2)⟩
+  . exact Or.inr ⟨rfl, Or.inl (cmpNatTriple_trans d1 d2 d3 h1 h2)⟩
   . exact Or.inr ⟨rfl, Or.inl h1⟩
   . exact Or.inl h2
   . exact Or.inr ⟨rfl, Or.inl h2⟩
@@ -244,62 +288,8 @@ theorem ctrCompareRecord_trichotomy (r1 r2 : CTRRecord) (hNe : r1.id ≠ r2.id) 
     have ⟨_, hId⟩ := (ctrCompareRecord_eq_iff r1 r2).mp h
     exact False.elim (hNe hId)
 
-private theorem ctrCompareRecord_not_gt_trans (a b c : CTRRecord)
-    (h1 : ctrCompareRecord a b != .gt) (h2 : ctrCompareRecord b c != .gt) :
-    ctrCompareRecord a c != .gt := by
-  cases hab : ctrCompareRecord a b with
-  | gt => simp [hab] at h1
-  | eq =>
-    have ⟨hk, hid⟩ := (ctrCompareRecord_eq_iff a b).mp hab
-    have hEq : ctrCompareRecord a c = ctrCompareRecord b c := by
-      simp [ctrCompareRecord, hk, congrArg CleanText.chars hid]
-    rw [hEq]; exact h2
-  | lt =>
-    cases hbc : ctrCompareRecord b c with
-    | gt => simp [hbc] at h2
-    | eq =>
-      have ⟨hk, hid⟩ := (ctrCompareRecord_eq_iff b c).mp hbc
-      have hEq : ctrCompareRecord a c = ctrCompareRecord a b := by
-        simp [ctrCompareRecord, hk, congrArg CleanText.chars hid]
-      rw [hEq, hab]; rfl
-    | lt =>
-      have hlt := ctrCompareRecord_lt_trans a b c hab hbc
-      rw [hlt]; rfl
-
-private theorem insertRecord_sorted (r : CTRRecord) (xs : List CTRRecord)
-    (hSorted : isSortedBy ctrCompareRecord xs = true) :
-    isSortedBy ctrCompareRecord (insertRecord r xs) = true := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    unfold insertRecord
-    cases hCmp : ctrCompareRecord r x with
-    | lt | eq =>
-      simp [isSortedBy, hCmp, hSorted]
-    | gt =>
-      have hxr : ctrCompareRecord x r = .lt := (ctrCompareRecord_asymm x r).mpr hCmp
-      cases xs with
-      | nil =>
-        simp [insertRecord, isSortedBy, hxr]
-      | cons y ys =>
-        simp only [isSortedBy, Bool.and_eq_true] at hSorted
-        have ihSorted := ih hSorted.2
-        unfold insertRecord at ihSorted ⊢
-        cases hCmp2 : ctrCompareRecord r y with
-        | lt | eq =>
-          simp only [hCmp2] at ihSorted
-          simp only [isSortedBy, hxr, hCmp2, Bool.and_eq_true] at ihSorted ⊢
-          exact ⟨rfl, ihSorted⟩
-        | gt =>
-          simp only [hCmp2] at ihSorted
-          simp only [isSortedBy, Bool.and_eq_true]
-          exact ⟨hSorted.1, ihSorted⟩
-
 theorem sortRecords_sorted (rs : List CTRRecord) :
-    isSortedBy ctrCompareRecord (sortRecords rs) = true := by
-  induction rs with
-  | nil => rfl
-  | cons r rest ih =>
-    exact insertRecord_sorted r (sortRecords rest) ih
+    isSortedBy ctrCompareRecord (sortRecords rs) = true :=
+  mergeSort_sorted ctrCompareRecord ctrCompareRecord_asymm rs
 
 end CampCite.CTR13.Proofs

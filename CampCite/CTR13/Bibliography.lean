@@ -7,11 +7,18 @@ namespace CampCite.CTR13
 
 open CampCite.Core
 
+def renderBibliographyFast (idx : DocIndex) (listAll : Bool) (records : List CTRRecord) :
+    List RenderedEntry :=
+  let keyed := (records.filter includeInBibliography).map fun r =>
+    let suf := idx.suffixFor r.id
+    (makeBibSortKey suf r, suf, r)
+  let ordered := mergeSort (fun a b => cmpBibSortKey a.1 b.1) keyed
+  ordered.map fun (_, suf, r) =>
+    { recordId := r.id, content := renderReference listAll r suf }
+
 def renderBibliography (listAll : Bool) (records : List CTRRecord)
     (clusters : List CitationCluster := []) : List RenderedEntry :=
-  let ordered := sortedIncludedWithSuffix records clusters
-  ordered.map fun r =>
-    let suffix := assignYearSuffix records clusters r
-    { recordId := r.id, content := renderReference listAll r suffix }
+  let idx := buildDocIndex records clusters
+  renderBibliographyFast idx listAll records
 
 end CampCite.CTR13

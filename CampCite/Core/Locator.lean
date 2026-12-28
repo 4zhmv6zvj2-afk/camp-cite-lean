@@ -20,6 +20,41 @@ inductive Locator where
 
 namespace Locator
 
+private def normalizeHyphenChar (c : Char) : Char :=
+  if c == '-' then Char.ofNat 0x2013 else c
+
+private theorem normalizeHyphenChar_clean (c : Char) (hc : isForbiddenControl c = false) :
+    isForbiddenControl (normalizeHyphenChar c) = false := by
+  unfold normalizeHyphenChar
+  by_cases h : c == '-'
+  . simp only [h, ↓reduceIte]; rfl
+  . simp only [h, Bool.false_eq_true, ↓reduceIte]; exact hc
+
+private theorem normalizeHyphens_clean (cs : List Char) (h : isCleanChars cs = true) :
+    isCleanChars (cs.map normalizeHyphenChar) = true := by
+  induction cs with
+  | nil => rfl
+  | cons c rest ih =>
+    simp only [isCleanChars, List.all_cons, List.map_cons, Bool.and_eq_true, Bool.not_eq_true'] at h ⊢
+    exact ⟨normalizeHyphenChar_clean c h.1, ih h.2⟩
+
+private def normalizeHyphens (t : CleanText) : CleanText :=
+  ⟨t.chars.map normalizeHyphenChar, normalizeHyphens_clean t.chars t.clean⟩
+
+def isValid : Locator → Bool
+  | .single p => p >= 1
+  | .numericRange s f => s >= 1 && s <= f
+  | .alphaRange s f => !CleanText.isBlank s && !CleanText.isBlank f
+  | .roman v => !CleanText.isBlank v
+  | .list ps => !ps.isEmpty && ps.all (fun p => !CleanText.isBlank p)
+  | .articleNumber num => !CleanText.isBlank num
+  | .para s none => s >= 1
+  | .para s (some f) => s >= 1 && s <= f
+  | .statute pin => !CleanText.isBlank pin
+  | .timestamp ts => !CleanText.isBlank ts
+  | .actSceneLine act scene line =>
+    !CleanText.isBlank act && !CleanText.isBlank scene && !CleanText.isBlank line
+
 def renderInText : Locator → CleanText
   | .single p =>
     CleanText.append (CleanText.mkClean "p. ") (CleanText.ofNat p)
@@ -28,14 +63,19 @@ def renderInText : Locator → CleanText
   | .alphaRange s f =>
     CleanText.concat [CleanText.mkClean "pp. ", s, enDashClean, f]
   | .roman v =>
-    if v.chars.contains (Char.ofNat 0x2013) || v.chars.contains '-' then
-      CleanText.append (CleanText.mkClean "pp. ") v
+    let vn := normalizeHyphens v
+    if vn.chars.contains (Char.ofNat 0x2013) then
+      CleanText.append (CleanText.mkClean "pp. ") vn
     else
-      CleanText.append (CleanText.mkClean "p. ") v
+      CleanText.append (CleanText.mkClean "p. ") vn
   | .list ps =>
-    let joined := CleanText.intercalate (CleanText.mkClean ", ") ps
-    if ps.length <= 1 then CleanText.append (CleanText.mkClean "p. ") joined
-    else CleanText.append (CleanText.mkClean "pp. ") joined
+    let psNorm := ps.map normalizeHyphens
+    let joined := CleanText.intercalate (CleanText.mkClean ", ") psNorm
+    let isPlural :=
+      psNorm.length > 1 ||
+      psNorm.any (fun p => p.chars.contains (Char.ofNat 0x2013))
+    if isPlural then CleanText.append (CleanText.mkClean "pp. ") joined
+    else CleanText.append (CleanText.mkClean "p. ") joined
   | .articleNumber num =>
     CleanText.append (CleanText.mkClean "article ") num
   | .para s none =>

@@ -14,10 +14,9 @@ namespace G33
 private def formatThirdPartyAI (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
   let head := italicWorkHead listAll r suffix r.title.renderSentenceCase
-  let tag := match r.formatTag, r.medium with
-    | some t, _ => if t.isEmpty then ct "Digital art" else t
-    | none, some m => if m.isEmpty then ct "Digital art" else m
-    | none, none => ct "Digital art"
+  let tag := match firstNonEmptyOpt r.formatTag r.medium with
+    | some t => t
+    | none => ct "Digital art"
   head ++ [.plain (CleanText.concat [ct " [", tag, ct "]."])] ++
   availabilitySegments r.doi r.url r.accessedDate true
 
@@ -26,24 +25,26 @@ private def formatPromptedAI (listAll : Bool) (r : CTRRecord) (suffix : Option C
     (defaultMedium : String) (hDef : isCleanChars defaultMedium.toList = true := by decide) :
     List RefSegment :=
   let yr := yearParen r.date suffix
-  let med := match r.medium with
-    | some m => if m.isEmpty then ct defaultMedium hDef else m
+  let med := match nonEmpty r.medium with
+    | some m => m
     | none => ct defaultMedium hDef
-  let modelSeg : CleanText := match r.description with
-    | some model =>
-      if model.isEmpty then CleanText.empty
-      else CleanText.append (ct " by ") model
+  let modelSeg : CleanText := match nonEmpty r.description with
+    | some model => CleanText.append (ct " by ") model
     | none => CleanText.empty
   let promptSeg : CleanText :=
     if r.title.isEmpty then CleanText.empty
     else CleanText.concat [ct " with prompt '", r.title.renderSentenceCase, ct "'"]
   let lead := CleanText.concat [ct " AI-generated ", med, modelSeg, promptSeg]
   let dmSeg : CleanText := match dateStatusDayMonth r.date with
-    | some dm => CleanText.concat [ct ", ", dm, ct "."]
-    | none => ct "."
-  formatRefCreators listAll r.creators ++
-  [.plain (CleanText.concat [ct " ", yr, lead, dmSeg])] ++
-  availabilitySegments r.doi r.url r.accessedDate true
+    | some dm => CleanText.concat [ct ", ", dm, periodOrEmpty dm]
+    | none => periodOrEmpty lead
+  let leadHead : List RefSegment :=
+    if r.creators.isEmpty then
+      [.plain (CleanText.concat [yr, lead, dmSeg])]
+    else
+      formatRefCreators listAll r.creators ++
+      [.plain (CleanText.concat [ct " ", yr, lead, dmSeg])]
+  leadHead ++ availabilitySegments r.doi r.url r.accessedDate true
 
 def format (listAll : Bool) (sub : G33Sub) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=

@@ -15,9 +15,7 @@ def format (listAll : Bool) (r : CTRRecord) (suffix : Option Char) : List RefSeg
   let head := italicWorkHead listAll r suffix title
   let titleDot : List RefSegment :=
     if r.creators.isEmpty then [] else [.plain (periodOrEmpty title)]
-  let degree : Option CleanText := match r.description, r.formatTag with
-    | some d, _ => if d.isEmpty then r.formatTag else some d
-    | none, t => t
+  let degree : Option CleanText := firstNonEmptyOpt r.description r.formatTag
   head ++ titleDot ++ optPlainClause degree ++ optPlainClause r.publisher ++
   availabilitySegments r.doi r.url r.accessedDate true
 
@@ -29,12 +27,12 @@ def diagnose (r : CTRRecord) : List Diagnostic :=
       [missingDiag "MISSING_TITLE" "Required thesis or dissertation title is missing." r.id]
     else []
   let missDegree :=
-    if r.description.isNone && r.formatTag.isNone then
+    if isMissingText r.description && isMissingText r.formatTag then
       [missingDiag "MISSING_DEGREE_STATEMENT"
         "Thesis/dissertation (G4) should specify a degree statement." r.id .warning]
     else []
   let missInst :=
-    if r.publisher.isNone then
+    if isMissingText r.publisher then
       [missingDiag "MISSING_INSTITUTION"
         "Thesis/dissertation (G4) should specify a degree-awarding institution." r.id .warning]
     else []

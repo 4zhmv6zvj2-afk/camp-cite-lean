@@ -37,15 +37,10 @@ def diagnose (r : CTRRecord) : List Diagnostic :=
       [missingDiag "MISSING_TITLE" "Required UN resolution title is missing." r.id]
     else []
   let missId :=
-    match r.identifier with
-    | some t =>
-      if t.isEmpty then
-        [missingDiag "MISSING_RESOLUTION_NO"
-          "UN resolution (G12) should provide a resolution number (e.g. A/RES/...)." r.id .warning]
-      else []
-    | none =>
+    if isMissingText r.identifier then
       [missingDiag "MISSING_RESOLUTION_NO"
         "UN resolution (G12) should provide a resolution number (e.g. A/RES/...)." r.id .warning]
+    else []
   missTitle ++ missId
 
 end G12

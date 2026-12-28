@@ -1,5 +1,5 @@
 name = "camp-cite-lean"
-version = "0.1.0"
+version = "0.1.1"
 defaultTargets = ["CampCite", "camp-cite-cli", "audit-axioms", "smoke", "wire_vectors"]
 testDriver = "wire_vectors"
 
@@ -14,6 +14,10 @@ name = "CampCite"
 [[lean_lib]]
 name = "Tools"
 roots = ["Tools.AuditAxioms"]
+
+[[lean_lib]]
+name = "Tests"
+roots = ["Tests.HardeningWire", "Tests.HardeningSections", "Tests.HardeningInText"]
 
 [[lean_exe]]
 name = "camp-cite-cli"

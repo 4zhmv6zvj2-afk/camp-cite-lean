@@ -15,17 +15,14 @@ def requireAccessedForDoi : G20Sub → Bool
   | .g20_5 => false
 
 private def perfBracket (r : CTRRecord) : List RefSegment :=
-  let dateOpt := match r.eventDate with
-    | some d => if d.isEmpty then dateStatusDayMonth r.date else some d
+  let dateOpt := match nonEmpty r.eventDate with
+    | some d => some d
     | none => dateStatusDayMonth r.date
-  match r.venue, dateOpt with
+  match nonEmpty r.venue, dateOpt with
   | some v, some d =>
-    if v.isEmpty then [.plain (CleanText.concat [ct " [", d, ct "]."])]
-    else
-      let sep := if endsWithDotChars v.chars then ct " " else ct ". "
-      [.plain (CleanText.concat [ct " [", v, sep, d, ct "]."])]
-  | some v, none =>
-    if v.isEmpty then [] else [.plain (CleanText.concat [ct " [", v, ct "]."])]
+    let sep := if endsWithTerminalPunct v.chars then ct " " else ct ". "
+    [.plain (CleanText.concat [ct " [", v, sep, d, ct "]."])]
+  | some v, none => [.plain (CleanText.concat [ct " [", v, ct "]."])]
   | none, some d => [.plain (CleanText.concat [ct " [", d, ct "]."])]
   | none, none => [.plain (ct ".")]
 
@@ -56,7 +53,7 @@ def diagnose (sub : G20Sub) (r : CTRRecord) : List Diagnostic :=
         [missingDiag "MISSING_TITLE" "Required performance title is missing." r.id]
       else []
     let missVenue :=
-      if r.venue.isNone then
+      if isMissingText r.venue then
         [missingDiag "MISSING_VENUE"
           "Live performance (G20) should specify a venue/location." r.id .warning]
       else []

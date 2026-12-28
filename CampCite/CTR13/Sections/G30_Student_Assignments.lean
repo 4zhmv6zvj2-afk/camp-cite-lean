@@ -19,16 +19,18 @@ def format (listAll : Bool) (r : CTRRecord) (suffix : Option Char) : List RefSeg
     else
       formatRefCreators listAll r.creators ++
       [.plain (CleanText.concat [ct " ", yr, ct " '", title, ct "'."])]
-  let modSeg : List RefSegment := match r.containerTitle with
+  let contOpt := nonEmptyContainer r.containerTitle
+  let modSeg : List RefSegment := match contOpt with
     | some modDeg => [.plain (ct " Assignment for "), .italic modDeg.render]
     | none => []
-  let instSeg : List RefSegment := match r.publisher with
+  let instSeg : List RefSegment := match nonEmpty r.publisher with
     | some inst =>
-      if inst.isEmpty then (if modSeg.isEmpty then [] else [.plain (ct ".")])
-      else if modSeg.isEmpty then [.plain (CleanText.concat [ct " ", inst, ct "."])]
-      else [.plain (CleanText.concat [ct ", ", inst, ct "."])]
+      if modSeg.isEmpty then [.plain (CleanText.concat [ct " ", inst, periodOrEmpty inst])]
+      else [.plain (CleanText.concat [ct ", ", inst, periodOrEmpty inst])]
     | none =>
-      if modSeg.isEmpty then [] else [.plain (ct ".")]
+      match contOpt with
+      | some modDeg => [.plain (periodOrEmpty modDeg.render)]
+      | none => []
   head ++ modSeg ++ instSeg ++ [.plain (ct " Unpublished.")]
 
 def requireAccessedForDoi : Bool := false
@@ -39,12 +41,12 @@ def diagnose (r : CTRRecord) : List Diagnostic :=
       [missingDiag "MISSING_TITLE" "Required assignment title is missing." r.id]
     else []
   let missModule :=
-    if r.containerTitle.isNone then
+    if isMissingContainer r.containerTitle then
       [missingDiag "MISSING_CONTAINER_TITLE"
         "Student assignment (G30) should specify module and degree." r.id .warning]
     else []
   let missInst :=
-    if r.publisher.isNone then
+    if isMissingText r.publisher then
       [missingDiag "MISSING_PUBLISHER"
         "Student assignment (G30) should specify an institution." r.id .warning]
     else []

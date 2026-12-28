@@ -103,8 +103,8 @@ private theorem parseObjWith_printObjChars (maxStrLen maxElems : Nat)
         simp only [printObjChars, escapeJsonStringChars, List.cons_append, List.append_assoc,
           List.nil_append, parseObjWith, hNotGe, ↓reduceIte, skipWs_quote]
         have hStr := parseStringChars_escapeChars maxStrLen k.toList
-          ((escapeChars k.toList ++ '"' :: ':' :: (printJsonChars v ++ '}' :: rest)).length + 1)
-          (':' :: (printJsonChars v ++ '}' :: rest)) [] 0 (by simp) hKLen
+          (maxStrLen + 1)
+          (':' :: (printJsonChars v ++ '}' :: rest)) [] 0 (by omega) hKLen
         simp only [List.reverse_nil, List.nil_append, String.ofList_toList] at hStr
         rw [hStr]
         dsimp only
@@ -117,8 +117,8 @@ private theorem parseObjWith_printObjChars (maxStrLen maxElems : Nat)
         simp only [printObjChars, escapeJsonStringChars, List.cons_append, List.append_assoc,
           List.nil_append, parseObjWith, hNotGe, ↓reduceIte, skipWs_quote]
         have hStr := parseStringChars_escapeChars maxStrLen k.toList
-          ((escapeChars k.toList ++ '"' :: ':' :: (printJsonChars v ++ ',' :: (printObjChars (q :: qs) ++ '}' :: rest))).length + 1)
-          (':' :: (printJsonChars v ++ ',' :: (printObjChars (q :: qs) ++ '}' :: rest))) [] 0 (by simp) hKLen
+          (maxStrLen + 1)
+          (':' :: (printJsonChars v ++ ',' :: (printObjChars (q :: qs) ++ '}' :: rest))) [] 0 (by omega) hKLen
         simp only [List.reverse_nil, List.nil_append, String.ofList_toList] at hStr
         rw [hStr]
         dsimp only
@@ -184,7 +184,7 @@ private theorem sizeOf_mem_obj (kvs : List (String × JsonVal)) (p : String × J
 private theorem parseVal_digit_head (b : JsonBounds) (depth fuel' : Nat)
     (c : Char) (tail : List Char) (d : Nat) (hd : digitVal c = some d) :
     parseVal b depth (fuel' + 1) (c :: tail) =
-      match parseNatDigits (c :: tail) 0 0 with
+      match parseNat (c :: tail) with
       | .error e => .error e
       | .ok (n, rem) => .ok (.jnat n, rem) := by
   have hcases :
@@ -215,6 +215,7 @@ private theorem parseVal_printJsonChars_aux (b : JsonBounds) :
       | jbool bv =>
         cases bv <;> simp [printJsonChars, parseVal, skipWs, isWs]
       | jnat n =>
+        simp only [jsonWellFormed, decide_eq_true_eq] at hWf
         have ⟨hDig, hLen, _⟩ := natToDigitsCore_props n
         cases hList : natToDigitsCore n with
         | nil => simp [hList] at hLen
@@ -224,7 +225,7 @@ private theorem parseVal_printJsonChars_aux (b : JsonBounds) :
           cases hd : digitVal c with
           | none => simp [hd] at hDig
           | some d =>
-            have hParse := parseNatDigits_natToDigitsCore n rest hRest
+            have hParse := parseNat_natToDigitsCore n rest hRest hWf
             rw [hList] at hParse
             simp only [printJsonChars, hList, List.cons_append]
             rw [parseVal_digit_head b depth fuel' c (cs ++ rest) d hd]
@@ -235,7 +236,7 @@ private theorem parseVal_printJsonChars_aux (b : JsonBounds) :
         simp only [printJsonChars, escapeJsonStringChars, List.cons_append, List.append_assoc,
           List.nil_append, parseVal, skipWs_quote]
         have hStr := parseStringChars_escapeChars b.maxStringLen s.toList
-          ((escapeChars s.toList ++ '"' :: rest).length + 1) rest [] 0 (by simp) (by omega)
+          (b.maxStringLen + 1) rest [] 0 (by omega) (by omega)
         simp only [List.reverse_nil, List.nil_append, String.ofList_toList] at hStr
         rw [hStr]
       | jarr xs =>

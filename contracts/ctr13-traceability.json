@@ -5084,7 +5084,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "CTR 13th provides no Harvard template and delegates externally to The Bluebook / Cornell LII. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6155,7 +6155,7 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "viewed_date",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical memorial. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6189,7 +6189,7 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "viewed_date",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche 20-word truncation rule. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6225,7 +6225,7 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "viewed_date",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche ephemeral street art. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6259,7 +6259,7 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche museum artefact. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6292,7 +6292,7 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6327,7 +6327,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6360,7 +6360,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6395,7 +6395,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "mixed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Out-of-scope format exclusion. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6427,7 +6427,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "none",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical packaging. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6537,7 +6537,7 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6570,7 +6570,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "none",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6605,7 +6605,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6638,7 +6638,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -6943,7 +6943,7 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [
         "G22"
@@ -8465,7 +8465,7 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "mixed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Multi-medium ephemeral ads (TV/web/billboard/newspaper). Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -8497,7 +8497,7 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "viewed_date",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche physical display board. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -8628,7 +8628,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Specialist UK archival records group. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -8662,7 +8662,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -8695,7 +8695,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -8730,7 +8730,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -8763,7 +8763,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -8796,7 +8796,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
@@ -8963,7 +8963,7 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "none",
-      "includeInBibliography": true,
+      "includeInBibliography": false,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
       "notes": "Ultra-niche microform. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."

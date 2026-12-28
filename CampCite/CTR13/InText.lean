@@ -11,181 +11,408 @@ open CampCite.CTR13.FormatCommon
 
 namespace InText
 
-private def creatorSegments (records : List CTRRecord) (r : CTRRecord) : List RefSegment :=
-  if r.creators.isEmpty then
-    if r.title.isEmpty then
-      match r.url with
-      | some u => [.plain u.raw]
-      | none => []
+private abbrev OrgSet := KeySet (List Char)
+
+private def isBlankSegment : RefSegment → Bool
+  | .plain t | .italic t => CleanText.isBlank t
+  | .doi _ | .url _ | .accessed _ => false
+
+private def isBlankSegments (segs : List RefSegment) : Bool :=
+  segs.all isBlankSegment
+
+private def isAttachingPunct (c : Char) : Bool :=
+  isUnicodeWhitespace c || c == ',' || c == ';' || c == '.' || c == ':'
+
+private def formatPrefix (pOpt : Option CleanText) : List RefSegment :=
+  match pOpt with
+  | none => []
+  | some p =>
+    if CleanText.isBlank p then []
+    else if p.chars.getLast?.map isUnicodeWhitespace == some true then [.plain p]
+    else [.plain (CleanText.append p (ct " "))]
+
+private def formatSuffix (sOpt : Option CleanText) : List RefSegment :=
+  match sOpt with
+  | none => []
+  | some s =>
+    if CleanText.isBlank s then []
     else
-      let titleTxt := r.title.renderSentenceCase
-      if r.ctrSection.isPartWork then
-        [.plain (CleanText.concat [ct "'", titleTxt, ct "'"])]
-      else if r.ctrSection.isNonItalicWork then
-        [.plain titleTxt]
-      else
-        [.italic titleTxt]
+      match s.chars.head? with
+      | some c =>
+        if isAttachingPunct c then [.plain s]
+        else [.plain (CleanText.append (ct " ") s)]
+      | none => []
+
+private def orgDisplayName (seenOrgs : OrgSet) (o : Organisation) :
+    CleanText × OrgSet :=
+  let o' := FormatNormalize.normalizeOrg o
+  if CleanText.isBlank o'.name then (CleanText.empty, seenOrgs)
   else
-    formatInTextCreators (needsLeadInitial records r) r.creators
+    match o'.shortName with
+    | some sn =>
+      if CleanText.isBlank sn then (o'.name, seenOrgs)
+      else
+        let key := foldSortChars o'.name.chars
+        if seenOrgs.contains cmpCharList key then
+          (sn, seenOrgs)
+        else
+          (CleanText.concat [o'.name, ct " (", sn, ct ")"], seenOrgs.insert cmpCharList key)
+    | none => (o'.name, seenOrgs)
+
+private def contributorInTextNameTracked (seenOrgs : OrgSet)
+    (withLeadInit : Bool) : Contributor → CleanText × OrgSet
+  | .person p => (personInTextName withLeadInit (FormatNormalize.normalizePerson p), seenOrgs)
+  | .organisation o => orgDisplayName seenOrgs o
+
+private def formatCreatorsTracked (seenOrgs : OrgSet) (withLeadInit : Bool)
+    (cs : List Contributor) : List RefSegment × OrgSet :=
+  match cs with
+  | [] => ([], seenOrgs)
+  | [c] =>
+    let (n, seen') := contributorInTextNameTracked seenOrgs withLeadInit c
+    ([.plain n], seen')
+  | [c1, c2] =>
+    let (n1, s1) := contributorInTextNameTracked seenOrgs withLeadInit c1
+    let (n2, s2) := contributorInTextNameTracked s1 false c2
+    ([.plain (joinNamesAnd [n1, n2])], s2)
+  | [c1, c2, c3] =>
+    let (n1, s1) := contributorInTextNameTracked seenOrgs withLeadInit c1
+    let (n2, s2) := contributorInTextNameTracked s1 false c2
+    let (n3, s3) := contributorInTextNameTracked s2 false c3
+    ([.plain (joinNamesAnd [n1, n2, n3])], s3)
+  | c1 :: _ :: _ :: _ :: _ =>
+    let (n1, s1) := contributorInTextNameTracked seenOrgs withLeadInit c1
+    ([.plain (CleanText.append n1 (ct " ")), .italic (ct "et al.")], s1)
+
+private def creatorSegmentsTracked (idx : DocIndex) (seenOrgs : OrgSet)
+    (r : CTRRecord) : List RefSegment × OrgSet :=
+  if r.creators.isEmpty then
+    let segs : List RefSegment := match effectiveCreatorlessHeading r with
+      | .container c => [.italic c]
+      | .title t isPart isNonItalic =>
+        if isPart then [.plain (CleanText.concat [ct "'", t, ct "'"])]
+        else if isNonItalic then [.plain t]
+        else [.italic t]
+      | .url u => [.plain u]
+      | .none => []
+    (segs, seenOrgs)
+  else
+    let (segs, seen') := formatCreatorsTracked seenOrgs (idx.needsLeadInitial r) r.creators
+    if isBlankSegments segs then ([], seenOrgs)
+    else (segs, seen')
+
+private def containsSublist : List Char → List Char → Bool
+  | _, [] => true
+  | [], _ :: _ => false
+  | h :: t, needle => listHasPrefix (h :: t) needle || containsSublist t needle
+
+private def titleEmbedsYear (rec : CTRRecord) (yrSuffix : Option Char) : Bool :=
+  if !rec.ctrSection.omitsYearInTextWhenInTitle || !rec.creators.isEmpty || yrSuffix.isSome then
+    false
+  else
+    match rec.date with
+    | .published d =>
+      let yrChars := (toString d.year).toList
+      containsSublist rec.title.renderSentenceCase.chars yrChars
+    | _ => false
 
 private def yearWithLocator (ds : DateStatus) (suffix : Option Char)
     (loc : Option Locator) : CleanText :=
   let yr := ds.withSuffix suffix
   match loc with
   | none => yr
-  | some l => CleanText.concat [yr, ct ", ", l.renderInText]
+  | some l =>
+    if !l.isValid then yr
+    else CleanText.concat [yr, ct ", ", l.renderInText]
 
-private def citedInTail (records : List CTRRecord) (clusters : List CitationCluster)
-    (secId : RecordId) (loc : Option Locator) : List RefSegment :=
-  match lookupRecord? records secId with
-  | none => [.plain (CleanText.concat [ct ", cited in ", secId])]
+private def citedInTail (idx : DocIndex) (seenOrgs : OrgSet)
+    (secId : RecordId) (loc : Option Locator) : List RefSegment × OrgSet :=
+  match idx.lookupRecord secId with
+  | none => ([.plain (CleanText.concat [ct ", cited in ", secId])], seenOrgs)
   | some secRec =>
-    let secSuffix := assignYearSuffix records clusters secRec
-    let secCreators := creatorSegments records secRec
-    let secYearLoc := yearWithLocator secRec.date secSuffix loc
-    if secCreators.isEmpty then
-      [.plain (CleanText.append (ct ", cited in ") secYearLoc)]
+    if secRec.ctrSection.isUnsupported then ([], seenOrgs)
     else
-      [.plain (ct ", cited in ")] ++ secCreators ++ [.plain (CleanText.append (ct ", ") secYearLoc)]
+      let secSuffix := idx.suffixFor secRec.id
+      let (secCreators, seen') := creatorSegmentsTracked idx seenOrgs secRec
+      let secYearLoc := yearWithLocator secRec.date secSuffix loc
+      if secCreators.isEmpty then
+        ([.plain (CleanText.append (ct ", cited in ") secYearLoc)], seen')
+      else
+        ([.plain (ct ", cited in ")] ++ secCreators ++
+          [.plain (CleanText.append (ct ", ") secYearLoc)], seen')
 
-private def renderParentheticalItem (records : List CTRRecord) (clusters : List CitationCluster)
-    (item : CitationItem) : List RefSegment :=
-  let pre : List RefSegment := match item.prefixText with
-    | some p => if p.isEmpty then [] else [.plain p]
-    | none => []
-  let suf : List RefSegment := match item.suffixText with
-    | some s => if s.isEmpty then [] else [.plain s]
-    | none => []
-  let core : List RefSegment :=
-    match lookupRecord? records item.recordId with
-    | none => [.plain item.recordId]
+private def renderParentheticalItem (idx : DocIndex) (seenOrgs : OrgSet)
+    (item : CitationItem) : List RefSegment × OrgSet :=
+  let pre := formatPrefix item.prefixText
+  let suf := formatSuffix item.suffixText
+  let (core, seen') : List RefSegment × OrgSet :=
+    match idx.lookupRecord item.recordId with
+    | none => ([.plain item.recordId], seenOrgs)
     | some rec =>
-      let yrSuffix := assignYearSuffix records clusters rec
-      match item.secondaryOf with
-      | some secId =>
-        let primCreators := creatorSegments records rec
-        let primYear := rec.date.withSuffix yrSuffix
-        let lead :=
-          if item.suppressAuthor || primCreators.isEmpty then [.plain primYear]
-          else primCreators ++ [.plain (CleanText.append (ct ", ") primYear)]
-        lead ++ citedInTail records clusters secId item.locator
-      | none =>
-        let yrLoc := yearWithLocator rec.date yrSuffix item.locator
-        let creators := creatorSegments records rec
-        if item.suppressAuthor || creators.isEmpty then
-          [.plain yrLoc]
-        else
-          creators ++ [.plain (CleanText.append (ct ", ") yrLoc)]
-  pre ++ core ++ suf
+      if rec.ctrSection.isUnsupported then ([], seenOrgs)
+      else
+        let yrSuffix := idx.suffixFor rec.id
+        match item.secondaryOf with
+        | some secId =>
+          let (primCreators, s1) :=
+            if item.suppressAuthor then ([], seenOrgs)
+            else creatorSegmentsTracked idx seenOrgs rec
+          let primYear := rec.date.withSuffix yrSuffix
+          let lead :=
+            if primCreators.isEmpty then [.plain primYear]
+            else primCreators ++ [.plain (CleanText.append (ct ", ") primYear)]
+          let (tail, s2) := citedInTail idx s1 secId item.locator
+          (lead ++ tail, s2)
+        | none =>
+          let (creators, s1) :=
+            if item.suppressAuthor then ([], seenOrgs)
+            else creatorSegmentsTracked idx seenOrgs rec
+          if !creators.isEmpty && titleEmbedsYear rec yrSuffix then
+            match item.locator with
+            | some l =>
+              if l.isValid then
+                (creators ++ [.plain (CleanText.append (ct ", ") l.renderInText)], s1)
+              else (creators, s1)
+            | none => (creators, s1)
+          else
+            let yrLoc := yearWithLocator rec.date yrSuffix item.locator
+            if creators.isEmpty then ([.plain yrLoc], s1)
+            else (creators ++ [.plain (CleanText.append (ct ", ") yrLoc)], s1)
+  if core.isEmpty then ([], seen')
+  else (pre ++ core ++ suf, seen')
 
-private def renderNarrativeItem (records : List CTRRecord) (clusters : List CitationCluster)
-    (item : CitationItem) : List RefSegment :=
-  match lookupRecord? records item.recordId with
-  | none => [.plain item.recordId]
+private def renderNarrativeItem (idx : DocIndex) (seenOrgs : OrgSet)
+    (item : CitationItem) : List RefSegment × OrgSet :=
+  match idx.lookupRecord item.recordId with
+  | none => ([.plain item.recordId], seenOrgs)
   | some rec =>
-    let yrSuffix := assignYearSuffix records clusters rec
-    let pre : List RefSegment := match item.prefixText with
-      | some p => if p.isEmpty then [] else [.plain p]
-      | none => []
-    let suf : List RefSegment := match item.suffixText with
-      | some s => if s.isEmpty then [] else [.plain s]
-      | none => []
-    let inner : List RefSegment :=
-      match item.secondaryOf with
-      | some secId =>
-        [.plain (rec.date.withSuffix yrSuffix)] ++ citedInTail records clusters secId item.locator
-      | none =>
-        [.plain (yearWithLocator rec.date yrSuffix item.locator)]
-    let parenPart : List RefSegment :=
-      [.plain (ct "(")] ++ pre ++ inner ++ suf ++ [.plain (ct ")")]
-    let creators := creatorSegments records rec
-    if item.suppressAuthor || creators.isEmpty then
-      parenPart
+    if rec.ctrSection.isUnsupported then ([], seenOrgs)
     else
-      creators ++ [.plain (ct " ")] ++ parenPart
+      let yrSuffix := idx.suffixFor rec.id
+      let pre := formatPrefix item.prefixText
+      let suf := formatSuffix item.suffixText
+      let (creators, s1) :=
+        if item.suppressAuthor then ([], seenOrgs)
+        else creatorSegmentsTracked idx seenOrgs rec
+      if item.secondaryOf.isNone && !creators.isEmpty && titleEmbedsYear rec yrSuffix then
+        let locPart : List RefSegment := match item.locator with
+          | some l => if l.isValid then [.plain l.renderInText] else []
+          | none => []
+        let inner := pre ++ locPart ++ suf
+        if inner.isEmpty then (creators, s1)
+        else (creators ++ [.plain (ct " (")] ++ inner ++ [.plain (ct ")")], s1)
+      else
+        let (inner, s2) : List RefSegment × OrgSet :=
+          match item.secondaryOf with
+          | some secId =>
+            let (tail, s') := citedInTail idx s1 secId item.locator
+            ([.plain (rec.date.withSuffix yrSuffix)] ++ tail, s')
+          | none =>
+            ([.plain (yearWithLocator rec.date yrSuffix item.locator)], s1)
+        let parenPart : List RefSegment :=
+          [.plain (ct "(")] ++ pre ++ inner ++ suf ++ [.plain (ct ")")]
+        if creators.isEmpty then (parenPart, s2)
+        else (creators ++ [.plain (ct " ")] ++ parenPart, s2)
+
+private structure ClusterItemKey where
+  found : Bool
+  dateRank : Nat × Nat × Nat
+  creatorKey : List ContributorSortKey
+  suffix : Option Char
+  recordIdChars : List Char
+
+private def makeClusterItemKey (idx : DocIndex) (item : CitationItem) : ClusterItemKey :=
+  match idx.lookupRecord item.recordId with
+  | some r =>
+    { found := true
+      dateRank := r.date.sortKey
+      creatorKey := inTextCreatorSortKey (idx.needsLeadInitial r) r
+      suffix := idx.suffixFor r.id
+      recordIdChars := r.id.chars }
+  | none =>
+    { found := false
+      dateRank := (0, 0, 0)
+      creatorKey := []
+      suffix := none
+      recordIdChars := item.recordId.chars }
+
+private def cmpClusterItemKey (a b : ClusterItemKey) : Ordering :=
+  match a.found, b.found with
+  | true, false => .lt
+  | false, true => .gt
+  | false, false => cmpCharList a.recordIdChars b.recordIdChars
+  | true, true =>
+    lexOrd (cmpNatTriple a.dateRank b.dateRank)
+      (lexOrd (cmpContributorSortKeyList a.creatorKey b.creatorKey)
+        (lexOrd (cmpOptChar a.suffix b.suffix)
+          (cmpCharList a.recordIdChars b.recordIdChars)))
 
 /-- Section E multi-work cluster ordering: chronological oldest-first, alphabetical within year, suffix `a` before `b`. -/
 def compareClusterItem (records : List CTRRecord) (clusters : List CitationCluster)
     (a b : CitationItem) : Ordering :=
-  match lookupRecord? records a.recordId, lookupRecord? records b.recordId with
-  | some ra, some rb =>
-    lexOrd (cmpNatPair ra.date.sortKey rb.date.sortKey)
-      (lexOrd (cmpCharList (inTextCreatorKey records ra) (inTextCreatorKey records rb))
-        (lexOrd (cmpOptChar (assignYearSuffix records clusters ra) (assignYearSuffix records clusters rb))
-          (cmpCharList ra.id.chars rb.id.chars)))
-  | some _, none => .lt
-  | none, some _ => .gt
-  | none, none => cmpCharList a.recordId.chars b.recordId.chars
+  let idx := buildDocIndex records clusters
+  cmpClusterItemKey (makeClusterItemKey idx a) (makeClusterItemKey idx b)
 
-private def insertClusterItem (records : List CTRRecord) (clusters : List CitationCluster)
-    (x : CitationItem) : List CitationItem → List CitationItem
-  | [] => [x]
-  | y :: ys =>
-    match compareClusterItem records clusters x y with
-    | .gt => y :: insertClusterItem records clusters x ys
-    | _ => x :: y :: ys
+def sortClusterItemsWithIndex (idx : DocIndex) (items : List CitationItem) : List CitationItem :=
+  let keyed := items.map fun it => (makeClusterItemKey idx it, it)
+  (mergeSort (fun a b => cmpClusterItemKey a.1 b.1) keyed).map Prod.snd
 
-def sortClusterItems (records : List CTRRecord) (clusters : List CitationCluster) :
-    List CitationItem → List CitationItem
-  | [] => []
-  | x :: xs => insertClusterItem records clusters x (sortClusterItems records clusters xs)
+def sortClusterItems (records : List CTRRecord) (clusters : List CitationCluster)
+    (items : List CitationItem) : List CitationItem :=
+  sortClusterItemsWithIndex (buildDocIndex records clusters) items
 
 private def isPlainClusterItem (item : CitationItem) : Bool :=
   item.secondaryOf.isNone &&
   item.locator.isNone &&
   !item.suppressAuthor &&
-  (match item.prefixText with | some p => p.isEmpty | none => true) &&
-  (match item.suffixText with | some s => s.isEmpty | none => true)
+  (match item.prefixText with | some p => CleanText.isBlank p | none => true) &&
+  (match item.suffixText with | some s => CleanText.isBlank s | none => true)
 
--- CTR 13th p. 29 (PDF p. 56): collapse consecutive same-author different-year parenthetical items.
-private def sameAuthorSep? (records : List CTRRecord) (prev curr : CitationItem) :
-    Option CleanText :=
+private def sameAuthorIdentity (ra rb : CTRRecord) : Bool :=
+  if ra.creators.isEmpty && rb.creators.isEmpty then
+    match effectiveCreatorlessHeading ra, effectiveCreatorlessHeading rb with
+    | .none, _ | _, .none => false
+    | ha, hb => ha == hb
+  else
+    !ra.creators.isEmpty && ra.creators == rb.creators
+
+-- CTR 13th p. 29: collapse consecutive same-author items without dropping lead-initial disambiguation.
+private def sameAuthorSep? (idx : DocIndex) (prev curr : CitationItem)
+    (inCollapsedRun : Bool) : Option CleanText :=
   if !isPlainClusterItem prev || !isPlainClusterItem curr then none
   else
-    match lookupRecord? records prev.recordId, lookupRecord? records curr.recordId with
+    match idx.lookupRecord prev.recordId, idx.lookupRecord curr.recordId with
     | some ra, some rb =>
-      let sameAuthor : Bool :=
-        if ra.creators.isEmpty && rb.creators.isEmpty then
-          creatorSegments records ra == creatorSegments records rb
-        else
-          ra.creators == rb.creators
-      if ra.date.collisionKey == rb.date.collisionKey then none
-      else if !sameAuthor then none
+      if !sameAuthorIdentity ra rb then none
+      else if idx.needsLeadInitial ra != idx.needsLeadInitial rb then none
+      else if ra.date.collisionKey == rb.date.collisionKey then
+        if inCollapsedRun && idx.suffixFor ra.id != idx.suffixFor rb.id then
+          some (ct "; ")
+        else none
       else if ra.title.renderSentenceCase == rb.title.renderSentenceCase then some (ct ", ")
       else some (ct "; ")
     | _, _ => none
 
-private def renderParentheticalItems (records : List CTRRecord) (clusters : List CitationCluster) :
-    List CitationItem → List RefSegment
-  | [] => []
-  | [x] => renderParentheticalItem records clusters x
+private def renderParentheticalItems (idx : DocIndex) (seenOrgs : OrgSet) :
+    List CitationItem → List RefSegment × OrgSet
+  | [] => ([], seenOrgs)
+  | [x] => renderParentheticalItem idx seenOrgs x
   | x :: rest =>
-    let rec go (prev : CitationItem) : List CitationItem → List RefSegment
-      | [] => []
+    let (headSegs, seen1) := renderParentheticalItem idx seenOrgs x
+    let rec go (prev : CitationItem) (inRun : Bool) (seen : OrgSet) :
+        List CitationItem → List RefSegment × OrgSet
+      | [] => ([], seen)
       | y :: ys =>
-        match sameAuthorSep? records prev y, lookupRecord? records y.recordId with
+        match sameAuthorSep? idx prev y inRun, idx.lookupRecord y.recordId with
         | some sep, some ry =>
-          let yr := ry.date.withSuffix (assignYearSuffix records clusters ry)
-          [.plain (CleanText.append sep yr)] ++ go y ys
+          let yr := ry.date.withSuffix (idx.suffixFor ry.id)
+          let (tail, seen') := go y true seen ys
+          ([.plain (CleanText.append sep yr)] ++ tail, seen')
         | _, _ =>
-          [.plain (ct "; ")] ++ renderParentheticalItem records clusters y ++ go y ys
-    renderParentheticalItem records clusters x ++ go x rest
+          let (ySegs, seen1) := renderParentheticalItem idx seen y
+          let (tail, seen2) := go y false seen1 ys
+          ([.plain (ct "; ")] ++ ySegs ++ tail, seen2)
+    let (tailSegs, seen2) := go x false seen1 rest
+    (headSegs ++ tailSegs, seen2)
+
+private def joinNarrativeGroups : List (List RefSegment) → List RefSegment
+  | [] => []
+  | [g] => g
+  | [g1, g2] => g1 ++ [.plain (ct " and ")] ++ g2
+  | g :: rest =>
+    let rec go : List (List RefSegment) → List RefSegment
+      | [] => []
+      | [last] => [.plain (ct " and ")] ++ last
+      | mid :: more => [.plain (ct ", ")] ++ mid ++ go more
+    g ++ go rest
+
+private def renderNarrativeItems (idx : DocIndex) (seenOrgs : OrgSet)
+    (items : List CitationItem) : List RefSegment × OrgSet :=
+  let rec collectGroups (fuel : Nat) (seen : OrgSet) :
+      List CitationItem → List (List RefSegment) × OrgSet
+    | [] => ([], seen)
+    | [x] =>
+      let (s, seen') := renderNarrativeItem idx seen x
+      ([s], seen')
+    | x :: xs =>
+      match fuel with
+      | 0 => ([], seen)
+      | fuel' + 1 =>
+        if !isPlainClusterItem x then
+          let (s1, seen1) := renderNarrativeItem idx seen x
+          let (rest, seen2) := collectGroups fuel' seen1 xs
+          (s1 :: rest, seen2)
+        else
+          match idx.lookupRecord x.recordId with
+          | none =>
+            let (s1, seen1) := renderNarrativeItem idx seen x
+            let (rest, seen2) := collectGroups fuel' seen1 xs
+            (s1 :: rest, seen2)
+          | some rx =>
+            let rec takeCollapsed (prev : CitationItem) (inRun : Bool) :
+                List CitationItem → List (CleanText × CTRRecord) × List CitationItem
+              | [] => ([], [])
+              | y :: ys =>
+                match sameAuthorSep? idx prev y inRun, idx.lookupRecord y.recordId with
+                | some sep, some ry =>
+                  let (more, rem) := takeCollapsed y true ys
+                  ((sep, ry) :: more, rem)
+                | _, _ => ([], y :: ys)
+            let (extra, rem) := takeCollapsed x false xs
+            if extra.isEmpty then
+              let (s1, seen1) := renderNarrativeItem idx seen x
+              let (rest, seen2) := collectGroups fuel' seen1 xs
+              (s1 :: rest, seen2)
+            else
+              let (creators, seen1) := creatorSegmentsTracked idx seen rx
+              let firstYr := rx.date.withSuffix (idx.suffixFor rx.id)
+              let tailYrs := extra.map fun (sep, ry) =>
+                CleanText.append sep (ry.date.withSuffix (idx.suffixFor ry.id))
+              let yrText := CleanText.concat (firstYr :: tailYrs)
+              let parenPart : List RefSegment := [.plain (CleanText.concat [ct "(", yrText, ct ")"])]
+              let grp :=
+                if creators.isEmpty then parenPart
+                else creators ++ [.plain (ct " ")] ++ parenPart
+              let (rest, seen2) := collectGroups fuel' seen1 rem
+              (grp :: rest, seen2)
+  let (groups, seen') := collectGroups (items.length + 1) seenOrgs items
+  (joinNarrativeGroups groups, seen')
+
+private def isSupportedItem (idx : DocIndex) (item : CitationItem) : Bool :=
+  match idx.lookupRecord item.recordId with
+  | some rec => !rec.ctrSection.isUnsupported
+  | none => true
+
+def renderClusterWithIndex (idx : DocIndex) (seenOrgs : OrgSet)
+    (cluster : CitationCluster) : RenderedCluster × OrgSet :=
+  let supported := cluster.items.filter (isSupportedItem idx)
+  let (segs, seen') : List RefSegment × OrgSet :=
+    if supported.isEmpty then ([], seenOrgs)
+    else
+      let orderedItems :=
+        if supported.length <= 1 then supported
+        else sortClusterItemsWithIndex idx supported
+      match cluster.mode with
+      | .narrative => renderNarrativeItems idx seenOrgs orderedItems
+      | .parenthetical | .quote =>
+        let (inner, s') := renderParentheticalItems idx seenOrgs orderedItems
+        if inner.isEmpty then ([], s')
+        else ([.plain (ct "(")] ++ inner ++ [.plain (ct ")")], s')
+  ({ id := cluster.id, content := renderSegments segs }, seen')
+
+def renderClustersWithIndex (idx : DocIndex) (clusters : List CitationCluster) :
+    List RenderedCluster :=
+  let rec go (seen : OrgSet) : List CitationCluster → List RenderedCluster
+    | [] => []
+    | c :: cs =>
+      let (rc, seen') := renderClusterWithIndex idx seen c
+      rc :: go seen' cs
+  go .empty clusters
 
 def renderCluster (records : List CTRRecord) (clusters : List CitationCluster)
     (cluster : CitationCluster) : RenderedCluster :=
-  let orderedItems :=
-    if cluster.items.length <= 1 then cluster.items
-    else sortClusterItems records clusters cluster.items
-  let segs : List RefSegment :=
-    match cluster.mode with
-    | .narrative =>
-      match orderedItems with
-      | [single] => renderNarrativeItem records clusters single
-      | many =>
-        [.plain (ct "(")] ++ renderParentheticalItems records clusters many ++ [.plain (ct ")")]
-    | .parenthetical | .quote =>
-      [.plain (ct "(")] ++ renderParentheticalItems records clusters orderedItems ++ [.plain (ct ")")]
-  { id := cluster.id, content := renderSegments segs }
+  let idx := buildDocIndex records clusters
+  (renderClusterWithIndex idx .empty cluster).1
 
 end InText
 

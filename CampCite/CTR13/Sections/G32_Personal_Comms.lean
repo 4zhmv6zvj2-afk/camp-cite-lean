@@ -36,11 +36,14 @@ private def mediumAndRecipient (r : CTRRecord) : Option CleanText :=
 def format (listAll : Bool) (r : CTRRecord) (suffix : Option Char) : List RefSegment :=
   let yr := yearParen r.date suffix
   let head : List RefSegment :=
-    formatRefCreators listAll r.creators ++ [.plain (CleanText.append (ct " ") yr)]
+    if r.creators.isEmpty then [.plain yr]
+    else formatRefCreators listAll r.creators ++ [.plain (CleanText.append (ct " ") yr)]
   let parts := commaParts [mediumAndRecipient r, dateStatusDayMonth r.date]
   let tail : List RefSegment :=
     if parts.isEmpty then [.plain (ct ".")]
-    else [.plain (CleanText.concat [ct " ", CleanText.intercalate (ct ", ") parts, ct "."])]
+    else
+      let body := CleanText.intercalate (ct ", ") parts
+      [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])]
   head ++ tail
 
 def requireAccessedForDoi : Bool := false
@@ -51,12 +54,12 @@ def diagnose (r : CTRRecord) : List Diagnostic :=
       [missingDiag "MISSING_CREATOR" "Personal communication (G32) requires a sender." r.id]
     else []
   let missMed :=
-    if r.medium.isNone && r.description.isNone && r.title.isEmpty then
+    if isMissingText r.medium && isMissingText r.description && r.title.isEmpty then
       [missingDiag "MISSING_MEDIUM"
         "Personal communication (G32) should specify a medium." r.id .warning]
     else []
   let missRec :=
-    if r.recipient.isNone then
+    if isMissingText r.recipient then
       [missingDiag "MISSING_RECIPIENT"
         "Personal communication (G32) should specify a recipient." r.id .warning]
     else []

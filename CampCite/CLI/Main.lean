@@ -3,11 +3,52 @@ import CampCite.Export.WireCodec
 
 namespace CampCite.CLI
 
+open CampCite.Core
 open CampCite.CTR13
 open CampCite.Export
 
 def cliVersion : String :=
-  "camp-cite-lean 0.1.0 (Stage 1 CTR 13th kernel)"
+  "camp-cite-lean 0.1.1 (CTR 13th kernel)"
+
+private def recordInTextChars (r : CTRRecord) : Nat :=
+  let creatorLen := r.creators.foldl (fun acc c => acc + match c with
+    | .person p => p.surname.chars.length + p.initials.chars.length +
+        (p.particle.map (fun t => t.chars.length)).getD 0 + 8
+    | .organisation o => o.name.chars.length +
+        (o.shortName.map (fun t => t.chars.length)).getD 0 + 8) 0
+  let titleLen := WireCore.workTitleCharCount r.title
+  let contLen := (r.containerTitle.map (fun c => c.text.chars.length)).getD 0
+  let urlLen := (r.url.map (fun u => u.raw.chars.length)).getD 0
+  let doiLen := (r.doi.map (fun d => d.raw.chars.length)).getD 0
+  max creatorLen (max titleLen (max contLen (max urlLen doiLen))) + 64
+
+private def itemExtraChars (it : CitationItem) : Nat :=
+  (it.prefixText.map (fun t => t.chars.length)).getD 0 +
+  (it.suffixText.map (fun t => t.chars.length)).getD 0 +
+  (it.locator.map (fun l => l.renderInText.chars.length)).getD 0 + 32
+
+private def dedupMaxWeight : List (RecordId × Nat) → List (RecordId × Nat)
+  | [] => []
+  | [p] => [p]
+  | (k1, w1) :: (k2, w2) :: rest =>
+    if k1 == k2 then dedupMaxWeight ((k1, max w1 w2) :: rest)
+    else (k1, w1) :: dedupMaxWeight ((k2, w2) :: rest)
+
+private def exceedsEstimatedOutput (doc : CitationDocument) (maxEstPlain : Nat) : Bool :=
+  let pairs := doc.records.map fun r => (r.id, recordInTextChars r)
+  let sorted := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs
+  let tree := bstOfSorted (dedupMaxWeight sorted)
+  let weightOf (rid : RecordId) : Nat :=
+    match bstFind (fun k (p : RecordId × Nat) => cmpCharList k.chars p.1.chars) rid tree with
+    | some (_, w) => w
+    | none => 64
+  let totalEst := doc.clusters.foldl (fun acc c =>
+    c.items.foldl (fun acc2 it =>
+      let secW := match it.secondaryOf with
+        | some sid => weightOf sid
+        | none => 0
+      acc2 + weightOf it.recordId + secW + itemExtraChars it) acc) 0
+  totalEst > maxEstPlain
 
 private def readBoundedStdin (maxBytes : Nat) : IO (Except WireError String) := do
   let stdin ← IO.getStdin
@@ -50,9 +91,18 @@ def runCli (args : List String) : IO UInt32 := do
         IO.eprintln (encodeWireErrorJson err)
         return 2
       | .ok doc =>
-        let plan := planDocument doc
-        IO.println (encodePlanJson plan)
-        return 0
+        if exceedsEstimatedOutput doc (defaultBounds.maxBytes / 2) then
+          IO.eprintln (encodeWireErrorJson .outputTooLarge)
+          return 2
+        else
+          let plan := planDocument doc
+          let out := encodePlanJson plan
+          if out.utf8ByteSize > 4 * defaultBounds.maxBytes then
+            IO.eprintln (encodeWireErrorJson .outputTooLarge)
+            return 2
+          else
+            IO.println out
+            return 0
   | _ =>
     IO.eprintln (encodeWireErrorJson (.invalidSyntax "unsupported CLI arguments"))
     return 2
