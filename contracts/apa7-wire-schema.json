@@ -1,0 +1,684 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "APA 7th Kernel Wire Contract",
+  "schemaVersion": 1,
+  "style": "apa7",
+  "bounds": {
+    "maxBytes": 1048576,
+    "maxDepth": 32,
+    "maxStringLen": 16384,
+    "maxElements": 1024
+  },
+  "inputTopLevelFields": [
+    "schemaVersion",
+    "style",
+    "records",
+    "clusters"
+  ],
+  "outputTopLevelFields": [
+    "verdict",
+    "renderedClusters",
+    "bibliography",
+    "diagnostics"
+  ],
+  "goldenValidVectors": [
+    {
+      "name": "apa_10_1_journal_doi_advance_online_and_two_author_intext",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "j1",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R. K."},
+              {"kind": "person", "surname": "Chen", "initials": "L."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "Models"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "A"},
+              {"kind": "plainWord", "text": "Review"}
+            ],
+            "containerTitle": "Journal of Marine Science",
+            "volume": "14",
+            "issue": "2",
+            "locator": {"kind": "numericRange", "start": 45, "finish": 62},
+            "doi": "https://doi.org/10.5555/example.jms.2024.45"
+          },
+          {
+            "id": "j2",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Ortiz", "initials": "S."}
+            ],
+            "date": {"status": "advance_online", "date": {"year": 2025}},
+            "title": [
+              {"kind": "plainWord", "text": "Sensor"},
+              {"kind": "plainWord", "text": "drift"}
+            ],
+            "containerTitle": "Ocean Telemetry",
+            "volume": "8",
+            "articleNumber": "e123",
+            "doi": "https://doi.org/10.5555/example.ot.2025.123"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_par",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "j1", "locator": {"kind": "single", "page": 48}}
+            ]
+          },
+          {
+            "id": "cl_nar",
+            "mode": "narrative",
+            "items": [
+              {"recordId": "j1"}
+            ]
+          },
+          {
+            "id": "cl_custom",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "j1", "locator": {"kind": "custom", "text": "Table 1"}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "cl_par": "(Patel & Chen, 2024, p. 48)",
+        "cl_nar": "Patel and Chen (2024)",
+        "cl_custom": "(Patel & Chen, 2024, Table 1)"
+      },
+      "expectedBibliography": {
+        "j2": "Ortiz, S. (2025). Sensor drift. Ocean Telemetry, 8, Article e123. Advance online publication. https://doi.org/10.5555/example.ot.2025.123",
+        "j1": "Patel, R. K., & Chen, L. (2024). Coastal models: A review. Journal of Marine Science, 14(2), 45–62. https://doi.org/10.5555/example.jms.2024.45"
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_2_book_meta_orig_place_ignored_and_dup_org_publisher_omitted",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "b1",
+            "section": "10.2",
+            "creators": [
+              {"kind": "person", "surname": "Avery", "initials": "M."}
+            ],
+            "editors": [
+              {"kind": "person", "surname": "Nolan", "initials": "E."}
+            ],
+            "translators": [
+              {"kind": "person", "surname": "Silva", "initials": "T."}
+            ],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "originalDate": {"year": 1920},
+            "title": [
+              {"kind": "plainWord", "text": "Foundations"},
+              {"kind": "plainWord", "text": "of"},
+              {"kind": "plainWord", "text": "Acoustics"}
+            ],
+            "edition": "2nd ed.",
+            "volume": "2",
+            "publisher": "Northbridge Press",
+            "publisherPlace": "London",
+            "url": "https://example.org/books/acoustics",
+            "accessedDate": {"year": 2025, "month": 5, "day": 14},
+            "isDynamicWeb": false
+          },
+          {
+            "id": "b2",
+            "section": "10.2",
+            "creators": [
+              {"kind": "organisation", "name": "Harbour Standards Board"}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Maritime"},
+              {"kind": "plainWord", "text": "Manual"}
+            ],
+            "publisher": "Harbour Standards Board"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_orig",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "b1"}
+            ]
+          },
+          {
+            "id": "cl_sup",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "b1", "suppressAuthor": true, "locator": {"kind": "custom", "text": "Chapter 2"}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "cl_orig": "(Avery, 1920/2023)",
+        "cl_sup": "(1920/2023, Chapter 2)"
+      },
+      "expectedBibliography": {
+        "b1": "Avery, M. (2023). Foundations of acoustics (E. Nolan, Ed.; T. Silva, Trans.; 2nd ed., Vol. 2). Northbridge Press. https://example.org/books/acoustics (Original work published 1920)",
+        "b2": "Harbour Standards Board. (2024). Maritime manual."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_dynamic_web_retrieved_date_vs_static_ignored",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "dyn1",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Coastal Observatory"}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Live"}, {"kind": "plainWord", "text": "Tide"}, {"kind": "plainWord", "text": "Table"}],
+            "url": "https://example.org/tides/live",
+            "accessedDate": {"year": 2025, "month": 5, "day": 14},
+            "isDynamicWeb": true
+          },
+          {
+            "id": "stat1",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Harbour Archive"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "Bulletin"}],
+            "url": "https://example.org/archive/2024",
+            "accessedDate": {"year": 2025, "month": 5, "day": 14},
+            "isDynamicWeb": false
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {},
+      "expectedBibliography": {
+        "dyn1": "Coastal Observatory. (n.d.). Live tide table. Retrieved May 14, 2025, from https://example.org/tides/live",
+        "stat1": "Harbour Archive. (2024). Annual bulletin. https://example.org/archive/2024"
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_et_al_upright_and_collision_expansion",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "e_std",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Rivera", "initials": "A."},
+              {"kind": "person", "surname": "Lopez", "initials": "B."},
+              {"kind": "person", "surname": "Diaz", "initials": "C."}
+            ],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Estuary"}, {"kind": "plainWord", "text": "flow"}],
+            "containerTitle": "Coastal Review",
+            "volume": "5"
+          },
+          {
+            "id": "e_3a",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Nolan", "initials": "E."},
+              {"kind": "person", "surname": "Silva", "initials": "T."},
+              {"kind": "person", "surname": "Brooks", "initials": "H."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Alpha"}, {"kind": "plainWord", "text": "drift"}],
+            "containerTitle": "Coastal Review",
+            "volume": "7"
+          },
+          {
+            "id": "e_3b",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Nolan", "initials": "E."},
+              {"kind": "person", "surname": "Patel", "initials": "R."},
+              {"kind": "person", "surname": "Ortiz", "initials": "S."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Beta"}, {"kind": "plainWord", "text": "drift"}],
+            "containerTitle": "Coastal Review",
+            "volume": "7"
+          },
+          {
+            "id": "e_4a",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Kim", "initials": "D."},
+              {"kind": "person", "surname": "Sato", "initials": "K."},
+              {"kind": "person", "surname": "Lee", "initials": "M."},
+              {"kind": "person", "surname": "Park", "initials": "J."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Delta"}, {"kind": "plainWord", "text": "waves"}],
+            "containerTitle": "Coastal Review",
+            "volume": "7"
+          },
+          {
+            "id": "e_4b",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Kim", "initials": "D."},
+              {"kind": "person", "surname": "Chen", "initials": "L."},
+              {"kind": "person", "surname": "Wu", "initials": "P."},
+              {"kind": "person", "surname": "Zhao", "initials": "Q."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Gamma"}, {"kind": "plainWord", "text": "waves"}],
+            "containerTitle": "Coastal Review",
+            "volume": "7"
+          }
+        ],
+        "clusters": [
+          {"id": "c_std", "mode": "parenthetical", "items": [{"recordId": "e_std"}]},
+          {"id": "c_3a", "mode": "parenthetical", "items": [{"recordId": "e_3a"}]},
+          {"id": "c_3b", "mode": "narrative", "items": [{"recordId": "e_3b"}]},
+          {"id": "c_4a", "mode": "parenthetical", "items": [{"recordId": "e_4a"}]},
+          {"id": "c_4b", "mode": "narrative", "items": [{"recordId": "e_4b"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_std": "(Rivera et al., 2022)",
+        "c_3a": "(Nolan, Silva, & Brooks, 2024)",
+        "c_3b": "Nolan, Patel, and Ortiz (2024)",
+        "c_4a": "(Kim, Sato, et al., 2024)",
+        "c_4b": "Kim, Chen, et al. (2024)"
+      },
+      "expectedBibliography": {
+        "e_4b": "Kim, D., Chen, L., Wu, P., & Zhao, Q. (2024). Gamma waves. Coastal Review, 7.",
+        "e_4a": "Kim, D., Sato, K., Lee, M., & Park, J. (2024). Delta waves. Coastal Review, 7.",
+        "e_3b": "Nolan, E., Patel, R., & Ortiz, S. (2024). Beta drift. Coastal Review, 7.",
+        "e_3a": "Nolan, E., Silva, T., & Brooks, H. (2024). Alpha drift. Coastal Review, 7.",
+        "e_std": "Rivera, A., Lopez, B., & Diaz, C. (2022). Estuary flow. Coastal Review, 5."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_lead_initials_across_different_years",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "s1",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J."}],
+            "date": {"status": "published", "date": {"year": 2018}},
+            "title": [{"kind": "plainWord", "text": "Tidal"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Fjord Press"
+          },
+          {
+            "id": "s2",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "A."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Reef"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Fjord Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_init",
+            "mode": "parenthetical",
+            "items": [{"recordId": "s1"}, {"recordId": "s2"}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "cl_init": "(A. Smith, 2024; J. Smith, 2018)"
+      },
+      "expectedBibliography": {
+        "s2": "Smith, A. (2024). Reef notes. Fjord Press.",
+        "s1": "Smith, J. (2018). Tidal notes. Fjord Press."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_group_abbrev_intro_and_subsequent",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "org1",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "World Health Organization", "shortName": "WHO"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Global"}, {"kind": "plainWord", "text": "guidance"}],
+            "publisher": "World Health Organization"
+          },
+          {
+            "id": "org2",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Global Ocean Institute", "shortName": "GOI"}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Marine"}, {"kind": "plainWord", "text": "survey"}],
+            "publisher": "Global Ocean Institute"
+          }
+        ],
+        "clusters": [
+          {"id": "c_p1", "mode": "parenthetical", "items": [{"recordId": "org1"}]},
+          {"id": "c_p2", "mode": "parenthetical", "items": [{"recordId": "org1"}]},
+          {"id": "c_n1", "mode": "narrative", "items": [{"recordId": "org2"}]},
+          {"id": "c_n2", "mode": "narrative", "items": [{"recordId": "org2"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_p1": "(World Health Organization [WHO], 2024)",
+        "c_p2": "(WHO, 2024)",
+        "c_n1": "Global Ocean Institute (GOI, 2023)",
+        "c_n2": "GOI (2023)"
+      },
+      "expectedBibliography": {
+        "org2": "Global Ocean Institute. (2023). Marine survey.",
+        "org1": "World Health Organization. (2024). Global guidance."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_alphabetical_cluster_and_same_author_collapse",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "sm_ip",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J."}],
+            "date": {"status": "in_press"},
+            "title": [{"kind": "plainWord", "text": "Zonal"}, {"kind": "plainWord", "text": "models"}],
+            "publisher": "Fjord Press"
+          },
+          {
+            "id": "sm_2020",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Wave"}, {"kind": "plainWord", "text": "dynamics"}],
+            "publisher": "Fjord Press"
+          },
+          {
+            "id": "sm_18b",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J."}],
+            "date": {"status": "published", "date": {"year": 2018}},
+            "title": [{"kind": "plainWord", "text": "Beta"}, {"kind": "plainWord", "text": "channels"}],
+            "publisher": "Fjord Press"
+          },
+          {
+            "id": "sm_18a",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J."}],
+            "date": {"status": "published", "date": {"year": 2018}},
+            "title": [{"kind": "plainWord", "text": "Alpha"}, {"kind": "plainWord", "text": "channels"}],
+            "publisher": "Fjord Press"
+          },
+          {
+            "id": "sm_ndb",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J."}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Second"}, {"kind": "plainWord", "text": "primer"}],
+            "publisher": "Fjord Press"
+          },
+          {
+            "id": "sm_nda",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J."}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "First"}, {"kind": "plainWord", "text": "primer"}],
+            "publisher": "Fjord Press"
+          },
+          {
+            "id": "adams_24",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Adams", "initials": "K."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "atlas"}],
+            "publisher": "Fjord Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_multi",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "sm_ip"},
+              {"recordId": "sm_2020"},
+              {"recordId": "adams_24"},
+              {"recordId": "sm_18b"},
+              {"recordId": "sm_ndb"},
+              {"recordId": "sm_18a"},
+              {"recordId": "sm_nda"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "cl_multi": "(Adams, 2024; Smith, n.d.-a, n.d.-b, 2018a, 2018b, 2020, in press)"
+      },
+      "expectedBibliography": {
+        "adams_24": "Adams, K. (2024). Harbour atlas. Fjord Press.",
+        "sm_nda": "Smith, J. (n.d.-a). First primer. Fjord Press.",
+        "sm_ndb": "Smith, J. (n.d.-b). Second primer. Fjord Press.",
+        "sm_18a": "Smith, J. (2018a). Alpha channels. Fjord Press.",
+        "sm_18b": "Smith, J. (2018b). Beta channels. Fjord Press.",
+        "sm_2020": "Smith, J. (2020). Wave dynamics. Fjord Press.",
+        "sm_ip": "Smith, J. (in press). Zonal models. Fjord Press."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_secondary_as_cited_in_and_personal_communication",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "prim",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Miller", "initials": "H."}],
+            "date": {"status": "published", "date": {"year": 1995}},
+            "title": [{"kind": "plainWord", "text": "Early"}, {"kind": "plainWord", "text": "buoys"}],
+            "publisher": "North Press"
+          },
+          {
+            "id": "sec",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R."},
+              {"kind": "person", "surname": "Chen", "initials": "L."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Modern"}, {"kind": "plainWord", "text": "buoys"}],
+            "containerTitle": "Marine Review",
+            "volume": "9"
+          },
+          {
+            "id": "pcomm",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Robbins", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 1, "day": 4}},
+            "inTextOnly": true
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_sec",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "prim", "secondaryOf": "sec", "locator": {"kind": "single", "page": 51}}
+            ]
+          },
+          {
+            "id": "cl_pc_par",
+            "mode": "parenthetical",
+            "items": [{"recordId": "pcomm"}]
+          },
+          {
+            "id": "cl_pc_nar",
+            "mode": "narrative",
+            "items": [{"recordId": "pcomm"}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "cl_sec": "(Miller, 1995, as cited in Patel & Chen, 2024, p. 51)",
+        "cl_pc_par": "(E. Robbins, personal communication, January 4, 2024)",
+        "cl_pc_nar": "E. Robbins (personal communication, January 4, 2024)"
+      },
+      "expectedBibliography": {
+        "prim": "Miller, H. (1995). Early buoys. North Press.",
+        "sec": "Patel, R., & Chen, L. (2024). Modern buoys. Marine Review, 9."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_no_author_quotes_and_italics",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "na_art",
+            "section": "10.1",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Study"},
+              {"kind": "plainWord", "text": "finds"},
+              {"kind": "plainWord", "text": "stronger"},
+              {"kind": "plainWord", "text": "currents"}
+            ],
+            "shortTitle": [
+              {"kind": "plainWord", "text": "Study"},
+              {"kind": "plainWord", "text": "finds"}
+            ],
+            "containerTitle": "Ocean Bulletin",
+            "volume": "3"
+          },
+          {
+            "id": "na_book",
+            "section": "10.2",
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "atlas"}
+            ],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": [
+          {"id": "c_art_p", "mode": "parenthetical", "items": [{"recordId": "na_art"}]},
+          {"id": "c_art_n", "mode": "narrative", "items": [{"recordId": "na_art"}]},
+          {"id": "c_bk_p", "mode": "parenthetical", "items": [{"recordId": "na_book"}]},
+          {"id": "c_bk_n", "mode": "narrative", "items": [{"recordId": "na_book"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_art_p": "(\"Study Finds,\" 2024)",
+        "c_art_n": "\"Study Finds\" (2024)",
+        "c_bk_p": "(Coastal Atlas, 2023)",
+        "c_bk_n": "Coastal Atlas (2023)"
+      },
+      "expectedBibliography": {
+        "na_book": "Coastal atlas. (2023). Harbour Press.",
+        "na_art": "Study finds stronger currents. (2024). Ocean Bulletin, 3."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_explicitly_unsupported_section_refused",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "unsup_apa",
+            "section": "10.16",
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Synthetic"}]
+          }
+        ],
+        "clusters": [
+          {"id": "cl_u", "mode": "parenthetical", "items": [{"recordId": "unsup_apa"}]}
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": {},
+      "expectedBibliography": {},
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECTION"]
+    }
+  ],
+  "goldenRejectionVectors": [
+    {
+      "name": "reject_invalid_style_value",
+      "rawInput": "{\"style\":\"chicago\",\"records\":[]}",
+      "expectedError": "INVALID_VALUE"
+    },
+    {
+      "name": "reject_non_string_style",
+      "rawInput": "{\"style\":123,\"records\":[]}",
+      "expectedError": "INVALID_VALUE"
+    },
+    {
+      "name": "reject_apa7_unknown_top_field",
+      "rawInput": "{\"style\":\"apa7\",\"records\":[],\"bogus\":1}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_apa7_unknown_record_field",
+      "rawInput": "{\"style\":\"apa7\",\"records\":[{\"id\":\"r1\",\"section\":\"10.1\",\"bogus\":1}]}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_apa7_duplicate_keys",
+      "rawInput": "{\"style\":\"apa7\",\"records\":[],\"records\":[]}",
+      "expectedError": "DUPLICATE_KEY"
+    },
+    {
+      "name": "reject_apa7_bidi_escape",
+      "rawInput": "{\"style\":\"apa7\",\"records\":[{\"id\":\"r\\u202e1\",\"section\":\"10.1\"}]}",
+      "expectedError": "INVALID_CLEAN_TEXT"
+    },
+    {
+      "name": "reject_apa7_trailing_dot_url",
+      "rawInput": "{\"style\":\"apa7\",\"records\":[{\"id\":\"r1\",\"section\":\"10.1\",\"url\":\"https://example.org/a.\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_apa7_non_doi_url_in_doi",
+      "rawInput": "{\"style\":\"apa7\",\"records\":[{\"id\":\"r1\",\"section\":\"10.1\",\"doi\":\"https://example.org/not-a-doi\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_apa7_invalid_section",
+      "rawInput": "{\"style\":\"apa7\",\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\"}]}",
+      "expectedError": "INVALID_VALUE"
+    }
+  ]
+}

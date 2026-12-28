@@ -51,168 +51,6 @@ theorem decodeSection_encodeSection (sec : CTRSection) (hValid : validSection se
     simp only [validSection, Bool.and_eq_true, Option.isNone_iff_eq_none] at hValid
     simp only [CTRSection.code, decodeSection, reqClean_of_clean, bind_ok, hValid.2, hValid.1, ↓reduceIte]
 
--- Algebraic optFields / objField? helpers avoiding case explosion on CTRRecord's 32 fields
-
-private theorem optFields_cons_some (k : String) (v : JsonVal) (rest : List (String × Option JsonVal)) :
-    optFields ((k, some v) :: rest) = (k, v) :: optFields rest := rfl
-
-private theorem optFields_cons_none (k : String) (rest : List (String × Option JsonVal)) :
-    optFields ((k, none) :: rest) = optFields rest := rfl
-
-private theorem checkAllowedKeys_optFields (allowed : List String)
-    (xs : List (String × Option JsonVal))
-    (hSub : xs.all (fun p => allowed.contains p.1) = true) :
-    checkAllowedKeys allowed (optFields xs) = .ok () := by
-  induction xs with
-  | nil => rfl
-  | cons p rest ih =>
-    rcases p with ⟨k, mv⟩
-    simp only [List.all_cons, Bool.and_eq_true] at hSub
-    cases mv with
-    | none =>
-      rw [optFields_cons_none]
-      exact ih hSub.2
-    | some v =>
-      rw [optFields_cons_some]
-      unfold checkAllowedKeys
-      simp only [List.find?_cons, hSub.1, Bool.not_true]
-      exact ih hSub.2
-
-private theorem objField?_optFields_not_mem (k : String)
-    (xs : List (String × Option JsonVal))
-    (hNotIn : xs.all (fun p => p.1 != k) = true) :
-    objField? (optFields xs) k = none := by
-  induction xs with
-  | nil => rfl
-  | cons p rest ih =>
-    rcases p with ⟨k', mv⟩
-    simp only [List.all_cons, Bool.and_eq_true, bne_iff_ne] at hNotIn
-    cases mv with
-    | none =>
-      rw [optFields_cons_none]
-      exact ih (by simpa [bne_iff_ne] using hNotIn.2)
-    | some v =>
-      rw [optFields_cons_some]
-      have hBeq : (k' == k) = false := beq_false_of_ne hNotIn.1
-      unfold objField?
-      simp only [List.find?_cons, hBeq]
-      exact ih (by simpa [bne_iff_ne] using hNotIn.2)
-
-private theorem objField?_optFields_ne (k k' : String) (mv : Option JsonVal)
-    (rest : List (String × Option JsonVal)) (hNe : (k' == k) = false) :
-    objField? (optFields ((k', mv) :: rest)) k = objField? (optFields rest) k := by
-  cases mv with
-  | none => rfl
-  | some v =>
-    rw [optFields_cons_some]
-    simp [objField?, hNe]
-
-private theorem objField?_optFields_eq (k : String) (mv : Option JsonVal)
-    (rest : List (String × Option JsonVal))
-    (hNotIn : rest.all (fun p => p.1 != k) = true) :
-    objField? (optFields ((k, mv) :: rest)) k = mv := by
-  cases mv with
-  | some v =>
-    rw [optFields_cons_some]
-    simp [objField?]
-  | none =>
-    rw [optFields_cons_none]
-    exact objField?_optFields_not_mem k rest hNotIn
-
-private theorem optCleanField_of_map (kvs : List (String × JsonVal)) (k : String)
-    (x : Option CleanText) (h : objField? kvs k = x.map (fun t => JsonVal.jstr t.val)) :
-    optCleanField kvs k = .ok x := by
-  unfold optCleanField
-  rw [h]
-  cases x with
-  | none => rfl
-  | some t => simp [reqClean_of_clean, map_ok]
-
-private theorem optUrlField_of_map (kvs : List (String × JsonVal)) (k : String)
-    (x : Option NormalizedUrl) (h : objField? kvs k = x.map (fun u => JsonVal.jstr u.raw.val)) :
-    optUrlField kvs k = .ok x := by
-  unfold optUrlField
-  rw [h]
-  cases x with
-  | none => rfl
-  | some u => simp [reqStr, normalizedUrl_ofString?_raw, bind_ok]
-
-private theorem optDoiField_of_map (kvs : List (String × JsonVal)) (k : String)
-    (x : Option NormalizedUrl)
-    (hDoi : (match x with | none => true | some u => u.isValidDoi) = true)
-    (h : objField? kvs k = x.map (fun u => JsonVal.jstr u.raw.val)) :
-    optDoiField kvs k = .ok x := by
-  unfold optDoiField
-  rw [h]
-  cases x with
-  | none => rfl
-  | some u => simp [reqStr, normalizedUrl_ofString?_raw, bind_ok, hDoi]
-
-private theorem optBoolField_of_ite (kvs : List (String × JsonVal)) (k : String)
-    (b : Bool) (h : objField? kvs k = if b then some (.jbool true) else none) :
-    optBoolField kvs k false = .ok b := by
-  unfold optBoolField
-  rw [h]
-  cases b <;> rfl
-
-private theorem optContributorsField_of_ite (kvs : List (String × JsonVal)) (k : String)
-    (cs : List Contributor)
-    (h : objField? kvs k = if cs.isEmpty then none else some (.jarr (cs.map encodeContributor))) :
-    optContributorsField kvs k = .ok cs := by
-  unfold optContributorsField
-  rw [h]
-  cases cs with
-  | nil => rfl
-  | cons c rest =>
-    simp only [List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte]
-    exact decodeList_map_ok k encodeContributor decodeContributor
-      decodeContributor_encodeContributor (c :: rest)
-
-private theorem optLocatorField_of_map (kvs : List (String × JsonVal)) (loc : Option Locator)
-    (h : objField? kvs "locator" = loc.map encodeLocator) :
-    optLocatorField kvs "locator" = .ok loc := by
-  unfold optLocatorField
-  rw [h]
-  cases loc with
-  | none => rfl
-  | some l =>
-    rcases encodeLocator_is_obj l with ⟨lkvs, hObj⟩
-    simp only [Option.map_some, hObj]
-    rw [← hObj, decodeLocator_encodeLocator l]
-    rfl
-
-private theorem optPartialDateField_of_map (kvs : List (String × JsonVal)) (d : Option PartialDate)
-    (h : objField? kvs "accessedDate" = d.map encodePartialDate) :
-    optPartialDateField kvs "accessedDate" = .ok d := by
-  unfold optPartialDateField
-  rw [h]
-  cases d with
-  | none => rfl
-  | some pd =>
-    simp only [Option.map_some, encodePartialDate]
-    have hRt := decodePartialDate_encodePartialDate pd
-    simp only [encodePartialDate] at hRt
-    rw [hRt]
-    rfl
-
-private theorem optDateStatusField_of_some (kvs : List (String × JsonVal)) (ds : DateStatus)
-    (h : objField? kvs "date" = some (encodeDateStatus ds)) :
-    optDateStatusField kvs "date" = .ok ds := by
-  unfold optDateStatusField
-  rw [h]
-  rcases encodeDateStatus_is_obj ds with ⟨dkvs, hObj⟩
-  rw [hObj]
-  dsimp only
-  rw [← hObj, decodeDateStatus_encodeDateStatus ds]
-
-private theorem optWorkTitleField_of_some (kvs : List (String × JsonVal)) (wt : WorkTitle)
-    (h : objField? kvs "title" = some (encodeWorkTitle wt))
-    (hLen : workTitleCharCount wt <= maxTitleChars) :
-    optWorkTitleField kvs "title" = .ok wt := by
-  unfold optWorkTitleField
-  rw [h]
-  exact decodeWorkTitle_encodeWorkTitle wt hLen
-
 private theorem reqSectionField_of_some (kvs : List (String × JsonVal)) (sec : CTRSection)
     (h : objField? kvs "section" = some (.jstr sec.code)) (hValid : validSection sec = true) :
     reqSectionField kvs "section" = .ok sec := by
@@ -314,7 +152,7 @@ theorem decodeRecord_encodeRecord (r : CTRRecord) (hRec : validRecordForWire r =
     optLocatorField_of_map _ r.locator hLoc,
     optDoiField_of_map _ "doi" r.doi hDoiValid hDoi,
     optUrlField_of_map _ "url" r.url hUrl,
-    optPartialDateField_of_map _ r.accessedDate hAcc,
+    optPartialDateField_of_map _ "accessedDate" r.accessedDate hAcc,
     optBoolField_of_ite _ "inTextOnly" r.inTextOnly hInText,
     map_ok, wireToCtrRecord]
   have hContId : Option.map (fun t => ({ text := t } : ContainerTitle))
@@ -323,19 +161,6 @@ theorem decodeRecord_encodeRecord (r : CTRRecord) (hRec : validRecordForWire r =
     | none => rfl
     | some c => cases c; rfl
   rw [hContId]
-
-private theorem decodeList_map_ok_mem {α : Type} (field : String)
-    (enc : α → JsonVal) (dec : JsonVal → Except WireError α)
-    (xs : List α) (hRt : ∀ x ∈ xs, dec (enc x) = .ok x) :
-    decodeList field dec (.jarr (xs.map enc)) = .ok xs := by
-  unfold decodeList
-  induction xs with
-  | nil => rfl
-  | cons x rest ih =>
-    have hx := hRt x (by simp)
-    have hRest := ih (fun y hy => hRt y (List.mem_cons_of_mem x hy))
-    simp only [List.map_cons, List.mapM_cons, hx, hRest]
-    rfl
 
 theorem decodeDocumentVal_encodeDocument (doc : CitationDocument)
     (hRecsValid : doc.records.all validRecordForWire = true)

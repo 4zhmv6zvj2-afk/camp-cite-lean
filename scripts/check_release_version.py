@@ -22,6 +22,7 @@ TAG_RE = re.compile(r"^v(\d+\.\d+\.\d+)$")
 CHANGELOG_RELEASE_RE = re.compile(r"^##\s+(\d+\.\d+\.\d+)\s+-\s+(\d{4}-\d{2}-\d{2})\s*$")
 CONTRACT_FILES = (
     "contracts/ctr13-wire-schema.json",
+    "contracts/apa7-wire-schema.json",
     "contracts/ctr13-traceability.json",
 )
 DEFAULT_MAX_STAMP_AGE = 3600

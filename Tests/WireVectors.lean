@@ -1,5 +1,6 @@
 import CampCite.Core
 import CampCite.CTR13
+import CampCite.APA7
 import CampCite.Export
 import Tests.HardeningWire
 import Tests.HardeningSections
@@ -103,7 +104,59 @@ def runChecks : IO Unit := do
   match parseJson { defaultBounds with maxDepth := 16 } big with
   | .error .depthExceeded => pure ()
   | _ => throw <| IO.userError "WireVectors: expected depthExceeded for deep nesting"
-  IO.println "Tests.WireVectors: PASS (7 kernel theorems + 5 runtime checks)"
+  let rawCtrExplicit := "{\"schemaVersion\":1,\"style\":\"harvard_ctr\",\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\",\"publisher\":\"Press\"}]}"
+  let rawCtrOmitted := "{\"schemaVersion\":1,\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\",\"publisher\":\"Press\"}]}"
+  match decodeStyleRequestJson defaultBounds rawCtrExplicit, decodeStyleRequestJson defaultBounds rawCtrOmitted with
+  | .ok (.ctr13 d1), .ok (.ctr13 d2) =>
+    if d1 != d2 then
+      throw <| IO.userError "WireVectors: explicit harvard_ctr diverged from omitted style"
+  | _, _ =>
+    throw <| IO.userError "WireVectors: harvard_ctr dispatch failed"
+  let apaDoc : CampCite.APA7.APADocument :=
+    { records :=
+        [ { id := c "aj1"
+            apaSection := .ch10_1_journal
+            creators :=
+              [.person { surname := c "Rivera", initials := c "A." },
+               .person { surname := c "Lopez", initials := c "B." },
+               .person { surname := c "Diaz", initials := c "C." }]
+            date := .published { year := 2024, month := some 7, day := some 14, endDay := some 18 }
+            title := { tokens := [.plainWord (c "Wave"), .plainWord (c "dynamics")] }
+            containerTitle := some { text := c "Journal of Ocean Studies" }
+            volume := some (c "12")
+            issue := some (c "3")
+            locator := some (.numericRange 10 20)
+            doi := some (NormalizedUrl.mkUrl "https://doi.org/10.5555/example.jos.2024") } ]
+      clusters :=
+        [ { id := c "acl1"
+            mode := .parenthetical
+            items := [{ recordId := c "aj1", locator := some (.custom (c "Section 3")) }] } ] }
+  match decodeStyleRequestJson defaultBounds (encodeAPADocumentJson apaDoc) with
+  | .ok (.apa7 decoded) =>
+    if decoded != apaDoc then
+      throw <| IO.userError "WireVectors: APA7 JSON round-trip mismatch"
+  | _ => throw <| IO.userError "WireVectors: APA7 JSON round-trip failed"
+  let apaPlan := CampCite.APA7.planDocument apaDoc
+  if apaPlan.verdict != .ready then
+    throw <| IO.userError "WireVectors: APA7 expected ready verdict"
+  let clRuns := (apaPlan.renderedClusters.head?.map (fun rc => rc.content)).getD []
+  if clRuns != [StyledText.plainRun (c "(Rivera et al., 2024, Section 3)")] then
+    throw <| IO.userError "WireVectors: APA7 et al. must be upright plain run"
+  let bibRuns := (apaPlan.bibliography.head?.map (fun e => e.content)).getD []
+  if !bibRuns.any (fun r => r.style == .italic && r.text == c "Journal of Ocean Studies") ||
+     !bibRuns.any (fun r => r.style == .italic && r.text == c "12") ||
+     !bibRuns.any (fun r => r.style == .plain && r.text.val == "(3), 10–20. https://doi.org/10.5555/example.jos.2024") then
+    throw <| IO.userError "WireVectors: APA7 journal italic/plain run check failed"
+  if ({ year := 2024, month := some 6, day := some 30, endMonth := some 7, endDay := some 2 } : PartialDate).isValid != true ||
+     ({ year := 2024, month := some 7, day := some 18, endDay := some 14 } : PartialDate).isValid != false ||
+     ({ year := 2024, endMonth := some 5 } : PartialDate).isValid != false then
+    throw <| IO.userError "WireVectors: PartialDate endMonth/endDay validation failed"
+  let bigWord := String.ofList (List.replicate 4200 'a')
+  let rawOverTitle := "{\"style\":\"apa7\",\"records\":[{\"id\":\"r1\",\"section\":\"10.1\",\"title\":[{\"kind\":\"plainWord\",\"text\":\"" ++ bigWord ++ "\"}]}]}"
+  match decodeStyleRequestJson defaultBounds rawOverTitle with
+  | .error .stringTooLong => pure ()
+  | _ => throw <| IO.userError "WireVectors: APA7 expected stringTooLong on overlong title"
+  IO.println "Tests.WireVectors: PASS (7 kernel theorems + 12 runtime checks)"
   Tests.HardeningWire.runChecks
   Tests.HardeningSections.runChecks
   Tests.HardeningInText.runChecks

@@ -16,6 +16,7 @@ inductive Locator where
   | statute (pinpoint : CleanText)
   | timestamp (ts : CleanText)
   | actSceneLine (act scene line : CleanText)
+  | custom (text : CleanText)
   deriving DecidableEq, Repr
 
 namespace Locator
@@ -54,6 +55,7 @@ def isValid : Locator → Bool
   | .timestamp ts => !CleanText.isBlank ts
   | .actSceneLine act scene line =>
     !CleanText.isBlank act && !CleanText.isBlank scene && !CleanText.isBlank line
+  | .custom text => !CleanText.isBlank text
 
 def renderInText : Locator → CleanText
   | .single p =>
@@ -86,6 +88,7 @@ def renderInText : Locator → CleanText
   | .timestamp ts => ts
   | .actSceneLine act scene line =>
     CleanText.concat [act, CleanText.mkClean ".", scene, CleanText.mkClean ": ", line]
+  | .custom text => text
 
 def renderInRef : Locator → CleanText
   | .articleNumber num =>

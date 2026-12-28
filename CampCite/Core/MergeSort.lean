@@ -1,4 +1,4 @@
-namespace CampCite.CTR13
+namespace CampCite.Core
 
 def isSortedBy {α : Type} (cmp : α → α → Ordering) : List α → Bool
   | [] => true
@@ -384,4 +384,4 @@ def insert {α : Type} (cmp : α → α → Ordering) (x : α) : KeySet α → K
 
 end KeySet
 
-end CampCite.CTR13
+end CampCite.Core

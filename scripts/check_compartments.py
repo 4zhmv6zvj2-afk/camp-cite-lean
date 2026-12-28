@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the 4-compartment DAG, zero Lean.* imports, allowlisted Std, zero orphans, and zero external deps."""
+"""Enforce the 5-compartment DAG (Core, CTR13/APA7 siblings, Export, CLI), zero Lean.* imports, allowlisted Std, zero orphans, and zero external deps."""
 
 from __future__ import annotations
 
@@ -17,8 +17,9 @@ ALLOWED_STD_PREFIXES: tuple[str, ...] = ()
 COMPARTMENT_ALLOWED: dict[str, tuple[str, ...]] = {
     "Core": ("CampCite.Core",),
     "CTR13": ("CampCite.Core", "CampCite.CTR13"),
-    "Export": ("CampCite.Core", "CampCite.CTR13", "CampCite.Export"),
-    "CLI": ("CampCite.Core", "CampCite.CTR13", "CampCite.Export", "CampCite.CLI"),
+    "APA7": ("CampCite.Core", "CampCite.APA7"),
+    "Export": ("CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.Export"),
+    "CLI": ("CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.Export", "CampCite.CLI"),
 }
 
 
@@ -61,7 +62,7 @@ def module_name_for(path: Path, root: Path) -> str:
 def compartment_of(mod_name: str) -> str | None:
     if mod_name == "CampCite":
         return "ROOT"
-    for comp in ("Core", "CTR13", "Export", "CLI"):
+    for comp in ("Core", "CTR13", "APA7", "Export", "CLI"):
         prefix = f"CampCite.{comp}"
         if mod_name == prefix or mod_name.startswith(prefix + "."):
             return comp
@@ -128,7 +129,7 @@ def check_repo(root: Path) -> tuple[list[str], int]:
         if comp is None:
             errors.append(
                 f"{path.relative_to(root).as_posix()}: module '{mod}' is outside the "
-                "4-compartment layout (Core, CTR13, Export, CLI)."
+                "5-compartment layout (Core, CTR13, APA7, Export, CLI)."
             )
             continue
         for imp in imports:
@@ -188,12 +189,13 @@ def main(argv: list[str] | None = None) -> int:
         for err in errors:
             print(f"  - {err}")
         print(
-            "Fix: keep imports strictly one-way (CLI -> Export -> CTR13 -> Core), "
+            "Fix: keep imports strictly one-way (CLI -> Export -> {CTR13, APA7} -> Core, "
+            "zero cross-imports between CTR13 and APA7), "
             "avoid Lean.* and unapproved Std.* imports, and import every CampCite/ file from CampCite.lean."
         )
         return 1
     print(
-        f"check_compartments: PASS ({count} CampCite modules, 4-compartment DAG intact, "
+        f"check_compartments: PASS ({count} CampCite modules, 5-compartment DAG intact, "
         "0 orphans, 0 external deps)"
     )
     return 0

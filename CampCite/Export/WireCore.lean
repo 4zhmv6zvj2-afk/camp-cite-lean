@@ -144,29 +144,32 @@ def decodeRole (v : JsonVal) : Except WireError ContributorRole :=
     .ok (.custom lbl)
   | _ => .error (.invalidValue "role" "unknown contributor role")
 
+def encodePersonFields (p : Person) : List (String × Option JsonVal) :=
+  [ ("kind", some (.jstr "person")),
+    ("surname", some (.jstr p.surname.val)),
+    ("initials", some (.jstr p.initials.val)),
+    ("particle", p.particle.map (fun t => .jstr t.val)),
+    ("suffix", p.suffix.map (fun t => .jstr t.val)),
+    ("role", some (encodeRole p.role)),
+    ("isStaticOrder", if p.isStaticOrder then some (.jbool true) else none),
+    ("isMononym", if p.isMononym then some (.jbool true) else none) ]
+
+def encodeOrgFields (o : Organisation) : List (String × Option JsonVal) :=
+  [ ("kind", some (.jstr "organisation")),
+    ("name", some (.jstr o.name.val)),
+    ("shortName", o.shortName.map (fun t => .jstr t.val)),
+    ("parentName", o.parentName.map (fun t => .jstr t.val)) ]
+
 def encodeContributor : Contributor → JsonVal
-  | .person p =>
-    .jobj (optFields [
-      ("kind", some (.jstr "person")),
-      ("surname", some (.jstr p.surname.val)),
-      ("initials", some (.jstr p.initials.val)),
-      ("particle", p.particle.map (fun t => .jstr t.val)),
-      ("suffix", p.suffix.map (fun t => .jstr t.val)),
-      ("role", some (encodeRole p.role))
-    ])
-  | .organisation o =>
-    .jobj (optFields [
-      ("kind", some (.jstr "organisation")),
-      ("name", some (.jstr o.name.val)),
-      ("shortName", o.shortName.map (fun t => .jstr t.val))
-    ])
+  | .person p => .jobj (optFields (encodePersonFields p))
+  | .organisation o => .jobj (optFields (encodeOrgFields o))
 
 def decodeContributor (v : JsonVal) : Except WireError Contributor := do
   let kvs ← reqObj "contributor" v
   let kind ← reqCleanField kvs "kind"
   match kind.val with
   | "person" =>
-    checkAllowedKeys ["kind", "surname", "initials", "particle", "suffix", "role"] kvs
+    checkAllowedKeys ["kind", "surname", "initials", "particle", "suffix", "role", "isStaticOrder", "isMononym"] kvs
     let surname ← reqCleanField kvs "surname"
     let initials ← reqCleanField kvs "initials"
     let particle ← optCleanField kvs "particle"
@@ -174,32 +177,42 @@ def decodeContributor (v : JsonVal) : Except WireError Contributor := do
     let role ← match objField? kvs "role" with
       | none | some .jnull => .ok ContributorRole.author
       | some rv => decodeRole rv
-    .ok (.person { surname, initials, particle, suffix, role })
+    let isStaticOrder ← optBoolField kvs "isStaticOrder" false
+    let isMononym ← optBoolField kvs "isMononym" false
+    .ok (.person { surname, initials, particle, suffix, role, isStaticOrder, isMononym })
   | "organisation" =>
-    checkAllowedKeys ["kind", "name", "shortName"] kvs
+    checkAllowedKeys ["kind", "name", "shortName", "parentName"] kvs
     let name ← reqCleanField kvs "name"
     let shortName ← optCleanField kvs "shortName"
-    .ok (.organisation { name, shortName })
+    let parentName ← optCleanField kvs "parentName"
+    .ok (.organisation { name, shortName, parentName })
   | _ => .error (.invalidValue "contributor.kind" kind.val)
 
-def encodePartialDate (d : PartialDate) : JsonVal :=
-  .jobj (optFields [
-    ("year", some (.jnat d.year)),
+def encodePartialDateFields (d : PartialDate) : List (String × Option JsonVal) :=
+  [ ("year", some (.jnat d.year)),
     ("month", d.month.map .jnat),
     ("day", d.day.map .jnat),
     ("endYear", d.endYear.map .jnat),
-    ("season", d.season.map (fun t => .jstr t.val))
-  ])
+    ("endMonth", d.endMonth.map .jnat),
+    ("endDay", d.endDay.map .jnat),
+    ("season", d.season.map (fun t => .jstr t.val)),
+    ("circa", if d.circa then some (.jbool true) else none) ]
+
+def encodePartialDate (d : PartialDate) : JsonVal :=
+  .jobj (optFields (encodePartialDateFields d))
 
 def decodePartialDate (v : JsonVal) : Except WireError PartialDate := do
   let kvs ← reqObj "date" v
-  checkAllowedKeys ["year", "month", "day", "endYear", "season"] kvs
+  checkAllowedKeys ["year", "month", "day", "endYear", "endMonth", "endDay", "season", "circa"] kvs
   let year ← reqNatField kvs "year"
   let month ← optNatField kvs "month"
   let day ← optNatField kvs "day"
   let endYear ← optNatField kvs "endYear"
+  let endMonth ← optNatField kvs "endMonth"
+  let endDay ← optNatField kvs "endDay"
   let season ← optCleanField kvs "season"
-  .ok { year, month, day, endYear, season }
+  let circa ← optBoolField kvs "circa" false
+  .ok { year, month, day, endYear, endMonth, endDay, season, circa }
 
 def encodeDateStatus : DateStatus → JsonVal
   | .published d => .jobj [("status", .jstr "published"), ("date", encodePartialDate d)]
@@ -240,6 +253,7 @@ def encodeLocator : Locator → JsonVal
   | .timestamp ts => .jobj [("kind", .jstr "timestamp"), ("value", .jstr ts.val)]
   | .actSceneLine act scene line =>
     .jobj [("kind", .jstr "actSceneLine"), ("act", .jstr act.val), ("scene", .jstr scene.val), ("line", .jstr line.val)]
+  | .custom text => .jobj [("kind", .jstr "custom"), ("text", .jstr text.val)]
 
 def decodeLocator (v : JsonVal) : Except WireError Locator := do
   let kvs ← reqObj "locator" v
@@ -277,6 +291,9 @@ def decodeLocator (v : JsonVal) : Except WireError Locator := do
   | "actSceneLine" =>
     checkAllowedKeys ["kind", "act", "scene", "line"] kvs
     .actSceneLine <$> reqCleanField kvs "act" <*> reqCleanField kvs "scene" <*> reqCleanField kvs "line"
+  | "custom" =>
+    checkAllowedKeys ["kind", "text"] kvs
+    .custom <$> reqCleanField kvs "text"
   | _ => .error (.invalidValue "locator.kind" kind.val)
 
 def encodeCitationItem (item : CitationItem) : JsonVal :=
@@ -373,6 +390,51 @@ def encodePlan (p : DocumentPlan) : JsonVal :=
       .jobj [("recordId", .jstr e.recordId.val), ("runs", encodeStyledText e.content), ("plain", .jstr e.content.plainText)])),
     ("diagnostics", .jarr (p.diagnostics.map encodeDiagnostic))
   ]
+
+def optContributorsField (kvs : List (String × JsonVal)) (k : String) :
+    Except WireError (List Contributor) :=
+  match objField? kvs k with
+  | none | some .jnull => .ok []
+  | some cv => decodeList k decodeContributor cv
+
+def optDateStatusField (kvs : List (String × JsonVal)) (k : String) : Except WireError DateStatus :=
+  match objField? kvs k with
+  | none | some .jnull => .ok DateStatus.noDate
+  | some dv => decodeDateStatus dv
+
+def optWorkTitleField (kvs : List (String × JsonVal)) (k : String) : Except WireError WorkTitle :=
+  match objField? kvs k with
+  | none | some .jnull => .ok { tokens := [] }
+  | some tv => decodeWorkTitle tv
+
+def optLocatorField (kvs : List (String × JsonVal)) (k : String) :
+    Except WireError (Option Locator) :=
+  match objField? kvs k with
+  | none | some .jnull => .ok none
+  | some lv => some <$> decodeLocator lv
+
+def optPartialDateField (kvs : List (String × JsonVal)) (k : String) :
+    Except WireError (Option PartialDate) :=
+  match objField? kvs k with
+  | none | some .jnull => .ok none
+  | some av => some <$> decodePartialDate av
+
+def optDoiField (kvs : List (String × JsonVal)) (k : String) :
+    Except WireError (Option NormalizedUrl) :=
+  match objField? kvs k with
+  | none | some .jnull => .ok none
+  | some v => do
+    let s ← reqStr k v
+    match NormalizedUrl.ofString? s with
+    | some u =>
+      if u.isValidDoi then .ok (some u)
+      else .error (.invalidUrl k)
+    | none => .error (.invalidUrl k)
+
+def maxTotalClusterItems : Nat := 4096
+
+def totalClusterItems (clusters : List CitationCluster) : Nat :=
+  clusters.foldl (fun acc c => acc + c.items.length) 0
 
 end WireCore
 

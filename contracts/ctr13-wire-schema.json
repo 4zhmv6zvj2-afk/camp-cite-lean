@@ -12,6 +12,7 @@
   "explicitlyUnsupportedSectionCount": 24,
   "inputTopLevelFields": [
     "schemaVersion",
+    "style",
     "records",
     "clusters",
     "listAllAuthorsInRefs",

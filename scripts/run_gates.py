@@ -191,7 +191,7 @@ def main() -> int:
         (
             "Gate 4: Compartment DAG, deps & orphan check",
             [py, "scripts/check_compartments.py"],
-            "Restore one-way imports (CLI -> Export -> CTR13 -> Core), remove Lean.*/unapproved Std.* imports, and avoid orphans.",
+            "Restore one-way imports (CLI -> Export -> {CTR13, APA7} -> Core, zero CTR13<->APA7 cross-imports), remove Lean.*/unapproved Std.* imports, and avoid orphans.",
         ),
         (
             "Gate 5: File sizes & LOC ceiling",
@@ -211,7 +211,7 @@ def main() -> int:
         (
             "Gate 8: Wire contract schema & golden CLI vectors",
             [py, "scripts/check_wire_contract.py"],
-            "Fix mismatches between CampCite/Export/WireCodec.lean and contracts/ctr13-wire-schema.json.",
+            "Fix mismatches between CampCite/Export/WireCodec*.lean and contracts/*-wire-schema.json.",
         ),
         (
             "Gate 8b: Core golden CLI regression vectors",

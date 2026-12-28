@@ -80,6 +80,101 @@ class TestCliPerfBounds(unittest.TestCase):
         self.assertEqual(len(plan.get("bibliography", [])), 250)
         self.assertLess(elapsed, 2.0, f"140 KB JSON plan took {elapsed:.3f}s (expected < 2.0s)")
 
+    def test_300_record_apa7_bibliography_and_colliding_et_al_fast(self) -> None:
+        records = []
+        clusters = []
+        for i in range(300):
+            if i < 40:
+                creators = [
+                    {"kind": "person", "surname": "Smith", "initials": "J."},
+                    {"kind": "person", "surname": f"Coauthor{i:02d}", "initials": "A."},
+                    {"kind": "person", "surname": "Brown", "initials": "B."},
+                    {"kind": "person", "surname": "White", "initials": "C."},
+                ]
+                year = 2024
+            else:
+                creators = [{"kind": "person", "surname": f"Writer{i:03d}", "initials": "M."}]
+                year = 2000 + (i % 25)
+            records.append(
+                {
+                    "id": f"a{i:03d}",
+                    "section": "10.1",
+                    "creators": creators,
+                    "date": {"status": "published", "date": {"year": year}},
+                    "title": [{"kind": "plainWord", "text": f"Study{i:03d}"}],
+                    "containerTitle": "Journal of Marine Science",
+                    "volume": str((i % 20) + 1),
+                    "doi": f"https://doi.org/10.5555/apa.perf.{i:03d}",
+                }
+            )
+            if i < 50:
+                clusters.append(
+                    {
+                        "id": f"ac{i:03d}",
+                        "mode": "parenthetical",
+                        "items": [{"recordId": f"a{i:03d}"}, {"recordId": f"a{(i + 1) % 300:03d}"}],
+                    }
+                )
+        plan, elapsed = self._run_timed(
+            {"schemaVersion": 1, "style": "apa7", "records": records, "clusters": clusters}
+        )
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(len(plan.get("bibliography", [])), 300)
+        self.assertEqual(len(plan.get("renderedClusters", [])), 50)
+        self.assertLess(elapsed, 2.0, f"300-record APA7 plan took {elapsed:.3f}s (expected < 2.0s)")
+
+    def test_apa7_intext_only_large_genre_rejected_output_too_large(self) -> None:
+        if not CLI_BIN.exists():
+            self.skipTest(f"CLI binary not built at {CLI_BIN}")
+        payload = {
+            "schemaVersion": 1,
+            "style": "apa7",
+            "records": [
+                {
+                    "id": "pc1",
+                    "section": "10.2",
+                    "creators": [{"kind": "person", "surname": "Robbins", "initials": "E."}],
+                    "date": {"status": "published", "date": {"year": 2024, "month": 1, "day": 4}},
+                    "genre": "g" * 10000,
+                    "inTextOnly": True,
+                }
+            ],
+            "clusters": [
+                {"id": f"c{i}", "mode": "parenthetical", "items": [{"recordId": "pc1"}]}
+                for i in range(80)
+            ],
+        }
+        proc = subprocess.run(
+            [str(CLI_BIN)],
+            input=json.dumps(payload, ensure_ascii=False),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=5.0,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 2, f"expected exit 2, got {proc.returncode}: {proc.stdout}")
+        err = json.loads(proc.stderr)
+        self.assertEqual(err.get("error"), "OUTPUT_TOO_LARGE")
+
+    def test_apa7_16000_digit_volume_completes_fast(self) -> None:
+        records = [
+            {
+                "id": f"v{i}",
+                "section": "10.1",
+                "creators": [{"kind": "person", "surname": "Patel", "initials": "R."}],
+                "date": {"status": "published", "date": {"year": 2024}},
+                "title": [{"kind": "plainWord", "text": "Volume"}, {"kind": "plainWord", "text": "check"}],
+                "containerTitle": "Marine Review",
+                "volume": ("9" * 15999) + str(i),
+            }
+            for i in range(2)
+        ]
+        plan, elapsed = self._run_timed({"schemaVersion": 1, "style": "apa7", "records": records, "clusters": []})
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(len(plan.get("bibliography", [])), 2)
+        self.assertLess(elapsed, 2.0, f"16000-digit volume sort took {elapsed:.3f}s (expected < 2.0s)")
+
 
 if __name__ == "__main__":
     unittest.main()
