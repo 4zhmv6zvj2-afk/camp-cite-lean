@@ -91,6 +91,23 @@ jobs:
           python3 scripts/check_release_version.py --tag "$INPUT_TAG" --verify-git-tag
           python3 scripts/check_prebuild_syntax.py
 
+      - name: Refuse already-published release for tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases" | python3 -c '
+          import json, os, sys
+          tag = os.environ["INPUT_TAG"]
+          for page in json.load(sys.stdin):
+              for rel in page:
+                  if rel.get("tag_name") == tag and rel.get("draft") is False:
+                      print(f"ERROR: release {tag} is already published (draft=false); refusing to modify.", file=sys.stderr)
+                      sys.exit(1)
+          '
+
   validate:
     name: Validate release gates & axiom audit (ubuntu-24.04)
     needs: resolve-tag
@@ -572,7 +589,7 @@ jobs:
           PY
           cat release-staging/release-manifest.json
 
-      - name: Create or update draft GitHub Release
+      - name: Update draft GitHub Release and upload assets
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -611,10 +628,13 @@ jobs:
           done
 
           # Re-check immediately before mutating: refuse if any non-draft release exists for RELEASE_TAG,
-          # and require at most one existing draft release for RELEASE_TAG.
+          # and require exactly one pre-created draft release for RELEASE_TAG (the Protect release tags
+          # ruleset blocks GITHUB_TOKEN from POST /releases on protected v* tags).
           draft_id=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases" | python3 -c '
           import json, os, sys
           tag = os.environ["RELEASE_TAG"]
+          commit = os.environ["TAG_COMMIT"]
+          repo = os.environ["GITHUB_REPOSITORY"]
           drafts = []
           for page in json.load(sys.stdin):
               for rel in page:
@@ -628,34 +648,34 @@ jobs:
           if len(drafts) > 1:
               print(f"ERROR: found {len(drafts)} draft releases for {tag}; resolve duplicates manually.", file=sys.stderr)
               sys.exit(1)
-          if drafts:
-              print(drafts[0])
+          if not drafts:
+              print(
+                  f"ERROR: no pre-created draft release found for {tag}. "
+                  "The Protect release tags ruleset blocks GITHUB_TOKEN from creating a release on a protected tag.\n"
+                  f"Create the empty draft first:\n"
+                  f"  gh api -X POST repos/{repo}/releases -f tag_name=\"{tag}\" "
+                  f"-f target_commitish=\"{commit}\" -f name=\"camp-cite-lean {tag}\" -F draft=true",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+          print(drafts[0])
           ')
 
           rel_json_file="$RUNNER_TEMP/target-release.json"
-          if [ -n "$draft_id" ]; then
-            # Re-GET right before PATCH and verify draft=true and tag_name match.
-            gh api "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" > "$rel_json_file"
-            python3 - "$rel_json_file" <<'PY'
+          # Re-GET right before PATCH and verify draft=true and tag_name match.
+          gh api "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" > "$rel_json_file"
+          python3 - "$rel_json_file" <<'PY'
           import json, os, sys
           rel = json.load(open(sys.argv[1], encoding="utf-8"))
           if rel.get("draft") is not True or rel.get("tag_name") != os.environ["RELEASE_TAG"]:
               print(f"ERROR: target release {rel.get('id')} is no longer a matching draft; aborting.", file=sys.stderr)
               sys.exit(1)
           PY
-            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" \
-              -f tag_name="${RELEASE_TAG}" \
-              -f name="camp-cite-lean ${RELEASE_TAG}" \
-              -F body=@"$notes_file" \
-              -F draft=true > "$rel_json_file"
-          else
-            gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
-              -f tag_name="${RELEASE_TAG}" \
-              -f target_commitish="${TAG_COMMIT}" \
-              -f name="camp-cite-lean ${RELEASE_TAG}" \
-              -F body=@"$notes_file" \
-              -F draft=true > "$rel_json_file"
-          fi
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" \
+            -f tag_name="${RELEASE_TAG}" \
+            -f name="camp-cite-lean ${RELEASE_TAG}" \
+            -F body=@"$notes_file" \
+            -F draft=true > "$rel_json_file"
 
           # Verify target response is a draft and extract upload_url + existing asset map.
           upload_meta=$(python3 - "$rel_json_file" <<'PY'
