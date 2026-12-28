@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-29
+
+### Added
+
+- **Generational name suffixes (`Person.suffix`):**
+  - Added optional `suffix : Option CleanText := none` on `Person` (e.g. `Jr.`, `Sr.`, `II`, `III`, `IV`), rendered in reference-list entries (`King, M.L., Jr.`, `Brown, A., III`, `Smith, Jr.`, `Beethoven, L. van, Jr.`) and initials-first editor clauses (`Edited by J. Smith, Jr.`), normalized when blank/whitespace, and omitted in in-text citations (`(King and Doe, 2024)`).
+  - Extended `CampCite.Export.WireCore` JSON encode/decode and `WireCoreProofs` round-trip proofs while preserving full `schemaVersion: 1` (`v0.1.1`) backward compatibility when `"suffix"` is omitted.
+- **Document-level `forceAccessedWithDoi` toggle:**
+  - Added optional `forceAccessedWithDoi : Bool := false` on `CitationDocument` and the `schemaVersion: 1` wire contract (`contracts/ctr13-wire-schema.json`, `CampCite.Export.WireCodec`, `WireProofs`).
+  - When `true`, `CampCite.CTR13.Reference.applyForceAccessedWithDoi` appends `(Accessed: ...)` after `.doi` segments when `accessedDate` is present without duplicating an already-emitted accessed date (such as `G2.2` in-press records), and `CampCite.CTR13.Audit.diagnoseRecord` emits `MISSING_ACCESSED_DATE` (warning by default, or error / `needs_input` when `strictAccessedDate: true`) when `accessedDate` is absent.
+  - Added Lean proofs covering `Person.suffix` and `forceAccessedWithDoi` rendering, deduplication, diagnostics, and wire round-trips, plus synthetic golden CLI vectors in `contracts/ctr13-wire-schema.json`, `Tests/CoreGoldenVectors.json`, `Tests/HardeningWire.lean`, and `Tests/HardeningInText.lean`.
+- **CLI metadata:**
+  - Updated `camp-cite-cli --version` to `0.2.0`.
+
 ## 0.1.1 - 2026-12-28
 
 ### Fixed

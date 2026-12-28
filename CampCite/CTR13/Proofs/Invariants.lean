@@ -290,4 +290,138 @@ theorem g11_2_no_id_no_container_no_space_before_comma :
     (renderSegments (Sections.G11.format true .g11_2 synthG11_2NoIdNoContainer none)).plainChars =
     "'Sample directive' (2024), 15 May.".toList := rfl
 
+-- 6. Generational Person.suffix invariants
+
+theorem personInTextName_ignores_suffix (withInit : Bool) (p : Person)
+    (s1 s2 : Option CleanText) :
+    personInTextName withInit { p with suffix := s1 } =
+    personInTextName withInit { p with suffix := s2 } := rfl
+
+theorem personRefName_appends_suffix (p : Person) (suf : CleanText)
+    (hSuf : p.suffix = some suf)
+    (hSufNonBlank : CleanText.isBlank suf = false)
+    (hBaseNonBlank : CleanText.isBlank (personRefName { p with suffix := none }) = false) :
+    personRefName p =
+      CleanText.append (personRefName { p with suffix := none })
+        (CleanText.append (CleanText.mkClean ", ") suf) := by
+  unfold personRefName at hBaseNonBlank ⊢
+  simp only [hSuf, hSufNonBlank, hBaseNonBlank, Bool.false_eq_true, ↓reduceIte]
+
+theorem personInitialsFirst_appends_suffix (p : Person) (suf : CleanText)
+    (hSuf : p.suffix = some suf)
+    (hSufNonBlank : CleanText.isBlank suf = false)
+    (hBaseNonBlank : CleanText.isBlank (personInitialsFirst { p with suffix := none }) = false) :
+    personInitialsFirst p =
+      CleanText.append (personInitialsFirst { p with suffix := none })
+        (CleanText.append (CleanText.mkClean ", ") suf) := by
+  unfold personInitialsFirst at hBaseNonBlank ⊢
+  simp only [hSuf, hSufNonBlank, hBaseNonBlank, Bool.false_eq_true, ↓reduceIte]
+
+theorem personRefName_suffix_examples :
+    (personRefName { surname := ct "King", initials := ct "M.L.", suffix := some (ct "Jr.") }).chars =
+      "King, M.L., Jr.".toList ∧
+    (personRefName { surname := ct "Brown", initials := ct "A.", suffix := some (ct "III") }).chars =
+      "Brown, A., III".toList ∧
+    (personRefName { surname := ct "Smith", initials := CleanText.empty, suffix := some (ct "Jr.") }).chars =
+      "Smith, Jr.".toList ∧
+    (personRefName { surname := ct "Beethoven", initials := ct "L.", particle := some (ct "van"), suffix := some (ct "Jr.") }).chars =
+      "Beethoven, L. van, Jr.".toList ∧
+    (personInitialsFirst { surname := ct "Smith", initials := ct "J.", suffix := some (ct "Jr.") }).chars =
+      "J. Smith, Jr.".toList :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+-- 7. Document-level forceAccessedWithDoi rendering invariants
+
+theorem applyForceAccessedWithDoi_false (r : CTRRecord) (segs : List RefSegment) :
+    applyForceAccessedWithDoi false r segs = segs := rfl
+
+theorem formatReferenceSegments_forceFalse_eq (listAll : Bool) (r : CTRRecord)
+    (suf : Option Char) :
+    formatReferenceSegments listAll r suf false = formatReferenceSegments listAll r suf := rfl
+
+private def isDoiSeg : RefSegment → Bool
+  | .doi _ => true
+  | _ => false
+
+private theorem applyForceAccessedWithDoi_go_append_noDoi (acc : PartialDate)
+    (pre tail : List RefSegment) (hNoDoi : pre.all (fun s => !isDoiSeg s) = true) :
+    applyForceAccessedWithDoi.go acc (pre ++ tail) =
+      pre ++ applyForceAccessedWithDoi.go acc tail := by
+  induction pre with
+  | nil => rfl
+  | cons seg rest ih =>
+    simp only [List.all_cons, Bool.and_eq_true] at hNoDoi
+    cases seg with
+    | doi _ => cases hNoDoi.1
+    | plain _ | italic _ | url _ | accessed _ =>
+      simp only [List.cons_append, applyForceAccessedWithDoi.go, ih hNoDoi.2]
+
+theorem applyForceAccessedWithDoi_appends_after_doi (r : CTRRecord) (d : NormalizedUrl)
+    (acc : PartialDate) (pre : List RefSegment)
+    (hAcc : r.accessedDate = some acc)
+    (hNoDoi : pre.all (fun s => !isDoiSeg s) = true) :
+    applyForceAccessedWithDoi true r (pre ++ [.doi d]) = pre ++ [.doi d, .accessed acc] := by
+  unfold applyForceAccessedWithDoi
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, hAcc]
+  rw [applyForceAccessedWithDoi_go_append_noDoi acc pre [.doi d] hNoDoi]
+  rfl
+
+theorem applyForceAccessedWithDoi_no_duplicate (r : CTRRecord) (d : NormalizedUrl)
+    (acc a : PartialDate) (pre : List RefSegment)
+    (hAcc : r.accessedDate = some acc)
+    (hNoDoi : pre.all (fun s => !isDoiSeg s) = true) :
+    applyForceAccessedWithDoi true r (pre ++ [.doi d, .accessed a]) =
+      pre ++ [.doi d, .accessed a] := by
+  unfold applyForceAccessedWithDoi
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, hAcc]
+  rw [applyForceAccessedWithDoi_go_append_noDoi acc pre [.doi d, .accessed a] hNoDoi]
+  rfl
+
+private def synthDoi : NormalizedUrl :=
+  { raw := ct "https://doi.org/10.5555/example.force.2024"
+    validScheme := rfl
+    noTrailingDot := rfl }
+
+private def ch (parts : List String) : List Char :=
+  parts.flatMap String.toList
+
+private def runsSpec (st : StyledText) : List (TextStyle × List Char) :=
+  st.map (fun r => (r.style, r.text.chars))
+
+private def synthG2_1WithDoiAcc : CTRRecord :=
+  { id := ct "j_force"
+    ctrSection := .g02 .g2_1
+    creators := [.person { surname := ct "King", initials := ct "M.L.", suffix := some (ct "Jr.") }]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (ct "Coastal"), .plainWord (ct "models")] }
+    containerTitle := some { text := ct "Marine Review" }
+    volume := some (ct "8")
+    locator := some (.numericRange 12 24)
+    doi := some synthDoi
+    accessedDate := some { year := 2025, month := some 5, day := some 12 } }
+
+theorem g2_1_forceAccessedWithDoi_true_renders_accessed :
+    runsSpec (renderReference true synthG2_1WithDoiAcc none true) =
+      [ (.plain, ch ["King, M.L., Jr. (2024) 'Coastal models', "]),
+        (.italic, ch ["Marine Review"]),
+        (.plain, ch [", 8, pp. 12–24. ", "Available at: https://doi.org/10.5555/example.force.2024 ",
+          "(Accessed: 12 May 2025)."]) ] := rfl
+
+private def synthG2_2InPressWithDoiAcc : CTRRecord :=
+  { id := ct "j_press_force"
+    ctrSection := .g02 .g2_2
+    creators := [.person { surname := ct "Chen", initials := ct "L." }]
+    date := .inPress
+    title := { tokens := [.plainWord (ct "Autonomous"), .plainWord (ct "routing")] }
+    containerTitle := some { text := ct "Ocean Robotics Review" }
+    doi := some synthDoi
+    accessedDate := some { year := 2025, month := some 5, day := some 12 } }
+
+theorem g2_2_forceAccessedWithDoi_true_no_duplicate_accessed :
+    runsSpec (renderReference true synthG2_2InPressWithDoiAcc none true) =
+      [ (.plain, ch ["Chen, L. (in press) 'Autonomous routing', "]),
+        (.italic, ch ["Ocean Robotics Review"]),
+        (.plain, ch [" (in press). ", "Available at: https://doi.org/10.5555/example.force.2024 ",
+          "(Accessed: 12 May 2025)."]) ] := rfl
+
 end CampCite.CTR13.Proofs

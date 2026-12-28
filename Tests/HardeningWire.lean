@@ -149,6 +149,19 @@ private def checkWire10 : IO Unit := do
   assertTrue "WIRE-10 non-leap Feb 29 INVALID_DATE" (hasDiag p2 "INVALID_DATE")
   assertTrue "WIRE-10 day-without-month INVALID_ACCESSED_DATE" (hasDiag p2 "INVALID_ACCESSED_DATE")
 
+private def checkWire11 : IO Unit := do
+  -- WIRE-11: v0.2.0 Person.suffix & forceAccessedWithDoi wire compatibility and validation
+  let rawV1 := "{\"records\":[{\"id\":\"r1\",\"section\":\"G2.1\",\"creators\":[{\"kind\":\"person\",\"surname\":\"King\",\"initials\":\"M.L.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Wave\"}],\"containerTitle\":\"Marine Review\",\"doi\":\"https://doi.org/10.5555/example.w11\"}]}"
+  let docV1 ← decodeOk "WIRE-11 v0.1.1 defaults" rawV1
+  assertTrue "WIRE-11 forceAccessedWithDoi defaults false" (!docV1.forceAccessedWithDoi)
+  let rawV2 := "{\"forceAccessedWithDoi\":true,\"records\":[{\"id\":\"r1\",\"section\":\"G2.1\",\"creators\":[{\"kind\":\"person\",\"surname\":\"King\",\"initials\":\"M.L.\",\"suffix\":\"Jr.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Wave\"}],\"containerTitle\":\"Marine Review\",\"doi\":\"https://doi.org/10.5555/example.w11\",\"accessedDate\":{\"year\":2025,\"month\":5,\"day\":12}}]}"
+  let docV2 ← decodeOk "WIRE-11 v0.2.0 suffix + forceAccessedWithDoi" rawV2
+  assertTrue "WIRE-11 forceAccessedWithDoi decoded true" docV2.forceAccessedWithDoi
+  let roundtrip ← decodeOk "WIRE-11 roundtrip" (encodeDocumentJson docV2)
+  assertTrue "WIRE-11 roundtrip preserves suffix and forceAccessedWithDoi" (roundtrip == docV2)
+  expectWireErr "WIRE-11 non-bool forceAccessedWithDoi" "{\"forceAccessedWithDoi\":\"yes\",\"records\":[]}" "INVALID_VALUE"
+  expectWireErr "WIRE-11 BiDi in suffix rejected" "{\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\",\"creators\":[{\"kind\":\"person\",\"surname\":\"King\",\"initials\":\"M.L.\",\"suffix\":\"Jr.\\u202e\"}]}]}" "INVALID_CLEAN_TEXT"
+
 def runChecks : IO Unit := do
   checkWire01
   checkWire02
@@ -158,6 +171,7 @@ def runChecks : IO Unit := do
   checkWire06And07
   checkWire08
   checkWire10
-  IO.println "Tests.HardeningWire: PASS (WIRE-01..10)"
+  checkWire11
+  IO.println "Tests.HardeningWire: PASS (WIRE-01..11)"
 
 end Tests.HardeningWire

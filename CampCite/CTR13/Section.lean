@@ -48,6 +48,7 @@ structure CitationDocument where
   clusters : List CitationCluster
   listAllAuthorsInRefs : Bool := true
   strictAccessedDate : Bool := false
+  forceAccessedWithDoi : Bool := false
   deriving DecidableEq, Repr
 
 end CampCite.CTR13

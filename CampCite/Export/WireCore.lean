@@ -151,6 +151,7 @@ def encodeContributor : Contributor → JsonVal
       ("surname", some (.jstr p.surname.val)),
       ("initials", some (.jstr p.initials.val)),
       ("particle", p.particle.map (fun t => .jstr t.val)),
+      ("suffix", p.suffix.map (fun t => .jstr t.val)),
       ("role", some (encodeRole p.role))
     ])
   | .organisation o =>
@@ -165,14 +166,15 @@ def decodeContributor (v : JsonVal) : Except WireError Contributor := do
   let kind ← reqCleanField kvs "kind"
   match kind.val with
   | "person" =>
-    checkAllowedKeys ["kind", "surname", "initials", "particle", "role"] kvs
+    checkAllowedKeys ["kind", "surname", "initials", "particle", "suffix", "role"] kvs
     let surname ← reqCleanField kvs "surname"
     let initials ← reqCleanField kvs "initials"
     let particle ← optCleanField kvs "particle"
+    let suffix ← optCleanField kvs "suffix"
     let role ← match objField? kvs "role" with
       | none | some .jnull => .ok ContributorRole.author
       | some rv => decodeRole rv
-    .ok (.person { surname, initials, particle, role })
+    .ok (.person { surname, initials, particle, suffix, role })
   | "organisation" =>
     checkAllowedKeys ["kind", "name", "shortName"] kvs
     let name ← reqCleanField kvs "name"

@@ -128,8 +128,8 @@ theorem decodeContributor_encodeContributor (c : Contributor) :
     decodeContributor (encodeContributor c) = .ok c := by
   cases c with
   | person p =>
-    rcases p with ⟨sur, ini, part, role⟩
-    cases part <;> cases role <;>
+    rcases p with ⟨sur, ini, part, suf, role⟩
+    cases part <;> cases suf <;> cases role <;>
       (simp [encodeContributor, decodeContributor, encodeRole, decodeRole, optFields, reqObj,
         reqCleanField, optCleanField, objField?, checkAllowedKeys, reqClean_of_clean, bind_ok, map_ok];
        try rfl)

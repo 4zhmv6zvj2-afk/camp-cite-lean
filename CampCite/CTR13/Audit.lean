@@ -113,92 +113,68 @@ abbrev diagnoseCommon (strictAccessed : Bool) (requireAccessedForDoi : Bool)
     (r : CTRRecord) (groupDiags : List Diagnostic) : List Diagnostic :=
   groupDiags ++ dateAccessedDiags strictAccessed requireAccessedForDoi r
 
-def diagnoseRecord (strictAccessed : Bool) (r : CTRRecord) : List Diagnostic :=
+def diagnoseRecord (strictAccessed : Bool) (r : CTRRecord)
+    (forceAccessedWithDoi : Bool := false) : List Diagnostic :=
   if r.ctrSection.isUnsupported then
     [unsupportedDiagnostic r]
   else
     let nr := FormatNormalize.normalizeOptionalFields r
+    let run (reqAcc : Bool) (groupDiags : List Diagnostic) : List Diagnostic :=
+      diagnoseCommon strictAccessed (forceAccessedWithDoi || reqAcc) nr groupDiags
     match nr.ctrSection with
-    | .g01 sub =>
-      diagnoseCommon strictAccessed false nr (Sections.G01.diagnose sub nr)
-    | .g02 sub =>
-      diagnoseCommon strictAccessed (Sections.G02.requireAccessedForDoi sub) nr (Sections.G02.diagnose sub nr)
-    | .g03 sub =>
-      diagnoseCommon strictAccessed (Sections.G03.requireAccessedForDoi sub) nr (Sections.G03.diagnose sub nr)
-    | .g04 =>
-      diagnoseCommon strictAccessed Sections.G04.requireAccessedForDoi nr (Sections.G04.diagnose nr)
-    | .g05 sub =>
-      diagnoseCommon strictAccessed (Sections.G05.requireAccessedForDoi sub) nr (Sections.G05.diagnose sub nr)
-    | .g06 =>
-      diagnoseCommon strictAccessed Sections.G06.requireAccessedForDoi nr (Sections.G06.diagnose nr)
+    | .g01 sub => run false (Sections.G01.diagnose sub nr)
+    | .g02 sub => run (Sections.G02.requireAccessedForDoi sub) (Sections.G02.diagnose sub nr)
+    | .g03 sub => run (Sections.G03.requireAccessedForDoi sub) (Sections.G03.diagnose sub nr)
+    | .g04 => run Sections.G04.requireAccessedForDoi (Sections.G04.diagnose nr)
+    | .g05 sub => run (Sections.G05.requireAccessedForDoi sub) (Sections.G05.diagnose sub nr)
+    | .g06 => run Sections.G06.requireAccessedForDoi (Sections.G06.diagnose nr)
     | .g07 sub =>
       match sub with
       | .g7_1 | .g7_2 | .g7_3 | .g7_4 | .g7_5 =>
-        diagnoseCommon strictAccessed (Sections.G07a.requireAccessedForDoi sub) nr (Sections.G07a.diagnose sub nr)
+        run (Sections.G07a.requireAccessedForDoi sub) (Sections.G07a.diagnose sub nr)
       | _ =>
-        diagnoseCommon strictAccessed (Sections.G07b.requireAccessedForDoi sub) nr (Sections.G07b.diagnose sub nr)
-    | .g08 sub =>
-      diagnoseCommon strictAccessed (Sections.G08.requireAccessedForDoi sub nr) nr (Sections.G08.diagnose sub nr)
-    | .g09 sub =>
-      diagnoseCommon strictAccessed (Sections.G09.requireAccessedForDoi sub) nr (Sections.G09.diagnose sub nr)
+        run (Sections.G07b.requireAccessedForDoi sub) (Sections.G07b.diagnose sub nr)
+    | .g08 sub => run (Sections.G08.requireAccessedForDoi sub nr) (Sections.G08.diagnose sub nr)
+    | .g09 sub => run (Sections.G09.requireAccessedForDoi sub) (Sections.G09.diagnose sub nr)
     | .g10 sub =>
       match sub with
       | .g10_10 | .g10_11 | .g10_12 | .g10_13a | .g10_13b | .g10_13c | .g10_14 =>
-        diagnoseCommon strictAccessed (Sections.G10b.requireAccessedForDoi sub) nr (Sections.G10b.diagnose sub nr)
+        run (Sections.G10b.requireAccessedForDoi sub) (Sections.G10b.diagnose sub nr)
       | _ =>
-        diagnoseCommon strictAccessed (Sections.G10a.requireAccessedForDoi sub) nr (Sections.G10a.diagnose sub nr)
-    | .g11 sub =>
-      diagnoseCommon strictAccessed (Sections.G11.requireAccessedForDoi sub) nr (Sections.G11.diagnose sub nr)
-    | .g12 =>
-      diagnoseCommon strictAccessed Sections.G12.requireAccessedForDoi nr (Sections.G12.diagnose nr)
-    | .g13 =>
-      diagnoseCommon strictAccessed Sections.G13.requireAccessedForDoi nr (Sections.G13.diagnose nr)
-    | .g14 =>
-      diagnoseCommon strictAccessed Sections.G14.requireAccessedForDoi nr (Sections.G14.diagnose nr)
+        run (Sections.G10a.requireAccessedForDoi sub) (Sections.G10a.diagnose sub nr)
+    | .g11 sub => run (Sections.G11.requireAccessedForDoi sub) (Sections.G11.diagnose sub nr)
+    | .g12 => run Sections.G12.requireAccessedForDoi (Sections.G12.diagnose nr)
+    | .g13 => run Sections.G13.requireAccessedForDoi (Sections.G13.diagnose nr)
+    | .g14 => run Sections.G14.requireAccessedForDoi (Sections.G14.diagnose nr)
     | .g15 => [unsupportedDiagnostic nr]
-    | .g16 =>
-      diagnoseCommon strictAccessed Sections.G16.requireAccessedForDoi nr (Sections.G16.diagnose nr)
-    | .g17 sub =>
-      diagnoseCommon strictAccessed (Sections.G17.requireAccessedForDoi sub) nr (Sections.G17.diagnose sub nr)
-    | .g18 sub =>
-      diagnoseCommon strictAccessed (Sections.G18.requireAccessedForDoi sub) nr (Sections.G18.diagnose sub nr)
+    | .g16 => run Sections.G16.requireAccessedForDoi (Sections.G16.diagnose nr)
+    | .g17 sub => run (Sections.G17.requireAccessedForDoi sub) (Sections.G17.diagnose sub nr)
+    | .g18 sub => run (Sections.G18.requireAccessedForDoi sub) (Sections.G18.diagnose sub nr)
     | .g19 sub =>
       match sub with
       | .g19_1a | .g19_1b | .g19_2 | .g19_3 | .g19_4 =>
-        diagnoseCommon strictAccessed (Sections.G19a.requireAccessedForDoi sub) nr (Sections.G19a.diagnose sub nr)
+        run (Sections.G19a.requireAccessedForDoi sub) (Sections.G19a.diagnose sub nr)
       | _ =>
-        diagnoseCommon strictAccessed (Sections.G19b.requireAccessedForDoi sub) nr (Sections.G19b.diagnose sub nr)
-    | .g20 sub =>
-      diagnoseCommon strictAccessed (Sections.G20.requireAccessedForDoi sub) nr (Sections.G20.diagnose sub nr)
-    | .g21 sub =>
-      diagnoseCommon strictAccessed (Sections.G21.requireAccessedForDoi sub) nr (Sections.G21.diagnose sub nr)
+        run (Sections.G19b.requireAccessedForDoi sub) (Sections.G19b.diagnose sub nr)
+    | .g20 sub => run (Sections.G20.requireAccessedForDoi sub) (Sections.G20.diagnose sub nr)
+    | .g21 sub => run (Sections.G21.requireAccessedForDoi sub) (Sections.G21.diagnose sub nr)
     | .g22 sub =>
       match sub with
       | .g22_3d | .g22_3e | .g22_4 | .g22_5 | .g22_6 | .g22_7 =>
-        diagnoseCommon strictAccessed (Sections.G22b.requireAccessedForDoi sub) nr (Sections.G22b.diagnose sub nr)
+        run (Sections.G22b.requireAccessedForDoi sub) (Sections.G22b.diagnose sub nr)
       | _ =>
-        diagnoseCommon strictAccessed (Sections.G22a.requireAccessedForDoi sub) nr (Sections.G22a.diagnose sub nr)
-    | .g23 sub =>
-      diagnoseCommon strictAccessed (Sections.G23.requireAccessedForDoi sub) nr (Sections.G23.diagnose sub nr)
-    | .g24 sub =>
-      diagnoseCommon strictAccessed (Sections.G24.requireAccessedForDoi sub) nr (Sections.G24.diagnose sub nr)
-    | .g25 sub =>
-      diagnoseCommon strictAccessed (Sections.G25.requireAccessedForDoi sub) nr (Sections.G25.diagnose sub nr)
-    | .g26 sub =>
-      diagnoseCommon strictAccessed (Sections.G26.requireAccessedForDoi sub) nr (Sections.G26.diagnose sub nr)
+        run (Sections.G22a.requireAccessedForDoi sub) (Sections.G22a.diagnose sub nr)
+    | .g23 sub => run (Sections.G23.requireAccessedForDoi sub) (Sections.G23.diagnose sub nr)
+    | .g24 sub => run (Sections.G24.requireAccessedForDoi sub) (Sections.G24.diagnose sub nr)
+    | .g25 sub => run (Sections.G25.requireAccessedForDoi sub) (Sections.G25.diagnose sub nr)
+    | .g26 sub => run (Sections.G26.requireAccessedForDoi sub) (Sections.G26.diagnose sub nr)
     | .g27 _ => [unsupportedDiagnostic nr]
-    | .g28 sub =>
-      diagnoseCommon strictAccessed (Sections.G28.requireAccessedForDoi sub) nr (Sections.G28.diagnose sub nr)
-    | .g29 =>
-      diagnoseCommon strictAccessed Sections.G29.requireAccessedForDoi nr (Sections.G29.diagnose nr)
-    | .g30 =>
-      diagnoseCommon strictAccessed Sections.G30.requireAccessedForDoi nr (Sections.G30.diagnose nr)
-    | .g31 =>
-      diagnoseCommon strictAccessed Sections.G31.requireAccessedForDoi nr (Sections.G31.diagnose nr)
-    | .g32 =>
-      diagnoseCommon strictAccessed Sections.G32.requireAccessedForDoi nr (Sections.G32.diagnose nr)
-    | .g33 sub =>
-      diagnoseCommon strictAccessed (Sections.G33.requireAccessedForDoi sub) nr (Sections.G33.diagnose sub nr)
+    | .g28 sub => run (Sections.G28.requireAccessedForDoi sub) (Sections.G28.diagnose sub nr)
+    | .g29 => run Sections.G29.requireAccessedForDoi (Sections.G29.diagnose nr)
+    | .g30 => run Sections.G30.requireAccessedForDoi (Sections.G30.diagnose nr)
+    | .g31 => run Sections.G31.requireAccessedForDoi (Sections.G31.diagnose nr)
+    | .g32 => run Sections.G32.requireAccessedForDoi (Sections.G32.diagnose nr)
+    | .g33 sub => run (Sections.G33.requireAccessedForDoi sub) (Sections.G33.diagnose sub nr)
     | .explicitlyUnsupported _ => [unsupportedDiagnostic nr]
 
 def diagnoseClusterWithLookup (lookup : RecordId → Option CTRRecord) (c : CitationCluster) :
@@ -272,7 +248,7 @@ def overflowSuffixDiags (idx : DocIndex) : List Diagnostic :=
 
 def diagnoseDocumentWithIndex (idx : DocIndex) (doc : CitationDocument) : List Diagnostic :=
   hasDuplicateIds doc.records ++
-  doc.records.flatMap (diagnoseRecord doc.strictAccessedDate) ++
+  doc.records.flatMap (fun r => diagnoseRecord doc.strictAccessedDate r doc.forceAccessedWithDoi) ++
   doc.clusters.flatMap (diagnoseClusterWithLookup idx.lookupRecord) ++
   overflowSuffixDiags idx
 

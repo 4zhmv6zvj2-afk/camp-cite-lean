@@ -272,12 +272,15 @@ def encodeDocument (doc : CitationDocument) : JsonVal :=
     ("records", .jarr (doc.records.map encodeRecord)),
     ("clusters", .jarr (doc.clusters.map encodeCluster)),
     ("listAllAuthorsInRefs", .jbool doc.listAllAuthorsInRefs),
-    ("strictAccessedDate", .jbool doc.strictAccessedDate)
+    ("strictAccessedDate", .jbool doc.strictAccessedDate),
+    ("forceAccessedWithDoi", .jbool doc.forceAccessedWithDoi)
   ]
 
 def decodeDocumentVal (v : JsonVal) : Except WireError CitationDocument := do
   let kvs ← reqObj "document" v
-  checkAllowedKeys ["schemaVersion", "records", "clusters", "listAllAuthorsInRefs", "strictAccessedDate"] kvs
+  checkAllowedKeys
+    ["schemaVersion", "records", "clusters", "listAllAuthorsInRefs", "strictAccessedDate", "forceAccessedWithDoi"]
+    kvs
   match objField? kvs "schemaVersion" with
   | none => .ok ()
   | some (.jnat 1) => .ok ()
@@ -290,10 +293,11 @@ def decodeDocumentVal (v : JsonVal) : Except WireError CitationDocument := do
     | some cv => decodeList "clusters" decodeCluster cv
   let listAllAuthorsInRefs ← optBoolField kvs "listAllAuthorsInRefs" true
   let strictAccessedDate ← optBoolField kvs "strictAccessedDate" false
+  let forceAccessedWithDoi ← optBoolField kvs "forceAccessedWithDoi" false
   if totalClusterItems clusters > maxTotalClusterItems then
     .error .collectionTooLarge
   else
-    .ok { records, clusters, listAllAuthorsInRefs, strictAccessedDate }
+    .ok { records, clusters, listAllAuthorsInRefs, strictAccessedDate, forceAccessedWithDoi }
 
 def encodeDocumentJson (doc : CitationDocument) : String :=
   printJson (encodeDocument doc)

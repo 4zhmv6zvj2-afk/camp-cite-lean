@@ -8,12 +8,13 @@ open CampCite.CTR13
 open CampCite.Export
 
 def cliVersion : String :=
-  "camp-cite-lean 0.1.1 (CTR 13th kernel)"
+  "camp-cite-lean 0.2.0 (CTR 13th kernel)"
 
 private def recordInTextChars (r : CTRRecord) : Nat :=
   let creatorLen := r.creators.foldl (fun acc c => acc + match c with
     | .person p => p.surname.chars.length + p.initials.chars.length +
-        (p.particle.map (fun t => t.chars.length)).getD 0 + 8
+        (p.particle.map (fun t => t.chars.length)).getD 0 +
+        (p.suffix.map (fun t => t.chars.length)).getD 0 + 8
     | .organisation o => o.name.chars.length +
         (o.shortName.map (fun t => t.chars.length)).getD 0 + 8) 0
   let titleLen := WireCore.workTitleCharCount r.title

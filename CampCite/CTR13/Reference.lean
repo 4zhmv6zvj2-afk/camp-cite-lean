@@ -93,15 +93,32 @@ private def dispatchReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix :
   | .g33 sub => Sections.G33.format listAll sub r suffix
   | .explicitlyUnsupported _ => []
 
-/-- Total hierarchical dispatch over frozen CTRSection groups (no wildcard fallback). -/
-def formatReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
+/-- Optional document policy: append `(Accessed: ...)` after a DOI when `force = true` without duplicating an existing `.accessed` segment. -/
+def applyForceAccessedWithDoi (force : Bool) (r : CTRRecord) (segs : List RefSegment) :
     List RefSegment :=
+  if !force then segs
+  else
+    match r.accessedDate with
+    | none => segs
+    | some acc =>
+      let rec go : List RefSegment → List RefSegment
+        | [] => []
+        | .doi d :: .accessed a :: rest => .doi d :: .accessed a :: go rest
+        | .doi d :: rest => .doi d :: .accessed acc :: go rest
+        | seg :: rest => seg :: go rest
+      go segs
+
+/-- Total hierarchical dispatch over frozen CTRSection groups (no wildcard fallback). -/
+def formatReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix : Option Char)
+    (forceAccessedWithDoi : Bool := false) : List RefSegment :=
   if r.ctrSection.isUnsupported then []
   else
     let nr := FormatNormalize.normalizeRecord r
-    FormatCommon.dedupBoundaryDots (dispatchReferenceSegments listAll nr suffix)
+    let segs := FormatCommon.dedupBoundaryDots (dispatchReferenceSegments listAll nr suffix)
+    applyForceAccessedWithDoi forceAccessedWithDoi nr segs
 
-def renderReference (listAll : Bool) (r : CTRRecord) (suffix : Option Char) : StyledText :=
-  FormatCommon.renderSegments (formatReferenceSegments listAll r suffix)
+def renderReference (listAll : Bool) (r : CTRRecord) (suffix : Option Char)
+    (forceAccessedWithDoi : Bool := false) : StyledText :=
+  FormatCommon.renderSegments (formatReferenceSegments listAll r suffix forceAccessedWithDoi)
 
 end CampCite.CTR13
