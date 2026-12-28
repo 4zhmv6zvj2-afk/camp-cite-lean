@@ -9,7 +9,7 @@ open CampCite.Core
 open CampCite.Export
 
 def cliVersion : String :=
-  "camp-cite-lean 0.2.0 (CTR 13th + APA 7th kernel)"
+  "camp-cite-lean 0.3.0 (CTR 13th + APA 7th kernel)"
 
 private def estJsonCharBytes (c : Char) : Nat :=
   let n := c.toNat

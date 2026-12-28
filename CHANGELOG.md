@@ -6,6 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-29
+
+### Added
+
+- **APA 7th edition kernel (`CampCite.APA7`) and multi-style wire dispatch:**
+  - Added the sibling `CampCite.APA7` compartment covering Chapters 8–11 formatting, sorting, disambiguation, September 2025 generative AI guidance, and international legal citation adaptations (U.S., UK, HK, CN, AU, EU, CA), keeping `CampCite.CTR13` and `CampCite.APA7` strictly isolated inside the 5-compartment DAG.
+  - Added multi-style `"style": "apa7"` dispatch in `CampCite.Export.WireDispatch` while preserving full `schemaVersion: 1` backward compatibility for CTR 13th requests when `"style"` is omitted.
+  - Added `contracts/apa7-wire-schema.json`, `contracts/apa7-traceability.json` (with `--strict-freeze` gate parity), `Tests/APAGoldenVectors.json`, and Lean proof modules (`SortOrder`, `Totality`, `Disambiguation`, `Ch10a_Examples`, `Ch10b_Examples`, `Ch11_Examples`, `WireAPA7Proofs`).
+
+### Fixed
+
+- **APA 7th formatting, disambiguation, legal, and audit hardening:**
+  - Normalized `Vol.`, `Article`, `Edition`, `Version`, supplement, report number, bracketed descriptor/genre deduplication (including `[Image attached] [Post]`), trailing punctuation on creatorless in-text titles, and trailing-dot-insensitive `sameEntity` publisher omission.
+  - Fixed `hasEtAl` and `originalDate` non-collision keys, `21+` editor/translator truncation (`19 + ", ... " + last`), duplicate-ID diagnostic safety without BST shadowing, shared arXiv `/abs/` and `/pdf/` validation between `Audit` and `Ch10_Preprints`, straight double-quote spacing parity between `FormatText` and `Core.Title`, and `DateStatus` season parsing reuse.
+  - Hardened Chapter 11 legal year extraction (preventing section numbers such as `42 U.S.C. § 1983` from fabricating years), word-bounded legal locators, and full dates on unreported court decisions.
+- **Core URL, Unicode, collation, and CLI amplification hardening:**
+  - Enforced strict TCP port bounds (`1`–`65535`, no leading zeros), bracketed IPv6 syntax checks, and ASCII DNS label hyphen rules in `CampCite.Core.CleanText`.
+  - Rejected invisible/format code points (including `U+00AD`, `U+034F`, `U+180E`, `U+2065`, `U+FFF9`–`U+FFFB`, and `U+E0080`–`U+E0FFF`), treated blank-like code points (`U+2800`, `U+3164`, standalone `U+200C`/`U+200D`) as blank while preserving emoji ZWJ/VS16 sequences, and restricted unsupported APA section codes to syntactically valid `10.<digits>`/`11.<digits>` forms.
+  - Tightened Unicode quote/hyphen/ligature collation folding and aligned pre-render UTF-8 output estimation (including shared emoji/keycap split estimation from `Ch10_SocialWeb`, escaping, bibliography size, `shortTitle`, and unknown-ID echo weight) to reject output amplification before rendering.
+- **CLI metadata:**
+  - Updated `camp-cite-cli --version` to `0.3.0`.
+
 ## 0.2.0 - 2026-12-29
 
 ### Added
