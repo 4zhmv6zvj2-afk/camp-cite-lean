@@ -2,79 +2,106 @@ import CampCite.Core
 import CampCite.APA7.Section
 import CampCite.APA7.FormatDates
 import CampCite.APA7.FormatCommon
+import CampCite.APA7.FormatMeta
 
 namespace CampCite.APA7.Ch10_Books
 
 open CampCite.Core
 open CampCite.APA7.FormatCommon
+open CampCite.APA7.FormatMeta
 
-private def formatBookVolume (v : CleanText) : CleanText :=
-  if listHasPrefix v.chars ['V', 'o', 'l', '.'] || listHasPrefix v.chars ['V', 'o', 'l', 's', '.'] then v
-  else CleanText.append (ct "Vol. ") v
-
-def bookParenthetical (r : APARecord) : Option CleanText :=
-  let edGroup : Option CleanText :=
-    let names := r.editors.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
-    if names.isEmpty then none
+def bookParenthetical (r : APARecord) (includeEditors : Bool) : Option CleanText :=
+  let edKeys := r.editors.map contributorSortKey
+  let trKeys := r.translators.map contributorSortKey
+  let sameEdTr := includeEditors && !r.editors.isEmpty && !r.translators.isEmpty && edKeys == trKeys
+  let contribParts : List CleanText :=
+    if sameEdTr then
+      let names := r.editors.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
+      if names.isEmpty then []
+      else
+        let lbl := if names.length > 1 then ct ", Eds. & Trans." else ct ", Ed. & Trans."
+        [CleanText.append (joinNaturalNamesAPA names) lbl]
     else
-      let lbl := if names.length > 1 then ct ", Eds." else ct ", Ed."
-      some (CleanText.append (joinNaturalNamesAPA names) lbl)
-  let trGroup : Option CleanText :=
-    let names := r.translators.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
-    if names.isEmpty then none
-    else some (CleanText.append (joinNaturalNamesAPA names) (ct ", Trans."))
-  let edVolParts : List CleanText :=
-    [r.edition, r.volume.map formatBookVolume].filterMap id
+      let edGroup : Option CleanText :=
+        if !includeEditors then none
+        else
+          let names := r.editors.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
+          if names.isEmpty then none
+          else
+            let lbl := if names.length > 1 then ct ", Eds." else ct ", Ed."
+            some (CleanText.append (joinNaturalNamesAPA names) lbl)
+      let trGroup : Option CleanText :=
+        let names := r.translators.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
+        if names.isEmpty then none
+        else some (CleanText.append (joinNaturalNamesAPA names) (ct ", Trans."))
+      [edGroup, trGroup].filterMap id
+  let contribGroup : Option CleanText :=
+    if contribParts.isEmpty then none
+    else some (CleanText.intercalate (ct "; ") contribParts)
+  let volOpt := if r.volumeTitle.isSome then none else r.volume.map formatBookVolume
+  let edVolParts : List CleanText := [r.edition, volOpt].filterMap id
   let edVolGroup : Option CleanText :=
     if edVolParts.isEmpty then none
     else some (CleanText.intercalate (ct ", ") edVolParts)
-  let groups := [edGroup, trGroup, edVolGroup].filterMap id
+  let groups := [contribGroup, edVolGroup].filterMap id
   if groups.isEmpty then none
   else some (CleanText.intercalate (ct "; ") groups)
 
-def titleAndMetaSegs (r : APARecord) : List APASegment :=
+def bookTitleSegs (r : APARecord) (includeEditors : Bool) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   if titleTxt.isEmpty then []
   else
-    let parenSeg : List APASegment := match bookParenthetical r with
+    let mainTitle : CleanText :=
+      match r.volumeTitle with
+      | some vt =>
+        let vtTxt := renderTextSentence r.volumeTitlePreserveCase vt
+        let volSeg := match r.volume with
+          | some v => CleanText.concat [formatBookVolume v, ct ". ", vtTxt]
+          | none => vtTxt
+        let sep := match titleTxt.chars.getLast? with
+          | some ':' | some '?' | some '!' => ct " "
+          | _ => ct ": "
+        CleanText.concat [titleTxt, sep, volSeg]
+      | none => titleTxt
+    let parenSeg : List APASegment := match bookParenthetical r includeEditors with
       | some p => [.plain (CleanText.concat [ct " (", p, ct ")"])]
       | none => []
-    let transSeg : List APASegment := match r.translatedTitle with
-      | some tt => [.plain (CleanText.concat [ct " [", tt, ct "]"])]
-      | none => []
-    let descSeg : List APASegment := match r.descriptors with
-      | some d => [.plain (CleanText.concat [ct " [", d, ct "]"])]
-      | none => []
-    appendTerminalPeriodSegs ([.italic titleTxt] ++ parenSeg ++ transSeg ++ descSeg)
+    let transBrackets := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
+    let tbSeg : List APASegment := if transBrackets.isEmpty then [] else [.plain transBrackets]
+    appendTerminalPeriodSegs ([.italic mainTitle] ++ parenSeg ++ tbSeg)
 
-/-- APA 7th §9.29: omit publisher when identical to sole organisation author; omit publisher place. -/
-def effectivePublisher (r : APARecord) : Option CleanText :=
-  let soleOrg : Option Organisation := match r.creators with
-    | [.organisation o] => some o
-    | _ => none
-  let rawPub : Option CleanText := match r.publisher with
-    | some p => some p
-    | none => match soleOrg with
-      | some o => o.parentName
-      | none => none
-  match rawPub, soleOrg with
-  | some pub, some o =>
-    if foldSortChars pub.chars == foldSortChars o.name.chars then none
-    else some pub
-  | pub, _ => pub
-
-def format (r : APARecord) (suffix : Option Char) : List APASegment :=
-  let head := formatAuthorDateTitleHead r suffix (titleAndMetaSegs r)
-  let pubPart : List APASegment := match effectivePublisher r with
-    | some pub => [.plain (CleanText.append (ct " ") (appendPeriodSafe pub))]
-    | none => []
+def formatBook (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let includeEditors := !r.creators.isEmpty
+  let head := formatAuthorDateHead r suffix (bookTitleSegs r includeEditors)
+  let pubPart := publisherSegs r r.publisher
   let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
-  let orig := originalWorkSegments r.originalDate r.originalTitle
+  let orig := originalWorkSegments r.originalDate r.originalTitle true
   head ++ pubPart ++ avail ++ orig
+
+/-- APA 7th §10.2 reference work: standalone work or dictionary/encyclopedia entry (`In ...`). -/
+def formatReferenceWork (r : APARecord) (suffix : Option Char) : List APASegment :=
+  if r.containerTitle.isNone then
+    formatBook r suffix
+  else
+    let titleTxt := renderTitleSentence r.titlePreserveCase r.title
+    let titleSegs : List APASegment :=
+      if titleTxt.isEmpty then []
+      else
+        let trParen := translatorsParenSeg r
+        let tb := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
+        let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
+        appendTerminalPeriodSegs ([.plain titleTxt] ++ trParen ++ tbSeg)
+    let head := formatAuthorDateHead r suffix titleSegs
+    let src := bookChapterSourceBlock r
+    let srcPart := if src.isEmpty then [] else [.plain (ct " ")] ++ src
+    let pubPart := publisherSegs r r.publisher
+    let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+    let orig := originalWorkSegments r.originalDate r.originalTitle false
+    head ++ srcPart ++ pubPart ++ avail ++ orig
 
 def diagnose (r : APARecord) : List Diagnostic :=
   if r.title.isEmpty then
-    [missingDiag "MISSING_TITLE" "Required book title is missing." r.id]
+    [missingDiag "MISSING_TITLE" "Required book or reference work title is missing." r.id]
   else []
 
 end CampCite.APA7.Ch10_Books

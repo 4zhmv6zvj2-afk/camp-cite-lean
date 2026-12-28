@@ -1,6 +1,8 @@
 import CampCite.Core
 import CampCite.APA7.Section
 import CampCite.APA7.FormatCommon
+import CampCite.APA7.FormatMeta
+import CampCite.APA7.Ch11_Legal
 
 namespace CampCite.APA7
 
@@ -27,14 +29,17 @@ private def seasonToRank (sOpt : Option CleanText) : Nat :=
     | ['w', 'i', 'n', 't', 'e', 'r'] => 4
     | _ => 5
 
-def apaDateSortKey : DateStatus → APADateSortKey
-  | .noDate => { group := 0, year := 0, month := 0, seasonRank := 0, day := 0, endYear := 0 }
+def apaDateSortKeyFor (fullDate : Bool) (legalYr : Option Nat) : DateStatus → APADateSortKey
+  | .noDate =>
+    match legalYr with
+    | some y => { group := 1, year := y, month := 0, seasonRank := 0, day := 0, endYear := 0 }
+    | none => { group := 0, year := 0, month := 0, seasonRank := 0, day := 0, endYear := 0 }
   | .published d | .advanceOnline d =>
     { group := 1
       year := d.year
-      month := d.month.getD 0
-      seasonRank := seasonToRank d.season
-      day := d.day.getD 0
+      month := if fullDate then d.month.getD 0 else 0
+      seasonRank := if fullDate then seasonToRank d.season else 0
+      day := if fullDate then d.day.getD 0 else 0
       endYear := d.endYear.getD 0 }
   | .inPress => { group := 2, year := 0, month := 0, seasonRank := 0, day := 0, endYear := 0 }
   | .forthcoming => { group := 2, year := 1, month := 0, seasonRank := 0, day := 0, endYear := 0 }
@@ -93,10 +98,20 @@ def apaContributorSortKey : Contributor → ContributorSortKey
   | .organisation o =>
     contributorSortKey (.organisation (Core.FormatNormalize.normalizeOrg o))
 
+def recordTitleSortChars (r : APARecord) : List Char :=
+  if r.apaSection.isLegal then
+    let vt := Ch11_Legal.legalTitleVerbatim r
+    if !vt.isEmpty then foldTitleSortChars vt.chars
+    else match r.legalCitation with
+      | some lc => foldTitleSortChars lc.chars
+      | none => []
+  else
+    foldTitleSortChars (FormatCommon.renderTitleSentence r.titlePreserveCase r.title).chars
+
 def creatorlessSortKey (r : APARecord) : ContributorSortKey :=
-  let titleTxt := FormatCommon.renderTitleSentence r.titlePreserveCase r.title
-  if !r.title.isEmpty && !CleanText.isBlank titleTxt then
-    { primary := foldTitleSortChars titleTxt.chars, secondary := [], tertiary := [] }
+  let tChars := recordTitleSortChars r
+  if !tChars.isEmpty then
+    { primary := tChars, secondary := [], tertiary := [] }
   else
     match r.url with
     | some u => { primary := foldSortChars u.raw.chars, secondary := [], tertiary := [] }
@@ -113,14 +128,14 @@ structure APASortKey where
   deriving DecidableEq, Repr
 
 def makeAPASortKey (r : APARecord) : APASortKey :=
-  let normCreators := r.creators.filterMap Core.FormatNormalize.normalizeContributor?
+  let normCreators := (FormatMeta.effectiveCreators r).1
   let creators :=
     if normCreators.isEmpty then [creatorlessSortKey r]
     else normCreators.map apaContributorSortKey
-  let titleFold := foldTitleSortChars (FormatCommon.renderTitleSentence r.titlePreserveCase r.title).chars
+  let legalYr := if r.apaSection.isLegal then Ch11_Legal.legalSortYear r else none
   { creatorKeys := creators
-    dateKey := apaDateSortKey r.date
-    titleKey := titleFold
+    dateKey := apaDateSortKeyFor r.apaSection.usesFullDate legalYr r.date
+    titleKey := recordTitleSortChars r
     volumeKey := makeVolumeSortKey r.volume }
 
 def apaCompareKey (k1 k2 : APASortKey) : Ordering :=

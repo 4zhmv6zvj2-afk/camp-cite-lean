@@ -62,6 +62,7 @@ def _init_release_repo(
     (contracts / "ctr13-wire-schema.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     (contracts / "apa7-wire-schema.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     (contracts / "ctr13-traceability.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
+    (contracts / "apa7-traceability.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     _git(repo, "add", ".")
     _git(repo, "commit", "-m", "Initial release state")
 

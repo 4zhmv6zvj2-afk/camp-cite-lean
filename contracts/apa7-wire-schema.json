@@ -619,7 +619,7 @@
         "records": [
           {
             "id": "unsup_apa",
-            "section": "10.16",
+            "section": "11.6",
             "date": {"status": "no_date"},
             "title": [{"kind": "plainWord", "text": "Synthetic"}]
           }

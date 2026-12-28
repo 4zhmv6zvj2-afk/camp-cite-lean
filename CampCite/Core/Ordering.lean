@@ -11,9 +11,6 @@ def lexOrd (o1 o2 : Ordering) : Ordering :=
 def cmpNat (a b : Nat) : Ordering :=
   if a < b then .lt else if a > b then .gt else .eq
 
-def cmpNatPair (a b : Nat × Nat) : Ordering :=
-  lexOrd (cmpNat a.1 b.1) (cmpNat a.2 b.2)
-
 def cmpNatTriple (a b : Nat × Nat × Nat) : Ordering :=
   lexOrd (cmpNat a.1 b.1) (lexOrd (cmpNat a.2.1 b.2.1) (cmpNat a.2.2 b.2.2))
 

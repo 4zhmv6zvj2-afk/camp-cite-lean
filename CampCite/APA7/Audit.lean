@@ -5,6 +5,15 @@ import CampCite.APA7.Ch09_Sort
 import CampCite.APA7.Ch08_Disambiguate
 import CampCite.APA7.Ch10_Periodicals
 import CampCite.APA7.Ch10_Books
+import CampCite.APA7.Ch10_Chapters
+import CampCite.APA7.Ch10_Reports
+import CampCite.APA7.Ch10_Conferences
+import CampCite.APA7.Ch10_Theses
+import CampCite.APA7.Ch10_Preprints
+import CampCite.APA7.Ch10_DataSoftware
+import CampCite.APA7.Ch10_Audiovisual
+import CampCite.APA7.Ch10_SocialWeb
+import CampCite.APA7.Ch11_Legal
 
 namespace CampCite.APA7
 
@@ -68,17 +77,34 @@ def commonRecordDiags (r : APARecord) : List Diagnostic :=
     | none => []
   dateDiag ++ origDateDiag ++ accessedDiag ++ creatorDiag ++ locDiag
 
+def diagnoseSection (nr : APARecord) : List Diagnostic :=
+  match nr.apaSection with
+  | .ch10_1_journal => Ch10_Periodicals.diagnoseJournal nr
+  | .ch10_1_magazine | .ch10_1_newspaper | .ch10_1_blog => Ch10_Periodicals.diagnosePeriodical nr
+  | .ch10_2_book | .ch10_2_reference_work => Ch10_Books.diagnose nr
+  | .ch10_3_chapter => Ch10_Chapters.diagnose nr
+  | .ch10_4_report | .ch10_4_standard | .ch10_4_press_release => Ch10_Reports.diagnose nr
+  | .ch10_5_proceedings | .ch10_5_presentation => Ch10_Conferences.diagnose nr
+  | .ch10_6_published | .ch10_6_unpublished => Ch10_Theses.diagnose nr
+  | .ch10_7_review | .ch10_8_preprint | .ch10_8_manuscript => Ch10_Preprints.diagnose nr
+  | .ch10_9_dataset | .ch10_10_software | .ch10_10_app
+  | .ch10_10_ai_chat | .ch10_10_ai_tool => Ch10_DataSoftware.diagnose nr
+  | .ch10_12_film | .ch10_12_tv_episode | .ch10_13_podcast
+  | .ch10_13_podcast_episode | .ch10_14_video => Ch10_Audiovisual.diagnose nr
+  | .ch10_15_social => Ch10_SocialWeb.diagnoseSocial nr
+  | .ch10_16_webpage | .ch09_other => Ch10_SocialWeb.diagnoseWebOrOther nr
+  | .ch11_4_case => Ch11_Legal.diagnoseCase nr
+  | .ch11_5_legislation => Ch11_Legal.diagnoseLegislation nr
+  | .ch10_11_test_scale | .ch11_6_constitutions
+  | .ch11_7_admin_reg | .ch11_8_leg_history
+  | .explicitlyUnsupported _ => [unsupportedDiagnostic nr]
+
 def diagnoseRecord (r : APARecord) : List Diagnostic :=
   if r.apaSection.isUnsupported then
     [unsupportedDiagnostic r]
   else
     let nr := FormatNormalize.normalizeOptionalFields r
-    let secDiags :=
-      if nr.inTextOnly then []
-      else match nr.apaSection with
-        | .ch10_1_journal => Ch10_Periodicals.diagnose nr
-        | .ch10_2_book => Ch10_Books.diagnose nr
-        | .explicitlyUnsupported _ => [unsupportedDiagnostic nr]
+    let secDiags := if nr.inTextOnly then [] else diagnoseSection nr
     secDiags ++ commonRecordDiags nr
 
 def diagnoseClusterWithLookup (lookup : RecordId → Option APARecord) (c : CitationCluster) :

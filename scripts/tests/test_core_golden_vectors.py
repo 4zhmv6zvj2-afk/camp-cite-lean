@@ -93,6 +93,17 @@ class TestCoreGoldenVectorsGate(unittest.TestCase):
         self.assertGreaterEqual(n_vectors, 25)
         self.assertGreaterEqual(n_categories, 10)
 
+    def test_apa_golden_vectors_pass_on_real_repo(self) -> None:
+        cli_bin = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
+        if not cli_bin.exists():
+            self.skipTest("camp-cite-cli binary not built yet")
+        errors, n_vectors, n_categories = cgv.validate_vectors(
+            ROOT, cli_bin, Path("Tests") / "APAGoldenVectors.json"
+        )
+        self.assertEqual(errors, [], f"APA golden vectors failed: {errors}")
+        self.assertGreaterEqual(n_vectors, 40)
+        self.assertGreaterEqual(n_categories, 10)
+
     def test_fails_closed_when_vector_file_missing_or_invalid_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -44,7 +44,7 @@ structure WireAPARecord where
   reportNumber : Option CleanText := none
   version : Option CleanText := none
   genre : Option CleanText := none
-  descriptors : Option CleanText := none
+  descriptors : List CleanText := []
   handle : Option CleanText := none
   partLabel : Option CleanText := none
   conferenceName : Option CleanText := none
@@ -162,7 +162,7 @@ def encodeAPARecordFields (r : APARecord) : List (String × Option JsonVal) :=
     ("reportNumber", r.reportNumber.map (fun t => .jstr t.val)),
     ("version", r.version.map (fun t => .jstr t.val)),
     ("genre", r.genre.map (fun t => .jstr t.val)),
-    ("descriptors", r.descriptors.map (fun t => .jstr t.val)),
+    ("descriptors", if r.descriptors.isEmpty then none else some (.jarr (r.descriptors.map (fun t => .jstr t.val)))),
     ("handle", r.handle.map (fun t => .jstr t.val)),
     ("partLabel", r.partLabel.map (fun t => .jstr t.val)),
     ("conferenceName", r.conferenceName.map (fun t => .jstr t.val)),
@@ -190,6 +190,12 @@ def optOptWorkTitleField (kvs : List (String × JsonVal)) (k : String) :
   match objField? kvs k with
   | none | some .jnull => .ok none
   | some tv => some <$> decodeWorkTitle tv
+
+def optCleanListField (kvs : List (String × JsonVal)) (k : String) :
+    Except WireError (List CleanText) :=
+  match objField? kvs k with
+  | none | some .jnull => .ok []
+  | some lv => decodeList k (reqClean k) lv
 
 def decodeWireAPARecord (v : JsonVal) : Except WireError WireAPARecord := do
   let kvs ← reqObj "record" v
@@ -227,7 +233,7 @@ def decodeWireAPARecord (v : JsonVal) : Except WireError WireAPARecord := do
   let reportNumber ← optCleanField kvs "reportNumber"
   let version ← optCleanField kvs "version"
   let genre ← optCleanField kvs "genre"
-  let descriptors ← optCleanField kvs "descriptors"
+  let descriptors ← optCleanListField kvs "descriptors"
   let handle ← optCleanField kvs "handle"
   let partLabel ← optCleanField kvs "partLabel"
   let conferenceName ← optCleanField kvs "conferenceName"

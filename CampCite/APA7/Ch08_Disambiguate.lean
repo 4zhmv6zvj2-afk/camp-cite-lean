@@ -2,6 +2,8 @@ import CampCite.Core
 import CampCite.APA7.Section
 import CampCite.APA7.FormatDates
 import CampCite.APA7.FormatCommon
+import CampCite.APA7.FormatMeta
+import CampCite.APA7.Ch11_Legal
 import CampCite.APA7.Ch09_Sort
 
 namespace CampCite.APA7
@@ -12,7 +14,7 @@ def includeInBibliography (r : APARecord) : Bool :=
   !r.inTextOnly && !r.apaSection.isUnsupported
 
 def normalizedCreators (r : APARecord) : List Contributor :=
-  r.creators.filterMap Core.FormatNormalize.normalizeContributor?
+  (FormatMeta.effectiveCreators r).1
 
 def leadPerson? (r : APARecord) : Option Person :=
   match normalizedCreators r with
@@ -121,6 +123,10 @@ private def groupSortedByAuthors : List EtAlItem → List (List (List Char) × L
         else (curKey, curIds.reverse) :: go y.authorKeys [y.recordId] ys
     go x.authorKeys [x.recordId] xs
 
+def clampEtAlCount (n rawK : Nat) : Nat :=
+  let bounded := min n rawK
+  if bounded + 1 >= n then n else bounded
+
 /-- APA 7th §8.18: expand colliding 3+ author works via sorted neighbors; never use `et al.` for 1 author. -/
 private def resolveEtAlBucket (grp : List EtAlItem) : List (RecordId × Nat) :=
   let sorted := mergeSort (fun a b => cmpCharListList a.authorKeys b.authorKeys) grp
@@ -135,9 +141,7 @@ private def resolveEtAlBucket (grp : List EtAlItem) : List (RecordId × Nat) :=
         let nextOpt := rest.head?.map Prod.fst
         let pLen := match prevOpt with | some pk => commonPrefixLen curKeys pk | none => 0
         let nLen := match nextOpt with | some nk => commonPrefixLen curKeys nk | none => 0
-        let n := curKeys.length
-        let rawK := min n (max pLen nLen + 1)
-        let finalK := if rawK + 1 >= n then n else rawK
+        let finalK := clampEtAlCount curKeys.length (max pLen nLen + 1)
         rids.map (fun rid => (rid, finalK)) ++ walk (some curKeys) rest
     walk none runs
 
@@ -186,27 +190,37 @@ private def flattenKeys (ks : List (List Char)) : List Char :=
 
 private def inTextCreatorCollisionKey (leadTree : BST (List Char))
     (etAlTree : BST (RecordId × Nat)) (r : APARecord) : List Char :=
-  let cs := normalizedCreators r
-  if cs.isEmpty then
-    let wt := match r.shortTitle with
-      | some st => if st.isEmpty then r.title else st
-      | none => r.title
-    let t := FormatCommon.renderTitleCase wt
-    if !t.isEmpty then ['t', ':'] ++ foldTitleSortChars t.chars
-    else match r.url with
-      | some u => ['u', ':'] ++ foldSortChars u.raw.chars
-      | none => match r.doi with
-        | some d => ['d', ':'] ++ foldSortChars d.raw.chars
-        | none => ['e', ':'] ++ r.id.chars
+  if r.apaSection.isLegal then
+    ['l', ':'] ++ foldSortChars (Ch11_Legal.legalInTextLabel r).chars
   else
-    let withInit := needsLeadInitInTree leadTree r
-    let keys := authorInTextKeys withInit cs
-    if cs.length < 3 then
-      flattenKeys keys
+    let cs := normalizedCreators r
+    if cs.isEmpty then
+      let wt := match r.shortTitle with
+        | some st => if st.isEmpty then FormatMeta.shortenNoAuthorTitle r.title else st
+        | none => FormatMeta.shortenNoAuthorTitle r.title
+      let t := FormatCommon.renderTitleCase wt
+      if !t.isEmpty then ['t', ':'] ++ foldTitleSortChars t.chars
+      else match r.url with
+        | some u => ['u', ':'] ++ foldSortChars u.raw.chars
+        | none => match r.doi with
+          | some d => ['d', ':'] ++ foldSortChars d.raw.chars
+          | none => ['e', ':'] ++ r.id.chars
     else
-      let k := etAlCountInTree etAlTree r
-      if k >= cs.length then flattenKeys keys
-      else flattenKeys (keys.take k) ++ ['|', 'e', 't', 'a', 'l']
+      let withInit := needsLeadInitInTree leadTree r
+      let keys := authorInTextKeys withInit cs
+      if cs.length < 3 then
+        flattenKeys keys
+      else
+        let k := etAlCountInTree etAlTree r
+        if k >= cs.length then flattenKeys keys
+        else flattenKeys (keys.take k) ++ ['|', 'e', 't', 'a', 'l']
+
+private def recordDateCollisionKey (r : APARecord) : List Char :=
+  if r.apaSection.isLegal then
+    match Ch11_Legal.legalInTextDate r none with
+    | some d => d.chars
+    | none => []
+  else FormatDates.dateCollisionKey r.date
 
 private structure SuffixWorkItem where
   collKey : List Char × List Char
@@ -267,7 +281,7 @@ def buildAPADocIndex (records : List APARecord) : APADocIndex :=
   let items : List SuffixWorkItem := keyedAll.filterMap fun (sk, r) =>
     if !includeInBibliography r then none
     else some
-      { collKey := (inTextCreatorCollisionKey leadTree etAlTree r, FormatDates.dateCollisionKey r.date)
+      { collKey := (inTextCreatorCollisionKey leadTree etAlTree r, recordDateCollisionKey r)
         sortKey := sk
         recordId := r.id }
   let sortedItems := mergeSort cmpSuffixWorkItem items

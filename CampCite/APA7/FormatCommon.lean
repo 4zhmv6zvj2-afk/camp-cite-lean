@@ -48,6 +48,17 @@ private def insertBeforeLastClean (ins : Char) (hIns : isForbiddenControl ins = 
       simp only [out, isCleanChars, List.all_reverse, List.all_cons, hClean.1, hInsClean, hClean.2,
         Bool.and_self]⟩
 
+def stripTrailingDotClean (t : CleanText) : CleanText :=
+  match hRev : t.chars.reverse with
+  | '.' :: rest =>
+    ⟨rest.reverse, by
+      have h1 : isCleanChars t.chars.reverse = true := by
+        simpa [isCleanChars, List.all_reverse] using t.clean
+      rw [hRev] at h1
+      simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h1
+      simpa [isCleanChars, List.all_reverse] using h1.2⟩
+  | _ => t
+
 /-- APA 7th §6.7: place terminal period inside closing double quote, guarding against double periods. -/
 def appendPeriodSafe (t : CleanText) : CleanText :=
   match t.chars.reverse with
@@ -153,10 +164,10 @@ def renderTitleCase (wt : WorkTitle) : CleanText :=
   if !Title.hasSubstantiveToken wt.tokens then CleanText.empty
   else Title.stripTrailingDanglingClean (joinTokensAPA true false wt.tokens)
 
-private def hasUpperAscii (cs : List Char) : Bool :=
+def hasUpperAscii (cs : List Char) : Bool :=
   cs.any fun c => 'A' <= c && c <= 'Z'
 
-private def capitalizeFirstChar (t : CleanText) : CleanText :=
+def capitalizeFirstChar (t : CleanText) : CleanText :=
   match h : t.chars with
   | [] => t
   | c :: cs =>
@@ -171,7 +182,7 @@ private def capitalizeFirstChar (t : CleanText) : CleanText :=
         simp only [isCleanChars, List.all_cons, hUp, hClean.2, Bool.and_self]⟩
     else t
 
-private def splitWordsClean (t : CleanText) : List CleanText :=
+def splitWordsClean (t : CleanText) : List CleanText :=
   let rec go (cur : List Char) (hCur : isCleanChars cur = true) (acc : List CleanText) :
       (cs : List Char) → isCleanChars cs = true → List CleanText
     | [], _ =>
@@ -188,7 +199,7 @@ private def splitWordsClean (t : CleanText) : List CleanText :=
   go [] rfl [] t.chars t.clean
 
 def renderContainerTitle (preserveCase : Bool) (c : ContainerTitle) : CleanText :=
-  let trimmed := Title.trimCollapseClean c.text
+  let trimmed := stripTrailingDotClean (Title.trimCollapseClean c.text)
   if preserveCase || trimmed.isEmpty then trimmed
   else
     let words := splitWordsClean trimmed
@@ -207,6 +218,34 @@ def renderContainerTitle (preserveCase : Bool) (c : ContainerTitle) : CleanText 
           | _ => false
         rendered :: mapWords nextCap ws
     CleanText.intercalate (ct " ") (mapWords true words)
+
+private def isAcronymOrMixed (cs : List Char) : Bool :=
+  let uppers := cs.filter (fun c => 'A' <= c && c <= 'Z')
+  match cs with
+  | [] => false
+  | c :: rest =>
+    uppers.length >= 2 || (rest.any (fun x => 'A' <= x && x <= 'Z') && !('A' <= c && c <= 'Z'))
+
+def renderTextSentence (preserveCase : Bool) (t : CleanText) : CleanText :=
+  let trimmed := stripTrailingDotClean (Title.trimCollapseClean t)
+  if preserveCase || trimmed.isEmpty then trimmed
+  else
+    let words := splitWordsClean trimmed
+    let rec mapWords (capNext : Bool) : List CleanText → List CleanText
+      | [] => []
+      | w :: ws =>
+        let rendered :=
+          if isAcronymOrMixed w.chars then w
+          else if capNext then Title.capitalizeClean w
+          else Title.lowerClean w
+        let nextCap := match w.chars.getLast? with
+          | some ':' | some '?' | some '!' | some '—' => true
+          | _ => false
+        rendered :: mapWords nextCap ws
+    CleanText.intercalate (ct " ") (mapWords true words)
+
+def renderContainerSentence (preserveCase : Bool) (c : ContainerTitle) : CleanText :=
+  renderTextSentence preserveCase c.text
 
 def personRefNameAPA (p : Person) : CleanText :=
   let p' := Core.FormatNormalize.normalizePerson p
@@ -287,7 +326,7 @@ def leadRoleSuffixAPA (cs : List Contributor) : Option CleanText :=
     | .editor => some (if plural then ct " (Eds.)" else ct " (Ed.)")
     | .translator => some (ct " (Trans.)")
     | .compiler => some (if plural then ct " (Comps.)" else ct " (Comp.)")
-    | .illustrator => some (if plural then ct " (Illus.)" else ct " (Illus.)")
+    | .illustrator => some (ct " (Illus.)")
     | .narrator => some (if plural then ct " (Narrs.)" else ct " (Narr.)")
     | .custom lbl =>
       let lbl' := Title.trimCollapseClean lbl
@@ -302,21 +341,6 @@ def formatRefAuthors (cs : List Contributor) : CleanText :=
     match leadRoleSuffixAPA cs with
     | none => base
     | some suf => CleanText.append base suf
-
-/-- APA 7th §9.14: author-led `(Year). Title.` or title-led `Title. (Year).` when authorless. -/
-def formatAuthorDateTitleHead (r : APARecord) (suffix : Option Char)
-    (titleSegs : List APASegment) : List APASegment :=
-  let dateParen := CleanText.concat [ct "(", FormatDates.fullDateRef r.date suffix, ct ")."]
-  let authors := formatRefAuthors r.creators
-  if authors.isEmpty then
-    if titleSegs.isEmpty then [.plain dateParen]
-    else titleSegs ++ [.plain (CleanText.append (ct " ") dateParen)]
-  else
-    let authTerm := appendPeriodSafe authors
-    if titleSegs.isEmpty then
-      [.plain (CleanText.concat [authTerm, ct " ", dateParen])]
-    else
-      [.plain (CleanText.concat [authTerm, ct " ", dateParen, ct " "])] ++ titleSegs
 
 /-- APA 7th §9.16 / §9.34: bare DOI/URL with no trailing period; `Retrieved` only when `isDynamicWeb = true`. -/
 def availabilitySegments (doi : Option NormalizedUrl) (url : Option NormalizedUrl)
@@ -335,8 +359,8 @@ def availabilitySegments (doi : Option NormalizedUrl) (url : Option NormalizedUr
     | none => []
 
 /-- APA 7th §10.2: `(Original work published 1920)` with no trailing period. -/
-def originalWorkSegments (origDate : Option PartialDate) (origTitle : Option WorkTitle) :
-    List APASegment :=
+def originalWorkSegments (origDate : Option PartialDate) (origTitle : Option WorkTitle)
+    (italicOrig : Bool := true) : List APASegment :=
   match origDate with
   | none => []
   | some od =>
@@ -348,7 +372,7 @@ def originalWorkSegments (origDate : Option PartialDate) (origTitle : Option Wor
         [.plain (CleanText.concat [ct " (Original work published ", yr, ct ")"])]
       else
         [.plain (ct " (Original work published as "),
-         .italic otTxt,
+         if italicOrig then .italic otTxt else .plain otTxt,
          .plain (CleanText.concat [ct ", ", yr, ct ")"])]
     | none =>
       [.plain (CleanText.concat [ct " (Original work published ", yr, ct ")"])]

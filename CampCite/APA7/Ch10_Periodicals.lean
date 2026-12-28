@@ -2,100 +2,104 @@ import CampCite.Core
 import CampCite.APA7.Section
 import CampCite.APA7.FormatDates
 import CampCite.APA7.FormatCommon
+import CampCite.APA7.FormatMeta
 
 namespace CampCite.APA7.Ch10_Periodicals
 
 open CampCite.Core
 open CampCite.APA7.FormatCommon
+open CampCite.APA7.FormatMeta
 
-private def formatArticleNumber (num : CleanText) : CleanText :=
-  if listHasPrefix num.chars ['A', 'r', 't', 'i', 'c', 'l', 'e', ' '] then num
-  else CleanText.append (ct "Article ") num
-
-/-- APA 7th §10.1: journal pages omit `p.`/`pp.`; article numbers use `Article <num>`. -/
-private def formatJournalLocator (artNum : Option CleanText) (loc : Option Locator) :
-    Option CleanText :=
-  match Core.FormatNormalize.optTrimNonBlank artNum with
-  | some anum => some (formatArticleNumber anum)
-  | none =>
-    match loc with
-    | none => none
-    | some l =>
-      if !l.isValid then none
-      else
-        match l with
-        | .single p => some (CleanText.ofNat p)
-        | .numericRange s f =>
-          some (CleanText.concat [CleanText.ofNat s, enDashClean, CleanText.ofNat f])
-        | .alphaRange s f => some (CleanText.concat [s, enDashClean, f])
-        | .articleNumber num => some (formatArticleNumber num)
-        | .roman v => some v
-        | .list ps => some (CleanText.intercalate (ct ", ") ps)
-        | other => some other.renderInRef
-
-def titleBlock (r : APARecord) : List APASegment :=
+def titleBlock (r : APARecord) (includeTrans : Bool := true) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   if titleTxt.isEmpty then []
   else
-    let trans := match r.translatedTitle with
-      | some tt => CleanText.concat [ct " [", tt, ct "]"]
-      | none => CleanText.empty
-    let desc := match r.descriptors with
-      | some d => CleanText.concat [ct " [", d, ct "]"]
-      | none => CleanText.empty
-    let combined := CleanText.concat [titleTxt, trans, desc]
-    [.plain (appendPeriodSafe combined)]
+    let trParen := if includeTrans then translatorsParenSeg r else []
+    let trans := translatedTitleText r
+    let brackets := stackedBracketsText r.descriptors r.genre
+    let tail := CleanText.concat [trans, brackets]
+    let tailSeg : List APASegment := if tail.isEmpty then [] else [.plain tail]
+    appendTerminalPeriodSegs ([.plain titleTxt] ++ trParen ++ tailSeg)
 
-private def volumeIssueSegs (vol iss supp : Option CleanText) : List APASegment :=
-  let parenContent : Option CleanText :=
-    match iss, supp with
-    | some i, some s => some (CleanText.concat [i, ct ", ", s])
-    | some i, none => some i
-    | none, some s => some s
-    | none, none => none
-  match vol, parenContent with
-  | some v, some p => [.plain (ct ", "), .italic v, .plain (CleanText.concat [ct "(", p, ct ")"])]
-  | some v, none => [.plain (ct ", "), .italic v]
-  | none, some p => [.plain (CleanText.concat [ct ", (", p, ct ")"])]
-  | none, none => []
-
-def sourceBlock (r : APARecord) : List APASegment :=
-  let journalSeg : List APASegment :=
-    match r.containerTitle with
-    | some c =>
-      let jTxt := renderContainerTitle r.containerPreserveCase c
-      if jTxt.isEmpty then [] else [.italic jTxt]
-    | none => []
-  let volIss := volumeIssueSegs r.volume r.issue r.supplement
-  let pagesSeg : List APASegment :=
-    match formatJournalLocator r.articleNumber r.locator with
-    | some pg => [.plain (CleanText.append (ct ", ") pg)]
-    | none => []
-  let core := journalSeg ++ volIss ++ pagesSeg
-  if core.isEmpty then []
-  else appendTerminalPeriodSegs core
-
-def format (r : APARecord) (suffix : Option Char) : List APASegment :=
-  let head := formatAuthorDateTitleHead r suffix (titleBlock r)
-  let src := sourceBlock r
+def formatJournal (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let head := formatAuthorDateHead r suffix (titleBlock r)
+  let src := journalSourceBlock r
   let srcPart := if src.isEmpty then [] else [.plain (ct " ")] ++ src
   let advancePart : List APASegment :=
     match r.date with
     | .advanceOnline _ => [.plain (ct " Advance online publication.")]
     | _ => []
   let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
-  let orig := originalWorkSegments r.originalDate r.originalTitle
+  let orig := originalWorkSegments r.originalDate r.originalTitle false
   head ++ srcPart ++ advancePart ++ avail ++ orig
 
-def diagnose (r : APARecord) : List Diagnostic :=
+def formatMagazine (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let head := formatAuthorDateHead r suffix (titleBlock r false)
+  let src := journalSourceBlock r
+  let srcPart := if src.isEmpty then [] else [.plain (ct " ")] ++ src
+  let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+  let orig := originalWorkSegments r.originalDate r.originalTitle false
+  head ++ srcPart ++ avail ++ orig
+
+def formatNewspaper (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let head := formatAuthorDateHead r suffix (titleBlock r false)
+  let hasSerialMeta :=
+    r.volume.isSome || r.issue.isSome || r.supplement.isSome || r.articleNumber.isSome
+  let src : List APASegment :=
+    if hasSerialMeta then journalSourceBlock r
+    else
+      let paperSeg : List APASegment := match r.containerTitle with
+        | some c =>
+          let nm := renderContainerTitle r.containerPreserveCase c
+          if nm.isEmpty then [] else [.italic nm]
+        | none => []
+      let pgSeg : List APASegment := match formatJournalLocator none r.locator with
+        | some pg =>
+          if paperSeg.isEmpty then [.plain pg]
+          else [.plain (CleanText.append (ct ", ") pg)]
+        | none => []
+      let core := paperSeg ++ pgSeg
+      if core.isEmpty then [] else appendTerminalPeriodSegs core
+  let srcPart := if src.isEmpty then [] else [.plain (ct " ")] ++ src
+  let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+  let orig := originalWorkSegments r.originalDate r.originalTitle false
+  head ++ srcPart ++ avail ++ orig
+
+def formatBlog (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let head := formatAuthorDateHead r suffix (titleBlock r false)
+  let blogName : CleanText :=
+    match r.containerTitle with
+    | some c => renderContainerTitle r.containerPreserveCase c
+    | none => match r.publisher with
+      | some p => stripTrailingDotClean p
+      | none => CleanText.empty
+  let soleName := match soleOrgAuthor r with | some o => o.name | none => CleanText.empty
+  let blogSegs : List APASegment :=
+    if !blogName.isEmpty && !sameEntity soleName blogName then
+      [.plain (ct " ")] ++ appendTerminalPeriodSegs [.italic blogName]
+    else []
+  let parentSegs : List APASegment :=
+    match soleOrgAuthor r |>.bind Organisation.parentName with
+    | some par =>
+      if sameEntity par soleName || sameEntity par blogName then []
+      else [.plain (CleanText.append (ct " ") (appendPeriodSafe par))]
+    | none => []
+  let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+  let orig := originalWorkSegments r.originalDate r.originalTitle false
+  head ++ blogSegs ++ parentSegs ++ avail ++ orig
+
+def diagnoseJournal (r : APARecord) : List Diagnostic :=
   let dTitle :=
-    if r.title.isEmpty then
-      [missingDiag "MISSING_TITLE" "Required article title is missing." r.id]
+    if r.title.isEmpty then [missingDiag "MISSING_TITLE" "Required article title is missing." r.id]
     else []
   let dJournal :=
     if Core.FormatNormalize.isMissingContainer r.containerTitle then
       [missingDiag "MISSING_JOURNAL_TITLE" "Required journal title is missing." r.id]
     else []
   dTitle ++ dJournal
+
+def diagnosePeriodical (r : APARecord) : List Diagnostic :=
+  if r.title.isEmpty then [missingDiag "MISSING_TITLE" "Required article title is missing." r.id]
+  else []
 
 end CampCite.APA7.Ch10_Periodicals

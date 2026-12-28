@@ -25,13 +25,11 @@ def needsHyphenSuffix : DateStatus → Bool
   | .noDate | .inPress | .forthcoming => true
   | .published d | .advanceOnline d => d.endYear.isSome
 
-/-- APA 7th §9.47: hyphen before suffix for `n.d.-a`, `in press-a`, and ranges; bare `2020a` for single years. -/
-def dateWithSuffix (ds : DateStatus) (suffix : Option Char) : CleanText :=
-  let base := dateBaseText ds
+def attachSuffix (base : CleanText) (useHyphen : Bool) (suffix : Option Char) : CleanText :=
   match suffix with
   | none => base
   | some ch =>
-    if needsHyphenSuffix ds then
+    if useHyphen then
       if h : isCleanChars ['-', ch] = true then
         CleanText.append base ⟨['-', ch], h⟩
       else base
@@ -39,6 +37,10 @@ def dateWithSuffix (ds : DateStatus) (suffix : Option Char) : CleanText :=
       if h : isCleanChars [ch] = true then
         CleanText.append base ⟨[ch], h⟩
       else base
+
+/-- APA 7th §9.47: hyphen before suffix for `n.d.-a`, `in press-a`, and ranges; bare `2020a` for single years. -/
+def dateWithSuffix (ds : DateStatus) (suffix : Option Char) : CleanText :=
+  attachSuffix (dateBaseText ds) (needsHyphenSuffix ds) suffix
 
 def formatMonthDayYear (d : PartialDate) : CleanText :=
   let yr := CleanText.ofNat d.year
@@ -52,6 +54,14 @@ def formatMonthDayYear (d : PartialDate) : CleanText :=
     if mn.isEmpty then yr
     else CleanText.concat [mn, ct " ", yr]
   | none, _ => yr
+
+private def fmtMonthDay (m : Nat) (dayOpt : Option Nat) : Option CleanText :=
+  let mn := PartialDate.monthNameClean m
+  if mn.isEmpty then none
+  else
+    match dayOpt with
+    | some day => some (CleanText.concat [mn, ct " ", CleanText.ofNat day])
+    | none => some mn
 
 private def formatMonthDaySpan (d : PartialDate) : Option CleanText :=
   match d.month with
@@ -97,10 +107,33 @@ def fullDateRef (ds : DateStatus) (suffix : Option Char) : CleanText :=
   let yr := dateWithSuffix ds suffix
   match ds with
   | .published d | .advanceOnline d =>
-    match formatMonthDaySpan d with
-    | some span => CleanText.concat [yr, ct ", ", span]
-    | none => yr
+    match d.endYear with
+    | some ey =>
+      if ey != d.year then
+        match d.month with
+        | some m =>
+          match fmtMonthDay m d.day with
+          | some startMd =>
+            let pre := if d.circa then ct "ca. " else CleanText.empty
+            let startFull := CleanText.concat [pre, CleanText.ofNat d.year, ct ", ", startMd]
+            let endYr := attachSuffix (CleanText.ofNat ey) false suffix
+            match d.endMonth.bind (fun em => fmtMonthDay em d.endDay) with
+            | some endMd => CleanText.concat [startFull, enDashClean, endYr, ct ", ", endMd]
+            | none => CleanText.concat [startFull, enDashClean, endYr]
+          | none => yr
+        | none => yr
+      else
+        match formatMonthDaySpan d with
+        | some span => CleanText.concat [yr, ct ", ", span]
+        | none => yr
+    | none =>
+      match formatMonthDaySpan d with
+      | some span => CleanText.concat [yr, ct ", ", span]
+      | none => yr
   | .inPress | .forthcoming | .noDate => yr
+
+def formatRefDate (sec : APASection) (ds : DateStatus) (suffix : Option Char) : CleanText :=
+  if sec.usesFullDate then fullDateRef ds suffix else dateWithSuffix ds suffix
 
 /-- APA 7th §8.25: in-text date with optional original publication year (`1920/2020`). -/
 def inTextDate (ds : DateStatus) (origDate : Option PartialDate) (suffix : Option Char) : CleanText :=
