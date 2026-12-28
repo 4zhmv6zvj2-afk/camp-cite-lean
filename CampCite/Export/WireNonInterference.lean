@@ -18,18 +18,21 @@ theorem wireToCtrRecord_ctrRecordToWire (r : CTRRecord) :
 /-- Document-level dataflow non-interference for `publisherPlace`. -/
 theorem planDocument_ignores_publisherPlace
     (ws : List WireRecord) (w : WireRecord) (p1 p2 : Option CleanText)
-    (clusters : List CitationCluster) (listAll strictAcc : Bool) :
+    (clusters : List CitationCluster) (listAll strictAcc : Bool)
+    (forceAccDoi : Bool := false) :
     planDocument {
       records := ({ w with publisherPlace := p1 } :: ws).map wireToCtrRecord
       clusters := clusters
       listAllAuthorsInRefs := listAll
       strictAccessedDate := strictAcc
+      forceAccessedWithDoi := forceAccDoi
     } =
     planDocument {
       records := ({ w with publisherPlace := p2 } :: ws).map wireToCtrRecord
       clusters := clusters
       listAllAuthorsInRefs := listAll
       strictAccessedDate := strictAcc
+      forceAccessedWithDoi := forceAccDoi
     } := rfl
 
 end CampCite.Export

@@ -4472,6 +4472,357 @@
         "DUPLICATE_RECORD_ID",
         "UNKNOWN_RECORD_ID"
       ]
+    },
+    {
+      "name": "person_generational_suffix_jr_and_iii",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "suf_king",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "King",
+                "initials": "M.L.",
+                "suffix": "Jr.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Doe",
+                "initials": "J.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Civic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Ethics"
+              }
+            ],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "suf_brown",
+            "section": "G1.14b",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Brown",
+                "initials": "A.",
+                "suffix": "III",
+                "role": "author"
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "J.",
+                "suffix": "Jr.",
+                "role": "editor"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Governance"
+              }
+            ],
+            "publisher": "Northbridge Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_king",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "suf_king"
+              }
+            ]
+          },
+          {
+            "id": "cl_brown",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "suf_brown"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_king",
+          "plain": "(King and Doe, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_brown",
+          "plain": "Brown (2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "suf_brown",
+          "plain": "Brown, A., III (2023) Harbour governance. Edited by J. Smith, Jr. Northbridge Press.",
+          "expectedItalics": [
+            "Harbour governance"
+          ]
+        },
+        {
+          "recordId": "suf_king",
+          "plain": "King, M.L., Jr. and Doe, J. (2024) Civic ethics. Harbour Press.",
+          "expectedItalics": [
+            "Civic ethics"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_1_force_accessed_with_doi_present_and_g2_2_no_duplicate",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "forceAccessedWithDoi": true,
+        "records": [
+          {
+            "id": "j_doi_acc",
+            "section": "G2.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Models"
+              }
+            ],
+            "containerTitle": "Marine Review",
+            "volume": "9",
+            "issue": "2",
+            "locator": {
+              "kind": "numericRange",
+              "start": 40,
+              "finish": 55
+            },
+            "doi": "https://doi.org/10.5555/example.mr.2024.40",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 12
+            }
+          },
+          {
+            "id": "j_in_press_acc",
+            "section": "G2.2",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "L.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "in_press"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Autonomous"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Routing"
+              }
+            ],
+            "containerTitle": "Ocean Robotics Review",
+            "doi": "https://doi.org/10.5555/example.orr.2025",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 12
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "j_in_press_acc",
+          "plain": "Chen, L. (in press) 'Autonomous routing', Ocean Robotics Review (in press). Available at: https://doi.org/10.5555/example.orr.2025 (Accessed: 12 May 2025).",
+          "expectedItalics": [
+            "Ocean Robotics Review"
+          ]
+        },
+        {
+          "recordId": "j_doi_acc",
+          "plain": "Patel, R. (2024) 'Estuary models', Marine Review, 9(2), pp. 40–55. Available at: https://doi.org/10.5555/example.mr.2024.40 (Accessed: 12 May 2025).",
+          "expectedItalics": [
+            "Marine Review"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_1_force_accessed_with_doi_missing_warning",
+      "category": "diagnostics",
+      "input": {
+        "schemaVersion": 1,
+        "forceAccessedWithDoi": true,
+        "records": [
+          {
+            "id": "j_doi_warn",
+            "section": "G2.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Models"
+              }
+            ],
+            "containerTitle": "Marine Review",
+            "volume": "9",
+            "doi": "https://doi.org/10.5555/example.mr.2024.41"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "j_doi_warn",
+          "plain": "Patel, R. (2024) 'Estuary models', Marine Review, 9. Available at: https://doi.org/10.5555/example.mr.2024.41",
+          "expectedItalics": [
+            "Marine Review"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [
+        "MISSING_ACCESSED_DATE"
+      ]
+    },
+    {
+      "name": "g2_1_force_accessed_with_doi_missing_strict_error",
+      "category": "diagnostics",
+      "input": {
+        "schemaVersion": 1,
+        "strictAccessedDate": true,
+        "forceAccessedWithDoi": true,
+        "records": [
+          {
+            "id": "j_doi_strict",
+            "section": "G2.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Models"
+              }
+            ],
+            "containerTitle": "Marine Review",
+            "volume": "9",
+            "doi": "https://doi.org/10.5555/example.mr.2024.42"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "j_doi_strict",
+          "plain": "Patel, R. (2024) 'Estuary models', Marine Review, 9. Available at: https://doi.org/10.5555/example.mr.2024.42",
+          "expectedItalics": [
+            "Marine Review"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [
+        "MISSING_ACCESSED_DATE"
+      ]
     }
   ]
 }

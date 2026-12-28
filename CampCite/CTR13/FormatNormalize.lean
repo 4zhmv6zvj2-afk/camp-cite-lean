@@ -39,6 +39,7 @@ def normalizePerson (p : Person) : Person :=
   { surname := Title.trimCollapseClean p.surname
     initials := Title.trimCollapseClean p.initials
     particle := optTrimNonBlank p.particle
+    suffix := optTrimNonBlank p.suffix
     role := normalizeRole p.role }
 
 def normalizeOrg (o : Organisation) : Organisation :=

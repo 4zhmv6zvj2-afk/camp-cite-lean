@@ -132,11 +132,20 @@ private def checkItx13To18 : IO Unit := do
   assertTrue "ITX-18 SELF_SECONDARY_REFERENCE" (hasDiag p18 "SELF_SECONDARY_REFERENCE")
   assertTrue "ITX-18 range endYear tie-breaker" (clPlain p18 "crng" == "(Sato, 2020; 2020–2022)")
 
+  -- ITX-20: generational suffix rendered in References & editor clauses, omitted in-text; blank suffix ignored
+  let raw20 := "{\"records\":[{\"id\":\"s1\",\"section\":\"G1.14b\",\"creators\":[{\"kind\":\"person\",\"surname\":\"King\",\"initials\":\"M.L.\",\"suffix\":\"Jr.\"},{\"kind\":\"person\",\"surname\":\"Doe\",\"initials\":\"J.\",\"suffix\":\"   \"}],\"editors\":[{\"kind\":\"person\",\"surname\":\"Smith\",\"initials\":\"J.\",\"suffix\":\"Jr.\",\"role\":\"editor\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Civic\"}],\"publisher\":\"Harbour Press\"},{\"id\":\"s2\",\"section\":\"G1.6\",\"creators\":[{\"kind\":\"person\",\"surname\":\"Brown\",\"initials\":\"A.\",\"suffix\":\"III\"}],\"editors\":[{\"kind\":\"person\",\"surname\":\"Smith\",\"initials\":\"J.\",\"suffix\":\"Jr.\",\"role\":\"editor\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Dock\"}],\"containerTitle\":\"Harbour Studies\",\"publisher\":\"Harbour Press\",\"locator\":{\"kind\":\"numericRange\",\"start\":10,\"finish\":22}}],\"clusters\":[{\"id\":\"c20\",\"mode\":\"parenthetical\",\"items\":[{\"recordId\":\"s1\"}]}]}"
+  let p20 ← planFromJson "ITX-20" raw20
+  assertTrue "ITX-20a suffix omitted in-text" (clPlain p20 "c20" == "(King and Doe, 2024)")
+  assertTrue "ITX-20b suffix in ref + editedBy, blank suffix omitted"
+    (bibPlain p20 "s1" == "King, M.L., Jr. and Doe, J. (2024) Civic. Edited by J. Smith, Jr. Harbour Press.")
+  assertTrue "ITX-20c suffix in G1.6 chapter + in-book editor"
+    (bibPlain p20 "s2" == "Brown, A., III (2024) 'Dock', in J. Smith, Jr. (ed.), Harbour Studies. Harbour Press, pp. 10–22.")
+
 def runChecks : IO Unit := do
   checkItx01To03
   checkItx04To07
   checkItx08To12
   checkItx13To18
-  IO.println "Tests.HardeningInText: PASS (ITX-01..18)"
+  IO.println "Tests.HardeningInText: PASS (ITX-01..20)"
 
 end Tests.HardeningInText

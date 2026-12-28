@@ -341,7 +341,7 @@ theorem decodeDocumentVal_encodeDocument (doc : CitationDocument)
     (hRecsValid : doc.records.all validRecordForWire = true)
     (hItemsBound : totalClusterItems doc.clusters <= maxTotalClusterItems) :
     decodeDocumentVal (encodeDocument doc) = .ok doc := by
-  rcases doc with ⟨recs, cls, listAll, strictAcc⟩
+  rcases doc with ⟨recs, cls, listAll, strictAcc, forceAccDoi⟩
   have hRecs : decodeList "records" decodeRecord (.jarr (recs.map encodeRecord)) = .ok recs := by
     apply decodeList_map_ok_mem
     intro r hr

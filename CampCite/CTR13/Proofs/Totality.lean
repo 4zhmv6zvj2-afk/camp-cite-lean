@@ -138,4 +138,47 @@ theorem missing_accessed_url_only_emits_diagnostic (strict : Bool) (sub : G01Sub
             message := FormatCommon.ct "Accessed date is recommended for URL-only or advance-online records." }, ?_, rfl, rfl⟩
   simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields, hSec, hNoDoi, hUrl, hNoAcc, CTRSection.isUnsupported]
 
+theorem diagnoseRecord_forceFalse_eq (strict : Bool) (r : CTRRecord) :
+    Audit.diagnoseRecord strict r false = Audit.diagnoseRecord strict r := rfl
+
+private theorem diagnoseCommon_force_doi_missing_accessed (strict : Bool) (reqAcc : Bool)
+    (r : CTRRecord) (groupDiags : List Diagnostic) (u : NormalizedUrl)
+    (hDoi : r.doi = some u) (hNoAcc : r.accessedDate = none) :
+    { code := FormatCommon.ct "MISSING_ACCESSED_DATE"
+      severity := if strict then Severity.error else Severity.warning
+      recordId := some r.id
+      message := FormatCommon.ct "Accessed date is recommended for URL-only or advance-online records." } ∈
+    Audit.diagnoseCommon strict (true || reqAcc) r groupDiags := by
+  simp [Audit.diagnoseCommon, hDoi, hNoAcc]
+
+theorem forceAccessedWithDoi_missing_accessed_emits_diagnostic (strict : Bool)
+    (r : CTRRecord) (u : NormalizedUrl)
+    (hSupported : r.ctrSection.isUnsupported = false)
+    (hDoi : r.doi = some u) (hNoAcc : r.accessedDate = none) :
+    ∃ d ∈ Audit.diagnoseRecord strict r true,
+      d.code = FormatCommon.ct "MISSING_ACCESSED_DATE" ∧
+      d.severity = (if strict then Severity.error else Severity.warning) := by
+  refine ⟨{ code := FormatCommon.ct "MISSING_ACCESSED_DATE"
+            severity := if strict then Severity.error else Severity.warning
+            recordId := some r.id
+            message := FormatCommon.ct "Accessed date is recommended for URL-only or advance-online records." }, ?_, rfl, rfl⟩
+  have hNormDoi : (FormatNormalize.normalizeOptionalFields r).doi = some u := hDoi
+  have hNormAcc : (FormatNormalize.normalizeOptionalFields r).accessedDate = none := hNoAcc
+  unfold Audit.diagnoseRecord
+  simp only [hSupported, Bool.false_eq_true, ↓reduceIte]
+  dsimp only [FormatNormalize.normalizeOptionalFields]
+  cases hSec : r.ctrSection with
+  | g15 => simp [hSec, CTRSection.isUnsupported] at hSupported
+  | g27 sub => cases sub <;> simp [hSec, CTRSection.isUnsupported] at hSupported
+  | explicitlyUnsupported _ => simp [hSec, CTRSection.isUnsupported] at hSupported
+  | g07 sub =>
+    cases sub <;> exact diagnoseCommon_force_doi_missing_accessed strict _ _ _ u hNormDoi hNormAcc
+  | g10 sub =>
+    cases sub <;> exact diagnoseCommon_force_doi_missing_accessed strict _ _ _ u hNormDoi hNormAcc
+  | g19 sub =>
+    cases sub <;> exact diagnoseCommon_force_doi_missing_accessed strict _ _ _ u hNormDoi hNormAcc
+  | g22 sub =>
+    cases sub <;> exact diagnoseCommon_force_doi_missing_accessed strict _ _ _ u hNormDoi hNormAcc
+  | _ => exact diagnoseCommon_force_doi_missing_accessed strict _ _ _ u hNormDoi hNormAcc
+
 end CampCite.CTR13.Proofs

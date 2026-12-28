@@ -15,7 +15,8 @@ def planDocument (doc : CitationDocument) : DocumentPlan :=
   let diags := Audit.diagnoseDocumentWithIndex idx doc
   let verdict := Audit.computeVerdict doc diags
   let clusters := if isRefused then [] else InText.renderClustersWithIndex idx doc.clusters
-  let bib := if isRefused then [] else renderBibliographyFast idx doc.listAllAuthorsInRefs doc.records
+  let bib := if isRefused then []
+    else renderBibliographyFast idx doc.listAllAuthorsInRefs doc.records doc.forceAccessedWithDoi
   { verdict := verdict
     renderedClusters := clusters
     bibliography := bib

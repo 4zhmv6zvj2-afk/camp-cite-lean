@@ -16,6 +16,7 @@ structure Person where
   surname : CleanText
   initials : CleanText
   particle : Option CleanText := none
+  suffix : Option CleanText := none
   role : ContributorRole := .author
   deriving DecidableEq, Repr
 
@@ -156,16 +157,24 @@ def personRefName (p : Person) : CleanText :=
       if CleanText.isBlank p.initials then CleanText.empty else p.initials
     else if CleanText.isBlank p.initials then p.surname
     else CleanText.append p.surname (CleanText.append commaSpace p.initials)
-  match p.particle with
-  | none => base
-  | some part =>
-    if CleanText.isBlank part then base
-    else if CleanText.isBlank base then part
-    else CleanText.append base (CleanText.append space part)
+  let withPart :=
+    match p.particle with
+    | none => base
+    | some part =>
+      if CleanText.isBlank part then base
+      else if CleanText.isBlank base then part
+      else CleanText.append base (CleanText.append space part)
+  match p.suffix with
+  | none => withPart
+  | some suf =>
+    if CleanText.isBlank suf then withPart
+    else if CleanText.isBlank withPart then suf
+    else CleanText.append withPart (CleanText.append commaSpace suf)
 
 /-- CTR 13th G1.6/G1.7: editors after `in` appear initials-first (`Initials Surname`). -/
 def personInitialsFirst (p : Person) : CleanText :=
   let space := CleanText.mkClean " "
+  let commaSpace := CleanText.mkClean ", "
   let withPart :=
     match p.particle with
     | none => p.surname
@@ -173,11 +182,18 @@ def personInitialsFirst (p : Person) : CleanText :=
       if CleanText.isBlank part then p.surname
       else if CleanText.isBlank p.surname then part
       else CleanText.append part (CleanText.append space p.surname)
-  if CleanText.isBlank p.initials then withPart
-  else if CleanText.isBlank withPart then p.initials
-  else CleanText.append p.initials (CleanText.append space withPart)
+  let base :=
+    if CleanText.isBlank p.initials then withPart
+    else if CleanText.isBlank withPart then p.initials
+    else CleanText.append p.initials (CleanText.append space withPart)
+  match p.suffix with
+  | none => base
+  | some suf =>
+    if CleanText.isBlank suf then base
+    else if CleanText.isBlank base then suf
+    else CleanText.append base (CleanText.append commaSpace suf)
 
-/-- CTR 13th G1.8 / Section E: demoted `particle` appears after initials in References and is omitted in-text; non-dropping particles belong in `surname`. -/
+/-- CTR 13th G1.8 / Section E: demoted `particle` and generational `suffix` appear in References and are omitted in-text; non-dropping particles belong in `surname`. -/
 def personInTextName (withInitials : Bool) (p : Person) : CleanText :=
   if CleanText.isBlank p.surname then CleanText.empty
   else if withInitials && !CleanText.isBlank p.initials then
