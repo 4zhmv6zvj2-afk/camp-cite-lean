@@ -17,17 +17,6 @@ theorem isCleanChars_reverse_eq (cs : List Char) :
     isCleanChars cs.reverse = isCleanChars cs := by
   simp [isCleanChars, List.all_reverse]
 
-private theorem isCleanChars_dropWhile (p : Char → Bool) (cs : List Char)
-    (h : isCleanChars cs = true) : isCleanChars (cs.dropWhile p) = true := by
-  induction cs with
-  | nil => rfl
-  | cons c rest ih =>
-    simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
-    unfold List.dropWhile
-    cases p c
-    case false => simp only [isCleanChars, List.all_cons, h.1, h.2, Bool.and_self]
-    case true => exact ih h.2
-
 private def stripTrailingNoiseRev (stripDot : Bool) (cs : List Char) : List Char :=
   cs.dropWhile fun c => c == ',' || isUnicodeWhitespace c || (stripDot && c == '.')
 
@@ -36,7 +25,7 @@ private def stripTrailingDotNoiseRev (cs : List Char) : List Char :=
 
 private theorem stripTrailingDotNoiseRev_clean (cs : List Char) (h : isCleanChars cs = true) :
     isCleanChars (stripTrailingDotNoiseRev cs) = true :=
-  isCleanChars_dropWhile _ cs h
+  Title.isCleanChars_dropWhile _ cs h
 
 private def finishCollapseDot (rest : List Char) : List Char :=
   match stripTrailingDotNoiseRev rest with
@@ -115,13 +104,13 @@ def stripTrailingCommasClean (t : CleanText) : CleanText :=
   let rev := stripTrailingNoiseRev false t.chars.reverse
   ⟨rev.reverse, by
     rw [isCleanChars_reverse_eq]
-    exact isCleanChars_dropWhile _ _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
+    exact Title.isCleanChars_dropWhile _ _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
 
 def stripTrailingCommasAndDotsClean (t : CleanText) : CleanText :=
   let rev := stripTrailingNoiseRev true t.chars.reverse
   ⟨rev.reverse, by
     rw [isCleanChars_reverse_eq]
-    exact isCleanChars_dropWhile _ _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
+    exact Title.isCleanChars_dropWhile _ _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
 
 def stripTrailingCommasAndCollapseDots (t : CleanText) : CleanText :=
   collapseTerminalPunctClean (stripTrailingCommasClean t)
@@ -200,14 +189,6 @@ private def apaMinorWords : List (List Char) :=
   ["a", "an", "and", "as", "at", "but", "by", "for", "if", "in", "nor",
    "of", "off", "on", "or", "per", "so", "the", "to", "up", "via", "yet"].map String.toList
 
-private def normalizeToken (tok : TitleToken) : Option TitleToken :=
-  match tok with
-  | .plainWord w => let w' := Title.trimCollapseClean w; if w'.isEmpty then none else some (.plainWord w')
-  | .properNoun w => let w' := Title.trimCollapseClean w; if w'.isEmpty then none else some (.properNoun w')
-  | .acronym w => let w' := Title.trimCollapseClean w; if w'.isEmpty then none else some (.acronym w')
-  | .quotedSpan w => let w' := Title.trimCollapseClean w; if w'.isEmpty then none else some (.quotedSpan w')
-  | .punct p => let p' := Title.trimCollapseClean p; if p'.isEmpty then none else some (.punct p')
-
 private def titleCasePart (capNow isMiddle : Bool) (w : CleanText) : CleanText :=
   let low := Title.lowerClean w
   if isMiddle && apaMinorWords.contains low.chars then low
@@ -260,7 +241,7 @@ private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToke
           | _ => false
       let nextInDQ := if isDQ then !inDQuote else inDQuote
       collect nextCap true nextOpen nextInDQ revAcc' rest
-  let revPieces := collect true false false false [] (toks.filterMap normalizeToken)
+  let revPieces := collect true false false false [] (toks.filterMap Title.normalizeToken)
   revPieces.foldl (fun acc x => CleanText.append x acc) CleanText.empty
 
 def renderTitleSentence (preserveCase : Bool) (wt : WorkTitle) : CleanText :=

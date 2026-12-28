@@ -18,15 +18,12 @@ def normalizeHandleAPA? (h : CleanText) : Option CleanText :=
   match t.chars with
   | [] => none
   | '@' :: rest =>
-    let body := rest.dropWhile isUnicodeWhitespace
+    let body := rest.dropWhile isBlankChar
     if body.isEmpty then none
     else CleanText.ofChars? ('@' :: body)
   | 'u' :: '/' :: rest | 'U' :: '/' :: rest =>
     if rest.isEmpty then none else some t
   | _ => some (CleanText.append (ct "@") t)
-
-def normalizeHandleAPA (h : CleanText) : CleanText :=
-  (normalizeHandleAPA? h).getD CleanText.empty
 
 def stripOuterPairClean (openC closeC : Char) (t : CleanText) : CleanText :=
   let t1 := Title.trimCollapseClean t
@@ -122,9 +119,6 @@ def formatBookVolume? (v : CleanText) : Option CleanText :=
       if isPlural then some (CleanText.append (ct "Vols. ") body)
       else some (CleanText.append (ct "Vol. ") body)
 
-def formatBookVolume (v : CleanText) : CleanText :=
-  (formatBookVolume? v).getD CleanText.empty
-
 private def parseAsciiNat? : List Char → Option Nat
   | [] => none
   | cs =>
@@ -205,9 +199,6 @@ def formatVersionAPA? (v : CleanText) : Option CleanText :=
         else some t
       | [] => none
 
-def formatVersionAPA (v : CleanText) : CleanText :=
-  (formatVersionAPA? v).getD CleanText.empty
-
 def formatArticleNumber? (num : CleanText) : Option CleanText :=
   let clean := stripTrailingCommasAndDotsClean (Title.trimCollapseClean num)
   if clean.isEmpty || isEmptyDelimOnly clean then none
@@ -221,9 +212,6 @@ def formatArticleNumber? (num : CleanText) : Option CleanText :=
         else some (CleanText.append (ct "Article ") body)
       | none => none
     else some (CleanText.append (ct "Article ") clean)
-
-def formatArticleNumber (num : CleanText) : CleanText :=
-  (formatArticleNumber? num).getD CleanText.empty
 
 def formatSupplementAPA? (s : CleanText) : Option CleanText :=
   let t := stripTrailingCommasAndDotsClean (Title.trimCollapseClean s)

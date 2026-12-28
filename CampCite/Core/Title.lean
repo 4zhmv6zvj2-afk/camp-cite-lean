@@ -191,7 +191,7 @@ def trimCollapseClean (t : CleanText) : CleanText :=
 def isDanglingEndPunct (c : Char) : Bool :=
   c == ':' || c == ',' || c == ';'
 
-private theorem isCleanChars_dropWhile (p : Char → Bool) (cs : List Char)
+theorem isCleanChars_dropWhile (p : Char → Bool) (cs : List Char)
     (h : isCleanChars cs = true) : isCleanChars (cs.dropWhile p) = true := by
   induction cs with
   | nil => rfl
@@ -225,7 +225,7 @@ def hasSubstantiveToken (toks : List TitleToken) : Bool :=
     | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
       w.chars.any (fun c => !isPunctOnlyChar c)
 
-private def normalizeToken (tok : TitleToken) : Option TitleToken :=
+def normalizeToken (tok : TitleToken) : Option TitleToken :=
   match tok with
   | .plainWord w =>
     let w' := trimCollapseClean w

@@ -30,12 +30,14 @@ private def stripNoPrefixOpt (t : CleanText) : Option CleanText :=
 private def stripFullReportPrefixOpt (t : CleanText) : Option CleanText :=
   let cleaned := stripLeadingPrefixes
     (["report number ", "report no. ", "report no ", "report no.",
-      "technical report no. ", "technical report no ", "technical report ",
-      "working paper no. ", "working paper no ", "working paper ",
-      "policy brief no. ", "policy brief no ", "policy brief ",
-      "publication number ", "publication no. ", "publication no ",
-      "brief no. ", "brief no ", "issue no. ", "issue no ",
-      "number ", "no. ", "no ", "no."].map String.toList)
+      "technical report no. ", "technical report no ", "technical report no.", "technical report ",
+      "working paper no. ", "working paper no ", "working paper no.", "working paper ",
+      "policy brief no. ", "policy brief no ", "policy brief no.", "policy brief ",
+      "publication number ", "publication no. ", "publication no ", "publication no.",
+      "brief no. ", "brief no ", "brief no.", "issue no. ", "issue no ", "issue no.",
+      "number ", "no. ", "no ", "no.",
+      "technical report", "working paper", "policy brief",
+      "report number", "publication number"].map String.toList ++ reportFullPrefixes)
     (Title.trimCollapseClean t) false
   substantiveText? cleaned
 

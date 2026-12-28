@@ -5,7 +5,7 @@ def isForbiddenControl (c : Char) : Bool :=
   n <= 0x1F || (0x7F <= n && n <= 0x9F) ||
   n == 0x00AD || n == 0x034F || n == 0x061C || n == 0x180E ||
   n == 0x200B || n == 0x200E || n == 0x200F ||
-  (0x2028 <= n && n <= 0x202E) || (0x2060 <= n && n <= 0x2069) ||
+  (0x2028 <= n && n <= 0x202E) || (0x2060 <= n && n <= 0x206F) ||
   n == 0xFEFF || (0xFFF9 <= n && n <= 0xFFFB) ||
   (0xE0000 <= n && n <= 0xE0FFF)
 
@@ -19,6 +19,9 @@ def isUnicodeWhitespace (c : Char) : Bool :=
       n == 0x00A0 || n == 0x1680 || (0x2000 <= n && n <= 0x200A) ||
       n == 0x2028 || n == 0x2029 || n == 0x202F || n == 0x205F ||
       n == 0x2800 || n == 0x3000 || n == 0x3164
+
+def isBlankChar (c : Char) : Bool :=
+  isUnicodeWhitespace c || c.toNat == 0x200C || c.toNat == 0x200D
 
 def isIllegalUrlChar (c : Char) : Bool :=
   let n := c.toNat
@@ -130,10 +133,10 @@ private def validIpv6Chars (cs : List Char) : Bool :=
 private def validDnsLabel : List Char → Bool
   | [] => false
   | lbl@(h :: _) =>
-    h != '-' && lbl.getLast? != some '-' && lbl.all isDnsLabelChar
+    lbl.length <= 63 && h != '-' && lbl.getLast? != some '-' && lbl.all isDnsLabelChar
 
 private def validHostChars (host : List Char) : Bool :=
-  !host.isEmpty && (splitOnChar '.' host).all validDnsLabel
+  !host.isEmpty && host.length <= 253 && (splitOnChar '.' host).all validDnsLabel
 
 private def validAuthorityChars (auth : List Char) : Bool :=
   if auth.isEmpty || auth.contains '@' then false
@@ -230,7 +233,7 @@ def isWhitespaceChar (c : Char) : Bool :=
   isUnicodeWhitespace c
 
 def isBlank (t : CleanText) : Bool :=
-  t.chars.all (fun c => isUnicodeWhitespace c || c.toNat == 0x200C || c.toNat == 0x200D)
+  t.chars.all isBlankChar
 
 def ofChars? (cs : List Char) : Option CleanText :=
   if h : isCleanChars cs = true then

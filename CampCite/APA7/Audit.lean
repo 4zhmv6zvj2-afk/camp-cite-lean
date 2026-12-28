@@ -37,7 +37,7 @@ private def hasBlankCreator (cs : List Contributor) : Bool :=
     | .organisation o => CleanText.isBlank o.name
 
 private def isBareAtHandle (raw : CleanText) : Bool :=
-  let compact := raw.chars.filter (fun c => !isUnicodeWhitespace c)
+  let compact := raw.chars.filter (fun c => !isBlankChar c)
   !compact.isEmpty && compact.all (fun c => c == '@')
 
 def rawFieldDiags (r : APARecord) : List Diagnostic :=

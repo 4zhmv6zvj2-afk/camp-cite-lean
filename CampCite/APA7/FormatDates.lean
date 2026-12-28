@@ -24,9 +24,6 @@ def dateBaseText : DateStatus → CleanText
   | .forthcoming => ct "forthcoming"
   | .noDate => ct "n.d."
 
-def dateCollisionKey (ds : DateStatus) : List Char :=
-  (dateBaseText ds).chars
-
 def needsHyphenSuffix : DateStatus → Bool
   | .noDate | .inPress | .forthcoming => true
   | .published d | .advanceOnline d =>

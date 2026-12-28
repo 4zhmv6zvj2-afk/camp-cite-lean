@@ -41,11 +41,9 @@ private def arxivUrl? (aidOpt : Option CleanText) : Option NormalizedUrl :=
   match aidOpt with
   | none => none
   | some aid =>
-    let stripped := stripArxivPrefix aid
-    if stripped.isEmpty || hasDoubleDot stripped.chars ||
-       stripped.chars.any isIllegalUrlChar then none
+    if !isValidArxivId aid then none
     else
-      let cleanId := stripTrailingDotClean stripped
+      let cleanId := stripTrailingDotClean (stripArxivPrefix aid)
       if cleanId.isEmpty then none
       else
         let full := CleanText.append (ct "https://arxiv.org/abs/") cleanId

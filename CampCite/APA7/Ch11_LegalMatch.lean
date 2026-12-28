@@ -71,7 +71,6 @@ private def kmpSearchBoundedAux (hayArr pat : Array Char) (lps : Array Nat) (n m
     else
       kmpSearchBoundedAux hayArr pat lps n m patFirst patLast fuel (i + 1) cs 0
 
-/-- Total O(|hay| + |needle|) KMP search anchored at word/dot boundaries on word-char ends. -/
 def containsWordBounded (hay needle : List Char) : Bool :=
   match needle with
   | [] => true
@@ -109,7 +108,7 @@ private def rejectedYearMarkers : List (List Char) :=
    "pt.", "reg.", "sched.", "vol."].map (fun s => s.toList.reverse)
 
 private def isPrecededByMarker (revPrefix : List Char) : Bool :=
-  let trimmed := (toLowerAsciiList revPrefix).dropWhile isSpaceOrTab
+  let trimmed := toLowerAsciiList ((revPrefix.dropWhile isSpaceOrTab).take 16)
   let directSym := match trimmed with
     | '§' :: _ | '#' :: _ | '№' :: _ | '/' :: _ => true
     | _ => false
@@ -148,7 +147,7 @@ private def connectorWords : List (List Char) :=
    "and", "or", "amended", "enacted"].map String.toList
 
 private def isAfterVolumeReporter (revPrefix : List Char) : Bool :=
-  let clause := (revPrefix.takeWhile (fun c => !isClauseStop c)).reverse
+  let clause := ((revPrefix.take 64).takeWhile (fun c => !isClauseStop c)).reverse
   match (splitWordsSimple clause).reverse with
   | lastTok :: revEarlier =>
     let hasVolNum := revEarlier.any (fun t => !t.isEmpty && t.all isDigit)
@@ -166,18 +165,18 @@ private def isYearTrailingOk : List Char → Bool
     else true
 
 private def isPrecededByOf (revPrefix : List Char) : Bool :=
-  match (toLowerAsciiList revPrefix).dropWhile isSpaceOrTab with
+  match toLowerAsciiList ((revPrefix.dropWhile isSpaceOrTab).take 16) with
   | 'f' :: 'o' :: [] => true
   | 'f' :: 'o' :: c :: _ => !isWordChar c && c != '.'
   | _ => false
 
 private def isInsideBrackets (revPrefix rest : List Char) : Bool :=
   let openLeft :=
-    match revPrefix.dropWhile (fun c => !isOpenBracket c && !isCloseBracket c) with
+    match (revPrefix.take 64).dropWhile (fun c => !isOpenBracket c && !isCloseBracket c && c != '\n') with
     | c :: _ => isOpenBracket c
     | [] => false
   let closeRight :=
-    match rest.dropWhile (fun c => !isOpenBracket c && !isCloseBracket c) with
+    match (rest.take 64).dropWhile (fun c => !isOpenBracket c && !isCloseBracket c && c != '\n') with
     | c :: _ => isCloseBracket c
     | [] => false
   openLeft && closeRight
@@ -187,7 +186,6 @@ private def isEcliYear (revPrefix rest : List Char) : Bool :=
   | ':' :: _, ':' :: _ => true
   | _, _ => false
 
-/-- Extract calendar year (1500–2099), ignoring section/page/reporter numbers and preferring `of`/bracket/ECLI years. -/
 def extractEmbeddedYearChars (cs : List Char) : Option (List Char) :=
   let rec go (revPrefix : List Char) (lastLow : Option (List Char)) :
       List Char → Option (List Char)
@@ -244,7 +242,6 @@ private def startsWithStandaloneYear (cit yr : List Char) : Bool :=
     | _ => false
   else false
 
-/-- True when `cit` encodes the decision year in brackets, ECLI `:YYYY:`, leading `YYYY <court/(>`, or standalone `YYYY (`. -/
 def legalCitationContainsYear (cit yr : List Char) : Bool :=
   if yr.isEmpty || cit.isEmpty then false
   else
@@ -361,7 +358,6 @@ private def trailingAbbrevWords : List (List Char) :=
    "dept", "dist", "govt", "intl", "natl", "univ", "seq", "jr", "sr", "pty", "st",
    "u.s", "u.k", "p.c", "n.a", "s.a", "b.v", "a.g", "g.m.b.h"].map (fun s => s.toList.reverse)
 
-/-- Strip a trailing sentence period while preserving known legal/corporate abbreviation dots. -/
 def stripNonAbbrevTrailingDot (t : CleanText) : CleanText :=
   match hRev : t.chars.reverse with
   | '.' :: rest =>

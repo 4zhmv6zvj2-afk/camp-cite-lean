@@ -25,6 +25,19 @@ private def estJsonTextBytes (t : CleanText) : Nat :=
 private def estOptTextBytes (ot : Option CleanText) : Nat :=
   (ot.map estJsonTextBytes).getD 0
 
+private def estSeasonJsonBytes : DateStatus → Nat
+  | .published d | .advanceOnline d =>
+    match d.season with
+    | none => 0
+    | some s =>
+      s.chars.foldl (fun acc c => acc + if c == '-' then 3 else estJsonCharBytes c) 0
+  | _ => 0
+
+private def estCustomRolesJsonBytes (cs : List Contributor) : Nat :=
+  cs.foldl (fun acc c => acc + match c with
+    | .person { role := .custom lbl, .. } => estJsonTextBytes lbl + 4
+    | _ => 0) 0
+
 private def estWorkTitleJsonBytes (wt : WorkTitle) : Nat :=
   let body := wt.tokens.foldl (fun acc tok =>
     acc + match tok with
@@ -96,13 +109,20 @@ private def apaRecordInTextJsonBytes (r : CampCite.APA7.APARecord) : Nat :=
 private def apaRecordBibJsonBytes (r : CampCite.APA7.APARecord) : Nat :=
   let descLen := r.descriptors.foldl (fun acc t => acc + estJsonTextBytes t + 2) 0
   let body :=
+    estJsonTextBytes r.id +
     contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
     contributorsJsonBytes r.translators + contributorsJsonBytes r.otherContributors +
+    estCustomRolesJsonBytes r.creators + estCustomRolesJsonBytes r.editors +
+    estCustomRolesJsonBytes r.translators + estCustomRolesJsonBytes r.otherContributors +
+    estSeasonJsonBytes r.date +
     estWorkTitleJsonBytes r.title +
     (r.originalTitle.map estWorkTitleJsonBytes).getD 0 +
     estOptTextBytes r.translatedTitle +
     (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0 +
     estOptTextBytes r.volumeTitle + estOptTextBytes r.collectionTitle +
+    estOptTextBytes r.edition + estOptTextBytes r.volume +
+    estOptTextBytes r.issue + estOptTextBytes r.supplement +
+    estOptTextBytes r.articleNumber + estOptTextBytes r.partLabel +
     estOptTextBytes r.publisher + estOptTextBytes r.institution +
     estOptTextBytes r.archive + estOptTextBytes r.archiveId +
     estOptTextBytes r.reportNumber + estOptTextBytes r.version +
@@ -126,15 +146,16 @@ private def itemExtraJsonBytes (it : CitationItem) : Nat :=
     (it.locator.map (fun l => estJsonTextBytes l.renderInText)).getD 0
   2 * body + 96
 
+private def unknownIdJsonBytes (rid : RecordId) : Nat :=
+  4 * estJsonTextBytes rid + 256
+
 private def dedupMaxWeight : List (RecordId × Nat) → List (RecordId × Nat)
   | [] => []
   | [p] => [p]
   | (k1, w1) :: (k2, w2) :: rest =>
-    if k1 == k2 then dedupMaxWeight ((k1, max w1 w2) :: rest)
+    if k1 == k2 then dedupMaxWeight ((k1, max (max w1 w2) (unknownIdJsonBytes k1)) :: rest)
     else (k1, w1) :: dedupMaxWeight ((k2, w2) :: rest)
-
-private def unknownIdJsonBytes (rid : RecordId) : Nat :=
-  3 * estJsonTextBytes rid + 128
+termination_by xs => xs.length
 
 private def exceedsEstimatedOutputPairs (pairs : List (RecordId × Nat)) (bibBytes : Nat)
     (clusters : List CitationCluster) (maxEstBytes : Nat) : Bool :=
