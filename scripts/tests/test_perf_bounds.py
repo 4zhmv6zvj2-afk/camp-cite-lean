@@ -157,6 +157,51 @@ class TestCliPerfBounds(unittest.TestCase):
         err = json.loads(proc.stderr)
         self.assertEqual(err.get("error"), "OUTPUT_TOO_LARGE")
 
+    def test_apa7_large_legal_citation_and_handle_rejected_output_too_large(self) -> None:
+        if not CLI_BIN.exists():
+            self.skipTest(f"CLI binary not built at {CLI_BIN}")
+        for label, rec in (
+            (
+                "legalCitation",
+                {
+                    "id": "leg1",
+                    "section": "11.5",
+                    "legalCitation": "C" * 10000,
+                },
+            ),
+            (
+                "handle",
+                {
+                    "id": "soc1",
+                    "section": "10.15",
+                    "handle": "h" * 10000,
+                    "date": {"status": "published", "date": {"year": 2024}},
+                },
+            ),
+        ):
+            with self.subTest(field=label):
+                payload = {
+                    "schemaVersion": 1,
+                    "style": "apa7",
+                    "records": [rec],
+                    "clusters": [
+                        {"id": f"c{i}", "mode": "parenthetical", "items": [{"recordId": rec["id"]}]}
+                        for i in range(80)
+                    ],
+                }
+                proc = subprocess.run(
+                    [str(CLI_BIN)],
+                    input=json.dumps(payload, ensure_ascii=False),
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    timeout=5.0,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 2, f"{label}: expected exit 2, got {proc.returncode}")
+                err = json.loads(proc.stderr)
+                self.assertEqual(err.get("error"), "OUTPUT_TOO_LARGE")
+
     def test_apa7_16000_digit_volume_completes_fast(self) -> None:
         records = [
             {

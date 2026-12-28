@@ -28,12 +28,19 @@ private def ctrRecordInTextChars (r : CampCite.CTR13.CTRRecord) : Nat :=
 
 private def apaRecordInTextChars (r : CampCite.APA7.APARecord) : Nat :=
   let creatorLen := contributorsCharLen r.creators
+  let otherLen := contributorsCharLen r.otherContributors
+  let editorLen := contributorsCharLen r.editors
+  let pubLen := (r.publisher.map (fun t => t.chars.length)).getD 0
+  let handleLen := (r.handle.map (fun t => t.chars.length)).getD 0
+  let legalLen := (r.legalCitation.map (fun t => t.chars.length)).getD 0
   let titleLen := WireCore.workTitleCharCount r.title
   let shortLen := (r.shortTitle.map WireCore.workTitleCharCount).getD 0
   let urlLen := (r.url.map (fun u => u.raw.chars.length)).getD 0
   let doiLen := (r.doi.map (fun d => d.raw.chars.length)).getD 0
   let genreLen := (r.genre.map (fun t => t.chars.length)).getD 0
-  max creatorLen (max (max titleLen shortLen) (max urlLen doiLen)) + genreLen + 64
+  let authMax := max (max creatorLen otherLen) (max editorLen (max pubLen handleLen))
+  let workMax := max (max titleLen shortLen) (max legalLen (max urlLen doiLen))
+  max authMax workMax + genreLen + 64
 
 private def itemExtraChars (it : CitationItem) : Nat :=
   (it.prefixText.map (fun t => t.chars.length)).getD 0 +

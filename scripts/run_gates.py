@@ -219,9 +219,19 @@ def main() -> int:
             "Inspect failing vector(s) in Tests/CoreGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py.",
         ),
         (
+            "Gate 8c: APA 7th golden CLI regression vectors",
+            [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/APAGoldenVectors.json"],
+            "Inspect failing vector(s) in Tests/APAGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/APAGoldenVectors.json.",
+        ),
+        (
             "Gate 9: CTR 13th traceability ledger parity",
             [py, "scripts/check_traceability.py"],
             "Align contracts/ctr13-traceability.json with CampCite/CTR13/Section.lean and CampCite/CTR13/Proofs/*.lean.",
+        ),
+        (
+            "Gate 9b: APA 7th traceability ledger parity",
+            [py, "scripts/check_apa7_traceability.py", "--strict-freeze"],
+            "Align contracts/apa7-traceability.json with CampCite/APA7/Section.lean and CampCite/APA7/Proofs/*.lean.",
         ),
         (
             "Gate 10: Release version, changelog & contract parity",
@@ -244,9 +254,15 @@ def main() -> int:
     audit_line = _extract_line(results, "Gate 3:", "AuditAxioms:", "AuditAxioms passed")
     wire_line = _extract_line(results, "Gate 8:", "check_wire_contract:", "check_wire_contract passed")
     golden_line = _extract_line(
-        results, "Gate 8b:", "check_core_golden_vectors:", "check_core_golden_vectors passed"
+        results, "Gate 8b:", "check_core_golden_vectors", "check_core_golden_vectors passed"
+    )
+    apa_golden_line = _extract_line(
+        results, "Gate 8c:", "check_core_golden_vectors", "APA golden vectors passed"
     )
     trace_line = _extract_line(results, "Gate 9:", "check_traceability:", "check_traceability passed")
+    apa_trace_line = _extract_line(
+        results, "Gate 9b:", "check_apa7_traceability:", "check_apa7_traceability passed"
+    )
     release_line = _extract_line(results, "Gate 10:", "check_release_version:", "check_release_version passed")
     try:
         stamp_path = write_gate_stamp(ROOT, len(results), audit_line, env=env)
@@ -260,8 +276,10 @@ def main() -> int:
     print(f"- Overall status: ALL {len(results)}/{len(results)} gates passed in {total_time:.2f}s.")
     print(f"- Axiom & purity audit: {audit_line}")
     print(f"- Sections covered: {trace_line}")
+    print(f"- APA 7th coverage: {apa_trace_line}")
     print(f"- Wire contract & CLI vectors: {wire_line}")
     print(f"- Core golden CLI vectors: {golden_line}")
+    print(f"- APA 7th golden CLI vectors: {apa_golden_line}")
     print(f"- Release metadata parity: {release_line}")
     if stamp_path is not None:
         print(f"- Untracked gate stamp written: {stamp_path.name} (mode 0600 inside git dir).")

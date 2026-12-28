@@ -1,0 +1,1633 @@
+{
+  "schemaVersion": 1,
+  "vectors": [
+    {
+      "name": "apa_10_1_journal_doi_supplement_and_pages",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "j1",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R. K."},
+              {"kind": "person", "surname": "Chen", "initials": "L."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 10}},
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "Models"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "A"},
+              {"kind": "plainWord", "text": "Review"}
+            ],
+            "containerTitle": "Journal of Marine Science",
+            "volume": "14",
+            "issue": "2",
+            "supplement": "Suppl. 1",
+            "locator": {"kind": "numericRange", "start": 45, "finish": 62},
+            "doi": "https://doi.org/10.5555/example.jms.2024.45"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "j1", "locator": {"kind": "single", "page": 48}}]},
+          {"id": "c2", "mode": "narrative", "items": [{"recordId": "j1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(Patel & Chen, 2024, p. 48)", "expectedItalics": []},
+        {"id": "c2", "plain": "Patel and Chen (2024)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j1",
+          "plain": "Patel, R. K., & Chen, L. (2024). Coastal models: A review. Journal of Marine Science, 14(2, Suppl. 1), 45–62. https://doi.org/10.5555/example.jms.2024.45",
+          "expectedItalics": ["Journal of Marine Science", "14"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_1_journal_article_number_advance_online_translator",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "j2",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Ortiz", "initials": "S."}],
+            "translators": [{"kind": "person", "surname": "Silva", "initials": "T."}],
+            "date": {"status": "advance_online", "date": {"year": 2025}},
+            "title": [{"kind": "plainWord", "text": "Sensor"}, {"kind": "plainWord", "text": "drift"}],
+            "containerTitle": "Ocean Telemetry",
+            "volume": "8",
+            "articleNumber": "e123",
+            "doi": "https://doi.org/10.5555/example.ot.2025.123"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "j2",
+          "plain": "Ortiz, S. (2025). Sensor drift (T. Silva, Trans.). Ocean Telemetry, 8, Article e123. Advance online publication. https://doi.org/10.5555/example.ot.2025.123",
+          "expectedItalics": ["Ocean Telemetry", "8"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_1_magazine_month_and_pages",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "mag1",
+            "section": "10.1_magazine",
+            "creators": [{"kind": "person", "surname": "Berger", "initials": "N."}],
+            "date": {"status": "published", "date": {"year": 2023, "month": 3}},
+            "title": [{"kind": "plainWord", "text": "Glacier"}, {"kind": "plainWord", "text": "monitoring"}],
+            "containerTitle": "Earth Today",
+            "volume": "48",
+            "issue": "3",
+            "locator": {"kind": "single", "page": 30}
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "mag1"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Berger, 2023)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "mag1",
+          "plain": "Berger, N. (2023, March). Glacier monitoring. Earth Today, 48(3), 30.",
+          "expectedItalics": ["Earth Today", "48"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_1_newspaper_full_date_and_pages",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "news1",
+            "section": "10.1_newspaper",
+            "creators": [{"kind": "person", "surname": "Okafor", "initials": "T."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "sensors"}, {"kind": "plainWord", "text": "track"}, {"kind": "plainWord", "text": "surge"}],
+            "containerTitle": "The Coastal Chronicle",
+            "locator": {"kind": "alphaRange", "start": "A1", "finish": "A3"}
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "news1",
+          "plain": "Okafor, T. (2024, May 14). Harbour sensors track surge. The Coastal Chronicle, A1–A3.",
+          "expectedItalics": ["The Coastal Chronicle"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_1_blog_post_with_parent_org",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "blog1",
+            "section": "10.1_blog",
+            "creators": [{"kind": "organisation", "name": "Marine Data Unit", "parentName": "National Coastal Agency"}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 2}},
+            "title": [{"kind": "plainWord", "text": "Reproducible"}, {"kind": "plainWord", "text": "wave"}, {"kind": "plainWord", "text": "plots"}],
+            "containerTitle": "Open Ocean Notes",
+            "url": "https://example.org/blog/wave-plots"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "blog1",
+          "plain": "Marine Data Unit. (2024, June 2). Reproducible wave plots. Open Ocean Notes. National Coastal Agency. https://example.org/blog/wave-plots",
+          "expectedItalics": ["Open Ocean Notes"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_2_book_volume_title_ed_trans_orig_and_place_ignored",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "b1",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Avery", "initials": "M."}],
+            "editors": [{"kind": "person", "surname": "Nolan", "initials": "E."}],
+            "translators": [{"kind": "person", "surname": "Nolan", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "originalDate": {"year": 1920},
+            "title": [{"kind": "plainWord", "text": "Foundations"}, {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "Acoustics"}],
+            "volumeTitle": "Underwater propagation",
+            "edition": "2nd ed.",
+            "volume": "2",
+            "publisher": "Northbridge Press",
+            "publisherPlace": "London"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "b1"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Avery, 1920/2023)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "b1",
+          "plain": "Avery, M. (2023). Foundations of acoustics: Vol. 2. Underwater propagation (E. Nolan, Ed. & Trans.; 2nd ed.). Northbridge Press. (Original work published 1920)",
+          "expectedItalics": ["Foundations of acoustics: Vol. 2. Underwater propagation"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_2_book_edited_and_dup_org_omitted",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "b_ed",
+            "section": "10.2",
+            "editors": [
+              {"kind": "person", "surname": "Nolan", "initials": "E."},
+              {"kind": "person", "surname": "Silva", "initials": "T."}
+            ],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "methods"}],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "b_org",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Harbour Standards Board"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Maritime"}, {"kind": "plainWord", "text": "manual"}],
+            "publisher": "Harbour Standards Board"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "b_ed"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Nolan & Silva, 2022)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "b_org",
+          "plain": "Harbour Standards Board. (2024). Maritime manual.",
+          "expectedItalics": ["Maritime manual"]
+        },
+        {
+          "recordId": "b_ed",
+          "plain": "Nolan, E., & Silva, T. (Eds.). (2022). Coastal methods. Harbour Press.",
+          "expectedItalics": ["Coastal methods"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_2_reference_work_entry_dynamic_retrieved",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "rw1",
+            "section": "10.2_reference_work",
+            "creators": [{"kind": "organisation", "name": "Marine Lexicon Committee"}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Bathymetry"}],
+            "containerTitle": "Encyclopedia of coastal terms",
+            "url": "https://example.org/dict/bathymetry",
+            "accessedDate": {"year": 2025, "month": 5, "day": 14},
+            "isDynamicWeb": true
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "rw1",
+          "plain": "Marine Lexicon Committee. (n.d.). Bathymetry. In Encyclopedia of coastal terms. Retrieved May 14, 2025, from https://example.org/dict/bathymetry",
+          "expectedItalics": ["Encyclopedia of coastal terms"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_3_chapter_single_and_range_pages",
+      "category": "chapters",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "ch_range",
+            "section": "10.3",
+            "creators": [{"kind": "person", "surname": "Diaz", "initials": "S."}],
+            "editors": [
+              {"kind": "person", "surname": "Nolan", "initials": "E."},
+              {"kind": "person", "surname": "Silva", "initials": "T."}
+            ],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Estuary"}, {"kind": "plainWord", "text": "sediment"}],
+            "containerTitle": "Handbook of coastal engineering",
+            "edition": "2nd ed.",
+            "volume": "2",
+            "locator": {"kind": "numericRange", "start": 12, "finish": 34},
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "ch_single",
+            "section": "10.3",
+            "creators": [{"kind": "person", "surname": "Adams", "initials": "K."}],
+            "editors": [{"kind": "person", "surname": "Nolan", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Tidal"}, {"kind": "plainWord", "text": "glossary"}],
+            "containerTitle": "Handbook of coastal engineering",
+            "locator": {"kind": "single", "page": 9},
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ch_single",
+          "plain": "Adams, K. (2022). Tidal glossary. In E. Nolan (Ed.), Handbook of coastal engineering (p. 9). Harbour Press.",
+          "expectedItalics": ["Handbook of coastal engineering"]
+        },
+        {
+          "recordId": "ch_range",
+          "plain": "Diaz, S. (2022). Estuary sediment. In E. Nolan & T. Silva (Eds.), Handbook of coastal engineering (2nd ed., Vol. 2, pp. 12–34). Harbour Press.",
+          "expectedItalics": ["Handbook of coastal engineering"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_4_report_sub_agency_parent_and_genre_prefix",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "rep1",
+            "section": "10.4",
+            "creators": [{"kind": "organisation", "name": "Coastal Hazards Unit", "parentName": "Department of Maritime Affairs"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Flood"}, {"kind": "plainWord", "text": "barrier"}, {"kind": "plainWord", "text": "resilience"}],
+            "reportNumber": "7",
+            "genre": "policy brief",
+            "url": "https://example.org/reports/7"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "rep1"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Coastal Hazards Unit, 2024)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "rep1",
+          "plain": "Coastal Hazards Unit. (2024). Flood barrier resilience (Policy Brief No. 7). Department of Maritime Affairs. https://example.org/reports/7",
+          "expectedItalics": ["Flood barrier resilience"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_4_report_custom_working_paper_prefix",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "rep2",
+            "section": "10.4",
+            "creators": [{"kind": "person", "surname": "Kerr", "initials": "D."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Port"}, {"kind": "plainWord", "text": "economics"}],
+            "reportNumber": "Working Paper No. 4",
+            "collectionTitle": "Maritime Policy Series",
+            "publisher": "Northbridge Institute"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "rep2",
+          "plain": "Kerr, D. (2023). Port economics (Working Paper No. 4; Maritime Policy Series). Northbridge Institute.",
+          "expectedItalics": ["Port economics"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_4_standard_verbatim_code_never_report_no",
+      "category": "standards",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "std1",
+            "section": "10.4_standard",
+            "creators": [{"kind": "organisation", "name": "International Organization for Standardization"}],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [{"kind": "plainWord", "text": "Marine"}, {"kind": "plainWord", "text": "sensor"}, {"kind": "plainWord", "text": "calibration"}],
+            "partLabel": "ISO Standard No. 45001:2021",
+            "url": "https://example.org/standards/45001"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "std1",
+          "plain": "International Organization for Standardization. (2021). Marine sensor calibration (ISO Standard No. 45001:2021). https://example.org/standards/45001",
+          "expectedItalics": ["Marine sensor calibration"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_4_press_release_default_bracket",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "pr1",
+            "section": "10.4_press_release",
+            "creators": [{"kind": "organisation", "name": "Harbour Authority"}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 8, "day": 9}},
+            "title": [{"kind": "plainWord", "text": "New"}, {"kind": "plainWord", "text": "tide"}, {"kind": "plainWord", "text": "gauges"}, {"kind": "plainWord", "text": "deployed"}],
+            "publisher": "Harbour Authority",
+            "url": "https://example.org/press/tide-gauges"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pr1",
+          "plain": "Harbour Authority. (2024, August 9). New tide gauges deployed [Press release]. https://example.org/press/tide-gauges",
+          "expectedItalics": ["New tide gauges deployed"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_5_proceedings_edited_book",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "cp1",
+            "section": "10.5_proceedings",
+            "creators": [{"kind": "person", "surname": "Lin", "initials": "W."}],
+            "editors": [{"kind": "person", "surname": "Brooks", "initials": "H."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Real-time"}, {"kind": "plainWord", "text": "buoy"}, {"kind": "plainWord", "text": "telemetry"}],
+            "containerTitle": "Proceedings of the coastal sensing symposium",
+            "locator": {"kind": "numericRange", "start": 12, "finish": 20},
+            "publisher": "Ocean Press",
+            "doi": "https://doi.org/10.5555/example.conf.2023.12"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cp1",
+          "plain": "Lin, W. (2023). Real-time buoy telemetry. In H. Brooks (Ed.), Proceedings of the coastal sensing symposium (pp. 12–20). Ocean Press. https://doi.org/10.5555/example.conf.2023.12",
+          "expectedItalics": ["Proceedings of the coastal sensing symposium"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_5_proceedings_periodical_branch",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "cp_per",
+            "section": "10.5_proceedings",
+            "creators": [{"kind": "person", "surname": "Lin", "initials": "W."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Acoustic"}, {"kind": "plainWord", "text": "arrays"}],
+            "containerTitle": "Proceedings of Marine Sensing",
+            "volume": "11",
+            "locator": {"kind": "numericRange", "start": 100, "finish": 108}
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cp_per",
+          "plain": "Lin, W. (2024). Acoustic arrays. Proceedings of Marine Sensing, 11, 100–108.",
+          "expectedItalics": ["Proceedings of Marine Sensing", "11"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_5_presentation_date_range_and_location",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "cp2",
+            "section": "10.5_presentation",
+            "creators": [{"kind": "person", "surname": "Sato", "initials": "K."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 7, "day": 14, "endDay": 18}},
+            "title": [{"kind": "plainWord", "text": "Adaptive"}, {"kind": "plainWord", "text": "breakwater"}, {"kind": "plainWord", "text": "models"}],
+            "conferenceName": "Annual Maritime Congress",
+            "conferenceLocation": "Bristol, United Kingdom"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cp2",
+          "plain": "Sato, K. (2024, July 14–18). Adaptive breakwater models [Conference presentation]. Annual Maritime Congress, Bristol, United Kingdom.",
+          "expectedItalics": ["Adaptive breakwater models"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_6_thesis_published_proquest",
+      "category": "theses",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "th1",
+            "section": "10.6_published",
+            "creators": [{"kind": "person", "surname": "Alvarez", "initials": "C."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Wave"}, {"kind": "plainWord", "text": "energy"}, {"kind": "plainWord", "text": "arrays"}],
+            "reportNumber": "Publication No. 28451234",
+            "institution": "University of Northbridge",
+            "archive": "ProQuest Dissertations Publishing",
+            "url": "https://example.org/dissertations/28451234"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "th1",
+          "plain": "Alvarez, C. (2023). Wave energy arrays (Publication No. 28451234) [Doctoral dissertation, University of Northbridge]. ProQuest Dissertations Publishing. https://example.org/dissertations/28451234",
+          "expectedItalics": ["Wave energy arrays"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_6_thesis_unpublished",
+      "category": "theses",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "th2",
+            "section": "10.6_unpublished",
+            "creators": [{"kind": "person", "surname": "Farah", "initials": "N."}],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Saltmarsh"}, {"kind": "plainWord", "text": "carbon"}, {"kind": "plainWord", "text": "budgets"}],
+            "institution": "University of Northbridge"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "th2",
+          "plain": "Farah, N. (2022). Saltmarsh carbon budgets [Unpublished doctoral dissertation]. University of Northbridge.",
+          "expectedItalics": ["Saltmarsh carbon budgets"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_7_book_review",
+      "category": "preprints_reviews",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "rev1",
+            "section": "10.7",
+            "creators": [{"kind": "person", "surname": "Haddad", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Charting"}, {"kind": "plainWord", "text": "new"}, {"kind": "plainWord", "text": "waters"}],
+            "genre": "Review of the book Coastal systems, by A. Reed",
+            "containerTitle": "Marine Quarterly",
+            "volume": "19",
+            "issue": "1",
+            "locator": {"kind": "numericRange", "start": 88, "finish": 90}
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "rev1",
+          "plain": "Haddad, M. (2024). Charting new waters [Review of the book Coastal systems, by A. Reed]. Marine Quarterly, 19(1), 88–90.",
+          "expectedItalics": ["Marine Quarterly", "19"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_8_preprint_arxiv_derivation",
+      "category": "preprints_reviews",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "pre1",
+            "section": "10.8_preprint",
+            "creators": [{"kind": "person", "surname": "Cho", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Fast"}, {"kind": "plainWord", "text": "spectral"}, {"kind": "plainWord", "text": "wave"}, {"kind": "plainWord", "text": "solvers"}],
+            "arxivId": "arXiv:2405.01234"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pre1",
+          "plain": "Cho, E. (2024). Fast spectral wave solvers. arXiv. https://arxiv.org/abs/2405.01234",
+          "expectedItalics": ["Fast spectral wave solvers"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_8_unpublished_manuscript",
+      "category": "preprints_reviews",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "ms1",
+            "section": "10.8_manuscript",
+            "creators": [{"kind": "person", "surname": "Gomez", "initials": "R."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Intertidal"}, {"kind": "plainWord", "text": "mapping"}, {"kind": "plainWord", "text": "notes"}],
+            "institution": "Department of Ocean Studies, Northbridge University"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ms1",
+          "plain": "Gomez, R. (2023). Intertidal mapping notes [Unpublished manuscript]. Department of Ocean Studies, Northbridge University.",
+          "expectedItalics": ["Intertidal mapping notes"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_9_dataset_archive_id_and_version",
+      "category": "datasets",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "ds1",
+            "section": "10.9",
+            "creators": [{"kind": "person", "surname": "Meyer", "initials": "D."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "North"}, {"kind": "plainWord", "text": "bay"}, {"kind": "plainWord", "text": "buoy"}, {"kind": "plainWord", "text": "readings"}],
+            "archiveId": "ICPSR 36966",
+            "version": "V1",
+            "publisher": "Coastal Data Consortium",
+            "doi": "https://doi.org/10.5555/example.data.36966"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ds1",
+          "plain": "Meyer, D. (2023). North bay buoy readings (ICPSR 36966; Version V1) [Data set]. Coastal Data Consortium. https://doi.org/10.5555/example.data.36966",
+          "expectedItalics": ["North bay buoy readings"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_10_software_verbatim_casing_and_version",
+      "category": "software_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "sw1",
+            "section": "10.10_software",
+            "creators": [{"kind": "organisation", "name": "Northbridge Analytics"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "WaveSim"}, {"kind": "plainWord", "text": "Pro"}],
+            "version": "29",
+            "publisher": "Northbridge Analytics",
+            "url": "https://example.org/wavesim"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "sw1",
+          "plain": "Northbridge Analytics. (2024). WaveSim Pro (Version 29) [Computer software]. https://example.org/wavesim",
+          "expectedItalics": ["WaveSim Pro"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_10_mobile_app",
+      "category": "software_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "app1",
+            "section": "10.10_app",
+            "creators": [{"kind": "organisation", "name": "Harbour Labs"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "TideWatch"}],
+            "version": "v3.2",
+            "publisher": "App Store",
+            "url": "https://example.org/tidewatch"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "app1",
+          "plain": "Harbour Labs. (2024). TideWatch (Version 3.2) [Mobile app]. App Store. https://example.org/tidewatch",
+          "expectedItalics": ["TideWatch"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_10_sept_2025_ai_chat_specific",
+      "category": "software_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "aic1",
+            "section": "10.10_ai_chat",
+            "creators": [{"kind": "organisation", "name": "ExampleAI"}],
+            "date": {"status": "published", "date": {"year": 2025, "month": 3, "day": 14}},
+            "title": [{"kind": "plainWord", "text": "Summary"}, {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "Qualitative"}, {"kind": "plainWord", "text": "Coding"}, {"kind": "plainWord", "text": "Themes"}],
+            "containerTitle": "ExampleModel 4",
+            "url": "https://example.org/share/chat-42"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "aic1"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(ExampleAI, 2025)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "aic1",
+          "plain": "ExampleAI. (2025, March 14). Summary of qualitative coding themes [Generative AI chat]. ExampleModel 4. https://example.org/share/chat-42",
+          "expectedItalics": ["Summary of qualitative coding themes"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_10_sept_2025_ai_tool_general_llm",
+      "category": "software_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "ait1",
+            "section": "10.10_ai_tool",
+            "creators": [{"kind": "organisation", "name": "ExampleAI"}],
+            "date": {"status": "published", "date": {"year": 2025}},
+            "title": [{"kind": "plainWord", "text": "ExampleGPT"}],
+            "publisher": "ExampleAI",
+            "url": "https://example.org/chat"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "narrative", "items": [{"recordId": "ait1"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "ExampleAI (2025)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "ait1",
+          "plain": "ExampleAI. (2025). ExampleGPT [Large language model]. https://example.org/chat",
+          "expectedItalics": ["ExampleGPT"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_12_film_plural_directors_and_translated_title",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "f1",
+            "section": "10.12_film",
+            "otherContributors": [
+              {"kind": "person", "surname": "Park", "initials": "J.-H.", "role": {"custom": "director"}},
+              {"kind": "person", "surname": "Kim", "initials": "S.", "role": {"custom": "director"}}
+            ],
+            "date": {"status": "published", "date": {"year": 2019}},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "lights"}],
+            "translatedTitle": "Port lanterns",
+            "publisher": "Northbridge Studios"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "f1", "locator": {"kind": "timestamp", "value": "01:12:05"}}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Park & Kim, 2019, 01:12:05)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "f1",
+          "plain": "Park, J.-H., & Kim, S. (Directors). (2019). Harbour lights [Port lanterns] [Film]. Northbridge Studios.",
+          "expectedItalics": ["Harbour lights"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_12_tv_episode_mixed_roles_and_exec_producer",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "tv1",
+            "section": "10.12_tv_episode",
+            "otherContributors": [
+              {"kind": "person", "surname": "Mercer", "initials": "J.", "role": {"custom": "writer"}},
+              {"kind": "person", "surname": "Kerr", "initials": "D.", "role": {"custom": "director"}},
+              {"kind": "person", "surname": "Vance", "initials": "L.", "role": {"custom": "executive_producer"}}
+            ],
+            "date": {"status": "published", "date": {"year": 2023, "month": 11, "day": 12}},
+            "title": [{"kind": "plainWord", "text": "Chapter"}, {"kind": "plainWord", "text": "1"}, {"kind": "punct", "text": ":"}, {"kind": "plainWord", "text": "The"}, {"kind": "plainWord", "text": "Crossing"}],
+            "partLabel": "Season 1, Episode 1",
+            "containerTitle": "Tidewater",
+            "publisher": "Beacon Television"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "tv1"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Mercer & Kerr, 2023)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "tv1",
+          "plain": "Mercer, J. (Writer), & Kerr, D. (Director). (2023, November 12). Chapter 1: The crossing (Season 1, Episode 1) [TV series episode]. In L. Vance (Executive Producer), Tidewater. Beacon Television.",
+          "expectedItalics": ["Tidewater"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_12_tv_episode_same_person_multi_role_merged",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "tv2",
+            "section": "10.12_tv_episode",
+            "otherContributors": [
+              {"kind": "person", "surname": "Mercer", "initials": "J.", "role": {"custom": "writer"}},
+              {"kind": "person", "surname": "Mercer", "initials": "J.", "role": {"custom": "director"}}
+            ],
+            "date": {"status": "published", "date": {"year": 2024, "month": 1, "day": 5}},
+            "title": [{"kind": "plainWord", "text": "High"}, {"kind": "plainWord", "text": "tide"}],
+            "partLabel": "Season 2, Episode 3",
+            "containerTitle": "Tidewater",
+            "publisher": "Beacon Television"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "tv2"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Mercer, 2024)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "tv2",
+          "plain": "Mercer, J. (Writer & Director). (2024, January 5). High tide (Season 2, Episode 3) [TV series episode]. In Tidewater. Beacon Television.",
+          "expectedItalics": ["Tidewater"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_13_podcast_series_and_episode",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "pod1",
+            "section": "10.13_podcast",
+            "otherContributors": [{"kind": "person", "surname": "Rao", "initials": "S.", "role": {"custom": "host"}}],
+            "date": {"status": "published", "date": {"year": 2020, "endYear": 2024}},
+            "title": [{"kind": "plainWord", "text": "Deep"}, {"kind": "plainWord", "text": "currents"}],
+            "publisher": "Public Radio Network",
+            "url": "https://example.org/podcasts/deep-currents"
+          },
+          {
+            "id": "pep1",
+            "section": "10.13_podcast_episode",
+            "otherContributors": [{"kind": "person", "surname": "Rao", "initials": "S.", "role": {"custom": "host"}}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+            "title": [{"kind": "plainWord", "text": "Estuary"}, {"kind": "plainWord", "text": "echoes"}],
+            "partLabel": "No. 443",
+            "containerTitle": "Deep currents",
+            "publisher": "Public Radio Network",
+            "url": "https://example.org/podcasts/443"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pod1",
+          "plain": "Rao, S. (Host). (2020–2024). Deep currents [Audio podcast]. Public Radio Network. https://example.org/podcasts/deep-currents",
+          "expectedItalics": ["Deep currents"]
+        },
+        {
+          "recordId": "pep1",
+          "plain": "Rao, S. (Host). (2024, May 14). Estuary echoes (No. 443) [Audio podcast episode]. In Deep currents. Public Radio Network. https://example.org/podcasts/443",
+          "expectedItalics": ["Deep currents"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_14_online_video_with_handle",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "vid1",
+            "section": "10.14_video",
+            "creators": [{"kind": "organisation", "name": "Coastal Lab"}],
+            "handle": "coastallab",
+            "date": {"status": "published", "date": {"year": 2023, "month": 6, "day": 5}},
+            "title": [{"kind": "plainWord", "text": "How"}, {"kind": "plainWord", "text": "cities"}, {"kind": "plainWord", "text": "adapt"}, {"kind": "plainWord", "text": "to"}, {"kind": "plainWord", "text": "tides"}],
+            "containerTitle": "YouTube",
+            "url": "https://example.org/watch?v=123"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "vid1"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Coastal Lab, 2023)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "vid1",
+          "plain": "Coastal Lab [@coastallab]. (2023, June 5). How cities adapt to tides [Video]. YouTube. https://example.org/watch?v=123",
+          "expectedItalics": ["How cities adapt to tides"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_15_social_media_emoji_upright_stacked_brackets_and_real_name_intext",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "soc1",
+            "section": "10.15",
+            "creators": [{"kind": "organisation", "name": "Coastal Observatory"}],
+            "handle": "@CoastalObs",
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+            "title": [
+              {"kind": "plainWord", "text": "Wave"},
+              {"kind": "plainWord", "text": "update"},
+              {"kind": "plainWord", "text": "🌊"},
+              {"kind": "plainWord", "text": "#OceanData"}
+            ],
+            "descriptors": ["Image attached"],
+            "genre": "Post",
+            "containerTitle": "X",
+            "url": "https://example.org/CoastalObs/status/1"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "soc1"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Coastal Observatory, 2024)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "soc1",
+          "plain": "Coastal Observatory [@CoastalObs]. (2024, May 14). Wave update 🌊 #OceanData [Image attached] [Post]. X. https://example.org/CoastalObs/status/1",
+          "expectedItalics": ["Wave update ", " #OceanData"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_15_social_media_20_word_truncation_reddit_and_no_url_warning",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "soc2",
+            "section": "10.15",
+            "handle": "u/ocean_researcher",
+            "date": {"status": "published", "date": {"year": 2024, "month": 9, "day": 1}},
+            "title": [
+              {"kind": "plainWord", "text": "One"}, {"kind": "plainWord", "text": "two"},
+              {"kind": "plainWord", "text": "three"}, {"kind": "plainWord", "text": "four"},
+              {"kind": "plainWord", "text": "five"}, {"kind": "plainWord", "text": "six"},
+              {"kind": "plainWord", "text": "seven"}, {"kind": "plainWord", "text": "eight"},
+              {"kind": "plainWord", "text": "nine"}, {"kind": "plainWord", "text": "ten"},
+              {"kind": "plainWord", "text": "eleven"}, {"kind": "plainWord", "text": "twelve"},
+              {"kind": "plainWord", "text": "thirteen"}, {"kind": "plainWord", "text": "fourteen"},
+              {"kind": "plainWord", "text": "fifteen"}, {"kind": "plainWord", "text": "sixteen"},
+              {"kind": "plainWord", "text": "seventeen"}, {"kind": "plainWord", "text": "eighteen"},
+              {"kind": "plainWord", "text": "nineteen"}, {"kind": "plainWord", "text": "twenty"},
+              {"kind": "plainWord", "text": "twentyone"}, {"kind": "plainWord", "text": "twentytwo"}
+            ],
+            "containerTitle": "Reddit"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "soc2"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(u/ocean_researcher, 2024)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "soc2",
+          "plain": "u/ocean_researcher. (2024, September 1). One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty [Post]. Reddit.",
+          "expectedItalics": ["One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty"]
+        }
+      ],
+      "expectedDiagnosticCodes": ["EPHEMERAL_SOCIAL_NO_URL"]
+    },
+    {
+      "name": "apa_10_16_webpage_promoted_publisher_and_dynamic_vs_static",
+      "category": "webpages",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "w_stat",
+            "section": "10.16",
+            "date": {"status": "published", "date": {"year": 2024, "month": 4, "day": 10}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "shoreline"}, {"kind": "plainWord", "text": "guidance"}],
+            "publisher": "Coastal Observatory",
+            "url": "https://example.org/guidance",
+            "accessedDate": {"year": 2025, "month": 5, "day": 14},
+            "isDynamicWeb": false
+          },
+          {
+            "id": "w_dyn",
+            "section": "10.16",
+            "creators": [{"kind": "organisation", "name": "Harbour Authority"}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Live"}, {"kind": "plainWord", "text": "berth"}, {"kind": "plainWord", "text": "schedule"}],
+            "containerTitle": "Port Portal",
+            "url": "https://example.org/berths/live",
+            "accessedDate": {"year": 2025, "month": 5, "day": 14},
+            "isDynamicWeb": true
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "w_stat"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Coastal Observatory, 2024)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "w_stat",
+          "plain": "Coastal Observatory. (2024, April 10). Annual shoreline guidance. https://example.org/guidance",
+          "expectedItalics": ["Annual shoreline guidance"]
+        },
+        {
+          "recordId": "w_dyn",
+          "plain": "Harbour Authority. (n.d.). Live berth schedule. Port Portal. Retrieved May 14, 2025, from https://example.org/berths/live",
+          "expectedItalics": ["Live berth schedule"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_09_other_general_fallback",
+      "category": "other",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "oth1",
+            "section": "other",
+            "creators": [{"kind": "person", "surname": "Bauer", "initials": "K."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Field"}, {"kind": "plainWord", "text": "calibration"}, {"kind": "plainWord", "text": "sheet"}],
+            "genre": "Technical note",
+            "publisher": "Harbour Institute"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "oth1",
+          "plain": "Bauer, K. (2024). Field calibration sheet [Technical note]. Harbour Institute.",
+          "expectedItalics": ["Field calibration sheet"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_11_4_case_us_bluebook_roman_ref_italic_intext",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "c_us",
+            "section": "11.4",
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "Co."}, {"kind": "plainWord", "text": "v."}, {"kind": "plainWord", "text": "Northbridge"}, {"kind": "plainWord", "text": "Board"}],
+            "legalCitation": "347 U.S. 483",
+            "court": "U.S. Supreme Court",
+            "date": {"status": "published", "date": {"year": 1954}}
+          }
+        ],
+        "clusters": [
+          {"id": "cl_p", "mode": "parenthetical", "items": [{"recordId": "c_us"}]},
+          {"id": "cl_n", "mode": "narrative", "items": [{"recordId": "c_us"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "cl_p", "plain": "(Harbour Co. v. Northbridge Board, 1954)", "expectedItalics": ["Harbour Co. v. Northbridge Board"]},
+        {"id": "cl_n", "plain": "Harbour Co. v. Northbridge Board (1954)", "expectedItalics": ["Harbour Co. v. Northbridge Board"]}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "c_us",
+          "plain": "Harbour Co. v. Northbridge Board, 347 U.S. 483 (1954).",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_11_4_case_international_uk_hk_au_eu_dedup",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "c_uk",
+            "section": "11.4",
+            "title": [{"kind": "plainWord", "text": "R"}, {"kind": "plainWord", "text": "(North)"}, {"kind": "plainWord", "text": "v"}, {"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "Minister"}],
+            "legalCitation": "[2019] UKSC 41",
+            "court": "UK Supreme Court",
+            "date": {"status": "published", "date": {"year": 2019}},
+            "url": "https://example.org/uksc/2019/41"
+          },
+          {
+            "id": "c_hk",
+            "section": "11.4",
+            "title": [{"kind": "plainWord", "text": "Chan"}, {"kind": "plainWord", "text": "v"}, {"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "Board"}],
+            "legalCitation": "[2021] HKCFA 12",
+            "court": "Court of Final Appeal",
+            "date": {"status": "published", "date": {"year": 2021}}
+          },
+          {
+            "id": "c_au",
+            "section": "11.4",
+            "title": [{"kind": "plainWord", "text": "Bay"}, {"kind": "plainWord", "text": "Port"}, {"kind": "plainWord", "text": "v"}, {"kind": "plainWord", "text": "Commonwealth"}],
+            "legalCitation": "[2020] HCA 5",
+            "court": "High Court of Australia",
+            "date": {"status": "published", "date": {"year": 2020}}
+          },
+          {
+            "id": "c_eu",
+            "section": "11.4",
+            "title": [{"kind": "plainWord", "text": "Case"}, {"kind": "plainWord", "text": "C-311/18"}, {"kind": "plainWord", "text": "Northbridge"}, {"kind": "plainWord", "text": "Data"}],
+            "legalCitation": "ECLI:EU:C:2020:559",
+            "court": "Court of Justice of the European Union",
+            "date": {"status": "published", "date": {"year": 2020}}
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "c_au",
+          "plain": "Bay Port v Commonwealth, [2020] HCA 5.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "c_eu",
+          "plain": "Case C-311/18 Northbridge Data, ECLI:EU:C:2020:559.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "c_hk",
+          "plain": "Chan v Harbour Board, [2021] HKCFA 12.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "c_uk",
+          "plain": "R (North) v Harbour Minister, [2019] UKSC 41. https://example.org/uksc/2019/41",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_11_4_case_cn_cjk_translated_title_and_explicit_court",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "c_cn",
+            "section": "11.4",
+            "title": [{"kind": "plainWord", "text": "Zhang"}, {"kind": "plainWord", "text": "v."}, {"kind": "plainWord", "text": "Li"}],
+            "translatedTitle": "张某诉李某",
+            "legalCitation": "（2021）最高法民终123号",
+            "court": "Supreme People's Court",
+            "date": {"status": "published", "date": {"year": 2021}},
+            "url": "https://example.org/cn/2021-123"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "c_cn"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Zhang v. Li, 2021)", "expectedItalics": ["Zhang v. Li"]}],
+      "expectedBibliography": [
+        {
+          "recordId": "c_cn",
+          "plain": "Zhang v. Li [张某诉李某], （2021）最高法民终123号 (Supreme People's Court). https://example.org/cn/2021-123",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_11_5_legislation_us_uk_hk_cn_au_eu_adaptations",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "l_us",
+            "section": "11.5",
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "Access"}, {"kind": "plainWord", "text": "Act"}, {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "1990"}],
+            "shortTitle": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "Access"}, {"kind": "plainWord", "text": "Act"}],
+            "legalCitation": "42 U.S.C. § 12101 et seq.",
+            "date": {"status": "published", "date": {"year": 1990}}
+          },
+          {
+            "id": "l_uk",
+            "section": "11.5",
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "Safety"}, {"kind": "plainWord", "text": "Act"}, {"kind": "plainWord", "text": "2010"}],
+            "legalCitation": "c. 15",
+            "jurisdiction": "UK",
+            "date": {"status": "published", "date": {"year": 2010}},
+            "url": "https://example.org/ukpga/2010/15"
+          },
+          {
+            "id": "l_hk",
+            "section": "11.5",
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "Data"}, {"kind": "plainWord", "text": "(Privacy)"}, {"kind": "plainWord", "text": "Ordinance"}],
+            "legalCitation": "Cap. 486",
+            "jurisdiction": "HK",
+            "date": {"status": "no_date"},
+            "url": "https://example.org/hk/cap486"
+          },
+          {
+            "id": "l_cn",
+            "section": "11.5",
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "Data"}, {"kind": "plainWord", "text": "Law"}, {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "the"}, {"kind": "plainWord", "text": "People's"}, {"kind": "plainWord", "text": "Republic"}, {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "China"}],
+            "translatedTitle": "海港数据法",
+            "legalCitation": "Order No. 91",
+            "jurisdiction": "CN",
+            "date": {"status": "published", "date": {"year": 2021}}
+          },
+          {
+            "id": "l_au",
+            "section": "11.5",
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "Privacy"}, {"kind": "plainWord", "text": "Act"}, {"kind": "plainWord", "text": "1988"}],
+            "legalCitation": "(Cth)",
+            "jurisdiction": "AU",
+            "date": {"status": "published", "date": {"year": 1988}}
+          },
+          {
+            "id": "l_eu",
+            "section": "11.5",
+            "title": [{"kind": "plainWord", "text": "Regulation"}, {"kind": "plainWord", "text": "(EU)"}, {"kind": "plainWord", "text": "2016/679"}],
+            "jurisdiction": "EU",
+            "date": {"status": "published", "date": {"year": 2016}}
+          }
+        ],
+        "clusters": [
+          {"id": "cl_us", "mode": "parenthetical", "items": [{"recordId": "l_us", "locator": {"kind": "statute", "pinpoint": "§ 12101"}}]},
+          {"id": "cl_uk", "mode": "parenthetical", "items": [{"recordId": "l_uk", "locator": {"kind": "statute", "pinpoint": "s. 13"}}]},
+          {"id": "cl_hk", "mode": "parenthetical", "items": [{"recordId": "l_hk"}]},
+          {"id": "cl_hk_n", "mode": "narrative", "items": [{"recordId": "l_hk"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "cl_us", "plain": "(Coastal Access Act, 1990, § 12101)", "expectedItalics": []},
+        {"id": "cl_uk", "plain": "(Harbour Safety Act 2010, s. 13)", "expectedItalics": []},
+        {"id": "cl_hk", "plain": "(Harbour Data (Privacy) Ordinance)", "expectedItalics": []},
+        {"id": "cl_hk_n", "plain": "Harbour Data (Privacy) Ordinance", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "l_us",
+          "plain": "Coastal Access Act of 1990, 42 U.S.C. § 12101 et seq. (1990).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_au",
+          "plain": "Coastal Privacy Act 1988 (Cth).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_hk",
+          "plain": "Harbour Data (Privacy) Ordinance, Cap. 486. https://example.org/hk/cap486",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_cn",
+          "plain": "Harbour Data Law of the People's Republic of China [海港数据法], Order No. 91 (2021).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_uk",
+          "plain": "Harbour Safety Act 2010, c. 15. https://example.org/ukpga/2010/15",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_eu",
+          "plain": "Regulation (EU) 2016/679.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_et_al_collision_lead_initials_and_21_authors",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "a21",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "A01", "initials": "A."},
+              {"kind": "person", "surname": "A02", "initials": "A."},
+              {"kind": "person", "surname": "A03", "initials": "A."},
+              {"kind": "person", "surname": "A04", "initials": "A."},
+              {"kind": "person", "surname": "A05", "initials": "A."},
+              {"kind": "person", "surname": "A06", "initials": "A."},
+              {"kind": "person", "surname": "A07", "initials": "A."},
+              {"kind": "person", "surname": "A08", "initials": "A."},
+              {"kind": "person", "surname": "A09", "initials": "A."},
+              {"kind": "person", "surname": "A10", "initials": "A."},
+              {"kind": "person", "surname": "A11", "initials": "A."},
+              {"kind": "person", "surname": "A12", "initials": "A."},
+              {"kind": "person", "surname": "A13", "initials": "A."},
+              {"kind": "person", "surname": "A14", "initials": "A."},
+              {"kind": "person", "surname": "A15", "initials": "A."},
+              {"kind": "person", "surname": "A16", "initials": "A."},
+              {"kind": "person", "surname": "A17", "initials": "A."},
+              {"kind": "person", "surname": "A18", "initials": "A."},
+              {"kind": "person", "surname": "A19", "initials": "A."},
+              {"kind": "person", "surname": "A20", "initials": "A."},
+              {"kind": "person", "surname": "A21", "initials": "A."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Consortium"}, {"kind": "plainWord", "text": "study"}],
+            "containerTitle": "Ocean Science",
+            "volume": "10"
+          },
+          {
+            "id": "c3a",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Nolan", "initials": "E."},
+              {"kind": "person", "surname": "Silva", "initials": "T."},
+              {"kind": "person", "surname": "Brooks", "initials": "H."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Alpha"}],
+            "containerTitle": "Ocean Science",
+            "volume": "10"
+          },
+          {
+            "id": "c3b",
+            "section": "10.1",
+            "creators": [
+              {"kind": "person", "surname": "Nolan", "initials": "E."},
+              {"kind": "person", "surname": "Patel", "initials": "R."},
+              {"kind": "person", "surname": "Ortiz", "initials": "S."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Beta"}],
+            "containerTitle": "Ocean Science",
+            "volume": "10"
+          }
+        ],
+        "clusters": [
+          {"id": "cl21", "mode": "parenthetical", "items": [{"recordId": "a21"}]},
+          {"id": "cl3a", "mode": "parenthetical", "items": [{"recordId": "c3a"}]},
+          {"id": "cl3b", "mode": "narrative", "items": [{"recordId": "c3b"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "cl21", "plain": "(A01 et al., 2024)", "expectedItalics": []},
+        {"id": "cl3a", "plain": "(Nolan, Silva, & Brooks, 2024)", "expectedItalics": []},
+        {"id": "cl3b", "plain": "Nolan, Patel, and Ortiz (2024)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "a21",
+          "plain": "A01, A., A02, A., A03, A., A04, A., A05, A., A06, A., A07, A., A08, A., A09, A., A10, A., A11, A., A12, A., A13, A., A14, A., A15, A., A16, A., A17, A., A18, A., A19, A., ... A21, A. (2024). Consortium study. Ocean Science, 10.",
+          "expectedItalics": ["Ocean Science", "10"]
+        },
+        {
+          "recordId": "c3b",
+          "plain": "Nolan, E., Patel, R., & Ortiz, S. (2024). Beta. Ocean Science, 10.",
+          "expectedItalics": ["Ocean Science", "10"]
+        },
+        {
+          "recordId": "c3a",
+          "plain": "Nolan, E., Silva, T., & Brooks, H. (2024). Alpha. Ocean Science, 10.",
+          "expectedItalics": ["Ocean Science", "10"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_no_author_shortening_secondary_and_personal_comm",
+      "category": "in_text",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "na_long",
+            "section": "10.1",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Long"}, {"kind": "plainWord", "text": "study"},
+              {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "ocean"},
+              {"kind": "plainWord", "text": "wave"}, {"kind": "plainWord", "text": "dynamics"},
+              {"kind": "punct", "text": ":"}, {"kind": "plainWord", "text": "A"},
+              {"kind": "plainWord", "text": "survey"}
+            ],
+            "containerTitle": "Ocean Review",
+            "volume": "5"
+          },
+          {
+            "id": "na_book",
+            "section": "10.2",
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [
+              {"kind": "plainWord", "text": "Global"}, {"kind": "plainWord", "text": "harbour"},
+              {"kind": "plainWord", "text": "atlas"}, {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "Complete"}, {"kind": "plainWord", "text": "charts"}
+            ],
+            "publisher": "North Press"
+          },
+          {
+            "id": "pcomm",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Robbins", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 1, "day": 4}},
+            "inTextOnly": true
+          }
+        ],
+        "clusters": [
+          {"id": "c_art", "mode": "parenthetical", "items": [{"recordId": "na_long"}]},
+          {"id": "c_bk", "mode": "parenthetical", "items": [{"recordId": "na_book"}]},
+          {"id": "c_sec", "mode": "parenthetical", "items": [{"recordId": "na_book", "secondaryOf": "na_long", "locator": {"kind": "single", "page": 14}}]},
+          {"id": "c_pc", "mode": "narrative", "items": [{"recordId": "pcomm"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_art", "plain": "(\"Long Study of Ocean,\" 2024)", "expectedItalics": []},
+        {"id": "c_bk", "plain": "(Global Harbour Atlas, 2023)", "expectedItalics": ["Global Harbour Atlas"]},
+        {"id": "c_sec", "plain": "(Global Harbour Atlas, 2023, as cited in \"Long Study of Ocean,\" 2024, p. 14)", "expectedItalics": ["Global Harbour Atlas"]},
+        {"id": "c_pc", "plain": "E. Robbins (personal communication, January 4, 2024)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "na_book",
+          "plain": "Global harbour atlas: Complete charts. (2023). North Press.",
+          "expectedItalics": ["Global harbour atlas: Complete charts"]
+        },
+        {
+          "recordId": "na_long",
+          "plain": "Long study of ocean wave dynamics: A survey. (2024). Ocean Review, 5.",
+          "expectedItalics": ["Ocean Review", "5"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_unsupported_named_and_dynamic_refusals",
+      "category": "unsupported",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {"id": "u1", "section": "10.11_test", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Scale"}]},
+          {"id": "u2", "section": "11.6", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Constitution"}]},
+          {"id": "u3", "section": "11.7", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Regulation"}]},
+          {"id": "u4", "section": "11.8", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Hearing"}]},
+          {"id": "u5", "section": "10.99", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Unknown"}]}
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "u1"}]}]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": [],
+      "expectedBibliography": [],
+      "expectedDiagnosticCodes": [
+        "UNSUPPORTED_SECTION",
+        "UNSUPPORTED_SECTION",
+        "UNSUPPORTED_SECTION",
+        "UNSUPPORTED_SECTION",
+        "UNSUPPORTED_SECTION"
+      ]
+    }
+  ]
+}

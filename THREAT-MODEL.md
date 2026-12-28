@@ -15,7 +15,7 @@ This document defines the security boundaries, trust assumptions, and mitigation
 ## 2. Assets
 
 1. **Formal proof integrity:** Lean 4 kernel proofs restricted to `{propext, Quot.sound, Classical.choice}`, with zero escape hatches (`sorry`, `native_decide`, `partial`, `opaque`, `unsafe`, `@[extern]`, `@[implemented_by]`, `@[csimp]`, `panic!`) in `CampCite/` and proof modules.
-2. **Traceability & wire contracts:** `contracts/ctr13-traceability.json` (200 frozen `CTRSection` constructors: 176 implemented Section G leaves + 24 `explicitlyUnsupported` constructors), `contracts/ctr13-wire-schema.json`, and `contracts/apa7-wire-schema.json`.
+2. **Traceability & wire contracts:** `contracts/ctr13-traceability.json` (200 frozen `CTRSection` constructors: 176 implemented Section G leaves + 24 `explicitlyUnsupported` constructors), `contracts/apa7-traceability.json` (36 frozen `APASection` constructors: 32 implemented Ch. 10–11 leaves + 4 named `explicitlyUnsupported` constructors), `contracts/ctr13-wire-schema.json`, and `contracts/apa7-wire-schema.json`.
 3. **Copyright and IP hygiene:** Clean git history free of *Cite Them Right* (13th ed.) PDFs, verbatim handbook prose/examples, secrets, real user/volume paths, and non-RFC personal data.
 4. **Release integrity:** Annotated `vX.Y.Z` tags on `main`, 3-platform binaries (`macos-arm64`, `linux-x64`, `windows-x64`), `SHA256SUMS.txt`, `release-manifest.json`, and GitHub Release immutability.
 5. **Host safety on user workstations:** Bounded memory, CPU, and I/O when `camp-cite-cli` processes untrusted JSON on `stdin`.
@@ -30,7 +30,7 @@ This document defines the security boundaries, trust assumptions, and mitigation
 
 ## 4. Untrusted JSON wire surface & bounded CLI limits
 
-`CampCite/CLI/Main.lean` and `CampCite/Export/Json.lean` enforce explicit, machine-tested resource and parsing bounds matching `contracts/ctr13-wire-schema.json`:
+`CampCite/CLI/Main.lean` and `CampCite/Export/Json.lean` enforce explicit, machine-tested resource and parsing bounds matching `contracts/ctr13-wire-schema.json` and `contracts/apa7-wire-schema.json`:
 
 | Bound | Limit | Enforcement point |
 | :--- | :--- | :--- |

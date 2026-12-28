@@ -1,0 +1,169 @@
+import CampCite.Core
+import CampCite.APA7.Section
+import CampCite.APA7.FormatDates
+import CampCite.APA7.FormatCommon
+import CampCite.APA7.FormatMeta
+import CampCite.APA7.Ch10_Books
+
+namespace CampCite.APA7.Ch10_SocialWeb
+
+open CampCite.Core
+open CampCite.APA7.FormatCommon
+open CampCite.APA7.FormatMeta
+
+private def isEmojiBase (c : Char) : Bool :=
+  let n := c.toNat
+  (0x1F300 <= n && n <= 0x1FAFF) ||
+  (0x2600 <= n && n <= 0x27BF) ||
+  (0x2300 <= n && n <= 0x23FF) ||
+  (0x2B05 <= n && n <= 0x2B55) ||
+  (0x1F1E6 <= n && n <= 0x1F1FF)
+
+private def isEmojiMod (c : Char) : Bool :=
+  let n := c.toNat
+  n == 0xFE0F || n == 0x20E3 || (0x1F3FB <= n && n <= 0x1F3FF) || n == 0x200D
+
+/-- APA 7th §10.15: keep emoji codepoint runs upright `.plain` inside italic social media text. -/
+def italicPreservingEmojis (t : CleanText) : List APASegment :=
+  let rec go (inEmoji : Bool) (cur : List Char) (hCur : isCleanChars cur = true)
+      (acc : List APASegment) : (cs : List Char) → isCleanChars cs = true → List APASegment
+    | [], _ =>
+      let finalAcc :=
+        if cur.isEmpty then acc
+        else
+          let txt : CleanText := ⟨cur.reverse, by simpa [isCleanChars, List.all_reverse] using hCur⟩
+          (if inEmoji then APASegment.plain txt else APASegment.italic txt) :: acc
+      finalAcc.reverse
+    | c :: rest, hAll =>
+      have hSplit : (!isForbiddenControl c) = true ∧ isCleanChars rest = true := by
+        simpa only [isCleanChars, List.all_cons, Bool.and_eq_true] using hAll
+      let cIsEmoji := isEmojiBase c || (inEmoji && isEmojiMod c)
+      if cur.isEmpty then
+        go cIsEmoji [c] (by simp only [isCleanChars, List.all_cons, hSplit.1]; rfl) acc rest hSplit.2
+      else if cIsEmoji == inEmoji then
+        go inEmoji (c :: cur) (by simp only [isCleanChars, List.all_cons, hSplit.1, Bool.true_and]; exact hCur) acc rest hSplit.2
+      else
+        let flushTxt : CleanText := ⟨cur.reverse, by simpa [isCleanChars, List.all_reverse] using hCur⟩
+        let seg := if inEmoji then APASegment.plain flushTxt else APASegment.italic flushTxt
+        go cIsEmoji [c] (by simp only [isCleanChars, List.all_cons, hSplit.1]; rfl) (seg :: acc) rest hSplit.2
+  go false [] rfl [] t.chars t.clean
+
+/-- APA 7th §10.15: truncate social media post text to first 20 words without ellipsis. -/
+def truncateWordsClean (maxWords : Nat) (t : CleanText) : CleanText :=
+  let words := splitWordsClean t
+  if words.length <= maxWords then t
+  else CleanText.intercalate (ct " ") (words.take maxWords)
+
+/-- APA 7th §10.15 social media post. -/
+def formatSocial (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix, ct ")."]
+  let rawPost := stripTrailingDotClean (truncateWordsClean 20 (renderTitleSentence true r.title))
+  let postSegs : List APASegment :=
+    let textSegs := if rawPost.isEmpty then [] else italicPreservingEmojis rawPost
+    let tb := CleanText.concat
+      [translatedTitleText r, stackedBracketsText r.descriptors r.genre (some (ct "Post"))]
+    let tbClean : CleanText :=
+      if textSegs.isEmpty then
+        match h : tb.chars with
+        | ' ' :: rest =>
+          ⟨rest, by
+            have hc := tb.clean; rw [h] at hc
+            simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at hc; exact hc.2⟩
+        | _ => tb
+      else tb
+    let tbSeg : List APASegment := if tbClean.isEmpty then [] else [.plain tbClean]
+    let core := textSegs ++ tbSeg
+    if core.isEmpty then [] else appendTerminalPeriodSegs core
+  let handleOpt := r.handle.map normalizeHandleAPA |>.filter (fun h => !h.isEmpty)
+  let cs := r.creators.filterMap Core.FormatNormalize.normalizeContributor?
+  let head : List APASegment :=
+    if !cs.isEmpty then
+      let authStr := formatRefAuthors cs
+      let authTerm := match handleOpt with
+        | some h => CleanText.concat [authStr, ct " [", h, ct "]."]
+        | none => appendPeriodSafe authStr
+      if postSegs.isEmpty then [.plain (CleanText.concat [authTerm, ct " ", dateParen])]
+      else [.plain (CleanText.concat [authTerm, ct " ", dateParen, ct " "])] ++ postSegs
+    else match handleOpt with
+      | some h =>
+        let hTerm := appendPeriodSafe h
+        if postSegs.isEmpty then [.plain (CleanText.concat [hTerm, ct " ", dateParen])]
+        else [.plain (CleanText.concat [hTerm, ct " ", dateParen, ct " "])] ++ postSegs
+      | none =>
+        if postSegs.isEmpty then [.plain dateParen]
+        else postSegs ++ [.plain (CleanText.append (ct " ") dateParen)]
+  let platOpt := match r.containerTitle with | some c => some c.text | none => r.publisher
+  let platPart := publisherSegs r platOpt
+  let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+  head ++ platPart ++ avail
+
+/-- APA 7th §10.16 webpage: promotes publisher when creatorless, omits duplicate site name, dynamic Retrieved. -/
+def formatWebpage (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let titleTxt := renderTitleSentence r.titlePreserveCase r.title
+  let titleSegs : List APASegment :=
+    if titleTxt.isEmpty then []
+    else
+      let tb := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
+      let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
+      appendTerminalPeriodSegs ([.italic titleTxt] ++ tbSeg)
+  let head := formatAuthorDateHead r suffix titleSegs
+  let siteOpt := match r.containerTitle with | some c => some c.text | none => r.publisher
+  let sitePart := publisherSegs r siteOpt
+  let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+  let orig := originalWorkSegments r.originalDate r.originalTitle true
+  head ++ sitePart ++ avail ++ orig
+
+/-- General APA 7th Ch. 9 fallback formatting supplied fields cleanly without inventing metadata. -/
+def formatOther (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let titleTxt := renderTitleSentence r.titlePreserveCase r.title
+  let standalone := r.containerTitle.isNone
+  let titleSegs : List APASegment :=
+    if titleTxt.isEmpty then []
+    else
+      let mainSeg : APASegment := if standalone then .italic titleTxt else .plain titleTxt
+      let parenSeg : List APASegment :=
+        if standalone then
+          match Ch10_Books.bookParenthetical r (!r.creators.isEmpty) with
+          | some p => [.plain (CleanText.concat [ct " (", p, ct ")"])]
+          | none => []
+        else translatorsParenSeg r
+      let tb := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
+      let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
+      appendTerminalPeriodSegs ([mainSeg] ++ parenSeg ++ tbSeg)
+  let head := formatAuthorDateHead r suffix titleSegs
+  let bodyPart : List APASegment :=
+    match r.containerTitle with
+    | some _ =>
+      if !r.editors.isEmpty then
+        let src := bookChapterSourceBlock r
+        let srcPart := if src.isEmpty then [] else [.plain (ct " ")] ++ src
+        let pubOpt := match r.publisher with | some p => some p | none => r.institution
+        srcPart ++ publisherSegs r pubOpt
+      else
+        let src := journalSourceBlock r
+        if src.isEmpty then [] else [.plain (ct " ")] ++ src
+    | none =>
+      let pubOpt := match r.publisher with | some p => some p | none => r.institution
+      publisherSegs r pubOpt
+  let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+  let orig := originalWorkSegments r.originalDate r.originalTitle standalone
+  head ++ bodyPart ++ avail ++ orig
+
+def diagnoseSocial (r : APARecord) : List Diagnostic :=
+  let dUrl :=
+    if r.url.isNone && r.doi.isNone then
+      [missingDiag "EPHEMERAL_SOCIAL_NO_URL"
+        "Social media post should include a direct URL for retrieval." r.id .warning]
+    else []
+  let dTitle :=
+    if r.title.isEmpty && r.descriptors.isEmpty && r.genre.isNone then
+      [missingDiag "MISSING_TITLE" "Social media post requires post text or bracketed descriptor." r.id]
+    else []
+  dTitle ++ dUrl
+
+def diagnoseWebOrOther (r : APARecord) : List Diagnostic :=
+  if r.title.isEmpty then
+    [missingDiag "MISSING_TITLE" "Required work title is missing." r.id]
+  else []
+
+end CampCite.APA7.Ch10_SocialWeb

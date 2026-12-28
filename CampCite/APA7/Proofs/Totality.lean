@@ -99,75 +99,51 @@ theorem formatReferenceSegments_ignores_accessedDate_when_not_dynamic
     (suf : Option Char) :
     formatReferenceSegments { r with accessedDate := a1 } suf =
     formatReferenceSegments { r with accessedDate := a2 } suf := by
+  have h1 : { r with accessedDate := a1 } = { { r with isDynamicWeb := false } with accessedDate := a1 } := by
+    cases r; simp_all
+  have h2 : { r with accessedDate := a2 } = { { r with isDynamicWeb := false } with accessedDate := a2 } := by
+    cases r; simp_all
+  rw [h1, h2]
   unfold formatReferenceSegments FormatNormalize.normalizeRecord FormatNormalize.normalizeOptionalFields
-  cases hSec : r.apaSection with
-  | explicitlyUnsupported _ => simp [APASection.isUnsupported]
-  | ch10_1_journal =>
-    simp [APASection.isUnsupported, Ch10_Periodicals.format, FormatCommon.formatAuthorDateTitleHead,
-      Ch10_Periodicals.titleBlock, Ch10_Periodicals.sourceBlock, hNotDyn]
-    exact availabilitySegments_ignores_accessedDate_when_not_dynamic _ _ _ _
-  | ch10_2_book =>
-    simp [APASection.isUnsupported, Ch10_Books.format, FormatCommon.formatAuthorDateTitleHead,
-      Ch10_Books.titleAndMetaSegs, Ch10_Books.bookParenthetical, Ch10_Books.effectivePublisher, hNotDyn]
-    exact availabilitySegments_ignores_accessedDate_when_not_dynamic _ _ _ _
+  cases r.apaSection <;>
+    simp only [APASection.isUnsupported, Bool.false_eq_true, ↓reduceIte,
+      Ch10_Periodicals.formatJournal, Ch10_Periodicals.formatMagazine,
+      Ch10_Periodicals.formatNewspaper, Ch10_Periodicals.formatBlog,
+      Ch10_Books.formatBook, Ch10_Books.formatReferenceWork,
+      Ch10_Chapters.format,
+      Ch10_Reports.formatReport, Ch10_Reports.formatStandard, Ch10_Reports.formatPressRelease,
+      Ch10_Conferences.formatProceedings, Ch10_Conferences.formatPresentation,
+      Ch10_Theses.formatPublished, Ch10_Theses.formatUnpublished,
+      Ch10_Preprints.formatReview, Ch10_Preprints.formatPreprint, Ch10_Preprints.formatManuscript,
+      Ch10_DataSoftware.formatDataset, Ch10_DataSoftware.formatSoftware,
+      Ch10_DataSoftware.formatApp, Ch10_DataSoftware.formatAiChat, Ch10_DataSoftware.formatAiTool,
+      Ch10_Audiovisual.formatFilm, Ch10_Audiovisual.formatTvEpisode,
+      Ch10_Audiovisual.formatPodcast, Ch10_Audiovisual.formatPodcastEpisode,
+      Ch10_Audiovisual.formatVideo,
+      Ch10_SocialWeb.formatSocial, Ch10_SocialWeb.formatWebpage, Ch10_SocialWeb.formatOther,
+      Ch11_Legal.formatCase, Ch11_Legal.formatLegislation]
+  all_goals first | rfl | (cases r.doi <;> cases r.url <;> rfl)
 
 theorem diagnoseRecord_ignores_accessedDate_when_not_dynamic
     (r : APARecord) (hNotDyn : r.isDynamicWeb = false) (a1 a2 : Option PartialDate) :
     Audit.diagnoseRecord { r with accessedDate := a1 } =
     Audit.diagnoseRecord { r with accessedDate := a2 } := by
-  unfold Audit.diagnoseRecord FormatNormalize.normalizeOptionalFields
-  cases hSec : r.apaSection with
-  | explicitlyUnsupported _ => simp [APASection.isUnsupported, Audit.unsupportedDiagnostic]
-  | ch10_1_journal =>
-    simp [APASection.isUnsupported, Ch10_Periodicals.diagnose, Audit.commonRecordDiags, hNotDyn]
-  | ch10_2_book =>
-    simp [APASection.isUnsupported, Ch10_Books.diagnose, Audit.commonRecordDiags, hNotDyn]
+  unfold Audit.diagnoseRecord Audit.diagnoseSection FormatNormalize.normalizeOptionalFields
+  cases hSec : r.apaSection <;>
+    simp only [APASection.isUnsupported, Bool.false_eq_true, ↓reduceIte, hNotDyn,
+      Audit.unsupportedDiagnostic, Audit.commonRecordDiags,
+      Ch10_Periodicals.diagnoseJournal, Ch10_Periodicals.diagnosePeriodical,
+      Ch10_Books.diagnose, Ch10_Chapters.diagnose, Ch10_Reports.diagnose,
+      Ch10_Conferences.diagnose, Ch10_Theses.diagnose, Ch10_Preprints.diagnose,
+      Ch10_DataSoftware.diagnose, Ch10_Audiovisual.diagnose,
+      Ch10_SocialWeb.diagnoseSocial, Ch10_SocialWeb.diagnoseWebOrOther,
+      Ch11_Legal.diagnoseCase, Ch11_Legal.diagnoseLegislation]
 
 private def c (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
   CleanText.mkClean s h
 
 private def ch (parts : List String) : List Char :=
   parts.flatMap String.toList
-
-private def recJournal10_1 : APARecord :=
-  { id := c "j1"
-    apaSection := .ch10_1_journal
-    creators :=
-      [.person { surname := c "Patel", initials := c "R. K." },
-       .person { surname := c "Chen", initials := c "L." }]
-    date := .published { year := 2024 }
-    title := { tokens := [.plainWord (c "Coastal"), .plainWord (c "Models"),
-                          .punct (c ":"), .plainWord (c "A"), .plainWord (c "Review")] }
-    containerTitle := some { text := c "Journal of Marine Science" }
-    volume := some (c "14")
-    issue := some (c "2")
-    locator := some (.numericRange 45 62)
-    doi := some (NormalizedUrl.mkUrl "https://doi.org/10.5555/example.jms.2024.45") }
-
-private def recBook10_2 : APARecord :=
-  { id := c "b1"
-    apaSection := .ch10_2_book
-    creators := [.person { surname := c "Avery", initials := c "M." }]
-    editors := [.person { surname := c "Nolan", initials := c "E." }]
-    translators := [.person { surname := c "Silva", initials := c "T." }]
-    date := .published { year := 2023 }
-    originalDate := some { year := 1920 }
-    title := { tokens := [.plainWord (c "Foundations"), .plainWord (c "of"), .plainWord (c "Acoustics")] }
-    edition := some (c "2nd ed.")
-    volume := some (c "2")
-    publisher := some (c "Northbridge Press") }
-
-theorem apa_10_1_journal_example :
-    (renderReference recJournal10_1 none).plainChars =
-    ch ["Patel, R. K., & Chen, L. (2024). ", "Coastal models: A review. ",
-        "Journal of Marine Science, 14(2), ", "45–62. ",
-        "https://doi.org/10.5555/", "example.jms.2024.45"] := by decide
-
-theorem apa_10_2_book_example :
-    (renderReference recBook10_2 none).plainChars =
-    ch ["Avery, M. (2023). ", "Foundations of acoustics ",
-        "(E. Nolan, Ed.; T. Silva, Trans.; ", "2nd ed., Vol. 2). ",
-        "Northbridge Press. ", "(Original work published 1920)"] := by decide
 
 theorem apa_period_inside_quote :
     (FormatCommon.appendPeriodSafe (c "A study of \"waves\"")).chars =

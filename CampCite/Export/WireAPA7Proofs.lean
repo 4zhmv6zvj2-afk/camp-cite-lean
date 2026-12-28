@@ -13,11 +13,22 @@ open CampCite.Export.WireCore
 theorem decodeAPASection_encodeAPASection (sec : APASection) (hValid : validAPASection sec = true) :
     decodeAPASection (.jstr sec.code) = .ok sec := by
   cases sec with
-  | ch10_1_journal => rfl
-  | ch10_2_book => rfl
   | explicitlyUnsupported sid =>
     simp only [validAPASection, Bool.and_eq_true, Option.isNone_iff_eq_none] at hValid
     simp only [APASection.code, decodeAPASection, reqClean_of_clean, bind_ok, hValid.2, hValid.1, ↓reduceIte]
+  | _ => rfl
+
+private theorem optCleanListField_of_ite (kvs : List (String × JsonVal)) (k : String)
+    (xs : List CleanText)
+    (h : objField? kvs k = if xs.isEmpty then none else some (.jarr (xs.map (fun t => JsonVal.jstr t.val)))) :
+    optCleanListField kvs k = .ok xs := by
+  unfold optCleanListField
+  rw [h]
+  cases xs with
+  | nil => rfl
+  | cons x rest =>
+    simp only [List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte]
+    exact decodeList_map_ok k (fun t => JsonVal.jstr t.val) (reqClean k) (reqClean_of_clean k) (x :: rest)
 
 private theorem reqAPASectionField_of_some (kvs : List (String × JsonVal)) (sec : APASection)
     (h : objField? kvs "section" = some (.jstr sec.code)) (hValid : validAPASection sec = true) :
@@ -78,7 +89,7 @@ private theorem apaRecordFields_lookup (r : APARecord) :
     objField? kvs "reportNumber" = r.reportNumber.map (fun t => .jstr t.val) ∧
     objField? kvs "version" = r.version.map (fun t => .jstr t.val) ∧
     objField? kvs "genre" = r.genre.map (fun t => .jstr t.val) ∧
-    objField? kvs "descriptors" = r.descriptors.map (fun t => .jstr t.val) ∧
+    objField? kvs "descriptors" = (if r.descriptors.isEmpty then none else some (.jarr (r.descriptors.map (fun t => .jstr t.val)))) ∧
     objField? kvs "handle" = r.handle.map (fun t => .jstr t.val) ∧
     objField? kvs "partLabel" = r.partLabel.map (fun t => .jstr t.val) ∧
     objField? kvs "conferenceName" = r.conferenceName.map (fun t => .jstr t.val) ∧
@@ -156,7 +167,7 @@ theorem decodeAPARecord_encodeAPARecord (r : APARecord) (hRec : validAPARecordFo
     optCleanField_of_map _ "reportNumber" r.reportNumber hRep,
     optCleanField_of_map _ "version" r.version hVer,
     optCleanField_of_map _ "genre" r.genre hGenre,
-    optCleanField_of_map _ "descriptors" r.descriptors hDesc,
+    optCleanListField_of_ite _ "descriptors" r.descriptors hDesc,
     optCleanField_of_map _ "handle" r.handle hHandle,
     optCleanField_of_map _ "partLabel" r.partLabel hPart,
     optCleanField_of_map _ "conferenceName" r.conferenceName hConfN,

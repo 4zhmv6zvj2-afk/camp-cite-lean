@@ -21,8 +21,8 @@ Verification is split into three distinct layers matching the two-problem bounda
 
 ## 4. Negative gate self-tests & contract checks
 
-- `scripts/tests/test_gates.py` and `scripts/tests/test_traceability.py` run isolated negative fixtures outside `CampCite/` and `Tests/` to verify that `check_prebuild_syntax.py`, `check_axioms.py` (`Tools/AuditAxioms.lean`), `check_compartments.py`, `check_file_sizes.py`, `check_hygiene.py`, `check_wire_contract.py`, and `check_traceability.py` catch planted violations.
-- `scripts/check_wire_contract.py` validates `contracts/ctr13-wire-schema.json` and `contracts/apa7-wire-schema.json` against `camp-cite-cli` golden vectors; `scripts/check_traceability.py` verifies parity between `contracts/ctr13-traceability.json`, `CampCite/CTR13/Section.lean`, and proof files (with `--strict-freeze` enforcing zero remaining planned, candidate-unsupported, or unproved leaf entries).
+- `scripts/tests/test_gates.py`, `scripts/tests/test_traceability.py`, `scripts/tests/test_apa7_traceability.py`, `scripts/tests/test_core_golden_vectors.py`, `scripts/tests/test_perf_bounds.py`, `scripts/tests/test_release_gates.py`, and `scripts/tests/test_release_workflow.py` run isolated negative fixtures and performance regression checks outside `CampCite/` and `Tests/` to verify that every gate catches planted violations and enforces O(N log N) latency bounds.
+- `scripts/check_wire_contract.py` validates `contracts/ctr13-wire-schema.json` and `contracts/apa7-wire-schema.json` against `camp-cite-cli` golden vectors; `scripts/check_core_golden_vectors.py` validates `Tests/CoreGoldenVectors.json` and `Tests/APAGoldenVectors.json`; `scripts/check_traceability.py` and `scripts/check_apa7_traceability.py` verify 1-to-1 parity between traceability ledgers, section definitions, and proof files (with `--strict-freeze` enforcing zero remaining planned or unproved leaf entries).
 
 ## Lean 4.37.1 notes
 

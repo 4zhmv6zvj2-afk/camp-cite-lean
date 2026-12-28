@@ -142,22 +142,27 @@ def _check_entries(
         _check_runs(ctx, actual, list(exp["expectedItalics"]), errors)
 
 
-def validate_vectors(root: Path, cli_bin: Path | None = None) -> tuple[list[str], int, int]:
-    vec_path = root / VECTORS_REL
+def validate_vectors(
+    root: Path,
+    cli_bin: Path | None = None,
+    vectors_rel: Path = VECTORS_REL,
+) -> tuple[list[str], int, int]:
+    vec_path = vectors_rel if vectors_rel.is_absolute() else (root / vectors_rel)
+    label_rel = vectors_rel.as_posix()
     if not vec_path.is_file():
-        return [f"{VECTORS_REL.as_posix()} is missing"], 0, 0
+        return [f"{label_rel} is missing"], 0, 0
     try:
         payload = json.loads(vec_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
-        return [f"{VECTORS_REL.as_posix()} is invalid JSON: {exc}"], 0, 0
+        return [f"{label_rel} is invalid JSON: {exc}"], 0, 0
 
     if not isinstance(payload, dict):
-        return [f"{VECTORS_REL.as_posix()} top-level value must be a JSON object"], 0, 0
+        return [f"{label_rel} top-level value must be a JSON object"], 0, 0
     if payload.get("schemaVersion") != 1:
-        return [f"{VECTORS_REL.as_posix()}: 'schemaVersion' must equal 1"], 0, 0
+        return [f"{label_rel}: 'schemaVersion' must equal 1"], 0, 0
     vectors = payload.get("vectors")
     if not isinstance(vectors, list) or not vectors:
-        return [f"{VECTORS_REL.as_posix()}: 'vectors' must be a non-empty list"], 0, 0
+        return [f"{label_rel}: 'vectors' must be a non-empty list"], 0, 0
 
     shape_errors: list[str] = []
     seen_names: set[str] = set()
@@ -217,19 +222,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--cli", type=Path, default=None)
+    parser.add_argument("--vectors", type=Path, default=VECTORS_REL)
     args = parser.parse_args(argv)
-    errors, n_vectors, n_categories = validate_vectors(args.root.resolve(), args.cli)
+    errors, n_vectors, n_categories = validate_vectors(
+        args.root.resolve(), args.cli, args.vectors
+    )
+    vec_label = args.vectors.as_posix()
     if errors:
-        print(f"check_core_golden_vectors: FAIL ({len(errors)} violation(s))")
+        print(f"check_core_golden_vectors ({vec_label}): FAIL ({len(errors)} violation(s))")
         for err in errors:
             print(f"  - {err}")
         print(
-            "Fix: inspect failing vector(s) in Tests/CoreGoldenVectors.json or rebuild with "
-            "'lake build', then re-run python3 scripts/check_core_golden_vectors.py."
+            f"Fix: inspect failing vector(s) in {vec_label} or rebuild with "
+            f"'lake build', then re-run python3 scripts/check_core_golden_vectors.py --vectors {vec_label}."
         )
         return 1
     print(
-        f"check_core_golden_vectors: PASS ({n_vectors} golden vectors across {n_categories} categories)"
+        f"check_core_golden_vectors ({vec_label}): PASS ({n_vectors} golden vectors across {n_categories} categories)"
     )
     return 0
 
