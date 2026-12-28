@@ -1,6 +1,7 @@
 import CampCite.Core
 import CampCite.APA7.Section
 import CampCite.APA7.FormatDates
+import CampCite.APA7.FormatText
 
 namespace CampCite.APA7
 
@@ -16,62 +17,64 @@ inductive APASegment where
 
 namespace FormatCommon
 
-def segmentToRuns : APASegment → List TextRun
-  | .plain t => [StyledText.plainRun t]
-  | .italic t => [StyledText.italicRun t]
-  | .doi u => [StyledText.plainRun (CleanText.append (ct " ") u.raw)]
-  | .url u => [StyledText.plainRun (CleanText.append (ct " ") u.raw)]
-  | .retrieved d u =>
-    [StyledText.plainRun
-      (CleanText.concat [ct " Retrieved ", FormatDates.formatMonthDayYear d, ct ", from ", u.raw])]
-
-def renderSegments (segs : List APASegment) : StyledText :=
-  StyledText.normalize (segs.flatMap segmentToRuns)
-
-def isClosingDoubleQuote (c : Char) : Bool :=
-  c == '"' || c == '”'
+private theorem isCleanChars_drop (n : Nat) (cs : List Char)
+    (h : isCleanChars cs = true) : isCleanChars (cs.drop n) = true := by
+  induction n generalizing cs with
+  | zero => exact h
+  | succ k ih =>
+    cases cs with
+    | nil => rfl
+    | cons c rest =>
+      simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
+      exact ih rest h.2
 
 private def insertBeforeLastClean (ins : Char) (hIns : isForbiddenControl ins = false)
     (t : CleanText) : CleanText :=
   match hRev : t.chars.reverse with
   | [] => t
   | last :: initRev =>
-    let out := (last :: ins :: initRev).reverse
-    ⟨out, by
+    ⟨(last :: ins :: initRev).reverse, by
       have hClean : isCleanChars (last :: initRev) = true := by
         have h1 : isCleanChars t.chars.reverse = true := by
-          simpa [isCleanChars, List.all_reverse] using t.clean
+          rw [isCleanChars_reverse_eq]; exact t.clean
         rw [hRev] at h1
         exact h1
       simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at hClean
       have hInsClean : (!isForbiddenControl ins) = true := by rw [hIns]; rfl
-      simp only [out, isCleanChars, List.all_reverse, List.all_cons, hClean.1, hInsClean, hClean.2,
-        Bool.and_self]⟩
+      rw [isCleanChars_reverse_eq]
+      simp only [isCleanChars, List.all_cons, hClean.1, hInsClean, hClean.2, Bool.and_self]⟩
 
-def stripTrailingDotClean (t : CleanText) : CleanText :=
+private def replaceBeforeLastClean (ins : Char) (hIns : isForbiddenControl ins = false)
+    (t : CleanText) : CleanText :=
   match hRev : t.chars.reverse with
-  | '.' :: rest =>
-    ⟨rest.reverse, by
-      have h1 : isCleanChars t.chars.reverse = true := by
-        simpa [isCleanChars, List.all_reverse] using t.clean
-      rw [hRev] at h1
-      simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h1
-      simpa [isCleanChars, List.all_reverse] using h1.2⟩
+  | last :: prev :: rest =>
+    ⟨(last :: ins :: rest).reverse, by
+      have hClean : isCleanChars (last :: prev :: rest) = true := by
+        have h1 : isCleanChars t.chars.reverse = true := by
+          rw [isCleanChars_reverse_eq]; exact t.clean
+        rw [hRev] at h1
+        exact h1
+      simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at hClean
+      have hInsClean : (!isForbiddenControl ins) = true := by rw [hIns]; rfl
+      rw [isCleanChars_reverse_eq]
+      simp only [isCleanChars, List.all_cons, hClean.1, hInsClean, hClean.2.2, Bool.and_self]⟩
   | _ => t
 
-/-- APA 7th §6.7: place terminal period inside closing double quote, guarding against double periods. -/
+/-- APA 7th §6.7: place terminal period inside closing double quote; collapse invalid endings and `,"`→`."`. -/
 def appendPeriodSafe (t : CleanText) : CleanText :=
-  match t.chars.reverse with
+  let tc := collapseTerminalPunctClean t
+  match tc.chars.reverse with
   | [] => ct "."
-  | '.' :: _ | '?' :: _ | '!' :: _ => t
+  | '.' :: _ | '?' :: _ | '!' :: _ => tc
   | q :: prev :: _ =>
     if isClosingDoubleQuote q then
-      if prev == '.' || prev == '?' || prev == '!' then t
-      else insertBeforeLastClean '.' rfl t
-    else CleanText.append t (ct ".")
+      if prev == '.' || prev == '?' || prev == '!' then tc
+      else if prev == ',' then replaceBeforeLastClean '.' rfl tc
+      else insertBeforeLastClean '.' rfl tc
+    else CleanText.append tc (ct ".")
   | q :: [] =>
-    if isClosingDoubleQuote q then insertBeforeLastClean '.' rfl t
-    else CleanText.append t (ct ".")
+    if isClosingDoubleQuote q then insertBeforeLastClean '.' rfl tc
+    else CleanText.append tc (ct ".")
 
 /-- APA 7th §6.7 / §8.14: place in-text comma inside closing double quote (`"Study," 2020`). -/
 def appendCommaInsideQuote (t : CleanText) : CleanText :=
@@ -82,6 +85,58 @@ def appendCommaInsideQuote (t : CleanText) : CleanText :=
       else insertBeforeLastClean ',' rfl t
     else CleanText.append t (ct ",")
   | _ => CleanText.append t (ct ",")
+
+/-- APA 7th §9.35: canonicalize DOI prefix to `https://doi.org/`. -/
+def normalizeDoiClean (raw : CleanText) : CleanText :=
+  let low := raw.chars.map Title.asciiToLower
+  let dropN :=
+    if listHasPrefix low "https://doi.org/".toList then some 16
+    else if listHasPrefix low "https://dx.doi.org/".toList then some 19
+    else if listHasPrefix low "http://dx.doi.org/".toList then some 18
+    else if listHasPrefix low "http://doi.org/".toList then some 15
+    else none
+  match dropN with
+  | some n =>
+    let suf : CleanText := ⟨raw.chars.drop n, isCleanChars_drop n raw.chars raw.clean⟩
+    CleanText.append (ct "https://doi.org/") suf
+  | none => raw
+
+private def hyphenToEnDash (c : Char) : Char :=
+  if c == '-' then '–' else c
+
+private theorem hyphenToEnDash_clean (cs : List Char) (h : isCleanChars cs = true) :
+    isCleanChars (cs.map hyphenToEnDash) = true := by
+  induction cs with
+  | nil => rfl
+  | cons c rest ih =>
+    simp only [isCleanChars, List.all_cons, List.map_cons, Bool.and_eq_true, Bool.not_eq_true'] at h ⊢
+    constructor
+    · unfold hyphenToEnDash
+      split <;> first | rfl | exact h.1
+    · exact ih h.2
+
+def normalizeHyphensClean (t : CleanText) : CleanText :=
+  ⟨t.chars.map hyphenToEnDash, hyphenToEnDash_clean t.chars t.clean⟩
+
+def isPunctOnlyClean (t : CleanText) : Bool :=
+  !t.chars.any fun c =>
+    !Title.isPunctOnlyChar c && c != '“' && c != '”' && c != '‘' && c != '’'
+
+def substantiveText? (t : CleanText) : Option CleanText :=
+  let t1 := Title.trimCollapseClean t
+  if t1.isEmpty || isPunctOnlyClean t1 then none else some t1
+
+def segmentToRuns : APASegment → List TextRun
+  | .plain t => [StyledText.plainRun t]
+  | .italic t => [StyledText.italicRun t]
+  | .doi u => [StyledText.plainRun (CleanText.append (ct " ") (normalizeDoiClean u.raw))]
+  | .url u => [StyledText.plainRun (CleanText.append (ct " ") u.raw)]
+  | .retrieved d u =>
+    [StyledText.plainRun
+      (CleanText.concat [ct " Retrieved ", FormatDates.formatMonthDayYear d, ct ", from ", u.raw])]
+
+def renderSegments (segs : List APASegment) : StyledText :=
+  StyledText.normalize (segs.flatMap segmentToRuns)
 
 def segEndsWithTermPunct : APASegment → Bool
   | .plain t | .italic t =>
@@ -100,155 +155,44 @@ def appendTerminalPeriodSegs : List APASegment → List APASegment
       else [.plain (appendPeriodSafe t)]
     | .italic t =>
       if t.isEmpty then [.plain (ct ".")]
-      else if segEndsWithTermPunct (.italic t) then [.italic t]
-      else [.italic t, .plain (ct ".")]
+      else
+        let tc := collapseTerminalPunctClean t
+        if segEndsWithTermPunct (.italic tc) then [.italic tc]
+        else if endsWithClosingDoubleQuote tc then [.italic (appendPeriodSafe tc)]
+        else [.italic tc, .plain (ct ".")]
     | other => [other]
   | seg :: rest => seg :: appendTerminalPeriodSegs rest
 
-/-- APA 7th §6.17: sentence case capitalizes first word, proper nouns/acronyms, and first word after subtitle punctuation. -/
-private def isSubtitleBreak : List Char → Bool
-  | [':'] | ['?'] | ['!'] | ['—'] => true
-  | _ => false
+private def stripTitleDotBeforeSuffixSegs : List APASegment → List APASegment
+  | [] => []
+  | [seg] =>
+    match seg with
+    | .plain t => [.plain (stripTrailingDotClean (collapseTerminalPunctClean t))]
+    | .italic t => [.italic (stripTrailingDotClean (collapseTerminalPunctClean t))]
+    | other => [other]
+  | seg :: rest => seg :: stripTitleDotBeforeSuffixSegs rest
 
-private def apaMinorWords : List (List Char) :=
-  ["a", "an", "and", "as", "at", "but", "by", "for", "in", "nor",
-   "of", "on", "or", "per", "the", "to", "up", "via"].map String.toList
+/-- APA 7th §9.19: strip trailing period (not `?`/`!`) from title before parenthetical or bracket suffix. -/
+def titleWithSuffixSegs (titleSegs suffixSegs : List APASegment) : List APASegment :=
+  let cleanTitle :=
+    if suffixSegs.isEmpty then titleSegs
+    else stripTitleDotBeforeSuffixSegs titleSegs
+  appendTerminalPeriodSegs (cleanTitle ++ suffixSegs)
 
-private def normalizeToken (tok : TitleToken) : Option TitleToken :=
-  match tok with
-  | .plainWord w => let w' := Title.trimCollapseClean w; if w'.isEmpty then none else some (.plainWord w')
-  | .properNoun w => let w' := Title.trimCollapseClean w; if w'.isEmpty then none else some (.properNoun w')
-  | .acronym w => let w' := Title.trimCollapseClean w; if w'.isEmpty then none else some (.acronym w')
-  | .quotedSpan w => let w' := Title.trimCollapseClean w; if w'.isEmpty then none else some (.quotedSpan w')
-  | .punct p => let p' := Title.trimCollapseClean p; if p'.isEmpty then none else some (.punct p')
+def normalizePersonAPA (p : Person) : Person :=
+  let p' := Core.FormatNormalize.normalizePerson p
+  { p' with
+    surname := stripTrailingCommasAndCollapseDots p'.surname
+    initials := stripTrailingCommasAndCollapseDots p'.initials }
 
-private def renderTokAPA (titleCase preserveCase capNow : Bool) (tok : TitleToken) : CleanText :=
-  match tok with
-  | .plainWord w =>
-    if preserveCase then w
-    else if titleCase then
-      let low := Title.lowerClean w
-      if capNow || w.chars.length >= 4 || !apaMinorWords.contains low.chars then
-        Title.capitalizeClean w
-      else low
-    else
-      if capNow then Title.capitalizeClean w else Title.lowerClean w
-  | .properNoun w | .acronym w | .quotedSpan w | .punct w => w
-
-private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToken) : CleanText :=
-  let rec collect (capNext hasPrev prevOpen : Bool) (revAcc : List CleanText) :
-      List TitleToken → List CleanText
-    | [] => revAcc
-    | tok :: rest =>
-      let piece := renderTokAPA titleCase preserveCase capNext tok
-      let revAcc' :=
-        if hasPrev && Title.needsLeadingSpace prevOpen tok then piece :: ct " " :: revAcc
-        else piece :: revAcc
-      let nextCap :=
-        match tok with
-        | .punct p => if isSubtitleBreak p.chars then true else capNext
-        | _ => false
-      let nextOpen :=
-        match tok with
-        | .punct p => Title.isOpeningPunct p.chars
-        | _ => false
-      collect nextCap true nextOpen revAcc' rest
-  let revPieces := collect true false false [] (toks.filterMap normalizeToken)
-  revPieces.foldl (fun acc x => CleanText.append x acc) CleanText.empty
-
-def renderTitleSentence (preserveCase : Bool) (wt : WorkTitle) : CleanText :=
-  if !Title.hasSubstantiveToken wt.tokens then CleanText.empty
-  else Title.stripTrailingDanglingClean (joinTokensAPA false preserveCase wt.tokens)
-
-def renderTitleCase (wt : WorkTitle) : CleanText :=
-  if !Title.hasSubstantiveToken wt.tokens then CleanText.empty
-  else Title.stripTrailingDanglingClean (joinTokensAPA true false wt.tokens)
-
-def hasUpperAscii (cs : List Char) : Bool :=
-  cs.any fun c => 'A' <= c && c <= 'Z'
-
-def capitalizeFirstChar (t : CleanText) : CleanText :=
-  match h : t.chars with
-  | [] => t
-  | c :: cs =>
-    if 'a' <= c && c <= 'z' then
-      ⟨Title.asciiToUpper c :: cs, by
-        have hClean := t.clean
-        rw [h] at hClean
-        simp only [isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at hClean
-        have hUp : (!isForbiddenControl (Title.asciiToUpper c)) = true := by
-          unfold Title.asciiToUpper
-          split <;> first | rfl | (rw [hClean.1]; rfl)
-        simp only [isCleanChars, List.all_cons, hUp, hClean.2, Bool.and_self]⟩
-    else t
-
-def splitWordsClean (t : CleanText) : List CleanText :=
-  let rec go (cur : List Char) (hCur : isCleanChars cur = true) (acc : List CleanText) :
-      (cs : List Char) → isCleanChars cs = true → List CleanText
-    | [], _ =>
-      let acc' := if cur.isEmpty then acc else ⟨cur.reverse, by simpa [isCleanChars, List.all_reverse] using hCur⟩ :: acc
-      acc'.reverse
-    | c :: rest, hAll =>
-      have hSplit : (!isForbiddenControl c) = true ∧ isCleanChars rest = true := by
-        simpa only [isCleanChars, List.all_cons, Bool.and_eq_true] using hAll
-      if c == ' ' then
-        let acc' := if cur.isEmpty then acc else ⟨cur.reverse, by simpa [isCleanChars, List.all_reverse] using hCur⟩ :: acc
-        go [] rfl acc' rest hSplit.2
-      else
-        go (c :: cur) (by simp only [isCleanChars, List.all_cons, hSplit.1, Bool.true_and]; exact hCur) acc rest hSplit.2
-  go [] rfl [] t.chars t.clean
-
-def renderContainerTitle (preserveCase : Bool) (c : ContainerTitle) : CleanText :=
-  let trimmed := stripTrailingDotClean (Title.trimCollapseClean c.text)
-  if preserveCase || trimmed.isEmpty then trimmed
-  else
-    let words := splitWordsClean trimmed
-    let rec mapWords (capNext : Bool) : List CleanText → List CleanText
-      | [] => []
-      | w :: ws =>
-        let rendered :=
-          if hasUpperAscii w.chars then w
-          else
-            let low := Title.lowerClean w
-            if capNext || w.chars.length >= 4 || !apaMinorWords.contains low.chars then
-              capitalizeFirstChar w
-            else w
-        let nextCap := match w.chars.getLast? with
-          | some ':' | some '?' | some '!' | some '—' => true
-          | _ => false
-        rendered :: mapWords nextCap ws
-    CleanText.intercalate (ct " ") (mapWords true words)
-
-private def isAcronymOrMixed (cs : List Char) : Bool :=
-  let uppers := cs.filter (fun c => 'A' <= c && c <= 'Z')
-  match cs with
-  | [] => false
-  | c :: rest =>
-    uppers.length >= 2 || (rest.any (fun x => 'A' <= x && x <= 'Z') && !('A' <= c && c <= 'Z'))
-
-def renderTextSentence (preserveCase : Bool) (t : CleanText) : CleanText :=
-  let trimmed := stripTrailingDotClean (Title.trimCollapseClean t)
-  if preserveCase || trimmed.isEmpty then trimmed
-  else
-    let words := splitWordsClean trimmed
-    let rec mapWords (capNext : Bool) : List CleanText → List CleanText
-      | [] => []
-      | w :: ws =>
-        let rendered :=
-          if isAcronymOrMixed w.chars then w
-          else if capNext then Title.capitalizeClean w
-          else Title.lowerClean w
-        let nextCap := match w.chars.getLast? with
-          | some ':' | some '?' | some '!' | some '—' => true
-          | _ => false
-        rendered :: mapWords nextCap ws
-    CleanText.intercalate (ct " ") (mapWords true words)
-
-def renderContainerSentence (preserveCase : Bool) (c : ContainerTitle) : CleanText :=
-  renderTextSentence preserveCase c.text
+def normalizeOrgAPA (o : Organisation) : Organisation :=
+  let o' := Core.FormatNormalize.normalizeOrg o
+  { o' with
+    name := stripTrailingCommasAndCollapseDots o'.name
+    parentName := o'.parentName.map stripTrailingCommasAndCollapseDots }
 
 def personRefNameAPA (p : Person) : CleanText :=
-  let p' := Core.FormatNormalize.normalizePerson p
+  let p' := normalizePersonAPA p
   if p'.isMononym then p'.surname
   else if p'.isStaticOrder then
     let base :=
@@ -262,7 +206,7 @@ def personRefNameAPA (p : Person) : CleanText :=
     personRefName p'
 
 def personNaturalNameAPA (p : Person) : CleanText :=
-  let p' := Core.FormatNormalize.normalizePerson p
+  let p' := normalizePersonAPA p
   if p'.isMononym then p'.surname
   else if p'.isStaticOrder then
     let base :=
@@ -277,11 +221,11 @@ def personNaturalNameAPA (p : Person) : CleanText :=
 
 def contributorRefNameAPA : Contributor → CleanText
   | .person p => personRefNameAPA p
-  | .organisation o => (Core.FormatNormalize.normalizeOrg o).name
+  | .organisation o => (normalizeOrgAPA o).name
 
 def contributorNaturalNameAPA : Contributor → CleanText
   | .person p => personNaturalNameAPA p
-  | .organisation o => (Core.FormatNormalize.normalizeOrg o).name
+  | .organisation o => (normalizeOrgAPA o).name
 
 /-- APA 7th §9.8: `, & ` before final author up to 20; first 19 + `, ... ` + last (no `&`) for 21+. -/
 def joinRefAuthorsAPA (names : List CleanText) : CleanText :=
@@ -303,18 +247,23 @@ def joinRefAuthorsAPA (names : List CleanText) : CleanText :=
       | a :: rest => CleanText.append a (go rest)
       | [] => CleanText.empty
 
-/-- APA 7th §9.10: natural-order editors/translators (`E. Editor & F. Editor`; Oxford comma for 3+). -/
+/-- APA 7th §9.8 / §9.10: natural-order editors/translators; cap at 19 + `, ... ` + last for 21+. -/
 def joinNaturalNamesAPA (names : List CleanText) : CleanText :=
   match names with
   | [] => CleanText.empty
   | [a] => a
   | [a, b] => CleanText.concat [a, ct " & ", b]
   | a :: rest =>
-    let rec go : List CleanText → CleanText
-      | [] => CleanText.empty
-      | [last] => CleanText.append (ct ", & ") last
-      | mid :: more => CleanText.concat [ct ", ", mid, go more]
-    CleanText.append a (go rest)
+    if names.length >= 21 then
+      let first19 := CleanText.intercalate (ct ", ") (names.take 19)
+      let last := names.getLast?.getD CleanText.empty
+      CleanText.concat [first19, ct ", ... ", last]
+    else
+      let rec go : List CleanText → CleanText
+        | [] => CleanText.empty
+        | [last] => CleanText.append (ct ", & ") last
+        | mid :: more => CleanText.concat [ct ", ", mid, go more]
+      CleanText.append a (go rest)
 
 def leadRoleSuffixAPA (cs : List Contributor) : Option CleanText :=
   match cs with

@@ -38,8 +38,11 @@ def bookParenthetical (r : APARecord) (includeEditors : Bool) : Option CleanText
   let contribGroup : Option CleanText :=
     if contribParts.isEmpty then none
     else some (CleanText.intercalate (ct "; ") contribParts)
-  let volOpt := if r.volumeTitle.isSome then none else r.volume.map formatBookVolume
-  let edVolParts : List CleanText := [r.edition, volOpt].filterMap id
+  let vtOpt := r.volumeTitle.bind fun vt =>
+    substantiveText? (renderTextSentence r.volumeTitlePreserveCase vt)
+  let volOpt := if vtOpt.isSome then none else r.volume.bind formatBookVolume?
+  let edOpt := r.edition.bind formatEditionAPA?
+  let edVolParts : List CleanText := [edOpt, volOpt].filterMap id
   let edVolGroup : Option CleanText :=
     if edVolParts.isEmpty then none
     else some (CleanText.intercalate (ct ", ") edVolParts)
@@ -51,24 +54,27 @@ def bookTitleSegs (r : APARecord) (includeEditors : Bool) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   if titleTxt.isEmpty then []
   else
+    let vtOpt := r.volumeTitle.bind fun vt =>
+      substantiveText? (renderTextSentence r.volumeTitlePreserveCase vt)
     let mainTitle : CleanText :=
-      match r.volumeTitle with
-      | some vt =>
-        let vtTxt := renderTextSentence r.volumeTitlePreserveCase vt
-        let volSeg := match r.volume with
-          | some v => CleanText.concat [formatBookVolume v, ct ". ", vtTxt]
+      match vtOpt with
+      | some vtTxt =>
+        let baseTitle := collapseTerminalPunctClean titleTxt
+        let volSeg := match r.volume.bind formatBookVolume? with
+          | some v => CleanText.concat [v, ct ". ", vtTxt]
           | none => vtTxt
-        let sep := match titleTxt.chars.getLast? with
+        let sep := match baseTitle.chars.getLast? with
           | some ':' | some '?' | some '!' => ct " "
           | _ => ct ": "
-        CleanText.concat [titleTxt, sep, volSeg]
+        let joinedBase := if sep == ct ": " then stripTrailingDotClean baseTitle else baseTitle
+        CleanText.concat [joinedBase, sep, volSeg]
       | none => titleTxt
     let parenSeg : List APASegment := match bookParenthetical r includeEditors with
       | some p => [.plain (CleanText.concat [ct " (", p, ct ")"])]
       | none => []
     let transBrackets := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
     let tbSeg : List APASegment := if transBrackets.isEmpty then [] else [.plain transBrackets]
-    appendTerminalPeriodSegs ([.italic mainTitle] ++ parenSeg ++ tbSeg)
+    titleWithSuffixSegs [.italic mainTitle] (parenSeg ++ tbSeg)
 
 def formatBook (r : APARecord) (suffix : Option Char) : List APASegment :=
   let includeEditors := !r.creators.isEmpty
@@ -90,7 +96,7 @@ def formatReferenceWork (r : APARecord) (suffix : Option Char) : List APASegment
         let trParen := translatorsParenSeg r
         let tb := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
         let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-        appendTerminalPeriodSegs ([.plain titleTxt] ++ trParen ++ tbSeg)
+        titleWithSuffixSegs [.plain titleTxt] (trParen ++ tbSeg)
     let head := formatAuthorDateHead r suffix titleSegs
     let src := bookChapterSourceBlock r
     let srcPart := if src.isEmpty then [] else [.plain (ct " ")] ++ src
