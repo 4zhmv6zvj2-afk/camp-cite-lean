@@ -249,6 +249,14 @@ def joinRefAuthorsAPA (names : List CleanText) : CleanText :=
       | a :: rest => CleanText.append a (go rest)
       | [] => CleanText.empty
 
+def joinRefAuthorsWithEtAl (hasEtAl : Bool) (names : List CleanText) : CleanText :=
+  if hasEtAl then
+    match names with
+    | [] => CleanText.empty
+    | _ => CleanText.append (CleanText.intercalate (ct ", ") names) (ct ", et al.")
+  else
+    joinRefAuthorsAPA names
+
 /-- APA 7th §9.8 / §9.10: natural-order editors/translators; cap at 19 + `, ... ` + last for 21+. -/
 def joinNaturalNamesAPA (names : List CleanText) : CleanText :=
   match names with
@@ -284,9 +292,9 @@ def leadRoleSuffixAPA (cs : List Contributor) : Option CleanText :=
       if lbl'.isEmpty then none else some (CleanText.concat [ct " (", lbl', ct ")"])
   | .organisation _ :: _ => none
 
-def formatRefAuthors (cs : List Contributor) : CleanText :=
+def formatRefAuthors (cs : List Contributor) (hasEtAl : Bool := false) : CleanText :=
   let names := cs.map contributorRefNameAPA |>.filter (fun n => !n.isEmpty)
-  let base := joinRefAuthorsAPA names
+  let base := joinRefAuthorsWithEtAl hasEtAl names
   if base.isEmpty then CleanText.empty
   else
     match leadRoleSuffixAPA cs with

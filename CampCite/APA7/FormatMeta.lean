@@ -196,7 +196,7 @@ def formatAuthorDateHead (r : APARecord) (suffix : Option Char)
   let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix, ct ")."]
   let (cs, explicitRole) := effectiveCreators r
   let names := cs.map contributorRefNameAPA |>.filter (fun n => !n.isEmpty)
-  let base := joinRefAuthorsAPA names
+  let base := joinRefAuthorsWithEtAl r.hasEtAl names
   let authors :=
     if base.isEmpty then CleanText.empty
     else match explicitRole with

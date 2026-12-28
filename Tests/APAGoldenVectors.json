@@ -1670,7 +1670,7 @@
       "expectedBibliography": [
         {
           "recordId": "ea1",
-          "plain": "Patel, R. (2024). Field notes. Ocean Science, 12.",
+          "plain": "Patel, R., et al. (2024). Field notes. Ocean Science, 12.",
           "expectedItalics": ["Ocean Science", "12"]
         },
         {
@@ -2068,6 +2068,260 @@
         }
       ],
       "expectedDiagnosticCodes": ["INVALID_ARXIV_ID"]
+    },
+    {
+      "name": "apa_reg_secondary_only_no_pcomm_no_suffix",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "who20",
+            "section": "10.4",
+            "creators": [{"kind": "organisation", "name": "World Health Organization"}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Global"}, {"kind": "plainWord", "text": "report"}]
+          },
+          {
+            "id": "jones22",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Jones", "initials": "B."}],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Review"}, {"kind": "plainWord", "text": "book"}]
+          },
+          {
+            "id": "__sec_0",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "World Health Organization"}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Primary"}],
+            "secondaryOnly": true
+          },
+          {
+            "id": "__sec_1",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "World Health Organization"}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "primary"}],
+            "inTextOnly": true,
+            "secondaryOnly": true
+          }
+        ],
+        "clusters": [
+          {"id": "sec_a", "mode": "parenthetical", "items": [{"recordId": "__sec_1", "secondaryOf": "jones22"}]},
+          {"id": "sec_mix", "mode": "parenthetical", "items": [{"recordId": "__sec_0", "secondaryOf": "jones22"}, {"recordId": "who20"}]},
+          {"id": "who_yr", "mode": "parenthetical", "items": [{"recordId": "who20", "suppressAuthor": true}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "sec_a", "plain": "(World Health Organization, 2020, as cited in Jones, 2022)", "expectedItalics": []},
+        {"id": "sec_mix", "plain": "(World Health Organization, 2020; World Health Organization, 2020, as cited in Jones, 2022)", "expectedItalics": []},
+        {"id": "who_yr", "plain": "(2020)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "jones22",
+          "plain": "Jones, B. (2022). Review book.",
+          "expectedItalics": ["Review book"]
+        },
+        {
+          "recordId": "who20",
+          "plain": "World Health Organization. (2020). Global report.",
+          "expectedItalics": ["Global report"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_has_et_al_bibliography",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "het1",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "A."}],
+            "hasEtAl": true,
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Partial"}],
+            "containerTitle": "Journal"
+          },
+          {
+            "id": "het2",
+            "section": "10.2",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A."},
+              {"kind": "person", "surname": "Jones", "initials": "B."}
+            ],
+            "hasEtAl": true,
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [{"kind": "plainWord", "text": "Team"}, {"kind": "plainWord", "text": "study"}],
+            "publisher": "North Press"
+          },
+          {
+            "id": "het_ed",
+            "section": "10.2",
+            "editors": [
+              {"kind": "person", "surname": "Clark", "initials": "C."},
+              {"kind": "person", "surname": "Lee", "initials": "D."}
+            ],
+            "hasEtAl": true,
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Edited"}, {"kind": "plainWord", "text": "volume"}],
+            "publisher": "North Press"
+          },
+          {
+            "id": "het_av",
+            "section": "10.12_film",
+            "creators": [{"kind": "person", "surname": "Davis", "initials": "E."}],
+            "hasEtAl": true,
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Short"}, {"kind": "plainWord", "text": "film"}],
+            "publisher": "Harbour Studio"
+          },
+          {
+            "id": "het_soc",
+            "section": "10.15",
+            "creators": [{"kind": "person", "surname": "Ng", "initials": "F."}],
+            "hasEtAl": true,
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 1}},
+            "title": [{"kind": "plainWord", "text": "Field"}, {"kind": "plainWord", "text": "update"}],
+            "containerTitle": "Pulse",
+            "url": "https://example.org/posts/2"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "het_ed",
+          "plain": "Clark, C., Lee, D., et al. (Eds.). (2022). Edited volume. North Press.",
+          "expectedItalics": ["Edited volume"]
+        },
+        {
+          "recordId": "het_av",
+          "plain": "Davis, E., et al. (2023). Short film [Film]. Harbour Studio.",
+          "expectedItalics": ["Short film"]
+        },
+        {
+          "recordId": "het_soc",
+          "plain": "Ng, F., et al. (2024, June 1). Field update [Post]. Pulse. https://example.org/posts/2",
+          "expectedItalics": ["Field update"]
+        },
+        {
+          "recordId": "het1",
+          "plain": "Smith, A., et al. (2020). Partial. Journal.",
+          "expectedItalics": ["Journal"]
+        },
+        {
+          "recordId": "het2",
+          "plain": "Smith, A., Jones, B., et al. (2021). Team study. North Press.",
+          "expectedItalics": ["Team study"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_container_and_title_case_trailing_a",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "ja",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "A."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Alpha"}],
+            "containerTitle": "Journal A"
+          },
+          {
+            "id": "ja_sub",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "B."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Beta"}],
+            "containerTitle": "Journal A: Marine Science"
+          },
+          {
+            "id": "j_of",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "C."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Gamma"}],
+            "containerTitle": "Journal of Marine Science"
+          },
+          {
+            "id": "j_neg",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "D."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Delta"}],
+            "containerTitle": "TO BE A HERO"
+          },
+          {
+            "id": "j_neg_mc",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Epsilon"}],
+            "containerTitle": "To Be A Hero"
+          },
+          {
+            "id": "na_a",
+            "section": "10.2",
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Study"}, {"kind": "plainWord", "text": "A"}]
+          }
+        ],
+        "clusters": [
+          {"id": "c_na", "mode": "parenthetical", "items": [{"recordId": "na_a"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_na", "plain": "(Study A, 2020)", "expectedItalics": ["Study A"]}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ja",
+          "plain": "Smith, A. (2020). Alpha. Journal A.",
+          "expectedItalics": ["Journal A"]
+        },
+        {
+          "recordId": "ja_sub",
+          "plain": "Smith, B. (2020). Beta. Journal A: Marine Science.",
+          "expectedItalics": ["Journal A: Marine Science"]
+        },
+        {
+          "recordId": "j_of",
+          "plain": "Smith, C. (2020). Gamma. Journal of Marine Science.",
+          "expectedItalics": ["Journal of Marine Science"]
+        },
+        {
+          "recordId": "j_neg",
+          "plain": "Smith, D. (2020). Delta. TO BE a HERO.",
+          "expectedItalics": ["TO BE a HERO"]
+        },
+        {
+          "recordId": "j_neg_mc",
+          "plain": "Smith, E. (2020). Epsilon. To Be a Hero.",
+          "expectedItalics": ["To Be a Hero"]
+        },
+        {
+          "recordId": "na_a",
+          "plain": "Study a. (2020).",
+          "expectedItalics": ["Study a"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

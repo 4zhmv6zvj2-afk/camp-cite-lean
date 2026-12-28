@@ -216,12 +216,27 @@ private def renderTokAPA (titleCase preserveCase capNow : Bool) (tok : TitleToke
     else if capNow then Title.capitalizeClean w else Title.lowerClean w
   | .properNoun w | .acronym w | .quotedSpan w | .punct w => w
 
+private def isTitleCapLookahead : List TitleToken → Bool
+  | [] => true
+  | .punct p :: _ => isSubtitleBreak p.chars
+  | _ => false
+
+private def isTrailingSingleLetter (w : CleanText) (rest : List TitleToken) : Bool :=
+  match w.chars with
+  | [_] => isTitleCapLookahead rest
+  | [_, c] => isSubtitleBreakChar c
+  | _ => false
+
 private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToken) : CleanText :=
   let rec collect (capNext hasPrev prevOpen inDQuote : Bool) (revAcc : List CleanText) :
       List TitleToken → List CleanText
     | [] => revAcc
     | tok :: rest =>
-      let piece := renderTokAPA titleCase preserveCase capNext tok
+      let capNow :=
+        capNext || (titleCase && match tok with
+          | .plainWord w => isTrailingSingleLetter w rest
+          | _ => false)
+      let piece := renderTokAPA titleCase preserveCase capNow tok
       let isDQ := Title.isStraightDoubleQuote tok
       let addSpace :=
         if isDQ && inDQuote then false
@@ -286,10 +301,11 @@ def renderContainerTitle (preserveCase : Bool) (c : ContainerTitle) : CleanText 
     let rec mapWords (capNext : Bool) : List CleanText → List CleanText
       | [] => []
       | w :: ws =>
-        let rendered := containerCaseWord capNext w
+        let isLast := ws.isEmpty
         let nextCap := match w.chars.getLast? with
           | some c => isSubtitleBreakChar c
           | none => false
+        let rendered := containerCaseWord (capNext || isLast || nextCap) w
         rendered :: mapWords nextCap ws
     CleanText.intercalate (ct " ") (mapWords true words)
 

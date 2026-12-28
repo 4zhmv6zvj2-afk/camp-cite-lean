@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.3.1 - 2026-12-29
+
+### Fixed
+
+- **APA 7th secondary-only records (`secondaryOnly`):**
+  - Added optional `secondaryOnly : Bool := false` on `APARecord` and the `schemaVersion: 1` APA wire contract (`WireAPARecord`, `WireCodecAPA7`, `WireAPA7Proofs`) so secondary-citation primaries are excluded from the bibliography, section diagnostics, and disambiguation/suffix indices without triggering personal communication formatting (preserving existing `inTextOnly: true` personal communication behavior).
+- **APA 7th `hasEtAl` in bibliography author lists:**
+  - Added shared `FormatCommon.joinRefAuthorsWithEtAl` and wired `hasEtAl` into `formatAuthorDateHead`, `formatAvCreators`/`formatAvHead`, and `formatSocial` so truncated author lists render `Name, A., et al.` (without `&`) while preserving role suffixes after `et al.`.
+- **APA 7th trailing single-letter title casing:**
+  - Updated `renderContainerTitle` to keep final and pre-subtitle-break words capitalized (e.g., `Journal A`, `Journal A: Marine Science`) while keeping mid-title articles lowercase, and updated `joinTokensAPA` title-case mode so trailing/pre-subtitle-break single letters in no-author in-text titles (e.g., `Study A`) are not lowercased.
+- **CLI metadata:**
+  - Updated `camp-cite-cli --version` to `0.3.1`.
+
 ## 0.3.0 - 2026-12-29
 
 ### Added

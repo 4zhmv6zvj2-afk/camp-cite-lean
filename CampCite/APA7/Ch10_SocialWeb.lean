@@ -144,7 +144,7 @@ def formatSocial (r : APARecord) (suffix : Option Char) : List APASegment :=
   let cs := r.creators.filterMap Core.FormatNormalize.normalizeContributor?
   let head : List APASegment :=
     if !cs.isEmpty then
-      let authStr := formatRefAuthors cs
+      let authStr := formatRefAuthors cs r.hasEtAl
       let authTerm := match handleOpt with
         | some h => CleanText.concat [authStr, ct " [", h, ct "]."]
         | none => appendPeriodSafe authStr
