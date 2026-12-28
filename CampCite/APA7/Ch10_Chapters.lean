@@ -17,7 +17,7 @@ def titleBlock (r : APARecord) : List APASegment :=
     let trParen := translatorsParenSeg r
     let tb := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
     let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-    appendTerminalPeriodSegs ([.plain titleTxt] ++ trParen ++ tbSeg)
+    titleWithSuffixSegs [.plain titleTxt] (trParen ++ tbSeg)
 
 /-- APA 7th §10.3: edited book chapter with natural-order editors and `p.`/`pp.` pages. -/
 def format (r : APARecord) (suffix : Option Char) : List APASegment :=

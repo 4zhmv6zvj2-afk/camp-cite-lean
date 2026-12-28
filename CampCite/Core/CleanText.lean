@@ -3,10 +3,11 @@ namespace CampCite.Core
 def isForbiddenControl (c : Char) : Bool :=
   let n := c.toNat
   n <= 0x1F || (0x7F <= n && n <= 0x9F) ||
-  n == 0x061C || n == 0x200B || n == 0x200E || n == 0x200F ||
-  (0x2028 <= n && n <= 0x202E) || (0x2060 <= n && n <= 0x2064) ||
-  (0x2066 <= n && n <= 0x2069) || n == 0xFEFF ||
-  (0xE0000 <= n && n <= 0xE007F)
+  n == 0x00AD || n == 0x034F || n == 0x061C || n == 0x180E ||
+  n == 0x200B || n == 0x200E || n == 0x200F ||
+  (0x2028 <= n && n <= 0x202E) || (0x2060 <= n && n <= 0x206F) ||
+  n == 0xFEFF || (0xFFF9 <= n && n <= 0xFFFB) ||
+  (0xE0000 <= n && n <= 0xE0FFF)
 
 def isUnicodeWhitespace (c : Char) : Bool :=
   if c == ' ' then true
@@ -16,10 +17,16 @@ def isUnicodeWhitespace (c : Char) : Bool :=
     else
       n == 0x09 || n == 0x0A || n == 0x0D || n == 0x0B || n == 0x0C ||
       n == 0x00A0 || n == 0x1680 || (0x2000 <= n && n <= 0x200A) ||
-      n == 0x2028 || n == 0x2029 || n == 0x202F || n == 0x205F || n == 0x3000
+      n == 0x2028 || n == 0x2029 || n == 0x202F || n == 0x205F ||
+      n == 0x2800 || n == 0x3000 || n == 0x3164
+
+def isBlankChar (c : Char) : Bool :=
+  isUnicodeWhitespace c || c.toNat == 0x200C || c.toNat == 0x200D
 
 def isIllegalUrlChar (c : Char) : Bool :=
+  let n := c.toNat
   isForbiddenControl c || isUnicodeWhitespace c ||
+  n == 0x200C || n == 0x200D ||
   c == '<' || c == '>' || c == '"' || c == '\\' ||
   c == '{' || c == '}' || c == '|' || c == '^' || c == '`'
 
@@ -54,25 +61,82 @@ private def isAsciiDigit (c : Char) : Bool :=
 private def isAsciiHex (c : Char) : Bool :=
   isAsciiDigit c || ('a' <= c && c <= 'f') || ('A' <= c && c <= 'F')
 
-private def isHostChar (c : Char) : Bool :=
-  isAsciiDigit c || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') ||
-  c == '-' || c == '.' || c == '_' || c.toNat >= 0x80
+private def isDnsLabelChar (c : Char) : Bool :=
+  isAsciiDigit c || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '-'
 
-private def hasDoubleDot : List Char → Bool
+private def splitOnChar (sep : Char) (cs : List Char) : List (List Char) :=
+  let rec go (cur : List Char) (acc : List (List Char)) : List Char → List (List Char)
+    | [] => (cur.reverse :: acc).reverse
+    | c :: rest =>
+      if c == sep then go [] (cur.reverse :: acc) rest
+      else go (c :: cur) acc rest
+  go [] [] cs
+
+def hasDoubleDot : List Char → Bool
   | '.' :: '.' :: _ => true
   | _ :: cs => hasDoubleDot cs
   | [] => false
 
-private def validPortChars (port : List Char) : Bool :=
-  !port.isEmpty && port.length <= 5 && port.all isAsciiDigit
+private def validPortChars : List Char → Bool
+  | [] => false
+  | '0' :: _ => false
+  | port =>
+    if port.length <= 5 && port.all isAsciiDigit then
+      let n := port.foldl (fun acc c => acc * 10 + (c.toNat - '0'.toNat)) 0
+      1 <= n && n <= 65535
+    else false
+
+private def validIpv4Octet : List Char → Bool
+  | ['0'] => true
+  | '0' :: _ => false
+  | o =>
+    !o.isEmpty && o.length <= 3 && o.all isAsciiDigit &&
+    o.foldl (fun acc c => acc * 10 + (c.toNat - '0'.toNat)) 0 <= 255
+
+private def validIpv4Chars (cs : List Char) : Bool :=
+  let octets := splitOnChar '.' cs
+  octets.length == 4 && octets.all validIpv4Octet
+
+private def validH16 (cs : List Char) : Bool :=
+  !cs.isEmpty && cs.length <= 4 && cs.all isAsciiHex
+
+private def ipv6GroupCount (allowIpv4 : Bool) : List (List Char) → Option Nat
+  | [] => some 0
+  | [g] =>
+    if validH16 g then some 1
+    else if allowIpv4 && validIpv4Chars g then some 2
+    else none
+  | g :: rest =>
+    if validH16 g then (ipv6GroupCount allowIpv4 rest).map (fun n => n + 1)
+    else none
+
+private def findDoubleColon (revLeft : List Char) : List Char → Option (List Char × List Char)
+  | ':' :: ':' :: right => some (revLeft.reverse, right)
+  | c :: rest => findDoubleColon (c :: revLeft) rest
+  | [] => none
+
+private def validIpv6Chars (cs : List Char) : Bool :=
+  if cs.isEmpty then false
+  else
+    match findDoubleColon [] cs with
+    | some (left, right) =>
+      let lParts := if left.isEmpty then [] else splitOnChar ':' left
+      let rParts := if right.isEmpty then [] else splitOnChar ':' right
+      match ipv6GroupCount false lParts, ipv6GroupCount true rParts with
+      | some l, some r => l + r < 8
+      | _, _ => false
+    | none =>
+      match ipv6GroupCount true (splitOnChar ':' cs) with
+      | some n => n == 8
+      | none => false
+
+private def validDnsLabel : List Char → Bool
+  | [] => false
+  | lbl@(h :: _) =>
+    lbl.length <= 63 && h != '-' && lbl.getLast? != some '-' && lbl.all isDnsLabelChar
 
 private def validHostChars (host : List Char) : Bool :=
-  match host with
-  | [] => false
-  | h :: _ =>
-    h != '.' && h != '-' &&
-    host.getLast? != some '.' && host.getLast? != some '-' &&
-    !hasDoubleDot host && host.all isHostChar
+  !host.isEmpty && host.length <= 253 && (splitOnChar '.' host).all validDnsLabel
 
 private def validAuthorityChars (auth : List Char) : Bool :=
   if auth.isEmpty || auth.contains '@' then false
@@ -83,7 +147,7 @@ private def validAuthorityChars (auth : List Char) : Bool :=
       let after := rest.drop inside.length
       match after with
       | ']' :: tail =>
-        !inside.isEmpty && inside.all (fun c => isAsciiHex c || c == ':' || c == '.') &&
+        validIpv6Chars inside &&
         match tail with
         | [] => true
         | ':' :: port => validPortChars port
@@ -169,7 +233,7 @@ def isWhitespaceChar (c : Char) : Bool :=
   isUnicodeWhitespace c
 
 def isBlank (t : CleanText) : Bool :=
-  t.chars.all isUnicodeWhitespace
+  t.chars.all isBlankChar
 
 def ofChars? (cs : List Char) : Option CleanText :=
   if h : isCleanChars cs = true then

@@ -1,5 +1,5 @@
 name = "camp-cite-lean"
-version = "0.2.0"
+version = "0.3.0"
 defaultTargets = ["CampCite", "camp-cite-cli", "audit-axioms", "smoke", "wire_vectors"]
 testDriver = "wire_vectors"
 

@@ -108,8 +108,28 @@ def wireToApaRecord (w : WireAPARecord) : APARecord :=
     isDynamicWeb := w.isDynamicWeb
     inTextOnly := w.inTextOnly }
 
+private def isAsciiDigitChar (c : Char) : Bool :=
+  '0' <= c && c <= '9'
+
+private def isAsciiAlnumOrUnderscore (c : Char) : Bool :=
+  isAsciiDigitChar c || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '_'
+
 def isUnsupportedAPACode (cs : List Char) : Bool :=
-  listHasPrefix cs ['1', '0', '.'] || listHasPrefix cs ['1', '1', '.']
+  let afterPrefix? :=
+    match cs with
+    | '1' :: '0' :: '.' :: rest => some rest
+    | '1' :: '1' :: '.' :: rest => some rest
+    | _ => none
+  match afterPrefix? with
+  | none => false
+  | some rest =>
+    let digits := rest.takeWhile isAsciiDigitChar
+    let tail := rest.drop digits.length
+    !digits.isEmpty &&
+    match tail with
+    | [] => true
+    | '_' :: sub => !sub.isEmpty && sub.all isAsciiAlnumOrUnderscore
+    | _ => false
 
 def decodeAPASection (v : JsonVal) : Except WireError APASection := do
   let ct ← reqClean "section" v

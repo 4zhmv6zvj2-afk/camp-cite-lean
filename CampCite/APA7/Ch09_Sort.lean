@@ -35,10 +35,11 @@ def apaDateSortKeyFor (fullDate : Bool) (legalYr : Option Nat) : DateStatus → 
     | some y => { group := 1, year := y, month := 0, seasonRank := 0, day := 0, endYear := 0 }
     | none => { group := 0, year := 0, month := 0, seasonRank := 0, day := 0, endYear := 0 }
   | .published d | .advanceOnline d =>
+    let sr := if fullDate then seasonToRank d.season else 0
     { group := 1
       year := d.year
-      month := if fullDate then d.month.getD 0 else 0
-      seasonRank := if fullDate then seasonToRank d.season else 0
+      month := if fullDate then (if d.month.isNone && sr > 0 then 13 else d.month.getD 0) else 0
+      seasonRank := sr
       day := if fullDate then d.day.getD 0 else 0
       endYear := d.endYear.getD 0 }
   | .inPress => { group := 2, year := 0, month := 0, seasonRank := 0, day := 0, endYear := 0 }

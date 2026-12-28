@@ -128,6 +128,136 @@ theorem apa_11_5_legislation_eu_example :
     (renderReference recLegEu none).plainChars =
     ch ["Regulation (EU) 2016/679."] := by decide
 
+private def recLegSectionUndated : APARecord :=
+  { id := c "l_sec", apaSection := .ch11_5_legislation
+    title := { tokens := [pw "Harbour", pw "Charter", pw "of", pw "1875"] }
+    legalCitation := some (c "42 U.S.C. § 1998e")
+    date := .noDate }
+
+theorem apa_11_5_legislation_title_year_before_section_num :
+    ((planDocument { records := [recLegSectionUndated]
+                     clusters := [{ id := c "cl", mode := .parenthetical,
+                                    items := [{ recordId := c "l_sec" }] }] }).renderedClusters.head?.map
+      (fun rc => rc.content)) =
+    some [StyledText.plainRun (c "(Harbour Charter of 1875)")] := by decide
+
+private def recCaseReporterUndated : APARecord :=
+  { id := c "c_rep_nd", apaSection := .ch11_4_case
+    title := { tokens := [pw "North", pw "v.", pw "South"] }
+    legalCitation := some (c "210 F.3d 1997")
+    court := some (c "4th Cir.")
+    date := .noDate }
+
+theorem apa_11_4_case_reporter_page_not_year :
+    (renderReference recCaseReporterUndated none).plainChars =
+    ch ["North v. South, 210 F.3d 1997 (4th Cir.)."] := by decide
+
+private def recLegSiYear : APARecord :=
+  { id := c "l_si", apaSection := .ch11_5_legislation
+    title := { tokens := [pw "Port", pw "Order"] }
+    legalCitation := some (c "SI No. 1986 of 2021")
+    jurisdiction := some (c "UK")
+    date := .noDate }
+
+theorem apa_11_5_legislation_prefers_of_year :
+    ((planDocument { records := [recLegSiYear]
+                     clusters := [{ id := c "cl", mode := .parenthetical,
+                                    items := [{ recordId := c "l_si" }] }] }).renderedClusters.head?.map
+      (fun rc => rc.content)) =
+    some [StyledText.plainRun (c "(Port Order, 2021)")] := by decide
+
+private def recCaseAbbrevUnreported : APARecord :=
+  { id := c "c_unrep", apaSection := .ch11_4_case
+    title := { tokens := [pw "North", pw "v.", pw "Harbour", pw "Corp."] }
+    legalCitation := some (c "No. 24-cv-10")
+    court := some (c "S.D.N.Y.")
+    date := .published { year := 2024, month := some 4, day := some 9 } }
+
+theorem apa_11_4_case_abbrev_and_unreported_full_date :
+    (renderReference recCaseAbbrevUnreported none).plainChars =
+    ch ["North v. Harbour Corp., No. 24-cv-10 (S.D.N.Y. April 9, 2024)."] := by decide
+
+private def recCaseAbbrevTerminal : APARecord :=
+  { id := c "c_term", apaSection := .ch11_4_case
+    title := { tokens := [pw "North", pw "v.", pw "Harbour", pw "Ltd."] }
+    date := .noDate }
+
+theorem apa_11_4_case_abbrev_no_double_period :
+    (renderReference recCaseAbbrevTerminal none).plainChars =
+    ch ["North v. Harbour Ltd. (n.d.)."] := by decide
+
+private def recLegUkSecBoundary : APARecord :=
+  { id := c "l_sec_b", apaSection := .ch11_5_legislation
+    title := { tokens := [pw "Dock", pw "Act"] }
+    legalCitation := some (c "Sec. 4")
+    jurisdiction := some (c "UK")
+    date := .published { year := 2022 } }
+
+theorem apa_11_5_uk_sec_boundary_keeps_jurisdiction :
+    (renderReference recLegUkSecBoundary none).plainChars =
+    ch ["Dock Act, Sec. 4 (UK 2022)."] := by decide
+
+private def recLegSpelledUk : APARecord :=
+  { id := c "l_sp_uk", apaSection := .ch11_5_legislation
+    title := { tokens := [pw "Dock", pw "Act", pw "2022"] }
+    legalCitation := some (c "c. 8")
+    jurisdiction := some (c "United Kingdom")
+    date := .published { year := 2022 } }
+
+theorem apa_11_5_spelled_jurisdiction_deduped :
+    (renderReference recLegSpelledUk none).plainChars =
+    ch ["Dock Act 2022, c. 8."] := by decide
+
+private def recLegWithLocator : APARecord :=
+  { id := c "l_loc", apaSection := .ch11_5_legislation
+    title := { tokens := [pw "Coastal", pw "Statute"] }
+    legalCitation := some (c "42 U.S.C.")
+    locator := some (.statute (c "§ 4010"))
+    date := .published { year := 2019 } }
+
+theorem apa_11_5_legislation_renders_locator :
+    (renderReference recLegWithLocator none).plainChars =
+    ch ["Coastal Statute, 42 U.S.C. § 4010 (2019)."] := by decide
+
+private def recCaseEuF : APARecord :=
+  { id := c "c_euf", apaSection := .ch11_4_case
+    title := { tokens := [pw "Port", pw "v.", pw "Agency"] }
+    legalCitation := some (c "ECLI:EU:F:2016:50")
+    court := some (c "EU Civil Service Tribunal")
+    date := .published { year := 2016 } }
+
+private def recCaseCaScc : APARecord :=
+  { id := c "c_scc", apaSection := .ch11_4_case
+    title := { tokens := [pw "R", pw "v", pw "Harbour"] }
+    legalCitation := some (c "2021 SCC 9")
+    court := some (c "Supreme Court of Canada")
+    date := .published { year := 2021 } }
+
+private def recCaseSaLeadingYr : APARecord :=
+  { id := c "c_sa", apaSection := .ch11_4_case
+    title := { tokens := [pw "Harbour", pw "v", pw "State"] }
+    legalCitation := some (c "2021 (2) SA 4")
+    date := .published { year := 2021 } }
+
+theorem apa_11_4_ecli_f_scc_and_leading_year :
+    (renderReference recCaseEuF none).plainChars =
+      ch ["Port v. Agency, ECLI:EU:F:2016:50."] ∧
+    (renderReference recCaseCaScc none).plainChars =
+      ch ["R v Harbour, 2021 SCC 9."] ∧
+    (renderReference recCaseSaLeadingYr none).plainChars =
+      ch ["Harbour v State, 2021 (2) SA 4."] := by decide
+
+private def recCaseCourtBoundary : APARecord :=
+  { id := c "c_cb", apaSection := .ch11_4_case
+    title := { tokens := [pw "Harbour", pw "v.", pw "Pier"] }
+    legalCitation := some (c "50 IFCA 12")
+    court := some (c "Regional Court")
+    date := .published { year := 2022 } }
+
+theorem apa_11_4_court_token_word_boundary :
+    (renderReference recCaseCourtBoundary none).plainChars =
+    ch ["Harbour v. Pier, 50 IFCA 12 (Regional Court 2022)."] := by decide
+
 theorem apa_10_11_test_refused :
     (planDocument { records := [{ id := c "u1", apaSection := .ch10_11_test_scale }], clusters := [] }).verdict = .refused := rfl
 

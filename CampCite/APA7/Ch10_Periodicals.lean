@@ -19,7 +19,7 @@ def titleBlock (r : APARecord) (includeTrans : Bool := true) : List APASegment :
     let brackets := stackedBracketsText r.descriptors r.genre
     let tail := CleanText.concat [trans, brackets]
     let tailSeg : List APASegment := if tail.isEmpty then [] else [.plain tail]
-    appendTerminalPeriodSegs ([.plain titleTxt] ++ trParen ++ tailSeg)
+    titleWithSuffixSegs [.plain titleTxt] (trParen ++ tailSeg)
 
 def formatJournal (r : APARecord) (suffix : Option Char) : List APASegment :=
   let head := formatAuthorDateHead r suffix (titleBlock r)
@@ -34,7 +34,7 @@ def formatJournal (r : APARecord) (suffix : Option Char) : List APASegment :=
   head ++ srcPart ++ advancePart ++ avail ++ orig
 
 def formatMagazine (r : APARecord) (suffix : Option Char) : List APASegment :=
-  let head := formatAuthorDateHead r suffix (titleBlock r false)
+  let head := formatAuthorDateHead r suffix (titleBlock r true)
   let src := journalSourceBlock r
   let srcPart := if src.isEmpty then [] else [.plain (ct " ")] ++ src
   let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
@@ -42,7 +42,7 @@ def formatMagazine (r : APARecord) (suffix : Option Char) : List APASegment :=
   head ++ srcPart ++ avail ++ orig
 
 def formatNewspaper (r : APARecord) (suffix : Option Char) : List APASegment :=
-  let head := formatAuthorDateHead r suffix (titleBlock r false)
+  let head := formatAuthorDateHead r suffix (titleBlock r true)
   let hasSerialMeta :=
     r.volume.isSome || r.issue.isSome || r.supplement.isSome || r.articleNumber.isSome
   let src : List APASegment :=
@@ -66,12 +66,12 @@ def formatNewspaper (r : APARecord) (suffix : Option Char) : List APASegment :=
   head ++ srcPart ++ avail ++ orig
 
 def formatBlog (r : APARecord) (suffix : Option Char) : List APASegment :=
-  let head := formatAuthorDateHead r suffix (titleBlock r false)
+  let head := formatAuthorDateHead r suffix (titleBlock r true)
   let blogName : CleanText :=
     match r.containerTitle with
     | some c => renderContainerTitle r.containerPreserveCase c
     | none => match r.publisher with
-      | some p => stripTrailingDotClean p
+      | some p => stripTrailingCommasAndDotsClean p
       | none => CleanText.empty
   let soleName := match soleOrgAuthor r with | some o => o.name | none => CleanText.empty
   let blogSegs : List APASegment :=

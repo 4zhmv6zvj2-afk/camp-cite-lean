@@ -10,16 +10,20 @@ open CampCite.Core
 open CampCite.APA7.FormatCommon
 open CampCite.APA7.FormatMeta
 
-private def stripPubNoPrefix (t : CleanText) : CleanText :=
-  stripLeadingPrefixes
-    (["publication number ", "publication no. ", "publication no ", "number ", "no. ", "no "].map String.toList)
-    t
+private def stripPubNoPrefix (t : CleanText) : Option CleanText :=
+  let cleaned := stripLeadingPrefixes
+    (["publication number ", "publication no. ", "publication no ",
+      "publication no.", "pub. no. ", "pub. no ", "pub. no.",
+      "pub no. ", "pub no ", "number ", "no. ", "no ", "no."].map String.toList)
+    (Title.trimCollapseClean t) false
+  substantiveText? cleaned
 
 /-- APA 7th §10.6 published thesis/dissertation: `*Title* (Publication No. ...) [Doctoral dissertation, University]. Archive. URL` -/
 def formatPublished (r : APARecord) (suffix : Option Char) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
-  let instOpt := match r.institution with | some i => some i | none => r.publisher
-  let genreTxt := match r.genre with
+  let instOpt := (match r.institution with | some i => some i | none => r.publisher).bind fun x =>
+    nonEmptyField? (stripTrailingCommasAndDotsClean x)
+  let genreTxt := match r.genre.bind cleanGenre? with
     | some g => capitalizeFirstChar g
     | none => ct "Doctoral dissertation"
   let bracketParts :=
@@ -31,17 +35,19 @@ def formatPublished (r : APARecord) (suffix : Option Char) : List APASegment :=
     else
       let trans := translatedTitleText r
       let transSeg : List APASegment := if trans.isEmpty then [] else [.plain trans]
-      let pubNoSeg : List APASegment := match r.reportNumber with
-        | some pn => [.plain (CleanText.concat [ct " (Publication No. ", stripPubNoPrefix pn, ct ")"])]
+      let pubNoSeg : List APASegment := match r.reportNumber.bind stripPubNoPrefix with
+        | some pn => [.plain (CleanText.concat [ct " (Publication No. ", pn, ct ")"])]
         | none => []
       let descSeg : List APASegment :=
         if r.descriptors.isEmpty then []
-        else [.plain (stackedBracketsText r.descriptors none)]
+        else
+          let ds := stackedBracketsText r.descriptors none
+          if ds.isEmpty then [] else [.plain ds]
       let thesisBracket : List APASegment :=
         [.plain (CleanText.concat [ct " [", CleanText.intercalate (ct ", ") bracketParts, ct "]"])]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ transSeg ++ pubNoSeg ++ descSeg ++ thesisBracket)
+      titleWithSuffixSegs [.italic titleTxt] (transSeg ++ pubNoSeg ++ descSeg ++ thesisBracket)
   let head := formatAuthorDateHead r suffix titleSegs
-  let archPart : List APASegment := match r.archive with
+  let archPart : List APASegment := match r.archive.bind (fun a => nonEmptyField? (stripTrailingCommasAndCollapseDots a)) with
     | some a => [.plain (CleanText.append (ct " ") (appendPeriodSafe a))]
     | none => []
   let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
@@ -58,7 +64,7 @@ def formatUnpublished (r : APARecord) (suffix : Option Char) : List APASegment :
         [translatedTitleText r,
          stackedBracketsText r.descriptors r.genre (some (ct "Unpublished doctoral dissertation"))]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ tbSeg)
+      titleWithSuffixSegs [.italic titleTxt] tbSeg
   let head := formatAuthorDateHead r suffix titleSegs
   let instPart := publisherSegs r instOpt
   let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb

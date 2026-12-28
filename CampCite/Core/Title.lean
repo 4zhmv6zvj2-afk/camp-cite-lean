@@ -82,12 +82,13 @@ def capitalizeClean (t : CleanText) : CleanText :=
 
 def isClosingOrAttachedPunct (cs : List Char) : Bool :=
   match cs with
-  | [':'] | [','] | [';'] | ['.'] | ['?'] | ['!'] | [')'] | [']'] | ['\''] | ['-'] => true
+  | [':'] | [','] | [';'] | ['.'] | ['?'] | ['!'] | [')'] | [']'] | ['\'']
+  | ['”'] | ['’'] | ['-'] | ['—'] => true
   | _ => false
 
 def isOpeningPunct (cs : List Char) : Bool :=
   match cs with
-  | ['('] | ['['] | ['\''] => true
+  | ['('] | ['['] | ['\''] | ['“'] | ['‘'] | ['—'] => true
   | _ => false
 
 private def spaceClean : CleanText := CleanText.mkClean " "
@@ -181,7 +182,8 @@ private def needsTrimCharsAux (inWord prevSpace : Bool) : List Char → Bool
     else needsTrimCharsAux true false cs
 
 def trimCollapseClean (t : CleanText) : CleanText :=
-  if needsTrimCharsAux false false t.chars then
+  if CleanText.isBlank t then CleanText.empty
+  else if needsTrimCharsAux false false t.chars then
     ⟨trimCollapseChars t.chars, trimCollapseChars_clean t.chars t.clean⟩
   else
     t
@@ -189,7 +191,7 @@ def trimCollapseClean (t : CleanText) : CleanText :=
 def isDanglingEndPunct (c : Char) : Bool :=
   c == ':' || c == ',' || c == ';'
 
-private theorem isCleanChars_dropWhile (p : Char → Bool) (cs : List Char)
+theorem isCleanChars_dropWhile (p : Char → Bool) (cs : List Char)
     (h : isCleanChars cs = true) : isCleanChars (cs.dropWhile p) = true := by
   induction cs with
   | nil => rfl
@@ -223,7 +225,7 @@ def hasSubstantiveToken (toks : List TitleToken) : Bool :=
     | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
       w.chars.any (fun c => !isPunctOnlyChar c)
 
-private def normalizeToken (tok : TitleToken) : Option TitleToken :=
+def normalizeToken (tok : TitleToken) : Option TitleToken :=
   match tok with
   | .plainWord w =>
     let w' := trimCollapseClean w
@@ -241,26 +243,36 @@ private def normalizeToken (tok : TitleToken) : Option TitleToken :=
     let p' := trimCollapseClean p
     if p'.isEmpty then none else some (.punct p')
 
+def isStraightDoubleQuote : TitleToken → Bool
+  | .punct p => p.chars == ['"']
+  | _ => false
+
 private def joinTokens (renderTok : Bool → TitleToken → CleanText)
     (toks : List TitleToken) : CleanText :=
-  let rec collect (firstWord : Bool) (hasPrev : Bool) (prevOpen : Bool)
+  let rec collect (firstWord hasPrev prevOpen inDQuote : Bool)
       (revAcc : List CleanText) : List TitleToken → List CleanText
     | [] => revAcc
     | tok :: rest =>
       let piece := renderTok firstWord tok
+      let isDQ := isStraightDoubleQuote tok
+      let addSpace :=
+        if isDQ && inDQuote then false
+        else hasPrev && needsLeadingSpace prevOpen tok
       let revAcc' :=
-        if hasPrev && needsLeadingSpace prevOpen tok then piece :: spaceClean :: revAcc
+        if addSpace then piece :: spaceClean :: revAcc
         else piece :: revAcc
       let nextFirst :=
         match tok with
         | .punct _ => firstWord
         | _ => false
       let nextOpen :=
-        match tok with
-        | .punct p => isOpeningPunct p.chars
-        | _ => false
-      collect nextFirst true nextOpen revAcc' rest
-  let revPieces := collect true false false [] (toks.filterMap normalizeToken)
+        if isDQ then !inDQuote
+        else match tok with
+          | .punct p => isOpeningPunct p.chars
+          | _ => false
+      let nextInDQ := if isDQ then !inDQuote else inDQuote
+      collect nextFirst true nextOpen nextInDQ revAcc' rest
+  let revPieces := collect true false false false [] (toks.filterMap normalizeToken)
   revPieces.foldl (fun acc x => CleanText.append x acc) CleanText.empty
 
 end Title

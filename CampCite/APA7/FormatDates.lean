@@ -1,5 +1,6 @@
 import CampCite.Core
 import CampCite.APA7.Section
+import CampCite.APA7.FormatText
 
 namespace CampCite.APA7
 
@@ -8,7 +9,12 @@ open CampCite.Core
 namespace FormatDates
 
 def formatPartialYear (d : PartialDate) : CleanText :=
-  let base := d.yearText
+  let startTxt := CleanText.ofNat d.year
+  let base := match d.endYear with
+    | none => startTxt
+    | some ey =>
+      if ey == d.year then startTxt
+      else CleanText.append startTxt (CleanText.append enDashClean (CleanText.ofNat ey))
   if d.circa then CleanText.append (ct "ca. ") base else base
 
 def dateBaseText : DateStatus → CleanText
@@ -18,12 +24,12 @@ def dateBaseText : DateStatus → CleanText
   | .forthcoming => ct "forthcoming"
   | .noDate => ct "n.d."
 
-def dateCollisionKey (ds : DateStatus) : List Char :=
-  (dateBaseText ds).chars
-
 def needsHyphenSuffix : DateStatus → Bool
   | .noDate | .inPress | .forthcoming => true
-  | .published d | .advanceOnline d => d.endYear.isSome
+  | .published d | .advanceOnline d =>
+    match d.endYear with
+    | some ey => ey != d.year
+    | none => false
 
 def attachSuffix (base : CleanText) (useHyphen : Bool) (suffix : Option Char) : CleanText :=
   match suffix with
@@ -63,6 +69,20 @@ private def fmtMonthDay (m : Nat) (dayOpt : Option Nat) : Option CleanText :=
     | some day => some (CleanText.concat [mn, ct " ", CleanText.ofNat day])
     | none => some mn
 
+private def splitSeasonParts (t : CleanText) : List CleanText :=
+  (FormatCommon.splitOnCharClean '-' true t).flatMap (FormatCommon.splitOnCharClean '–' true)
+
+private def capitalizeSeasonPart (part : CleanText) : Option CleanText :=
+  match Core.FormatNormalize.optTrimNonBlank (some part) with
+  | none => none
+  | some p =>
+    let words := (FormatCommon.splitWordsClean p).map Title.capitalizeClean
+    if words.isEmpty then none else some (CleanText.intercalate (ct " ") words)
+
+private def normalizeSeasonClean (s : CleanText) : Option CleanText :=
+  let parts := (splitSeasonParts s).filterMap capitalizeSeasonPart
+  if parts.isEmpty then none else some (CleanText.intercalate enDashClean parts)
+
 private def formatMonthDaySpan (d : PartialDate) : Option CleanText :=
   match d.month with
   | some m =>
@@ -98,9 +118,7 @@ private def formatMonthDaySpan (d : PartialDate) : Option CleanText :=
           else some mn
         | none => some mn
   | none =>
-    match Core.FormatNormalize.optTrimNonBlank d.season with
-    | some s => some s
-    | none => none
+    (Core.FormatNormalize.optTrimNonBlank d.season).bind normalizeSeasonClean
 
 /-- APA 7th §9.13: `(2020)`, `(2020, May 14)`, `(2024, July 14–18)`, `(2024, June 30–July 2)`, `(2020, Spring)`. -/
 def fullDateRef (ds : DateStatus) (suffix : Option Char) : CleanText :=
@@ -116,7 +134,7 @@ def fullDateRef (ds : DateStatus) (suffix : Option Char) : CleanText :=
           | some startMd =>
             let pre := if d.circa then ct "ca. " else CleanText.empty
             let startFull := CleanText.concat [pre, CleanText.ofNat d.year, ct ", ", startMd]
-            let endYr := attachSuffix (CleanText.ofNat ey) false suffix
+            let endYr := attachSuffix (CleanText.ofNat ey) true suffix
             match d.endMonth.bind (fun em => fmtMonthDay em d.endDay) with
             | some endMd => CleanText.concat [startFull, enDashClean, endYr, ct ", ", endMd]
             | none => CleanText.concat [startFull, enDashClean, endYr]
@@ -141,6 +159,13 @@ def inTextDate (ds : DateStatus) (origDate : Option PartialDate) (suffix : Optio
   match origDate with
   | none => cur
   | some od => CleanText.concat [formatPartialYear od, ct "/", cur]
+
+def personalCommDateText (genre : Option CleanText) (ds : DateStatus) : CleanText :=
+  let label := (Core.FormatNormalize.optTrimNonBlank genre).getD (ct "personal communication")
+  let dateTxt := match ds with
+    | .published d | .advanceOnline d => formatMonthDayYear d
+    | other => dateBaseText other
+  CleanText.concat [label, ct ", ", dateTxt]
 
 end FormatDates
 

@@ -88,7 +88,7 @@ private def foldNormAux (seenNonSpace pendingSpace : Bool) (acc : List Char) :
       foldNormAux seenNonSpace seenNonSpace acc cs
     else
       match c.toNat with
-      | 0x27 | 0x2018 | 0x2019 | 0x2D | 0x2013 =>
+      | 0x22 | 0x27 | 0x2018 | 0x2019 | 0x201C | 0x201D | 0x2D | 0x2010 | 0x2013 =>
         foldNormAux seenNonSpace pendingSpace acc cs
       | 0xDF | 0x1E9E =>
         let acc' := if pendingSpace then 's' :: 's' :: ' ' :: acc else 's' :: 's' :: acc
@@ -104,6 +104,21 @@ private def foldNormAux (seenNonSpace pendingSpace : Bool) (acc : List Char) :
         foldNormAux true false acc' cs
       | 0x132 | 0x133 =>
         let acc' := if pendingSpace then 'j' :: 'i' :: ' ' :: acc else 'j' :: 'i' :: acc
+        foldNormAux true false acc' cs
+      | 0xFB00 =>
+        let acc' := if pendingSpace then 'f' :: 'f' :: ' ' :: acc else 'f' :: 'f' :: acc
+        foldNormAux true false acc' cs
+      | 0xFB01 =>
+        let acc' := if pendingSpace then 'i' :: 'f' :: ' ' :: acc else 'i' :: 'f' :: acc
+        foldNormAux true false acc' cs
+      | 0xFB02 =>
+        let acc' := if pendingSpace then 'l' :: 'f' :: ' ' :: acc else 'l' :: 'f' :: acc
+        foldNormAux true false acc' cs
+      | 0xFB03 =>
+        let acc' := if pendingSpace then 'i' :: 'f' :: 'f' :: ' ' :: acc else 'i' :: 'f' :: 'f' :: acc
+        foldNormAux true false acc' cs
+      | 0xFB04 =>
+        let acc' := if pendingSpace then 'l' :: 'f' :: 'f' :: ' ' :: acc else 'l' :: 'f' :: 'f' :: acc
         foldNormAux true false acc' cs
       | _ =>
         let fc := foldSortChar c

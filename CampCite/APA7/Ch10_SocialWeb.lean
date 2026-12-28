@@ -11,17 +11,40 @@ open CampCite.Core
 open CampCite.APA7.FormatCommon
 open CampCite.APA7.FormatMeta
 
-private def isEmojiBase (c : Char) : Bool :=
+def isEmojiBase (c : Char) : Bool :=
   let n := c.toNat
   (0x1F300 <= n && n <= 0x1FAFF) ||
   (0x2600 <= n && n <= 0x27BF) ||
   (0x2300 <= n && n <= 0x23FF) ||
   (0x2B05 <= n && n <= 0x2B55) ||
-  (0x1F1E6 <= n && n <= 0x1F1FF)
+  (0x1F100 <= n && n <= 0x1F1FF)
 
-private def isEmojiMod (c : Char) : Bool :=
+def isKeycapBase (c : Char) : Bool :=
+  ('0' <= c && c <= '9') || c == '#' || c == '*'
+
+def startsKeycap (c : Char) (rest : List Char) : Bool :=
+  isKeycapBase c &&
+  match rest with
+  | m1 :: m2 :: _ => m1.toNat == 0xFE0F && m2.toNat == 0x20E3
+  | m1 :: _ => m1.toNat == 0x20E3
+  | [] => false
+
+def isEmojiMod (c : Char) : Bool :=
   let n := c.toNat
   n == 0xFE0F || n == 0x20E3 || (0x1F3FB <= n && n <= 0x1F3FF) || n == 0x200D
+
+private def isEmojiAt (inEmoji : Bool) (c : Char) (rest : List Char) : Bool :=
+  isEmojiBase c || startsKeycap c rest || (inEmoji && isEmojiMod c)
+
+def estEmojiSplitTransitions (initInEmoji hasPrev : Bool) (cs : List Char) :
+    Bool × Bool × Nat :=
+  let rec go (inEm prev : Bool) (splits : Nat) : List Char → Bool × Bool × Nat
+    | [] => (inEm, prev, splits)
+    | c :: rest =>
+      let curEm := isEmojiAt inEm c rest
+      let splits' := if prev && curEm != inEm then splits + 1 else splits
+      go curEm true splits' rest
+  go initInEmoji hasPrev 0 cs
 
 /-- APA 7th §10.15: keep emoji codepoint runs upright `.plain` inside italic social media text. -/
 def italicPreservingEmojis (t : CleanText) : List APASegment :=
@@ -31,33 +54,76 @@ def italicPreservingEmojis (t : CleanText) : List APASegment :=
       let finalAcc :=
         if cur.isEmpty then acc
         else
-          let txt : CleanText := ⟨cur.reverse, by simpa [isCleanChars, List.all_reverse] using hCur⟩
+          let txt : CleanText := ⟨cur.reverse, by rw [isCleanChars_reverse_eq]; exact hCur⟩
           (if inEmoji then APASegment.plain txt else APASegment.italic txt) :: acc
       finalAcc.reverse
     | c :: rest, hAll =>
       have hSplit : (!isForbiddenControl c) = true ∧ isCleanChars rest = true := by
         simpa only [isCleanChars, List.all_cons, Bool.and_eq_true] using hAll
-      let cIsEmoji := isEmojiBase c || (inEmoji && isEmojiMod c)
+      let cIsEmoji := isEmojiAt inEmoji c rest
       if cur.isEmpty then
         go cIsEmoji [c] (by simp only [isCleanChars, List.all_cons, hSplit.1]; rfl) acc rest hSplit.2
       else if cIsEmoji == inEmoji then
         go inEmoji (c :: cur) (by simp only [isCleanChars, List.all_cons, hSplit.1, Bool.true_and]; exact hCur) acc rest hSplit.2
       else
-        let flushTxt : CleanText := ⟨cur.reverse, by simpa [isCleanChars, List.all_reverse] using hCur⟩
+        let flushTxt : CleanText := ⟨cur.reverse, by rw [isCleanChars_reverse_eq]; exact hCur⟩
         let seg := if inEmoji then APASegment.plain flushTxt else APASegment.italic flushTxt
         go cIsEmoji [c] (by simp only [isCleanChars, List.all_cons, hSplit.1]; rfl) (seg :: acc) rest hSplit.2
   go false [] rfl [] t.chars t.clean
+
+private def removeFirstMatchRev (pred : Char → Bool) : List Char → List Char
+  | [] => []
+  | c :: rest => if pred c then rest else c :: removeFirstMatchRev pred rest
+
+private theorem removeFirstMatchRev_clean (pred : Char → Bool) (cs : List Char)
+    (h : isCleanChars cs = true) : isCleanChars (removeFirstMatchRev pred cs) = true := by
+  induction cs with
+  | nil => rfl
+  | cons c rest ih =>
+    simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
+    unfold removeFirstMatchRev
+    cases pred c
+    case false =>
+      simp only [Bool.false_eq_true, ↓reduceIte, isCleanChars, List.all_cons, h.1, Bool.true_and]
+      exact ih h.2
+    case true =>
+      exact h.2
+
+private def stripTrailingTruncPunct (t : CleanText) : CleanText :=
+  let pred := fun c => Title.isDanglingEndPunct c || isUnicodeWhitespace c
+  let rev := t.chars.reverse.dropWhile pred
+  match CleanText.ofChars? rev.reverse with
+  | some c => c
+  | none => t
+
+private def stripUnclosedQuotesAtTrunc (t : CleanText) : CleanText :=
+  let straightCount := t.chars.foldl (fun n c => if c == '"' then n + 1 else n) 0
+  let t1 : CleanText :=
+    if straightCount % 2 == 1 then
+      ⟨(removeFirstMatchRev (fun c => c == '"') t.chars.reverse).reverse, by
+        rw [isCleanChars_reverse_eq]
+        exact removeFirstMatchRev_clean _ _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
+    else t
+  let openCurly := t1.chars.foldl (fun n c => if c == '“' then n + 1 else n) 0
+  let closeCurly := t1.chars.foldl (fun n c => if c == '”' then n + 1 else n) 0
+  if openCurly > closeCurly then
+    ⟨(removeFirstMatchRev (fun c => c == '“') t1.chars.reverse).reverse, by
+      rw [isCleanChars_reverse_eq]
+      exact removeFirstMatchRev_clean _ _ (by rw [isCleanChars_reverse_eq]; exact t1.clean)⟩
+  else t1
 
 /-- APA 7th §10.15: truncate social media post text to first 20 words without ellipsis. -/
 def truncateWordsClean (maxWords : Nat) (t : CleanText) : CleanText :=
   let words := splitWordsClean t
   if words.length <= maxWords then t
-  else CleanText.intercalate (ct " ") (words.take maxWords)
+  else
+    let cut := CleanText.intercalate (ct " ") (words.take maxWords)
+    stripTrailingTruncPunct (stripUnclosedQuotesAtTrunc (stripTrailingTruncPunct cut))
 
 /-- APA 7th §10.15 social media post. -/
 def formatSocial (r : APARecord) (suffix : Option Char) : List APASegment :=
   let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix, ct ")."]
-  let rawPost := stripTrailingDotClean (truncateWordsClean 20 (renderTitleSentence true r.title))
+  let rawPost := stripTrailingDotClean (collapseTerminalPunctClean (truncateWordsClean 20 (renderTitleSentence true r.title)))
   let postSegs : List APASegment :=
     let textSegs := if rawPost.isEmpty then [] else italicPreservingEmojis rawPost
     let tb := CleanText.concat
@@ -72,9 +138,9 @@ def formatSocial (r : APARecord) (suffix : Option Char) : List APASegment :=
         | _ => tb
       else tb
     let tbSeg : List APASegment := if tbClean.isEmpty then [] else [.plain tbClean]
-    let core := textSegs ++ tbSeg
-    if core.isEmpty then [] else appendTerminalPeriodSegs core
-  let handleOpt := r.handle.map normalizeHandleAPA |>.filter (fun h => !h.isEmpty)
+    if textSegs.isEmpty && tbSeg.isEmpty then []
+    else titleWithSuffixSegs textSegs tbSeg
+  let handleOpt := r.handle.bind normalizeHandleAPA?
   let cs := r.creators.filterMap Core.FormatNormalize.normalizeContributor?
   let head : List APASegment :=
     if !cs.isEmpty then
@@ -105,7 +171,7 @@ def formatWebpage (r : APARecord) (suffix : Option Char) : List APASegment :=
     else
       let tb := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ tbSeg)
+      titleWithSuffixSegs [.italic titleTxt] tbSeg
   let head := formatAuthorDateHead r suffix titleSegs
   let siteOpt := match r.containerTitle with | some c => some c.text | none => r.publisher
   let sitePart := publisherSegs r siteOpt
@@ -129,7 +195,7 @@ def formatOther (r : APARecord) (suffix : Option Char) : List APASegment :=
         else translatorsParenSeg r
       let tb := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-      appendTerminalPeriodSegs ([mainSeg] ++ parenSeg ++ tbSeg)
+      titleWithSuffixSegs [mainSeg] (parenSeg ++ tbSeg)
   let head := formatAuthorDateHead r suffix titleSegs
   let bodyPart : List APASegment :=
     match r.containerTitle with
