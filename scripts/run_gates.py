@@ -214,6 +214,11 @@ def main() -> int:
             "Fix mismatches between CampCite/Export/WireCodec.lean and contracts/ctr13-wire-schema.json.",
         ),
         (
+            "Gate 8b: Core golden CLI regression vectors",
+            [py, "scripts/check_core_golden_vectors.py"],
+            "Inspect failing vector(s) in Tests/CoreGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py.",
+        ),
+        (
             "Gate 9: CTR 13th traceability ledger parity",
             [py, "scripts/check_traceability.py"],
             "Align contracts/ctr13-traceability.json with CampCite/CTR13/Section.lean and CampCite/CTR13/Proofs/*.lean.",
@@ -238,6 +243,9 @@ def main() -> int:
     total_time = sum(t for _, _, t, _ in results)
     audit_line = _extract_line(results, "Gate 3:", "AuditAxioms:", "AuditAxioms passed")
     wire_line = _extract_line(results, "Gate 8:", "check_wire_contract:", "check_wire_contract passed")
+    golden_line = _extract_line(
+        results, "Gate 8b:", "check_core_golden_vectors:", "check_core_golden_vectors passed"
+    )
     trace_line = _extract_line(results, "Gate 9:", "check_traceability:", "check_traceability passed")
     release_line = _extract_line(results, "Gate 10:", "check_release_version:", "check_release_version passed")
     try:
@@ -253,6 +261,7 @@ def main() -> int:
     print(f"- Axiom & purity audit: {audit_line}")
     print(f"- Sections covered: {trace_line}")
     print(f"- Wire contract & CLI vectors: {wire_line}")
+    print(f"- Core golden CLI vectors: {golden_line}")
     print(f"- Release metadata parity: {release_line}")
     if stamp_path is not None:
         print(f"- Untracked gate stamp written: {stamp_path.name} (mode 0600 inside git dir).")
