@@ -1,0 +1,80 @@
+#!/bin/sh
+# Activated locally via: git config core.hooksPath .githooks
+# Runs the full local gate suite on every non-delete push.
+
+root=$(git rev-parse --show-toplevel) || exit 2
+cd "$root" || exit 2
+
+# Scrub local Git hook environment variables (e.g. GIT_DIR from linked worktrees)
+# so subprocesses targeting temp repos never mutate this repository.
+case "${GIT_CONFIG_COUNT:-}" in
+  ''|*[!0-9]*) ;;
+  *)
+    git_cfg_i=0
+    while [ "$git_cfg_i" -lt "$GIT_CONFIG_COUNT" ] && [ "$git_cfg_i" -lt 1000 ]; do
+      unset "GIT_CONFIG_KEY_$git_cfg_i" "GIT_CONFIG_VALUE_$git_cfg_i"
+      git_cfg_i=$((git_cfg_i + 1))
+    done
+    ;;
+esac
+
+git_local_vars=$(git rev-parse --local-env-vars 2>/dev/null || true)
+while IFS= read -r git_var; do
+  case "$git_var" in
+    GIT_[A-Z0-9_]*)
+      unset "$git_var"
+      ;;
+  esac
+done <<EOF
+$git_local_vars
+EOF
+
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_CONFIG GIT_CONFIG_COUNT \
+  GIT_CONFIG_PARAMETERS GIT_DIR GIT_GRAFT_FILE GIT_IMPLICIT_WORK_TREE \
+  GIT_INDEX_FILE GIT_NAMESPACE GIT_NO_REPLACE_OBJECTS GIT_OBJECT_DIRECTORY \
+  GIT_PREFIX GIT_QUARANTINE_PATH GIT_REFERENCE_BACKEND GIT_REPLACE_REF_BASE \
+  GIT_SHALLOW_FILE GIT_SUPER_PREFIX GIT_WORK_TREE
+
+zero_sha="0000000000000000000000000000000000000000"
+has_update=0
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  if [ "$local_sha" != "$zero_sha" ]; then
+    has_update=1
+  fi
+done
+
+if [ "$has_update" -eq 0 ]; then
+  exit 0
+fi
+
+# Ensure ~/.elan/bin is discoverable in non-interactive hook shells.
+if [ -d "$HOME/.elan/bin" ]; then
+  PATH="$HOME/.elan/bin:$PATH"
+  export PATH
+fi
+
+py_bin=""
+for cand in /opt/homebrew/bin/python3 /usr/local/bin/python3 python3 python3.15 python3.14 python3.13 python3.12; do
+  if command -v "$cand" >/dev/null 2>&1 && \
+     "$cand" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' 2>/dev/null; then
+    py_bin="$cand"
+    break
+  fi
+done
+
+if [ -n "$py_bin" ]; then
+  "$py_bin" scripts/run_gates.py
+  status=$?
+elif command -v uv >/dev/null 2>&1; then
+  uv run --no-project python scripts/run_gates.py
+  status=$?
+else
+  echo "pre-push: FAIL — requires Python 3.12+ (or uv) to run scripts/run_gates.py."
+  echo "Fix: install Python 3.12+ on PATH (e.g. /opt/homebrew/bin/python3) or install uv."
+  exit 1
+fi
+if [ "$status" -ne 0 ]; then
+  echo "pre-push: gates failed, push refused. Emergency override: git push --no-verify"
+  exit "$status"
+fi
+exit 0

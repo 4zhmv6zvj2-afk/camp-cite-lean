@@ -1,0 +1,218 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ELAN_VERSION: v4.5.0
+  ELAN_LINUX_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+  LEAN_VERSION: v4.37.1
+  LEAN_LINUX_SHA256: dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
+
+jobs:
+  gates:
+    name: Gates (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Detect changed paths
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+
+          emit() {
+            echo "docs_only=$1" >> "$GITHUB_OUTPUT"
+            printf '%s\n' "$2"
+            exit 0
+          }
+
+          is_docs_path() {
+            local p="$1"
+            [ -n "$p" ] || return 1
+            case "$p" in
+              /*|..|../*|*/..|*/../*|.md|docs/) return 1 ;;
+              docs/?*) return 0 ;;
+              */*) return 1 ;;
+              *.md) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          event_name="${EVENT_NAME:-}"
+          if [ "$event_name" != "pull_request" ]; then
+            emit false "Changes: docs_only=false (event is ${event_name:-unset})"
+          fi
+
+          base="${PR_BASE_SHA:-}"
+          head="${PR_HEAD_SHA:-}"
+          if [ "${#base}" -ne 40 ] || ! [[ "$base" =~ ^[0-9a-f]{40}$ ]] \
+            || [ "${#head}" -ne 40 ] || ! [[ "$head" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::warning::Invalid or missing pull request SHA(s); running full gates."
+            emit false "Changes: docs_only=false (invalid PR SHA)"
+          fi
+
+          if ! parents_line=$(git rev-list --parents -n 1 HEAD); then
+            echo "::warning::Failed to inspect HEAD parents; running full gates."
+            emit false "Changes: docs_only=false (merge ref mismatch)"
+          fi
+          _head_sha=""
+          p1=""
+          p2=""
+          extra=""
+          read -r _head_sha p1 p2 extra <<< "$parents_line" || true
+          if [ -z "$p1" ] || [ -z "$p2" ] || [ -n "$extra" ] \
+            || [ "$p1" != "$base" ] || [ "$p2" != "$head" ]; then
+            echo "::warning::HEAD is not the expected 2-parent PR merge commit (${base}, ${head}); running full gates."
+            emit false "Changes: docs_only=false (merge ref mismatch)"
+          fi
+
+          tmp_diff=$(mktemp)
+          trap 'rm -f "$tmp_diff"' EXIT
+          if ! git -c core.quotePath=false diff --name-status -z HEAD^1 HEAD > "$tmp_diff"; then
+            echo "::warning::git diff failed for HEAD^1..HEAD; running full gates."
+            emit false "Changes: docs_only=false (git diff failed)"
+          fi
+
+          seen=false
+          all_docs=true
+          count=0
+          first_non_docs=""
+          exec 3< "$tmp_diff"
+          while IFS= read -r -d '' status <&3; do
+            seen=true
+            count=$((count + 1))
+            case "$status" in
+              A|M|D|T)
+                if ! IFS= read -r -d '' path <&3; then
+                  echo "::warning::Truncated git diff output for status ${status}; running full gates."
+                  emit false "Changes: docs_only=false (truncated diff)"
+                fi
+                if ! is_docs_path "$path"; then
+                  all_docs=false
+                  first_non_docs="$path"
+                  break
+                fi
+                ;;
+              R*|C*)
+                if ! [[ "$status" =~ ^[RC][0-9]{0,3}$ ]]; then
+                  all_docs=false
+                  first_non_docs="status:${status}"
+                  break
+                fi
+                if ! IFS= read -r -d '' old_path <&3 || ! IFS= read -r -d '' new_path <&3; then
+                  echo "::warning::Truncated git diff output for status ${status}; running full gates."
+                  emit false "Changes: docs_only=false (truncated diff)"
+                fi
+                if ! is_docs_path "$old_path"; then
+                  all_docs=false
+                  first_non_docs="$old_path"
+                  break
+                fi
+                if ! is_docs_path "$new_path"; then
+                  all_docs=false
+                  first_non_docs="$new_path"
+                  break
+                fi
+                ;;
+              *)
+                all_docs=false
+                first_non_docs="status:${status}"
+                break
+                ;;
+            esac
+          done
+          exec 3<&-
+
+          if [ "$seen" != "true" ]; then
+            echo "::warning::Empty pull request diff for HEAD^1..HEAD; running full gates."
+            emit false "Changes: docs_only=false (empty diff)"
+          fi
+
+          if [ "$all_docs" = "true" ]; then
+            emit true "Changes: docs_only=true (${count} docs-only change(s))"
+          fi
+
+          emit false "$(printf 'Changes: docs_only=false (first non-docs entry: %q)' "$first_non_docs")"
+
+      - name: Cache Lean toolchain
+        id: cache-elan
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.elan
+          key: ${{ runner.os }}-elan-${{ hashFiles('lean-toolchain') }}-${{ env.ELAN_VERSION }}-${{ env.ELAN_LINUX_SHA256 }}-${{ env.LEAN_VERSION }}-${{ env.LEAN_LINUX_SHA256 }}
+
+      - name: Install hash-pinned elan and Lean toolchain
+        if: steps.changes.outputs.docs_only != 'true' && steps.cache-elan.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+
+          curl -fsSL "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz" \
+            -o "$tmpdir/elan.tar.gz"
+          echo "${ELAN_LINUX_SHA256}  $tmpdir/elan.tar.gz" | sha256sum -c -
+          tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir"
+          "$tmpdir/elan-init" -y --no-modify-path --default-toolchain none
+
+          curl -fsSL "https://github.com/leanprover/lean4/releases/download/${LEAN_VERSION}/lean-${LEAN_VERSION#v}-linux.tar.zst" \
+            -o "$tmpdir/lean.tar.zst"
+          echo "${LEAN_LINUX_SHA256}  $tmpdir/lean.tar.zst" | sha256sum -c -
+          mkdir -p "$tmpdir/lean" "$HOME/.elan/toolchains"
+          tar --use-compress-program=zstd -xf "$tmpdir/lean.tar.zst" -C "$tmpdir/lean" --strip-components=1
+          mv "$tmpdir/lean" "$HOME/.elan/toolchains/leanprover--lean4---${LEAN_VERSION}"
+          "$HOME/.elan/bin/elan" default "leanprover/lean4:${LEAN_VERSION}"
+
+      - name: Verify Lean toolchain on PATH
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          set -euo pipefail
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" --version
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Cache Lake build
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: ${{ runner.os }}-lake-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ hashFiles('CampCite.lean', 'CampCite/**/*.lean', 'Tools/**/*.lean', 'Tests/**/*.lean', 'contracts/**') }}
+          restore-keys: |
+            ${{ runner.os }}-lake-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-
+
+      - name: Run gates
+        if: steps.changes.outputs.docs_only != 'true'
+        run: python3 scripts/run_gates.py
+
+      - name: Run docs-only gates
+        if: steps.changes.outputs.docs_only == 'true'
+        run: |
+          set -euo pipefail
+          python3 scripts/check_file_sizes.py
+          python3 scripts/check_hygiene.py
+          python3 scripts/check_release_version.py

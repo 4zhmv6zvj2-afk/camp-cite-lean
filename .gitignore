@@ -1,0 +1,19 @@
+# Lean / Lake build outputs
+.lake/
+build/
+
+# Local private references, oracle outputs, and working notes
+plans/
+local-references/
+local-oracle/
+*.local.md
+
+# Local gate stamp and caches
+.git/gate-stamp.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS metadata
+.DS_Store
+Thumbs.db

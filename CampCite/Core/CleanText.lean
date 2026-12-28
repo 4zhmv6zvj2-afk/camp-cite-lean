@@ -1,0 +1,275 @@
+namespace CampCite.Core
+
+def isForbiddenControl (c : Char) : Bool :=
+  let n := c.toNat
+  n <= 0x1F || (0x7F <= n && n <= 0x9F) ||
+  n == 0x061C || n == 0x200E || n == 0x200F ||
+  (0x202A <= n && n <= 0x202E) || (0x2066 <= n && n <= 0x2069)
+
+def isCleanChars (cs : List Char) : Bool :=
+  cs.all (fun c => !isForbiddenControl c)
+
+def isCleanString (s : String) : Bool :=
+  isCleanChars s.toList
+
+def listHasPrefix : List Char → List Char → Bool
+  | _, [] => true
+  | [], _ :: _ => false
+  | x :: xs, y :: ys => x == y && listHasPrefix xs ys
+
+def startsWithPrefix (s pre : String) : Bool :=
+  listHasPrefix s.toList pre.toList
+
+def endsWithDotChars (cs : List Char) : Bool :=
+  cs.getLast? == some '.'
+
+def endsWithDot (s : String) : Bool :=
+  endsWithDotChars s.toList
+
+def hasHttpSchemeChars (cs : List Char) : Bool :=
+  listHasPrefix cs "https://".toList || listHasPrefix cs "http://".toList
+
+def hasHttpScheme (s : String) : Bool :=
+  hasHttpSchemeChars s.toList
+
+def isDoiUrlChars (cs : List Char) : Bool :=
+  listHasPrefix cs "https://doi.org/".toList || listHasPrefix cs "http://doi.org/".toList ||
+  listHasPrefix cs "https://dx.doi.org/".toList || listHasPrefix cs "http://dx.doi.org/".toList
+
+theorem isCleanChars_append (a b : List Char) :
+    isCleanChars (a ++ b) = (isCleanChars a && isCleanChars b) := by
+  simp [isCleanChars, List.all_append]
+
+/-- Pure algebraic clean text backed by `List Char` so kernel reduction avoids `ByteArray` overhead. -/
+structure CleanText where
+  chars : List Char
+  clean : isCleanChars chars = true
+  deriving Repr
+
+instance : DecidableEq CleanText := fun a b =>
+  if h : a.chars = b.chars then
+    isTrue (by cases a; cases b; simp only at h; subst h; rfl)
+  else
+    isFalse (fun hEq => h (congrArg CleanText.chars hEq))
+
+namespace CleanText
+
+def val (t : CleanText) : String :=
+  String.ofList t.chars
+
+def empty : CleanText := ⟨[], rfl⟩
+
+def isEmpty (t : CleanText) : Bool :=
+  t.chars.isEmpty
+
+def ofChars? (cs : List Char) : Option CleanText :=
+  if h : isCleanChars cs = true then
+    some ⟨cs, h⟩
+  else
+    none
+
+def ofString? (s : String) : Option CleanText :=
+  ofChars? s.toList
+
+def mkClean (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
+  ⟨s.toList, h⟩
+
+def append (a b : CleanText) : CleanText :=
+  ⟨a.chars ++ b.chars, by rw [isCleanChars_append, a.clean, b.clean]; rfl⟩
+
+def concat (xs : List CleanText) : CleanText :=
+  xs.foldl append empty
+
+def intercalate (sep : CleanText) : List CleanText → CleanText
+  | [] => empty
+  | [x] => x
+  | x :: xs => append x (append sep (intercalate sep xs))
+
+private def digitChar (d : Nat) : Char :=
+  match d with
+  | 0 => '0' | 1 => '1' | 2 => '2' | 3 => '3' | 4 => '4'
+  | 5 => '5' | 6 => '6' | 7 => '7' | 8 => '8' | _ => '9'
+
+private theorem digitChar_clean (d : Nat) :
+    isForbiddenControl (digitChar d) = false := by
+  unfold digitChar
+  split <;> rfl
+
+private def natToDigitsAux (fuel n : Nat) (acc : List Char) : List Char :=
+  match fuel with
+  | 0 => acc
+  | fuel' + 1 =>
+    let d := digitChar (n % 10)
+    let next := n / 10
+    if next == 0 then d :: acc
+    else natToDigitsAux fuel' next (d :: acc)
+
+private theorem natToDigitsAux_clean (fuel n : Nat) (acc : List Char)
+    (hAcc : isCleanChars acc = true) :
+    isCleanChars (natToDigitsAux fuel n acc) = true := by
+  induction fuel generalizing n acc with
+  | zero => exact hAcc
+  | succ fuel' ih =>
+    unfold natToDigitsAux
+    have hd : (!isForbiddenControl (digitChar (n % 10))) = true := by
+      rw [digitChar_clean]; rfl
+    have hCons : isCleanChars (digitChar (n % 10) :: acc) = true := by
+      simp only [isCleanChars, List.all_cons, hd, Bool.true_and]
+      exact hAcc
+    by_cases hZero : (n / 10 == 0) = true
+    . simp only [hZero, ↓reduceIte]
+      exact hCons
+    . simp only [hZero]
+      exact ih (n / 10) (digitChar (n % 10) :: acc) hCons
+
+def ofNat (n : Nat) : CleanText :=
+  ⟨natToDigitsAux 32 n [], natToDigitsAux_clean 32 n [] rfl⟩
+
+end CleanText
+
+inductive TextStyle where
+  | plain
+  | italic
+  | bold
+  | superscript
+  | smallCaps
+  deriving DecidableEq, Repr
+
+structure TextRun where
+  style : TextStyle
+  text : CleanText
+  deriving DecidableEq, Repr
+
+abbrev StyledText := List TextRun
+
+namespace StyledText
+
+def plainRun (t : CleanText) : TextRun :=
+  { style := .plain, text := t }
+
+def italicRun (t : CleanText) : TextRun :=
+  { style := .italic, text := t }
+
+private def normalizeAux : List TextRun → List TextRun
+  | [] => []
+  | r :: rs =>
+    let tail := normalizeAux rs
+    if r.text.isEmpty then
+      tail
+    else
+      match tail with
+      | [] => [r]
+      | next :: rest =>
+        if r.style == next.style then
+          { style := r.style, text := CleanText.append r.text next.text } :: rest
+        else
+          r :: next :: rest
+
+def normalize (runs : List TextRun) : StyledText :=
+  normalizeAux runs
+
+def isNormalized : StyledText → Bool
+  | [] => true
+  | [r] => !r.text.isEmpty
+  | r1 :: r2 :: rest =>
+    !r1.text.isEmpty && (r1.style != r2.style) && isNormalized (r2 :: rest)
+
+def plainChars (st : StyledText) : List Char :=
+  st.flatMap (fun r => r.text.chars)
+
+def plainText (st : StyledText) : String :=
+  String.ofList st.plainChars
+
+def allClean (st : StyledText) : Bool :=
+  st.all (fun r => isCleanChars r.text.chars)
+
+theorem allClean_of_runs (st : StyledText) : allClean st = true := by
+  induction st with
+  | nil => rfl
+  | cons r rs ih =>
+    simp only [allClean, List.all_cons, r.text.clean, Bool.true_and]
+    exact ih
+
+private theorem append_nonempty_left (a b : CleanText) (ha : a.isEmpty = false) :
+    (CleanText.append a b).isEmpty = false := by
+  simp only [CleanText.isEmpty, CleanText.append] at *
+  cases h : a.chars with
+  | nil => simp [h] at ha
+  | cons _ _ => rfl
+
+private theorem normalizeAux_isNormalized (runs : List TextRun) :
+    isNormalized (normalizeAux runs) = true := by
+  induction runs with
+  | nil => rfl
+  | cons r rs ih =>
+    unfold normalizeAux
+    by_cases hEmp : r.text.isEmpty = true
+    . simp [hEmp, ih]
+    . have hNotEmp : r.text.isEmpty = false := Bool.eq_false_iff.mpr hEmp
+      simp only [hNotEmp, Bool.false_eq_true, ↓reduceIte]
+      cases hTail : normalizeAux rs with
+      | nil =>
+        simp [isNormalized, hNotEmp]
+      | cons next rest =>
+        rw [hTail] at ih
+        by_cases hStyle : (r.style == next.style) = true
+        . simp only [hStyle, ↓reduceIte]
+          have hAppNonEmp := append_nonempty_left r.text next.text hNotEmp
+          cases rest with
+          | nil =>
+            simp [isNormalized, hAppNonEmp]
+          | cons r3 rest' =>
+            simp only [isNormalized, Bool.and_eq_true, Bool.not_eq_true', bne_iff_ne] at ih ⊢
+            have hEq : r.style = next.style := beq_iff_eq.mp hStyle
+            rw [hEq]
+            exact ⟨⟨hAppNonEmp, ih.1.2⟩, ih.2⟩
+        . have hStyleFalse : (r.style == next.style) = false := Bool.eq_false_iff.mpr hStyle
+          simp only [hStyleFalse, Bool.false_eq_true, ↓reduceIte]
+          have hNe : (r.style != next.style) = true := by
+            simp [bne, hStyleFalse]
+          simp [isNormalized, hNotEmp, hNe, ih]
+
+theorem normalize_isNormalized (runs : List TextRun) :
+    isNormalized (normalize runs) = true :=
+  normalizeAux_isNormalized runs
+
+end StyledText
+
+structure NormalizedUrl where
+  raw : CleanText
+  noTrailingDot : endsWithDotChars raw.chars = false
+  validScheme : hasHttpSchemeChars raw.chars = true
+  deriving Repr
+
+instance : DecidableEq NormalizedUrl := fun a b =>
+  if h1 : a.raw = b.raw then
+    isTrue (by cases a; cases b; simp only at h1; subst h1; rfl)
+  else
+    isFalse (fun hEq => h1 (congrArg NormalizedUrl.raw hEq))
+
+namespace NormalizedUrl
+
+def isDoi (u : NormalizedUrl) : Bool :=
+  isDoiUrlChars u.raw.chars
+
+def ofString? (s : String) : Option NormalizedUrl :=
+  match CleanText.ofString? s with
+  | none => none
+  | some ct =>
+    if hDot : endsWithDotChars ct.chars = false then
+      if hScheme : hasHttpSchemeChars ct.chars = true then
+        some ⟨ct, hDot, hScheme⟩
+      else
+        none
+    else
+      none
+
+def mkUrl (s : String)
+    (hClean : isCleanChars s.toList = true := by decide)
+    (hDot : endsWithDotChars s.toList = false := by decide)
+    (hScheme : hasHttpSchemeChars s.toList = true := by decide) : NormalizedUrl :=
+  ⟨⟨s.toList, hClean⟩, hDot, hScheme⟩
+
+end NormalizedUrl
+
+end CampCite.Core

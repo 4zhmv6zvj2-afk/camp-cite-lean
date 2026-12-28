@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CTR 13th Kernel Wire Contract (Stage 2 Freeze)",
+  "schemaVersion": 1,
+  "bounds": {
+    "maxBytes": 1048576,
+    "maxDepth": 32,
+    "maxStringLen": 16384,
+    "maxElements": 1024
+  },
+  "supportedSectionsStage2": [
+    "G1.1", "G1.2", "G1.3", "G1.4", "G1.5", "G1.6",
+    "G1.7a", "G1.7b", "G1.7c", "G1.8", "G1.9", "G1.10",
+    "G1.11", "G1.12", "G1.13", "G1.14a", "G1.14b", "G1.15", "G1.16",
+    "G2.1", "G2.2"
+  ],
+  "inputTopLevelFields": [
+    "schemaVersion",
+    "records",
+    "clusters",
+    "listAllAuthorsInRefs",
+    "strictAccessedDate"
+  ],
+  "outputTopLevelFields": [
+    "verdict",
+    "renderedClusters",
+    "bibliography",
+    "diagnostics"
+  ],
+  "goldenValidVectors": [
+    {
+      "name": "g1_1_book_with_legacy_publisher_place_ignored",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "book_1",
+            "section": "G1.1",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R.", "role": "author"}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "Engineering"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "Methods"},
+              {"kind": "plainWord", "text": "in"},
+              {"kind": "properNoun", "text": "Scotland"}
+            ],
+            "edition": "2nd edn.",
+            "publisher": "Northbridge Press",
+            "publisherPlace": "London"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "book_1", "locator": {"kind": "single", "page": 14}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "cl_1": "(Patel, 2024, p. 14)"
+      },
+      "expectedBibliography": {
+        "book_1": "Patel, R. (2024) Coastal engineering: methods in Scotland. 2nd edn. Northbridge Press."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_1_journal_doi_no_trailing_dot_and_disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "j_a",
+            "section": "G2.1",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "J.", "role": "author"}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Alpha"},
+              {"kind": "plainWord", "text": "signals"}
+            ],
+            "containerTitle": "Journal of Marine Telemetry",
+            "volume": "12",
+            "issue": "3",
+            "locator": {"kind": "numericRange", "start": 100, "finish": 115},
+            "doi": "https://doi.org/10.5555/example.jmt.2024.100"
+          },
+          {
+            "id": "j_b",
+            "section": "G2.1",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "J.", "role": "author"}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Beta"},
+              {"kind": "plainWord", "text": "signals"}
+            ],
+            "containerTitle": "Journal of Marine Telemetry",
+            "volume": "12",
+            "issue": "4",
+            "locator": {"kind": "articleNumber", "number": "204"},
+            "url": "https://example.org/jmt/204",
+            "accessedDate": {"year": 2025, "month": 5, "day": 12}
+          },
+          {
+            "id": "j_other_init",
+            "section": "G2.1",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "role": "author"}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "acoustics"}
+            ],
+            "containerTitle": "Marine Review",
+            "volume": "5",
+            "locator": {"kind": "numericRange", "start": 10, "finish": 20}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_dis",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "j_b"},
+              {"recordId": "j_other_init"},
+              {"recordId": "j_a"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "cl_dis": "(A. Smith, 2024; J. Smith, 2024a; J. Smith, 2024b)"
+      },
+      "expectedBibliography": {
+        "j_other_init": "Smith, A. (2024) 'Coastal acoustics', Marine Review, 5, pp. 10–20.",
+        "j_b": "Smith, J. (2024a) 'Beta signals', Journal of Marine Telemetry, 12(4), article 204. Available at: https://example.org/jmt/204 (Accessed: 12 May 2025).",
+        "j_a": "Smith, J. (2024b) 'Alpha signals', Journal of Marine Telemetry, 12(3), pp. 100–115. Available at: https://doi.org/10.5555/example.jmt.2024.100"
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_2_in_press_missing_accessed_date_warning",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "press_1",
+            "section": "G2.2",
+            "creators": [
+              {"kind": "person", "surname": "Chen", "initials": "L.", "role": "author"}
+            ],
+            "date": {"status": "in_press"},
+            "title": [
+              {"kind": "plainWord", "text": "Autonomous"},
+              {"kind": "plainWord", "text": "routing"}
+            ],
+            "containerTitle": "Ocean Robotics Review",
+            "doi": "https://doi.org/10.5555/example.orr.2025"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {},
+      "expectedBibliography": {
+        "press_1": "Chen, L. (in press) 'Autonomous routing', Ocean Robotics Review (in press). Available at: https://doi.org/10.5555/example.orr.2025"
+      },
+      "expectedDiagnosticCodes": ["MISSING_ACCESSED_DATE"]
+    },
+    {
+      "name": "explicitly_unsupported_section_refused_and_excluded",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "unsup_1",
+            "section": "G19.18",
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Synthetic"}]
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": {},
+      "expectedBibliography": {},
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECTION"]
+    },
+    {
+      "name": "g1_12_sacred_included_and_g1_14b_play_lines",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "sacred_1",
+            "section": "G1.12",
+            "date": {"status": "published", "date": {"year": 2015}},
+            "title": [
+              {"kind": "properNoun", "text": "The"},
+              {"kind": "properNoun", "text": "Revised"},
+              {"kind": "properNoun", "text": "Scripture"}
+            ],
+            "translator": "A. Novak",
+            "publisher": "Heritage Press"
+          },
+          {
+            "id": "play_1",
+            "section": "G1.14b",
+            "creators": [
+              {"kind": "person", "surname": "Marlowe", "initials": "T.", "role": "author"}
+            ],
+            "editors": [
+              {"kind": "person", "surname": "Evans", "initials": "G.", "role": "editor"}
+            ],
+            "date": {"status": "published", "date": {"year": 2019}},
+            "title": [
+              {"kind": "plainWord", "text": "The"},
+              {"kind": "plainWord", "text": "lighthouse"},
+              {"kind": "plainWord", "text": "keeper"}
+            ],
+            "publisher": "Stagecraft Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_play",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "play_1",
+                "locator": {"kind": "actSceneLine", "act": "2", "scene": "3", "line": "41"}
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "cl_play": "(Marlowe, 2019, 2.3: 41)"
+      },
+      "expectedBibliography": {
+        "play_1": "Marlowe, T. (2019) The lighthouse keeper. Edited by G. Evans. Stagecraft Press.",
+        "sacred_1": "The Revised Scripture (2015) (Translated by A. Novak.) Heritage Press."
+      },
+      "expectedDiagnosticCodes": []
+    }
+  ],
+  "goldenRejectionVectors": [
+    {
+      "name": "reject_duplicate_keys",
+      "rawInput": "{\"records\":[],\"records\":[]}",
+      "expectedError": "DUPLICATE_KEY"
+    },
+    {
+      "name": "reject_unknown_field",
+      "rawInput": "{\"records\":[],\"bogus\":123}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_bidi_escape_post_unescape",
+      "rawInput": "{\"records\":[{\"id\":\"r\\u202e1\",\"section\":\"G1.1\"}]}",
+      "expectedError": "INVALID_CLEAN_TEXT"
+    },
+    {
+      "name": "reject_nul_escape_post_unescape",
+      "rawInput": "{\"records\":[{\"id\":\"r\\u00001\",\"section\":\"G1.1\"}]}",
+      "expectedError": "INVALID_CLEAN_TEXT"
+    },
+    {
+      "name": "reject_trailing_dot_url",
+      "rawInput": "{\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\",\"url\":\"https://example.org/a.\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_non_http_url",
+      "rawInput": "{\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\",\"url\":\"javascript:alert(1)\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_excessive_nesting_depth",
+      "rawInput": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "expectedError": "DEPTH_EXCEEDED"
+    }
+  ]
+}

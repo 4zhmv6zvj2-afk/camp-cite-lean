@@ -1,0 +1,33 @@
+name = "camp-cite-lean"
+version = "0.1.0"
+defaultTargets = ["CampCite", "camp-cite-cli", "audit-axioms", "smoke", "wire_vectors"]
+testDriver = "wire_vectors"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "CampCite"
+
+[[lean_lib]]
+name = "Tools"
+roots = ["Tools.AuditAxioms"]
+
+[[lean_exe]]
+name = "camp-cite-cli"
+root = "CampCite.CLI.Main"
+
+[[lean_exe]]
+name = "audit-axioms"
+root = "Tools.AuditAxioms"
+supportInterpreter = true
+
+[[lean_exe]]
+name = "smoke"
+root = "Tests.Smoke"
+
+[[lean_exe]]
+name = "wire_vectors"
+root = "Tests.WireVectors"

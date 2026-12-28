@@ -1,0 +1,32 @@
+# Testing strategy
+
+Verification is split into three distinct layers matching the two-problem boundary in [ARCHITECTURE.md](../ARCHITECTURE.md).
+
+## 1. Machine-checked Lean 4 proofs (Link 2)
+
+- Pure theorems over `CampCite.Core`, `CampCite.CTR13`, and `CampCite.Export` checked by Lean's kernel with `warningAsError = true` in `lakefile.toml`.
+- Verified post-build by `Tools/AuditAxioms.lean` so no proof or private helper (`_private.*`) introduces extra axioms, `sorry`, `native_decide`, or compiler escape hatches.
+- `CampCite/Core/Smoke.lean`, `CampCite/CTR13/Smoke.lean`, `Tests/Smoke.lean`, and `Tests/WireVectors.lean` exercise the build, wire codecs, test driver, and Environment auditor end to end.
+
+## 2. Synthetic kernel-checked examples
+
+- Tracked example theorems (`CampCite/CTR13/Proofs/G*_Examples.lean`) are **structurally isomorphic** to *Cite Them Right* (13th ed.) worked examples: identical section ID, slots, punctuation, italics, and edge cases, using fresh synthetic authors, titles, and RFC-reserved `example.org` URLs.
+- Pure algebraic AST formatting keeps examples kernel-reducible via `rfl` / `decide`.
+
+## 3. Local verbatim handbook oracle (Link 1, human checkpoint)
+
+- Stored exclusively under gitignored `local-oracle/` and `local-references/`.
+- `scripts/run_local_oracle.py` refuses to run when `CI=true` or `GITHUB_ACTIONS=true`, never echoes verbatim handbook text, and writes a redacted attestation (`local-oracle/attestation.json` with commit SHA, edition, pass/fail count, and hashed summary).
+- Treated as a separate maintainer checkpoint alongside green Linux CI.
+
+## 4. Negative gate self-tests & contract checks
+
+- `scripts/tests/test_gates.py` and `scripts/tests/test_traceability.py` run isolated negative fixtures outside `CampCite/` and `Tests/` to verify that `check_prebuild_syntax.py`, `check_axioms.py` (`Tools/AuditAxioms.lean`), `check_compartments.py`, `check_file_sizes.py`, `check_hygiene.py`, `check_wire_contract.py`, and `check_traceability.py` catch planted violations.
+- `scripts/check_wire_contract.py` validates `contracts/ctr13-wire-schema.json` against `camp-cite-cli` golden vectors; `scripts/check_traceability.py` verifies parity between `contracts/ctr13-traceability.json`, `CampCite/CTR13/Section.lean`, and proof files (with `--strict-freeze` enforcing zero remaining planned, candidate-unsupported, or unproved leaf entries).
+
+## Lean 4.37.1 notes
+
+1. Use `List Char` (or pure algebraic AST ops) instead of `@[extern]` `ByteArray`-backed `String` ops inside specs and proofs so `rfl`/`decide` remain kernel-reducible.
+2. `deriving Repr` on nested inductive types can emit `partial` helpers (rejected by `AuditAxioms.lean` in pure compartments); avoid or write explicit total instances.
+3. In `Tools/AuditAxioms.lean`, use `info.value? (allowOpaque := true)` when walking axiom dependencies and `loadExts := false` when loading compiled `.olean` environments.
+4. Use `String.trimAscii` (instead of deprecated `String.trim`) in Lean 4.37.1.

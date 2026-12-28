@@ -1,0 +1,35 @@
+import CampCite.CTR13.Plan
+import CampCite.Export.WireCodec
+
+namespace CampCite.Export
+
+open CampCite.Core
+open CampCite.CTR13
+
+/-- CTR 13th omits publisher place: varying `publisherPlace` cannot affect the kernel record. -/
+theorem wireToCtrRecord_ignores_publisherPlace (w : WireRecord)
+    (p1 p2 : Option CleanText) :
+    wireToCtrRecord { w with publisherPlace := p1 } =
+    wireToCtrRecord { w with publisherPlace := p2 } := rfl
+
+theorem wireToCtrRecord_ctrRecordToWire (r : CTRRecord) :
+    wireToCtrRecord (ctrRecordToWire r) = r := rfl
+
+/-- Document-level dataflow non-interference for `publisherPlace`. -/
+theorem planDocument_ignores_publisherPlace
+    (ws : List WireRecord) (w : WireRecord) (p1 p2 : Option CleanText)
+    (clusters : List CitationCluster) (listAll strictAcc : Bool) :
+    planDocument {
+      records := ({ w with publisherPlace := p1 } :: ws).map wireToCtrRecord
+      clusters := clusters
+      listAllAuthorsInRefs := listAll
+      strictAccessedDate := strictAcc
+    } =
+    planDocument {
+      records := ({ w with publisherPlace := p2 } :: ws).map wireToCtrRecord
+      clusters := clusters
+      listAllAuthorsInRefs := listAll
+      strictAccessedDate := strictAcc
+    } := rfl
+
+end CampCite.Export

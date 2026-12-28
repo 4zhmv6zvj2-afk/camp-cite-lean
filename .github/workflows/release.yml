@@ -1,0 +1,719 @@
+name: Release (Draft)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Annotated release tag (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: "1"
+  ELAN_VERSION: v4.5.0
+  ELAN_MACOS_ARM64_SHA256: 168e74a381e01c4d6d322f04dc72ab08fec416cbfb3aaa7805f209231f61acf6
+  ELAN_LINUX_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+  ELAN_WINDOWS_SHA256: 299606d5465efeb44be5601366c4867e668ca0bad96cf3d4e25654f8e271853c
+  LEAN_VERSION: v4.37.1
+  LEAN_MACOS_ARM64_SHA256: 9a8b6e4ada5a92736a48dbb841fe7ce8a87a716adaa1b55cf84734e6c73f409d
+  LEAN_LINUX_SHA256: dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
+  LEAN_WINDOWS_SHA256: 9d68c16e1b2c98cc7ffd6540ffaa1c4bc58cb0690263a7d7c892fe9d329df463
+
+jobs:
+  resolve-tag:
+    name: Resolve & verify release tag (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.resolve_tag.outputs.tag }}
+      tag_commit: ${{ steps.resolve_tag.outputs.tag_commit }}
+    steps:
+      - name: Enforce refs/heads/main and strict tag syntax
+        env:
+          CURRENT_REF: ${{ github.ref }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ "$CURRENT_REF" != "refs/heads/main" ]; then
+            echo "ERROR: release workflow must be dispatched from refs/heads/main (got '$CURRENT_REF')." >&2
+            exit 1
+          fi
+          if ! [[ "$INPUT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "ERROR: input tag '$INPUT_TAG' must match ^v[0-9]+\.[0-9]+\.[0-9]+$." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Verify annotated tag & main ancestry, checkout exact tagged commit
+        id: resolve_tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          obj_type=$(git cat-file -t "refs/tags/${INPUT_TAG}" 2>/dev/null || true)
+          if [ "$obj_type" != "tag" ]; then
+            echo "ERROR: refs/tags/${INPUT_TAG} must be an annotated tag object (got '${obj_type:-missing}')." >&2
+            exit 1
+          fi
+          tag_commit=$(git rev-parse "refs/tags/${INPUT_TAG}^{commit}")
+          if ! git merge-base --is-ancestor "$tag_commit" origin/main; then
+            echo "ERROR: tag commit $tag_commit is not an ancestor of origin/main." >&2
+            exit 1
+          fi
+          git checkout --detach "$tag_commit"
+          {
+            echo "tag=${INPUT_TAG}"
+            echo "tag_commit=${tag_commit}"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Verify release version, git tag parity, and pre-build syntax
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check_release_version.py --tag "$INPUT_TAG" --verify-git-tag
+          python3 scripts/check_prebuild_syntax.py
+
+  validate:
+    name: Validate release gates & axiom audit (ubuntu-24.04)
+    needs: resolve-tag
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 25
+    outputs:
+      axiom_audit_digest: ${{ steps.gates.outputs.axiom_audit_digest }}
+      traceability_summary: ${{ steps.gates.outputs.traceability_summary }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Checkout verified tag commit
+        env:
+          TAG_COMMIT: ${{ needs.resolve-tag.outputs.tag_commit }}
+        run: |
+          set -euo pipefail
+          git checkout --detach "$TAG_COMMIT"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install hash-pinned elan and Lean toolchain
+        run: |
+          set -euo pipefail
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+
+          curl -fsSL "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz" \
+            -o "$tmpdir/elan.tar.gz"
+          echo "${ELAN_LINUX_SHA256}  $tmpdir/elan.tar.gz" | sha256sum -c -
+          tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir"
+          "$tmpdir/elan-init" -y --no-modify-path --default-toolchain none
+
+          curl -fsSL "https://github.com/leanprover/lean4/releases/download/${LEAN_VERSION}/lean-${LEAN_VERSION#v}-linux.tar.zst" \
+            -o "$tmpdir/lean.tar.zst"
+          echo "${LEAN_LINUX_SHA256}  $tmpdir/lean.tar.zst" | sha256sum -c -
+          mkdir -p "$tmpdir/lean" "$HOME/.elan/toolchains"
+          tar --use-compress-program=zstd -xf "$tmpdir/lean.tar.zst" -C "$tmpdir/lean" --strip-components=1
+          mv "$tmpdir/lean" "$HOME/.elan/toolchains/leanprover--lean4---${LEAN_VERSION}"
+          "$HOME/.elan/bin/elan" default "leanprover/lean4:${LEAN_VERSION}"
+
+      - name: Verify Lean toolchain on PATH
+        run: |
+          set -euo pipefail
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" --version
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Run full gates, strict freeze traceability, and release parity check
+        id: gates
+        env:
+          INPUT_TAG: ${{ needs.resolve-tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 scripts/run_gates.py
+          trace_out=$(python3 scripts/check_traceability.py --strict-freeze)
+          echo "$trace_out"
+          python3 scripts/check_release_version.py --tag "$INPUT_TAG" --verify-git-tag
+          axiom_out=$(python3 scripts/check_axioms.py --verbose)
+          axiom_digest=$(printf '%s\n' "$axiom_out" | sha256sum | awk '{print $1}')
+          trace_summary=$(printf '%s\n' "$trace_out" | grep '^check_traceability:' | head -n 1)
+          {
+            echo "axiom_audit_digest=${axiom_digest}"
+            echo "traceability_summary=${trace_summary}"
+          } >> "$GITHUB_OUTPUT"
+
+  build-macos:
+    name: Build macOS Apple Silicon (arm64)
+    needs: resolve-tag
+    runs-on: macos-15
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - name: Assert Apple Silicon arm64 host
+        run: |
+          set -euo pipefail
+          arch=$(uname -m)
+          if [ "$arch" != "arm64" ]; then
+            echo "ERROR: expected arm64 runner, got '$arch' (Intel macOS is unsupported)." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve-tag.outputs.tag_commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install hash-pinned arm64 elan and Lean toolchain
+        run: |
+          set -euo pipefail
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+
+          curl -fsSL "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-aarch64-apple-darwin.tar.gz" \
+            -o "$tmpdir/elan.tar.gz"
+          echo "${ELAN_MACOS_ARM64_SHA256}  $tmpdir/elan.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir"
+          "$tmpdir/elan-init" -y --no-modify-path --default-toolchain none
+
+          curl -fsSL "https://github.com/leanprover/lean4/releases/download/${LEAN_VERSION}/lean-${LEAN_VERSION#v}-darwin_aarch64.zip" \
+            -o "$tmpdir/lean.zip"
+          echo "${LEAN_MACOS_ARM64_SHA256}  $tmpdir/lean.zip" | shasum -a 256 -c -
+          mkdir -p "$tmpdir/lean_extract" "$HOME/.elan/toolchains"
+          unzip -q "$tmpdir/lean.zip" -d "$tmpdir/lean_extract"
+          inner=$(find "$tmpdir/lean_extract" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          mv "$inner" "$HOME/.elan/toolchains/leanprover--lean4---${LEAN_VERSION}"
+          "$HOME/.elan/bin/elan" default "leanprover/lean4:${LEAN_VERSION}"
+
+      - name: Verify Lean toolchain on PATH
+        run: |
+          set -euo pipefail
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" --version
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Build, verify arm64 slice, strip, and checksum camp-cite-cli
+        run: |
+          set -euo pipefail
+          lake build camp-cite-cli
+          archs=$(lipo -archs .lake/build/bin/camp-cite-cli)
+          if [ "$archs" != "arm64" ]; then
+            echo "ERROR: expected arm64 binary, got '$archs'." >&2
+            exit 1
+          fi
+          python3 scripts/check_wire_contract.py
+          mkdir -p dist
+          cp .lake/build/bin/camp-cite-cli dist/camp-cite-cli-macos-arm64
+          strip -x dist/camp-cite-cli-macos-arm64
+          codesign --force --sign - dist/camp-cite-cli-macos-arm64
+          python3 scripts/check_wire_contract.py --cli dist/camp-cite-cli-macos-arm64
+          (cd dist && shasum -a 256 camp-cite-cli-macos-arm64 > SHA256SUMS-macos-arm64.txt)
+          cat dist/SHA256SUMS-macos-arm64.txt
+
+      - name: Upload macOS arm64 artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: camp-cite-macos-arm64
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  build-linux:
+    name: Build Linux x64 (ubuntu-22.04)
+    needs: resolve-tag
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve-tag.outputs.tag_commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install hash-pinned Linux elan and Lean toolchain
+        run: |
+          set -euo pipefail
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+
+          curl -fsSL "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz" \
+            -o "$tmpdir/elan.tar.gz"
+          echo "${ELAN_LINUX_SHA256}  $tmpdir/elan.tar.gz" | sha256sum -c -
+          tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir"
+          "$tmpdir/elan-init" -y --no-modify-path --default-toolchain none
+
+          curl -fsSL "https://github.com/leanprover/lean4/releases/download/${LEAN_VERSION}/lean-${LEAN_VERSION#v}-linux.tar.zst" \
+            -o "$tmpdir/lean.tar.zst"
+          echo "${LEAN_LINUX_SHA256}  $tmpdir/lean.tar.zst" | sha256sum -c -
+          mkdir -p "$tmpdir/lean" "$HOME/.elan/toolchains"
+          tar --use-compress-program=zstd -xf "$tmpdir/lean.tar.zst" -C "$tmpdir/lean" --strip-components=1
+          mv "$tmpdir/lean" "$HOME/.elan/toolchains/leanprover--lean4---${LEAN_VERSION}"
+          "$HOME/.elan/bin/elan" default "leanprover/lean4:${LEAN_VERSION}"
+
+      - name: Verify Lean toolchain on PATH
+        run: |
+          set -euo pipefail
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" --version
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Build, verify, strip, and checksum camp-cite-cli
+        run: |
+          set -euo pipefail
+          lake build camp-cite-cli
+          python3 scripts/check_wire_contract.py
+          mkdir -p dist
+          cp .lake/build/bin/camp-cite-cli dist/camp-cite-cli-linux-x64
+          strip dist/camp-cite-cli-linux-x64
+          python3 scripts/check_wire_contract.py --cli dist/camp-cite-cli-linux-x64
+          ldd dist/camp-cite-cli-linux-x64 || true
+          (cd dist && sha256sum camp-cite-cli-linux-x64 > SHA256SUMS-linux-x64.txt)
+          cat dist/SHA256SUMS-linux-x64.txt
+
+      - name: Upload Linux x64 artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: camp-cite-linux-x64
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows x64 (windows-latest)
+    needs: resolve-tag
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve-tag.outputs.tag_commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install hash-pinned Windows elan and Lean toolchain
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tmpDir = Join-Path $env:RUNNER_TEMP ("lean-install-" + [Guid]::NewGuid().ToString("N"))
+          New-Item -ItemType Directory -Path $tmpDir | Out-Null
+          try {
+            $elanZip = Join-Path $tmpDir "elan.zip"
+            Invoke-WebRequest -Uri "https://github.com/leanprover/elan/releases/download/$($env:ELAN_VERSION)/elan-x86_64-pc-windows-msvc.zip" -OutFile $elanZip
+            $elanHash = (Get-FileHash -Algorithm SHA256 $elanZip).Hash.ToLowerInvariant()
+            if ($elanHash -ne $env:ELAN_WINDOWS_SHA256) {
+              throw "elan SHA-256 mismatch: expected $($env:ELAN_WINDOWS_SHA256), got $elanHash"
+            }
+            $elanExtract = Join-Path $tmpDir "elan"
+            New-Item -ItemType Directory -Path $elanExtract -Force | Out-Null
+            tar -xf $elanZip -C $elanExtract
+            if ($LASTEXITCODE -ne 0) { throw "tar extraction failed for elan with exit code $LASTEXITCODE" }
+            $elanInit = Join-Path $elanExtract "elan-init.exe"
+            & $elanInit -y --no-modify-path --default-toolchain none
+            if ($LASTEXITCODE -ne 0) { throw "elan-init failed with exit code $LASTEXITCODE" }
+
+            $leanVerNum = $env:LEAN_VERSION.TrimStart("v")
+            $leanZip = Join-Path $tmpDir "lean.zip"
+            Invoke-WebRequest -Uri "https://github.com/leanprover/lean4/releases/download/$($env:LEAN_VERSION)/lean-$leanVerNum-windows.zip" -OutFile $leanZip
+            $leanHash = (Get-FileHash -Algorithm SHA256 $leanZip).Hash.ToLowerInvariant()
+            if ($leanHash -ne $env:LEAN_WINDOWS_SHA256) {
+              throw "lean SHA-256 mismatch: expected $($env:LEAN_WINDOWS_SHA256), got $leanHash"
+            }
+            $leanExtract = Join-Path $tmpDir "lean_extract"
+            New-Item -ItemType Directory -Path $leanExtract -Force | Out-Null
+            tar -xf $leanZip -C $leanExtract
+            if ($LASTEXITCODE -ne 0) { throw "tar extraction failed for lean with exit code $LASTEXITCODE" }
+            $inner = (Get-ChildItem -Path $leanExtract -Directory | Select-Object -First 1).FullName
+            $toolchainsDir = Join-Path $HOME ".elan\toolchains"
+            New-Item -ItemType Directory -Path $toolchainsDir -Force | Out-Null
+            $dest = Join-Path $toolchainsDir ("leanprover--lean4---" + $env:LEAN_VERSION)
+            if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
+            Move-Item -Path $inner -Destination $dest
+            & (Join-Path $HOME ".elan\bin\elan.exe") default ("leanprover/lean4:" + $env:LEAN_VERSION)
+            if ($LASTEXITCODE -ne 0) { throw "elan default failed with exit code $LASTEXITCODE" }
+          } finally {
+            if (Test-Path $tmpDir) { Remove-Item -Recurse -Force $tmpDir }
+          }
+
+      - name: Verify Lean toolchain on PATH
+        run: |
+          $ErrorActionPreference = "Stop"
+          $elanBin = Join-Path $HOME ".elan\bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $elanBin
+          & (Join-Path $elanBin "elan.exe") --version
+          & (Join-Path $elanBin "lean.exe") --version
+          & (Join-Path $elanBin "lake.exe") --version
+
+      - name: Build, verify, package, and checksum camp-cite-cli
+        run: |
+          $ErrorActionPreference = "Stop"
+          lake build camp-cite-cli
+          if ($LASTEXITCODE -ne 0) { throw "lake build failed" }
+          $builtExe = ".lake/build/bin/camp-cite-cli.exe"
+          python scripts/check_wire_contract.py --cli $builtExe
+          if ($LASTEXITCODE -ne 0) { throw "check_wire_contract failed on built binary" }
+
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Copy-Item -Path $builtExe -Destination "dist/camp-cite-cli-windows-x64.exe" -Force
+          $dlls = Get-ChildItem -Path ".lake/build/bin" -Filter "*.dll" -File -ErrorAction SilentlyContinue
+          foreach ($dll in $dlls) {
+            Copy-Item -Path $dll.FullName -Destination (Join-Path "dist" $dll.Name) -Force
+          }
+          python scripts/check_wire_contract.py --cli "dist/camp-cite-cli-windows-x64.exe"
+          if ($LASTEXITCODE -ne 0) { throw "check_wire_contract failed on packaged binary" }
+
+          $lines = New-Object System.Collections.Generic.List[string]
+          $files = Get-ChildItem -Path "dist" -File | Where-Object { $_.Name -ne "SHA256SUMS-windows-x64.txt" } | Sort-Object Name
+          foreach ($file in $files) {
+            $h = (Get-FileHash -Algorithm SHA256 $file.FullName).Hash.ToLowerInvariant()
+            $lines.Add("$h  $($file.Name)")
+          }
+          $content = ($lines -join "`n") + "`n"
+          [System.IO.File]::WriteAllText((Resolve-Path "dist").Path + "\SHA256SUMS-windows-x64.txt", $content, [System.Text.UTF8Encoding]::new($false))
+          Get-Content "dist/SHA256SUMS-windows-x64.txt"
+
+      - name: Upload Windows x64 artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: camp-cite-windows-x64
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish-draft-release:
+    name: Publish draft GitHub Release
+    needs: [resolve-tag, validate, build-macos, build-linux, build-windows]
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve-tag.outputs.tag_commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Download all 3 platform build artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: release-staging
+          pattern: camp-cite-*
+          merge-multiple: true
+
+      - name: Verify per-platform checksums and merge SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd release-staging
+          for sumfile in SHA256SUMS-macos-arm64.txt SHA256SUMS-linux-x64.txt SHA256SUMS-windows-x64.txt; do
+            test -f "$sumfile"
+            sha256sum -c "$sumfile"
+          done
+          LC_ALL=C sort -k2 SHA256SUMS-macos-arm64.txt SHA256SUMS-linux-x64.txt SHA256SUMS-windows-x64.txt > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Verify remote annotated tag and refuse modifying published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.resolve-tag.outputs.tag }}
+          TAG_COMMIT: ${{ needs.resolve-tag.outputs.tag_commit }}
+        run: |
+          set -euo pipefail
+          ref_json=$(gh api "repos/${GITHUB_REPOSITORY}/git/refs/tags/${RELEASE_TAG}")
+          obj_type=$(printf '%s' "$ref_json" | python3 -c "import json,sys; print(json.load(sys.stdin)['object']['type'])")
+          obj_sha=$(printf '%s' "$ref_json" | python3 -c "import json,sys; print(json.load(sys.stdin)['object']['sha'])")
+          if [ "$obj_type" != "tag" ]; then
+            echo "ERROR: remote refs/tags/${RELEASE_TAG} is '$obj_type', expected annotated 'tag'." >&2
+            exit 1
+          fi
+          tag_json=$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${obj_sha}")
+          remote_commit=$(printf '%s' "$tag_json" | python3 -c "import json,sys; print(json.load(sys.stdin)['object']['sha'])")
+          if [ "$remote_commit" != "$TAG_COMMIT" ]; then
+            echo "ERROR: remote annotated tag points to $remote_commit, expected $TAG_COMMIT." >&2
+            exit 1
+          fi
+
+          releases_json=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases")
+          printf '%s' "$releases_json" | python3 -c '
+          import json, os, sys
+          tag = os.environ["RELEASE_TAG"]
+          for page in json.load(sys.stdin):
+              for rel in page:
+                  if rel.get("tag_name") == tag and rel.get("draft") is False:
+                      print(f"ERROR: release {tag} is already published (draft=false); refusing to modify.", file=sys.stderr)
+                      sys.exit(1)
+          '
+
+      - name: Generate release-manifest.json
+        env:
+          RELEASE_TAG: ${{ needs.resolve-tag.outputs.tag }}
+          TAG_COMMIT: ${{ needs.resolve-tag.outputs.tag_commit }}
+          AXIOM_AUDIT_DIGEST: ${{ needs.validate.outputs.axiom_audit_digest }}
+          TRACEABILITY_SUMMARY: ${{ needs.validate.outputs.traceability_summary }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import datetime as dt
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          staging = Path("release-staging")
+          tag = os.environ["RELEASE_TAG"]
+          version = tag.lstrip("v")
+          lean_toolchain = Path("lean-toolchain").read_text(encoding="utf-8").strip()
+
+          platform_binaries = {
+              "macos-arm64": "camp-cite-cli-macos-arm64",
+              "linux-x64": "camp-cite-cli-linux-x64",
+              "windows-x64": "camp-cite-cli-windows-x64.exe",
+          }
+          platforms = {}
+          for plat, fname in platform_binaries.items():
+              sumfile = staging / f"SHA256SUMS-{plat}.txt"
+              files = []
+              for line in sumfile.read_text(encoding="utf-8").splitlines():
+                  if not line.strip():
+                      continue
+                  digest, entry = line.split(None, 1)
+                  entry = entry.lstrip("*").strip()
+                  epath = staging / entry
+                  edata = epath.read_bytes()
+                  actual = hashlib.sha256(edata).hexdigest()
+                  if actual != digest:
+                      raise SystemExit(f"ERROR: digest mismatch for {entry}: expected {digest}, got {actual}")
+                  files.append({"filename": entry, "sha256": actual, "byteSize": len(edata)})
+              fpath = staging / fname
+              data = fpath.read_bytes()
+              platforms[plat] = {
+                  "filename": fname,
+                  "sha256": hashlib.sha256(data).hexdigest(),
+                  "byteSize": len(data),
+                  "files": files,
+              }
+
+          manifest = {
+              "schemaVersion": 1,
+              "version": version,
+              "tag": tag,
+              "commitSha": os.environ["TAG_COMMIT"],
+              "leanToolchain": lean_toolchain,
+              "elanVersion": os.environ["ELAN_VERSION"],
+              "leanChecksums": {
+                  "macos-arm64": {
+                      "elan": os.environ["ELAN_MACOS_ARM64_SHA256"],
+                      "lean": os.environ["LEAN_MACOS_ARM64_SHA256"],
+                  },
+                  "linux-x64": {
+                      "elan": os.environ["ELAN_LINUX_SHA256"],
+                      "lean": os.environ["LEAN_LINUX_SHA256"],
+                  },
+                  "windows-x64": {
+                      "elan": os.environ["ELAN_WINDOWS_SHA256"],
+                      "lean": os.environ["LEAN_WINDOWS_SHA256"],
+                  },
+              },
+              "platforms": platforms,
+              "axiomAuditDigest": os.environ["AXIOM_AUDIT_DIGEST"],
+              "traceabilitySummary": os.environ["TRACEABILITY_SUMMARY"],
+              "license": "Apache-2.0",
+              "thirdPartyNoticeFile": "THIRD_PARTY.md",
+              "builtAtUtc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+          }
+          (staging / "release-manifest.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          cat release-staging/release-manifest.json
+
+      - name: Create or update draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.resolve-tag.outputs.tag }}
+          TAG_COMMIT: ${{ needs.resolve-tag.outputs.tag_commit }}
+          TRACEABILITY_SUMMARY: ${{ needs.validate.outputs.traceability_summary }}
+        run: |
+          set -euo pipefail
+          notes_file="$RUNNER_TEMP/release-notes.md"
+          cat > "$notes_file" <<EOF
+          Draft release \`${RELEASE_TAG}\` for commit \`${TAG_COMMIT}\`.
+
+          - Platforms: Apple Silicon macOS (\`arm64\`), Linux (\`x64\`), Windows (\`x64\`). Intel macOS is unsupported.
+          - Traceability: ${TRACEABILITY_SUMMARY}
+          - Verification: inspect \`release-manifest.json\`, \`SHA256SUMS.txt\`, \`THIRD_PARTY.md\`, and local verbatim oracle attestation before publishing.
+          EOF
+
+          assets=(
+            release-staging/camp-cite-cli-macos-arm64
+            release-staging/camp-cite-cli-linux-x64
+            release-staging/camp-cite-cli-windows-x64.exe
+            release-staging/SHA256SUMS-macos-arm64.txt
+            release-staging/SHA256SUMS-linux-x64.txt
+            release-staging/SHA256SUMS-windows-x64.txt
+            release-staging/SHA256SUMS.txt
+            release-staging/release-manifest.json
+            contracts/ctr13-wire-schema.json
+            contracts/ctr13-traceability.json
+            LICENSE
+            THIRD_PARTY.md
+          )
+          for extra_dll in release-staging/*.dll; do
+            if [ -f "$extra_dll" ]; then
+              assets+=("$extra_dll")
+            fi
+          done
+
+          # Re-check immediately before mutating: refuse if any non-draft release exists for RELEASE_TAG,
+          # and require at most one existing draft release for RELEASE_TAG.
+          draft_id=$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases" | python3 -c '
+          import json, os, sys
+          tag = os.environ["RELEASE_TAG"]
+          drafts = []
+          for page in json.load(sys.stdin):
+              for rel in page:
+                  if rel.get("tag_name") != tag:
+                      continue
+                  if rel.get("draft") is False:
+                      print(f"ERROR: release {tag} is already published (draft=false); refusing to modify.", file=sys.stderr)
+                      sys.exit(1)
+                  if rel.get("draft") is True:
+                      drafts.append(rel["id"])
+          if len(drafts) > 1:
+              print(f"ERROR: found {len(drafts)} draft releases for {tag}; resolve duplicates manually.", file=sys.stderr)
+              sys.exit(1)
+          if drafts:
+              print(drafts[0])
+          ')
+
+          rel_json_file="$RUNNER_TEMP/target-release.json"
+          if [ -n "$draft_id" ]; then
+            # Re-GET right before PATCH and verify draft=true and tag_name match.
+            gh api "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" > "$rel_json_file"
+            python3 - "$rel_json_file" <<'PY'
+          import json, os, sys
+          rel = json.load(open(sys.argv[1], encoding="utf-8"))
+          if rel.get("draft") is not True or rel.get("tag_name") != os.environ["RELEASE_TAG"]:
+              print(f"ERROR: target release {rel.get('id')} is no longer a matching draft; aborting.", file=sys.stderr)
+              sys.exit(1)
+          PY
+            gh api -X PATCH "repos/${GITHUB_REPOSITORY}/releases/${draft_id}" \
+              -f tag_name="${RELEASE_TAG}" \
+              -f name="camp-cite-lean ${RELEASE_TAG}" \
+              -F body=@"$notes_file" \
+              -F draft=true > "$rel_json_file"
+          else
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/releases" \
+              -f tag_name="${RELEASE_TAG}" \
+              -f target_commitish="${TAG_COMMIT}" \
+              -f name="camp-cite-lean ${RELEASE_TAG}" \
+              -F body=@"$notes_file" \
+              -F draft=true > "$rel_json_file"
+          fi
+
+          # Verify target response is a draft and extract upload_url + existing asset map.
+          upload_meta=$(python3 - "$rel_json_file" <<'PY'
+          import json, os, re, sys
+          from urllib.parse import urlsplit
+          rel = json.load(open(sys.argv[1], encoding="utf-8"))
+          if rel.get("draft") is not True or rel.get("tag_name") != os.environ["RELEASE_TAG"]:
+              print("ERROR: release API response is not a matching draft; refusing asset upload.", file=sys.stderr)
+              sys.exit(1)
+          upload_url = re.sub(r"\{[^}]*\}$", "", rel.get("upload_url", ""))
+          parsed = urlsplit(upload_url)
+          if parsed.scheme != "https" or not parsed.netloc:
+              print(f"ERROR: invalid release upload_url: {upload_url!r}", file=sys.stderr)
+              sys.exit(1)
+          print(rel["id"])
+          print(upload_url)
+          PY
+          )
+          target_id=$(printf '%s\n' "$upload_meta" | sed -n '1p')
+          upload_base=$(printf '%s\n' "$upload_meta" | sed -n '2p')
+
+          # Delete any single pre-existing asset with the same name; fail closed on duplicates.
+          for asset in "${assets[@]}"; do
+            fname=$(basename "$asset")
+            asset_id=$(python3 - "$rel_json_file" "$fname" <<'PY'
+          import json, sys
+          rel = json.load(open(sys.argv[1], encoding="utf-8"))
+          name = sys.argv[2]
+          matches = [a["id"] for a in rel.get("assets", []) if a.get("name") == name]
+          if len(matches) > 1:
+              print(f"ERROR: duplicate draft assets named {name!r}; resolve manually.", file=sys.stderr)
+              sys.exit(1)
+          if matches:
+              print(matches[0])
+          PY
+            )
+            if [ -n "$asset_id" ]; then
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}" >/dev/null
+            fi
+            encoded_name=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$fname")
+            printf 'header = "Authorization: Bearer %s"\n' "$GH_TOKEN" | \
+              curl -fsSL -K - -X POST \
+                -H "Accept: application/vnd.github+json" \
+                -H "X-GitHub-Api-Version: 2022-11-28" \
+                -H "Content-Type: application/octet-stream" \
+                --data-binary "@${asset}" \
+                "${upload_base}?name=${encoded_name}" >/dev/null
+          done
+
+          # Final invariant check: release must remain a draft.
+          final_json_file="$RUNNER_TEMP/final-release.json"
+          gh api "repos/${GITHUB_REPOSITORY}/releases/${target_id}" > "$final_json_file"
+          python3 - "$final_json_file" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as fh:
+              rel = json.load(fh)
+          if rel.get("draft") is not True:
+              rid = rel.get("id")
+              print(f"ERROR: release {rid} is no longer draft=true after upload!", file=sys.stderr)
+              sys.exit(1)
+          PY

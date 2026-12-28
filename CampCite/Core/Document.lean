@@ -1,0 +1,65 @@
+import CampCite.Core.CleanText
+import CampCite.Core.Locator
+
+namespace CampCite.Core
+
+abbrev RecordId := CleanText
+
+inductive ClusterMode where
+  | parenthetical
+  | narrative
+  | quote
+  deriving DecidableEq, Repr
+
+structure CitationItem where
+  recordId : RecordId
+  prefixText : Option CleanText := none
+  suffixText : Option CleanText := none
+  locator : Option Locator := none
+  suppressAuthor : Bool := false
+  secondaryOf : Option RecordId := none
+  deriving DecidableEq, Repr
+
+structure CitationCluster where
+  id : CleanText
+  mode : ClusterMode
+  items : List CitationItem
+  deriving DecidableEq, Repr
+
+inductive Severity where
+  | error
+  | warning
+  | info
+  deriving DecidableEq, Repr
+
+structure Diagnostic where
+  code : CleanText
+  severity : Severity
+  recordId : Option RecordId := none
+  message : CleanText
+  deriving DecidableEq, Repr
+
+inductive Verdict where
+  | ready
+  | needsInput
+  | refused
+  deriving DecidableEq, Repr
+
+structure RenderedCluster where
+  id : CleanText
+  content : StyledText
+  deriving DecidableEq, Repr
+
+structure RenderedEntry where
+  recordId : RecordId
+  content : StyledText
+  deriving DecidableEq, Repr
+
+structure DocumentPlan where
+  verdict : Verdict
+  renderedClusters : List RenderedCluster
+  bibliography : List RenderedEntry
+  diagnostics : List Diagnostic
+  deriving DecidableEq, Repr
+
+end CampCite.Core
