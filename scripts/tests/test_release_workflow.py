@@ -146,12 +146,16 @@ class TestReleaseWorkflow(unittest.TestCase):
                 self.assertEqual(_extract_contents_permission(jobs[parallel_job]), "read")
         self.assertEqual(_extract_contents_permission(jobs["resolve-tag"]), "read")
         self.assertIn("python3 scripts/check_prebuild_syntax.py", jobs["resolve-tag"])
+        self.assertIn('rel.get("draft") is False', jobs["resolve-tag"])
         self.assertEqual(
             _extract_needs(jobs["publish-draft-release"]),
             ["resolve-tag", "validate", "build-macos", "build-linux", "build-windows"],
         )
         self.assertEqual(_extract_contents_permission(jobs["publish-draft-release"]), "write")
-        patch_block = jobs["publish-draft-release"].split('gh api -X PATCH', 1)[1].split("else", 1)[0]
+        publish = jobs["publish-draft-release"]
+        self.assertNotIn('gh api -X POST "repos/${GITHUB_REPOSITORY}/releases"', publish)
+        self.assertIn("if not drafts:", publish)
+        patch_block = publish.split("gh api -X PATCH", 1)[1].split("> \"$rel_json_file\"", 1)[0]
         self.assertIn('-f tag_name="${RELEASE_TAG}"', patch_block)
 
     def test_no_slow_expand_archive_cache_or_stdin_heredoc_collisions(self) -> None:

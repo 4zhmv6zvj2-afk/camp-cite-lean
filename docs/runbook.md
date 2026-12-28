@@ -28,16 +28,27 @@
    - Dry-run first: `python3 scripts/tag_release.py --tag vX.Y.Z --dry-run`
    - Create local annotated tag: `python3 scripts/tag_release.py --tag vX.Y.Z` (refuses non-`main` branches, dirty trees, missing/stale/mismatched/world-readable stamps, or duplicate local/remote tags).
    - Push the tag explicitly when ready: `git push origin refs/tags/vX.Y.Z` (or pass `--push`).
-4. **Run the 3-platform draft release workflow (`.github/workflows/release.yml`):**
+4. **Create the empty draft GitHub Release before running CI:**
+   The `Protect release tags` ruleset blocks `GITHUB_TOKEN` from calling `POST /releases` on a locked `v*` tag. Create the empty draft first (with the maintainer token) so `publish-draft-release` updates it and uploads all assets on the first run:
+   ```sh
+   TAG_COMMIT=$(git rev-parse "refs/tags/vX.Y.Z^{commit}")
+   gh api -X POST repos/4zhmv6zvj2-afk/camp-cite-lean/releases \
+     -f tag_name="vX.Y.Z" \
+     -f target_commitish="$TAG_COMMIT" \
+     -f name="camp-cite-lean vX.Y.Z" \
+     -F draft=true
+   ```
+5. **Run the 3-platform draft release workflow (`.github/workflows/release.yml`):**
    - Trigger manually via `workflow_dispatch` strictly from `refs/heads/main` with input `tag: vX.Y.Z`.
-   - `resolve-tag` (`ubuntu-24.04`, read-only): enforces `refs/heads/main` and strict `vX.Y.Z` tag syntax, verifies the annotated tag object and `origin/main` ancestry, detaches at `tag_commit`, runs `check_release_version.py --tag vX.Y.Z --verify-git-tag`, and emits `tag` and `tag_commit`.
+   - `resolve-tag` (`ubuntu-24.04`, read-only): enforces `refs/heads/main` and strict `vX.Y.Z` tag syntax, verifies the annotated tag object and `origin/main` ancestry, detaches at `tag_commit`, runs `check_release_version.py --tag vX.Y.Z --verify-git-tag`, refuses already-published releases for the tag (`contents: read` intentionally cannot list drafts), and emits `tag` and `tag_commit`.
    - 4 parallel read-only jobs (`needs: resolve-tag`), each downloading and SHA-256-verifying `elan`/`lean4` fresh without `actions/cache` (Intel macOS is explicitly unsupported):
      - `validate` (`ubuntu-24.04`): checks out `tag_commit`, runs full `run_gates.py`, `check_traceability.py --strict-freeze`, `check_release_version.py --tag vX.Y.Z --verify-git-tag`, and emits `axiom_audit_digest` and `traceability_summary`.
      - `build-macos` (`macos-15`, asserts `uname -m == arm64` and `lipo -archs == arm64`, strips + ad-hoc signs `camp-cite-cli-macos-arm64`, verifies wire vectors, writes `SHA256SUMS-macos-arm64.txt`).
      - `build-linux` (`ubuntu-22.04`, strips `camp-cite-cli-linux-x64`, verifies wire vectors, logs `ldd`, writes `SHA256SUMS-linux-x64.txt`).
      - `build-windows` (`windows-latest`, extracts SHA-256-verified archives with `tar -xf`, verifies wire vectors on `camp-cite-cli-windows-x64.exe`, packages any emitted runtime DLLs, writes LF UTF-8 `SHA256SUMS-windows-x64.txt`).
-   - `publish-draft-release` (`ubuntu-24.04`, `needs: [resolve-tag, validate, build-macos, build-linux, build-windows]`, `environment: release`, `contents: write`): verifies every `SHA256SUMS-*.txt`, merges `SHA256SUMS.txt`, verifies the remote annotated tag via `gh api`, re-checks immediately before mutation that no published release exists for the tag, generates `release-manifest.json` (version, commit SHA, toolchain checksums, platform binary hashes/sizes plus all packaged files including any Windows `*.dll` files, axiom-audit digest, traceability summary, license, and third-party notice pointer), and uploads binaries, checksums, `release-manifest.json`, `contracts/*.json`, `LICENSE`, and `THIRD_PARTY.md` directly to the verified **draft** release's `upload_url`.
-5. **Maintainer sign-off before publishing the draft:**
+   - `publish-draft-release` (`ubuntu-24.04`, `needs: [resolve-tag, validate, build-macos, build-linux, build-windows]`, `environment: release`, `contents: write`): verifies every `SHA256SUMS-*.txt`, merges `SHA256SUMS.txt`, verifies the remote annotated tag via `gh api`, requires **exactly one pre-created draft release** for the tag (and refuses already-published releases), generates `release-manifest.json` (version, commit SHA, toolchain checksums, platform binary hashes/sizes plus all packaged files including any Windows `*.dll` files, axiom-audit digest, traceability summary, license, and third-party notice pointer), updates the draft with `-f tag_name="${RELEASE_TAG}"`, and uploads binaries, checksums, `release-manifest.json`, `contracts/*.json`, `LICENSE`, and `THIRD_PARTY.md` directly to the verified **draft** release's `upload_url`.
+6. **Maintainer sign-off before publishing the draft:**
    - Review the draft release assets, `release-manifest.json`, and `SHA256SUMS.txt`.
    - Confirm local verbatim oracle attestation (`local-oracle/attestation.json`) matches the tagged commit SHA.
    - Record the `THIRD_PARTY.md` notice review (including `libgmp` LGPL compliance if shipping Stage 4 Way 1 native binaries).
+   - When publishing via `gh api -X PATCH`, always include `-f tag_name="vX.Y.Z"` so GitHub does not rewrite the draft tag to `untagged-...`.
