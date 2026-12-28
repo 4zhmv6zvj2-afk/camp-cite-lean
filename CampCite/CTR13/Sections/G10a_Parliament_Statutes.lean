@@ -40,14 +40,22 @@ private def joinSeriesAndId (ser : Option CleanText) (id : Option CleanText) : O
 
 private def formatHansardEntry (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  let head := articleHead listAll r suffix r.title.renderSentenceCase
   let sourceSeg : List RefSegment := match r.containerTitle with
     | some c => [.italic c.render]
     | none => []
   let datePart := match nonEmpty r.eventDate with
     | some d => some d
     | none => dateStatusDayMonth r.date
-  let tail := commaTail [datePart, nonEmpty r.volume, nonEmpty r.identifier, r.locator.map Locator.renderInRef]
+  let tailItems := commaParts [datePart, nonEmpty r.volume, nonEmpty r.identifier, r.locator.map Locator.renderInRef]
+  let hasFollowing := !sourceSeg.isEmpty || !tailItems.isEmpty
+  let head := articleHeadTerm listAll r suffix r.title.renderSentenceCase hasFollowing
+  let tail :=
+    if !hasFollowing then []
+    else if sourceSeg.isEmpty then
+      let body := CleanText.intercalate (ct ", ") tailItems
+      [.plain (CleanText.append body (periodOrEmpty body))]
+    else
+      commaTail [datePart, nonEmpty r.volume, nonEmpty r.identifier, r.locator.map Locator.renderInRef]
   head ++ sourceSeg ++ tail ++ availabilitySegments r.doi r.url r.accessedDate false
 
 private def formatBill (r : CTRRecord) (suffix : Option Char) : List RefSegment :=

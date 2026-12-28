@@ -8,7 +8,7 @@ open CampCite.CTR13
 open CampCite.Export
 
 def cliVersion : String :=
-  "camp-cite-lean 0.1.0 (Stage 1 CTR 13th kernel)"
+  "camp-cite-lean 0.1.1 (CTR 13th kernel)"
 
 private def recordInTextChars (r : CTRRecord) : Nat :=
   let creatorLen := r.creators.foldl (fun acc c => acc + match c with

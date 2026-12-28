@@ -101,6 +101,21 @@ private def creatorSegmentsTracked (idx : DocIndex) (seenOrgs : OrgSet)
     if isBlankSegments segs then ([], seenOrgs)
     else (segs, seen')
 
+private def containsSublist : List Char → List Char → Bool
+  | _, [] => true
+  | [], _ :: _ => false
+  | h :: t, needle => listHasPrefix (h :: t) needle || containsSublist t needle
+
+private def titleEmbedsYear (rec : CTRRecord) (yrSuffix : Option Char) : Bool :=
+  if !rec.ctrSection.omitsYearInTextWhenInTitle || !rec.creators.isEmpty || yrSuffix.isSome then
+    false
+  else
+    match rec.date with
+    | .published d =>
+      let yrChars := (toString d.year).toList
+      containsSublist rec.title.renderSentenceCase.chars yrChars
+    | _ => false
+
 private def yearWithLocator (ds : DateStatus) (suffix : Option Char)
     (loc : Option Locator) : CleanText :=
   let yr := ds.withSuffix suffix
@@ -149,12 +164,20 @@ private def renderParentheticalItem (idx : DocIndex) (seenOrgs : OrgSet)
           let (tail, s2) := citedInTail idx s1 secId item.locator
           (lead ++ tail, s2)
         | none =>
-          let yrLoc := yearWithLocator rec.date yrSuffix item.locator
           let (creators, s1) :=
             if item.suppressAuthor then ([], seenOrgs)
             else creatorSegmentsTracked idx seenOrgs rec
-          if creators.isEmpty then ([.plain yrLoc], s1)
-          else (creators ++ [.plain (CleanText.append (ct ", ") yrLoc)], s1)
+          if !creators.isEmpty && titleEmbedsYear rec yrSuffix then
+            match item.locator with
+            | some l =>
+              if l.isValid then
+                (creators ++ [.plain (CleanText.append (ct ", ") l.renderInText)], s1)
+              else (creators, s1)
+            | none => (creators, s1)
+          else
+            let yrLoc := yearWithLocator rec.date yrSuffix item.locator
+            if creators.isEmpty then ([.plain yrLoc], s1)
+            else (creators ++ [.plain (CleanText.append (ct ", ") yrLoc)], s1)
   if core.isEmpty then ([], seen')
   else (pre ++ core ++ suf, seen')
 
@@ -171,17 +194,25 @@ private def renderNarrativeItem (idx : DocIndex) (seenOrgs : OrgSet)
       let (creators, s1) :=
         if item.suppressAuthor then ([], seenOrgs)
         else creatorSegmentsTracked idx seenOrgs rec
-      let (inner, s2) : List RefSegment × OrgSet :=
-        match item.secondaryOf with
-        | some secId =>
-          let (tail, s') := citedInTail idx s1 secId item.locator
-          ([.plain (rec.date.withSuffix yrSuffix)] ++ tail, s')
-        | none =>
-          ([.plain (yearWithLocator rec.date yrSuffix item.locator)], s1)
-      let parenPart : List RefSegment :=
-        [.plain (ct "(")] ++ pre ++ inner ++ suf ++ [.plain (ct ")")]
-      if creators.isEmpty then (parenPart, s2)
-      else (creators ++ [.plain (ct " ")] ++ parenPart, s2)
+      if item.secondaryOf.isNone && !creators.isEmpty && titleEmbedsYear rec yrSuffix then
+        let locPart : List RefSegment := match item.locator with
+          | some l => if l.isValid then [.plain l.renderInText] else []
+          | none => []
+        let inner := pre ++ locPart ++ suf
+        if inner.isEmpty then (creators, s1)
+        else (creators ++ [.plain (ct " (")] ++ inner ++ [.plain (ct ")")], s1)
+      else
+        let (inner, s2) : List RefSegment × OrgSet :=
+          match item.secondaryOf with
+          | some secId =>
+            let (tail, s') := citedInTail idx s1 secId item.locator
+            ([.plain (rec.date.withSuffix yrSuffix)] ++ tail, s')
+          | none =>
+            ([.plain (yearWithLocator rec.date yrSuffix item.locator)], s1)
+        let parenPart : List RefSegment :=
+          [.plain (ct "(")] ++ pre ++ inner ++ suf ++ [.plain (ct ")")]
+        if creators.isEmpty then (parenPart, s2)
+        else (creators ++ [.plain (ct " ")] ++ parenPart, s2)
 
 private structure ClusterItemKey where
   found : Bool

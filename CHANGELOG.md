@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.1.1 - 2026-12-28
+
+### Fixed
+
+- **Wire parser, CLI bounds & security hardening:**
+  - Replaced quadratic JSON parsing, sorting, and disambiguation paths with linear/merge-sort/BST algorithms (300-reference bibliographies and 50 same-author clusters complete in ~10–15 ms instead of timing out).
+  - Eliminated a non-tail-recursive C stack-overflow crash on long multi-author records, closed output-amplification bypasses (including duplicate-ID BST shadowing), escaped terminal/BiDi control characters in `stderr` JSON errors, tightened URL/DOI host/authority/port validation, rejected invisible Unicode format characters and invalid calendar dates, and accepted valid UTF-16 JSON emoji surrogate pairs.
+- **CTR 13th formatting, disambiguation & sorting accuracy:**
+  - Prevented all 24 `explicitly_unsupported` sections from leaking into in-text citations.
+  - Normalized blank/whitespace optional fields and trailing punctuation across all 176 implemented sections, fixed edited-book chapter locator drops and `2nd edn..`, removed bare `[]` format tags, fixed `G10.3a`/`G10.3b` empty-container punctuation, aligned creatorless part-work in-text quoting across 49 sections, and omitted duplicated publication years in-text for `G10.5`–`G10.9` Acts and Statutory Instruments when already embedded in the title.
+  - Fixed `published` vs. `advance_online` same-year disambiguation, spaced suffixes on `no date`/`in press`/`forthcoming`, `a`/`b` ordering on multi-author `et al.` and `cited in` works, corporate `shortName` introduction and subsequent abbreviation, compound/apostrophe/ligature collation (`O'Brien`, `Groß`), demoted dropping-particle in-text omission (`G1.8`), and empty-creator / empty-cluster / invalid-locator diagnostics.
+- **Metadata & regression coverage:**
+  - Updated `camp-cite-cli --version` to `0.1.1`, refreshed stale Stage 2 metadata in `contracts/ctr13-wire-schema.json` and `contracts/ctr13-traceability.json`, and added Lean hardening tests (`Tests/HardeningWire.lean`, `Tests/HardeningSections.lean`, `Tests/HardeningInText.lean`) plus a CLI performance regression check (`scripts/tests/test_perf_bounds.py`).
+
 ## 0.1.0 - 2026-12-28
 
 ### Added
