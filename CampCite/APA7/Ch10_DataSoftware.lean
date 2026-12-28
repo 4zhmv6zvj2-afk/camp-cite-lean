@@ -13,8 +13,8 @@ open CampCite.APA7.FormatMeta
 /-- APA 7th §10.9 data set: `*Title* (ICPSR 36966; Version V1) [Data set]. Repository. DOI/URL` -/
 def formatDataset (r : APARecord) (suffix : Option Char) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
-  let idPart := match r.archiveId with | some a => some a | none => r.reportNumber
-  let verPart := r.version.map formatVersionAPA
+  let idPart := (match r.archiveId with | some a => some a | none => r.reportNumber).bind nonEmptyField?
+  let verPart := r.version.bind formatVersionAPA?
   let parenParts := [idPart, verPart].filterMap id
   let titleSegs : List APASegment :=
     if titleTxt.isEmpty then []
@@ -26,7 +26,7 @@ def formatDataset (r : APARecord) (suffix : Option Char) : List APASegment :=
         else [.plain (CleanText.concat [ct " (", CleanText.intercalate (ct "; ") parenParts, ct ")"])]
       let brackets := stackedBracketsText r.descriptors r.genre (some (ct "Data set"))
       let brSeg : List APASegment := if brackets.isEmpty then [] else [.plain brackets]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ transSeg ++ parenSeg ++ brSeg)
+      titleWithSuffixSegs [.italic titleTxt] (transSeg ++ parenSeg ++ brSeg)
   let head := formatAuthorDateHead r suffix titleSegs
   let repoOpt := match r.publisher with
     | some p => some p
@@ -44,7 +44,7 @@ private inductive SoftwareKind where
 private def formatSoftwareCommon (r : APARecord) (suffix : Option Char)
     (preserveTitle : Bool) (defaultBracket : CleanText) (kind : SoftwareKind) : List APASegment :=
   let titleTxt := renderTitleSentence (preserveTitle || r.titlePreserveCase) r.title
-  let verPart := r.version.map formatVersionAPA
+  let verPart := r.version.bind formatVersionAPA?
   let titleSegs : List APASegment :=
     if titleTxt.isEmpty then []
     else
@@ -55,16 +55,16 @@ private def formatSoftwareCommon (r : APARecord) (suffix : Option Char)
         | none => []
       let brackets := stackedBracketsText r.descriptors r.genre (some defaultBracket)
       let brSeg : List APASegment := if brackets.isEmpty then [] else [.plain brackets]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ transSeg ++ parenSeg ++ brSeg)
+      titleWithSuffixSegs [.italic titleTxt] (transSeg ++ parenSeg ++ brSeg)
   let head := formatAuthorDateHead r suffix titleSegs
   let pubPart : List APASegment :=
     match kind with
     | .aiChat =>
       match r.containerTitle with
       | some c =>
-        let modelName := stripTrailingDotClean c.text
+        let modelName := stripTrailingCommasAndCollapseDots c.text
         let soleName := match soleOrgAuthor r with | some o => o.name | none => CleanText.empty
-        if !modelName.isEmpty && !sameEntity soleName modelName then
+        if !modelName.isEmpty && !isEmptyDelimOnly modelName && !sameEntity soleName modelName then
           [.plain (CleanText.append (ct " ") (appendPeriodSafe modelName))]
         else []
       | none => []

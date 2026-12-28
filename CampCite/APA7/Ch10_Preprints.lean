@@ -11,21 +11,34 @@ open CampCite.APA7.FormatCommon
 open CampCite.APA7.FormatMeta
 
 private def stripArxivPrefix (t : CleanText) : CleanText :=
-  stripLeadingPrefixes (["arxiv:", "arxiv "].map String.toList) t false
+  stripLeadingPrefixes
+    (["https://arxiv.org/abs/", "http://arxiv.org/abs/",
+      "https://arxiv.org/pdf/", "http://arxiv.org/pdf/",
+      "arxiv:", "arxiv "].map String.toList)
+    (Title.trimCollapseClean t) false
+
+private def hasDoubleDot : List Char → Bool
+  | '.' :: '.' :: _ => true
+  | _ :: rest => hasDoubleDot rest
+  | [] => false
 
 private def arxivUrl? (aidOpt : Option CleanText) : Option NormalizedUrl :=
   match aidOpt with
   | none => none
   | some aid =>
-    let cleanId := stripTrailingDotClean (stripArxivPrefix aid)
-    if cleanId.isEmpty then none
+    let stripped := stripArxivPrefix aid
+    if stripped.isEmpty || hasDoubleDot stripped.chars ||
+       stripped.chars.any isIllegalUrlChar then none
     else
-      let full := CleanText.append (ct "https://arxiv.org/abs/") cleanId
-      if hDot : endsWithDotChars full.chars = false then
-        if hScheme : hasHttpSchemeChars full.chars = true then
-          some ⟨full, hDot, hScheme⟩
+      let cleanId := stripTrailingDotClean stripped
+      if cleanId.isEmpty then none
+      else
+        let full := CleanText.append (ct "https://arxiv.org/abs/") cleanId
+        if hDot : endsWithDotChars full.chars = false then
+          if hScheme : hasHttpSchemeChars full.chars = true then
+            some ⟨full, hDot, hScheme⟩
+          else none
         else none
-      else none
 
 /-- APA 7th §10.7 book, film, or media review in a periodical. -/
 def formatReview (r : APARecord) (suffix : Option Char) : List APASegment :=
@@ -36,7 +49,7 @@ def formatReview (r : APARecord) (suffix : Option Char) : List APASegment :=
     if !titleTxt.isEmpty then
       let tb := CleanText.concat [trans, brackets]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-      appendTerminalPeriodSegs ([.plain titleTxt] ++ tbSeg)
+      titleWithSuffixSegs [.plain titleTxt] tbSeg
     else if !brackets.isEmpty then
       let stripped := match h : brackets.chars with
         | ' ' :: rest =>
@@ -60,8 +73,9 @@ def formatPreprint (r : APARecord) (suffix : Option Char) : List APASegment :=
     else
       let tb := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ tbSeg)
+      titleWithSuffixSegs [.italic titleTxt] tbSeg
   let head := formatAuthorDateHead r suffix titleSegs
+  let effArxivUrl := arxivUrl? r.arxivId
   let repoOpt : Option CleanText :=
     match r.archive with
     | some a => some a
@@ -71,11 +85,11 @@ def formatPreprint (r : APARecord) (suffix : Option Char) : List APASegment :=
         | some p => some p
         | none => match r.institution with
           | some i => some i
-          | none => if r.arxivId.isSome then some (ct "arXiv") else none
+          | none => if effArxivUrl.isSome then some (ct "arXiv") else none
   let repoPart := publisherSegs r repoOpt
   let effUrl := match r.url with
     | some u => some u
-    | none => arxivUrl? r.arxivId
+    | none => effArxivUrl
   let avail := availabilitySegments r.doi effUrl r.accessedDate r.isDynamicWeb
   head ++ repoPart ++ avail
 
@@ -89,7 +103,7 @@ def formatManuscript (r : APARecord) (suffix : Option Char) : List APASegment :=
         [translatedTitleText r,
          stackedBracketsText r.descriptors r.genre (some (ct "Unpublished manuscript"))]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ tbSeg)
+      titleWithSuffixSegs [.italic titleTxt] tbSeg
   let head := formatAuthorDateHead r suffix titleSegs
   let pubOpt := match r.institution with | some i => some i | none => r.publisher
   let pubPart := publisherSegs r pubOpt

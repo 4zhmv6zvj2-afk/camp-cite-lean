@@ -21,8 +21,23 @@ private def hasWordPrefix (cs pref : List Char) : Bool :=
     | c :: _ => !('a' <= c && c <= 'z')
   else false
 
-private def stripNoPrefix (t : CleanText) : CleanText :=
-  stripLeadingPrefixes (["number ", "no. ", "no ", "no."].map String.toList) t
+private def stripNoPrefixOpt (t : CleanText) : Option CleanText :=
+  let cleaned := stripLeadingPrefixes
+    (["number ", "no. ", "no ", "no."].map String.toList)
+    (Title.trimCollapseClean t) false
+  substantiveText? cleaned
+
+private def stripFullReportPrefixOpt (t : CleanText) : Option CleanText :=
+  let cleaned := stripLeadingPrefixes
+    (["report number ", "report no. ", "report no ", "report no.",
+      "technical report no. ", "technical report no ", "technical report ",
+      "working paper no. ", "working paper no ", "working paper ",
+      "policy brief no. ", "policy brief no ", "policy brief ",
+      "publication number ", "publication no. ", "publication no ",
+      "brief no. ", "brief no ", "issue no. ", "issue no ",
+      "number ", "no. ", "no ", "no."].map String.toList)
+    (Title.trimCollapseClean t) false
+  substantiveText? cleaned
 
 private def titleCaseClean (t : CleanText) : CleanText :=
   renderContainerTitle false { text := t }
@@ -33,18 +48,24 @@ private def reportIdentifier (r : APARecord) : Option CleanText :=
     if names.isEmpty then none
     else some (CleanText.append (joinNaturalNamesAPA names) (ct ", Trans."))
   let repGroup : Option CleanText :=
-    match r.reportNumber with
+    match r.reportNumber.bind nonEmptyField? with
     | none => none
     | some rn =>
-      if reportFullPrefixes.any (fun p => hasWordPrefix rn.chars p) then some rn
+      if reportFullPrefixes.any (fun p => hasWordPrefix rn.chars p) then
+        if (stripFullReportPrefixOpt rn).isSome then some rn else none
       else
-        let numClean := stripNoPrefix rn
-        match r.genre with
-        | some g => some (CleanText.concat [titleCaseClean g, ct " No. ", numClean])
-        | none => some (CleanText.append (ct "Report No. ") numClean)
-  let volOpt := if r.volumeTitle.isSome then none else r.volume.map formatBookVolume
-  let seriesOpt := r.collectionTitle.map stripTrailingDotClean
-  let monoParts := [r.edition, volOpt, seriesOpt].filterMap id
+        match stripNoPrefixOpt rn with
+        | none => none
+        | some numClean =>
+          match r.genre.bind cleanGenre? with
+          | some g => some (CleanText.concat [titleCaseClean g, ct " No. ", numClean])
+          | none => some (CleanText.append (ct "Report No. ") numClean)
+  let vtOpt := r.volumeTitle.bind fun vt =>
+    substantiveText? (renderTextSentence r.volumeTitlePreserveCase vt)
+  let volOpt := if vtOpt.isSome then none else r.volume.bind formatBookVolume?
+  let edOpt := r.edition.bind formatEditionAPA?
+  let seriesOpt := r.collectionTitle.bind fun s => nonEmptyField? (stripTrailingCommasAndDotsClean s)
+  let monoParts := [edOpt, volOpt, seriesOpt].filterMap id
   let monoGroup : Option CleanText :=
     if monoParts.isEmpty then none
     else some (CleanText.intercalate (ct ", ") monoParts)
@@ -61,12 +82,18 @@ def formatReport (r : APARecord) (suffix : Option Char) : List APASegment :=
       let parenSeg : List APASegment := match reportIdentifier r with
         | some idTxt => [.plain (CleanText.concat [ct " (", idTxt, ct ")"])]
         | none => []
+      let hasValidRepNum := match r.reportNumber.bind nonEmptyField? with
+        | none => false
+        | some rn =>
+          if reportFullPrefixes.any (fun p => hasWordPrefix rn.chars p) then
+            (stripFullReportPrefixOpt rn).isSome
+          else (stripNoPrefixOpt rn).isSome
       let brackets :=
-        if r.reportNumber.isSome then stackedBracketsText r.descriptors none
+        if hasValidRepNum then stackedBracketsText r.descriptors none
         else stackedBracketsText r.descriptors r.genre
       let tb := CleanText.concat [translatedTitleText r, brackets]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ parenSeg ++ tbSeg)
+      titleWithSuffixSegs [.italic titleTxt] (parenSeg ++ tbSeg)
   let head := formatAuthorDateHead r suffix titleSegs
   let pubOpt := match r.publisher with | some p => some p | none => r.institution
   let pubPart := publisherSegs r pubOpt
@@ -78,12 +105,14 @@ def formatReport (r : APARecord) (suffix : Option Char) : List APASegment :=
 def formatStandard (r : APARecord) (suffix : Option Char) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   let stdCode : Option CleanText :=
-    match r.partLabel with
+    match r.partLabel.bind nonEmptyField? with
     | some p => some p
-    | none => match r.reportNumber with
+    | none => match r.reportNumber.bind nonEmptyField? with
       | some rn => some rn
-      | none => r.archiveId
-  let parenParts := [stdCode, r.edition, r.version.map formatVersionAPA].filterMap id
+      | none => r.archiveId.bind nonEmptyField?
+  let edOpt := r.edition.bind formatEditionAPA?
+  let verOpt := r.version.bind formatVersionAPA?
+  let parenParts := [stdCode, edOpt, verOpt].filterMap id
   let titleSegs : List APASegment :=
     if titleTxt.isEmpty then []
     else
@@ -94,7 +123,7 @@ def formatStandard (r : APARecord) (suffix : Option Char) : List APASegment :=
         else [.plain (CleanText.concat [ct " (", CleanText.intercalate (ct ", ") parenParts, ct ")"])]
       let brackets := stackedBracketsText r.descriptors r.genre
       let brSeg : List APASegment := if brackets.isEmpty then [] else [.plain brackets]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ transSeg ++ parenSeg ++ brSeg)
+      titleWithSuffixSegs [.italic titleTxt] (transSeg ++ parenSeg ++ brSeg)
   let head := formatAuthorDateHead r suffix titleSegs
   let pubOpt := match r.publisher with | some p => some p | none => r.institution
   let pubPart := publisherSegs r pubOpt
@@ -110,7 +139,7 @@ def formatPressRelease (r : APARecord) (suffix : Option Char) : List APASegment 
       let tb := CleanText.concat
         [translatedTitleText r, stackedBracketsText r.descriptors r.genre (some (ct "Press release"))]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ tbSeg)
+      titleWithSuffixSegs [.italic titleTxt] tbSeg
   let head := formatAuthorDateHead r suffix titleSegs
   let pubOpt := match r.publisher with | some p => some p | none => r.institution
   let pubPart := publisherSegs r pubOpt

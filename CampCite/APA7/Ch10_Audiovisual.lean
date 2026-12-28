@@ -130,7 +130,7 @@ private def formatAvHead (r : APARecord) (suffix : Option Char)
     (titleSegs : List APASegment) : List APASegment :=
   let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix, ct ")."]
   let avCs := avPrimaryCreators r
-  let handleOpt := r.handle.map normalizeHandleAPA |>.filter (fun h => !h.isEmpty)
+  let handleOpt := r.handle.bind normalizeHandleAPA?
   let creatorText : CleanText :=
     if !avCs.isEmpty then
       let cStr := formatAvCreators avCs
@@ -164,7 +164,7 @@ private def formatAvStandalone (r : APARecord) (suffix : Option Char)
       let tb := CleanText.concat
         [translatedTitleText r, stackedBracketsText r.descriptors r.genre (some defaultBracket)]
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-      appendTerminalPeriodSegs ([.italic titleTxt] ++ tbSeg)
+      titleWithSuffixSegs [.italic titleTxt] tbSeg
   let head := formatAvHead r suffix titleSegs
   let pubPart : List APASegment :=
     match r.publisher, r.containerTitle with
@@ -186,12 +186,12 @@ private def formatAvEpisode (r : APARecord) (suffix : Option Char)
     else
       let trans := translatedTitleText r
       let transSeg : List APASegment := if trans.isEmpty then [] else [.plain trans]
-      let partSeg : List APASegment := match r.partLabel with
+      let partSeg : List APASegment := match r.partLabel.bind nonEmptyField? with
         | some pl => [.plain (CleanText.concat [ct " (", pl, ct ")"])]
         | none => []
       let brackets := stackedBracketsText r.descriptors r.genre (some defaultBracket)
       let brSeg : List APASegment := if brackets.isEmpty then [] else [.plain brackets]
-      appendTerminalPeriodSegs ([.plain titleTxt] ++ transSeg ++ partSeg ++ brSeg)
+      titleWithSuffixSegs [.plain titleTxt] (transSeg ++ partSeg ++ brSeg)
   let head := formatAvHead r suffix titleSegs
   let avKeySet : KeySet ContributorSortKey :=
     (avPrimaryCreators r).foldl
