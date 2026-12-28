@@ -1,7 +1,10 @@
+import CampCite.Core.CleanText
+
 namespace CampCite.Export
 
 inductive WireError where
   | inputTooLarge
+  | outputTooLarge
   | depthExceeded
   | stringTooLong
   | collectionTooLarge
@@ -69,6 +72,10 @@ def natToDigitsCore (n : Nat) : List Char :=
   else natToDigitsCore (n / 10) ++ [decDigit (n % 10)]
 termination_by n
 
+def unicodeEscape4 (n : Nat) : List Char :=
+  ['\\', 'u', hexDigit (n / 4096), hexDigit ((n / 256) % 16),
+   hexDigit ((n / 16) % 16), hexDigit (n % 16)]
+
 def escapeCharChars (c : Char) : List Char :=
   match c with
   | '"' => ['\\', '"']
@@ -78,14 +85,27 @@ def escapeCharChars (c : Char) : List Char :=
   | '\t' => ['\\', 't']
   | _ =>
     let n := c.toNat
-    if n < 0x20 then
-      ['\\', 'u', '0', '0', hexDigit (n / 16), hexDigit (n % 16)]
+    if n < 0x20 || CampCite.Core.isForbiddenControl c then
+      if n <= 0xFFFF then
+        unicodeEscape4 n
+      else
+        let u := n - 0x10000
+        let hi := 0xD800 + u / 0x400
+        let lo := 0xDC00 + u % 0x400
+        unicodeEscape4 hi ++ unicodeEscape4 lo
     else
       [c]
 
-def escapeChars : List Char → List Char
-  | [] => []
-  | c :: cs => escapeCharChars c ++ escapeChars cs
+def revPrepend : List Char → List Char → List Char
+  | [], acc => acc
+  | x :: xs, acc => revPrepend xs (x :: acc)
+
+def escapeCharsAux (acc : List Char) : List Char → List Char
+  | [] => acc.reverse
+  | c :: cs => escapeCharsAux (revPrepend (escapeCharChars c) acc) cs
+
+def escapeChars (cs : List Char) : List Char :=
+  escapeCharsAux [] cs
 
 def escapeJsonStringChars (s : String) : List Char :=
   '"' :: escapeChars s.toList ++ ['"']
@@ -142,6 +162,32 @@ def digitVal (c : Char) : Option Nat :=
   | '5' => some 5 | '6' => some 6 | '7' => some 7 | '8' => some 8 | '9' => some 9
   | _ => none
 
+def parseUnicodeEscape (rest : List Char) : Except WireError (Char × List Char) :=
+  match rest with
+  | h1 :: h2 :: h3 :: h4 :: after =>
+    match hexVal h1, hexVal h2, hexVal h3, hexVal h4 with
+    | some d1, some d2, some d3, some d4 =>
+      let cp := d1 * 4096 + d2 * 256 + d3 * 16 + d4
+      if 0xD800 <= cp && cp <= 0xDBFF then
+        match after with
+        | '\\' :: 'u' :: l1 :: l2 :: l3 :: l4 :: after2 =>
+          match hexVal l1, hexVal l2, hexVal l3, hexVal l4 with
+          | some e1, some e2, some e3, some e4 =>
+            let lo := e1 * 4096 + e2 * 256 + e3 * 16 + e4
+            if 0xDC00 <= lo && lo <= 0xDFFF then
+              let combined := 0x10000 + (cp - 0xD800) * 0x400 + (lo - 0xDC00)
+              .ok (Char.ofNat combined, after2)
+            else
+              .error (.invalidEscape "lone surrogate code point")
+          | _, _, _, _ => .error (.invalidEscape "invalid hex digits in \\u escape")
+        | _ => .error (.invalidEscape "lone surrogate code point")
+      else if 0xDC00 <= cp && cp <= 0xDFFF then
+        .error (.invalidEscape "lone surrogate code point")
+      else
+        .ok (Char.ofNat cp, after)
+    | _, _, _, _ => .error (.invalidEscape "invalid hex digits in \\u escape")
+  | _ => .error (.invalidEscape "truncated \\u escape")
+
 def parseStringChars (maxLen : Nat) :
     Nat → List Char → List Char → Nat → Except WireError (String × List Char)
   | 0, _, _, _ => .error (.invalidSyntax "unterminated string")
@@ -162,17 +208,9 @@ def parseStringChars (maxLen : Nat) :
         | 'r' => parseStringChars maxLen fuel rest ('\r' :: acc) (len + 1)
         | 't' => parseStringChars maxLen fuel rest ('\t' :: acc) (len + 1)
         | 'u' =>
-          match rest with
-          | h1 :: h2 :: h3 :: h4 :: after =>
-            match hexVal h1, hexVal h2, hexVal h3, hexVal h4 with
-            | some d1, some d2, some d3, some d4 =>
-              let cp := d1 * 4096 + d2 * 256 + d3 * 16 + d4
-              if 0xD800 <= cp && cp <= 0xDFFF then
-                .error (.invalidEscape "lone surrogate code point")
-              else
-                parseStringChars maxLen fuel after (Char.ofNat cp :: acc) (len + 1)
-            | _, _, _, _ => .error (.invalidEscape "invalid hex digits in \\u escape")
-          | _ => .error (.invalidEscape "truncated \\u escape")
+          match parseUnicodeEscape rest with
+          | .ok (ch, after) => parseStringChars maxLen fuel after (ch :: acc) (len + 1)
+          | .error e => .error e
         | _ => .error (.invalidEscape "unsupported escape sequence")
     | '\\' :: [] => .error (.invalidEscape "trailing backslash")
     | c :: rest =>
@@ -183,16 +221,31 @@ def parseStringChars (maxLen : Nat) :
       else
         parseStringChars maxLen fuel rest (c :: acc) (len + 1)
 
+def maxIntDigits : Nat := 18
+
 def parseNatDigits : List Char → Nat → Nat → Except WireError (Nat × List Char)
   | c :: cs, acc, count =>
     match digitVal c with
-    | some d => parseNatDigits cs (acc * 10 + d) (count + 1)
+    | some d =>
+      if count >= maxIntDigits then
+        .error (.invalidSyntax "integer out of supported range")
+      else
+        parseNatDigits cs (acc * 10 + d) (count + 1)
     | none =>
       if count == 0 then .error (.invalidSyntax "expected digit")
       else .ok (acc, c :: cs)
   | [], acc, count =>
     if count == 0 then .error (.invalidSyntax "expected digit")
     else .ok (acc, [])
+
+def parseNat (cs : List Char) : Except WireError (Nat × List Char) :=
+  match cs with
+  | '0' :: c :: rest =>
+    match digitVal c with
+    | some _ => .error (.invalidSyntax "leading zeros are not allowed in JSON numbers")
+    | none => .ok (0, c :: rest)
+  | '0' :: [] => .ok (0, [])
+  | _ => parseNatDigits cs 0 0
 
 def hasKey (k : String) (kvs : List (String × JsonVal)) : Bool :=
   kvs.any (fun p => p.1 == k)
@@ -205,7 +258,7 @@ mutual
   def jsonWellFormed (b : JsonBounds) (depth : Nat) : JsonVal → Bool
     | .jnull => true
     | .jbool _ => true
-    | .jnat _ => true
+    | .jnat n => (natToDigitsCore n).length <= maxIntDigits
     | .jstr s => s.toList.length <= b.maxStringLen
     | .jarr xs =>
       depth > 0 && xs.length <= b.maxElements && jsonListWellFormed b (depth - 1) xs
@@ -247,7 +300,7 @@ def parseObjWith (maxStrLen maxElems : Nat)
     else
       match skipWs cs with
       | '"' :: rest =>
-        match parseStringChars maxStrLen (rest.length + 1) rest [] 0 with
+        match parseStringChars maxStrLen (maxStrLen + 1) rest [] 0 with
         | .error e => .error e
         | .ok (k, rem1) =>
           if hasKey k acc then
@@ -276,7 +329,7 @@ def parseVal (b : JsonBounds) (depth : Nat) :
     | 't' :: 'r' :: 'u' :: 'e' :: rest => .ok (.jbool true, rest)
     | 'f' :: 'a' :: 'l' :: 's' :: 'e' :: rest => .ok (.jbool false, rest)
     | '"' :: rest =>
-      match parseStringChars b.maxStringLen (rest.length + 1) rest [] 0 with
+      match parseStringChars b.maxStringLen (b.maxStringLen + 1) rest [] 0 with
       | .error e => .error e
       | .ok (s, rem) => .ok (.jstr s, rem)
     | '[' :: rest =>
@@ -296,7 +349,7 @@ def parseVal (b : JsonBounds) (depth : Nat) :
     | c :: _ =>
       match digitVal c with
       | some _ =>
-        match parseNatDigits cs 0 0 with
+        match parseNat cs with
         | .error e => .error e
         | .ok (n, rem) => .ok (.jnat n, rem)
       | none => .error (.invalidSyntax "unexpected token")

@@ -16,16 +16,9 @@ def requireAccessedForDoi : G19Sub → Bool
 
 private def pickTag (primary : Option CleanText) (secondary : Option CleanText)
     (fallback : Option CleanText := none) : Option CleanText :=
-  match primary with
-  | some t =>
-    if !t.isEmpty then some t
-    else match secondary with
-      | some s => if s.isEmpty then fallback else some s
-      | none => fallback
-  | none =>
-    match secondary with
-    | some s => if s.isEmpty then fallback else some s
-    | none => fallback
+  match firstNonEmptyOpt primary secondary with
+  | some t => some t
+  | none => fallback
 
 private def formatExhibition (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
@@ -44,11 +37,13 @@ private def formatViewedArtWork (listAll : Bool) (r : CTRRecord) (suffix : Optio
   let title := r.title.renderSentenceCase
   let head := italicWorkHead listAll r suffix title
   let tag := pickTag r.medium r.formatTag defaultTag
-  let tagDot : List RefSegment := if tag.isSome then bracketTag tag ++ [.plain (ct ".")] else [.plain (ct ".")]
-  let locAndViewed : List RefSegment := match r.venue, r.accessedDate with
+  let tagDot : List RefSegment :=
+    if tag.isSome then bracketTag tag ++ [.plain (ct ".")]
+    else if r.creators.isEmpty then [.plain (ct ".")]
+    else [.plain (periodOrEmpty title)]
+  let locAndViewed : List RefSegment := match nonEmpty r.venue, r.accessedDate with
     | some v, some d =>
-      if v.isEmpty then [.plain (CleanText.concat [ct " (Viewed: ", d.formatAccessed, ct ")."])]
-      else [.plain (CleanText.concat [ct " ", v, ct " (Viewed: ", d.formatAccessed, ct ")."])]
+      [.plain (CleanText.concat [ct " ", v, ct " (Viewed: ", d.formatAccessed, ct ")."])]
     | some v, none => optPlainClause (some v)
     | none, some d => [.plain (CleanText.concat [ct " (Viewed: ", d.formatAccessed, ct ")."])]
     | none, none => []
@@ -59,7 +54,10 @@ private def formatOnlineArtWork (listAll : Bool) (r : CTRRecord) (suffix : Optio
   let title := r.title.renderSentenceCase
   let head := italicWorkHead listAll r suffix title
   let tag := pickTag r.medium r.formatTag defaultTag
-  let tagDot : List RefSegment := if tag.isSome then bracketTag tag ++ [.plain (ct ".")] else [.plain (ct ".")]
+  let tagDot : List RefSegment :=
+    if tag.isSome then bracketTag tag ++ [.plain (ct ".")]
+    else if r.creators.isEmpty then [.plain (ct ".")]
+    else [.plain (periodOrEmpty title)]
   head ++ tagDot ++ availabilitySegments r.doi r.url r.accessedDate true
 
 def format (listAll : Bool) (sub : G19Sub) (r : CTRRecord) (suffix : Option Char) :
@@ -81,7 +79,7 @@ def diagnose (sub : G19Sub) (r : CTRRecord) : List Diagnostic :=
       else []
     let missExtra := match sub with
       | .g19_1a | .g19_1b | .g19_2 =>
-        if r.venue.isNone then
+        if isMissingText r.venue then
           [missingDiag "MISSING_VENUE"
             "Exhibition, installation, or original artwork should specify a location/venue." r.id .warning]
         else []

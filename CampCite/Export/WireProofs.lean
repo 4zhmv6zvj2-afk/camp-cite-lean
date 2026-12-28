@@ -1,5 +1,6 @@
 import CampCite.Export.JsonProofs
 import CampCite.Export.WireCoreProofs
+import CampCite.Export.WireSecurityProofs
 
 namespace CampCite.Export.Proofs
 
@@ -136,6 +137,17 @@ private theorem optUrlField_of_map (kvs : List (String × JsonVal)) (k : String)
   | none => rfl
   | some u => simp [reqStr, normalizedUrl_ofString?_raw, bind_ok]
 
+private theorem optDoiField_of_map (kvs : List (String × JsonVal)) (k : String)
+    (x : Option NormalizedUrl)
+    (hDoi : (match x with | none => true | some u => u.isValidDoi) = true)
+    (h : objField? kvs k = x.map (fun u => JsonVal.jstr u.raw.val)) :
+    optDoiField kvs k = .ok x := by
+  unfold optDoiField
+  rw [h]
+  cases x with
+  | none => rfl
+  | some u => simp [reqStr, normalizedUrl_ofString?_raw, bind_ok, hDoi]
+
 private theorem optBoolField_of_ite (kvs : List (String × JsonVal)) (k : String)
     (b : Bool) (h : objField? kvs k = if b then some (.jbool true) else none) :
     optBoolField kvs k false = .ok b := by
@@ -194,11 +206,12 @@ private theorem optDateStatusField_of_some (kvs : List (String × JsonVal)) (ds 
   rw [← hObj, decodeDateStatus_encodeDateStatus ds]
 
 private theorem optWorkTitleField_of_some (kvs : List (String × JsonVal)) (wt : WorkTitle)
-    (h : objField? kvs "title" = some (encodeWorkTitle wt)) :
+    (h : objField? kvs "title" = some (encodeWorkTitle wt))
+    (hLen : workTitleCharCount wt <= maxTitleChars) :
     optWorkTitleField kvs "title" = .ok wt := by
   unfold optWorkTitleField
   rw [h]
-  exact decodeWorkTitle_encodeWorkTitle wt
+  exact decodeWorkTitle_encodeWorkTitle wt hLen
 
 private theorem reqSectionField_of_some (kvs : List (String × JsonVal)) (sec : CTRSection)
     (h : objField? kvs "section" = some (.jstr sec.code)) (hValid : validSection sec = true) :
@@ -253,8 +266,12 @@ private theorem recordFields_lookup (r : CTRRecord) :
        repeat (rw [objField?_optFields_ne _ _ _ _ rfl])
        exact objField?_optFields_eq _ _ _ rfl)
 
-theorem decodeRecord_encodeRecord (r : CTRRecord) (hSec : validSection r.ctrSection = true) :
+theorem decodeRecord_encodeRecord (r : CTRRecord) (hRec : validRecordForWire r = true) :
     decodeRecord (encodeRecord r) = .ok r := by
+  simp only [validRecordForWire, Bool.and_eq_true, decide_eq_true_eq] at hRec
+  have hSec : validSection r.ctrSection = true := hRec.1.1
+  have hTitleLen : workTitleCharCount r.title <= maxTitleChars := hRec.1.2
+  have hDoiValid : (match r.doi with | none => true | some u => u.isValidDoi) = true := hRec.2
   have ⟨hKeys, hId, hSecF, hCreators, hEditors, hDate, hTitle, hTransTitle, hCont, hEd, hVol,
         hIss, hSer, hIdent, hPub, hPlace, hTr, hLang, hNarr, hIll, hRepr, hTag, hMed, hRecip,
         hJur, hDesc, hVen, hEv, hColl, hLoc, hDoi, hUrl, hAcc, hInText⟩ := recordFields_lookup r
@@ -271,7 +288,7 @@ theorem decodeRecord_encodeRecord (r : CTRRecord) (hSec : validSection r.ctrSect
     optContributorsField_of_ite _ "creators" r.creators hCreators,
     optContributorsField_of_ite _ "editors" r.editors hEditors,
     optDateStatusField_of_some _ r.date hDate,
-    optWorkTitleField_of_some _ r.title hTitle,
+    optWorkTitleField_of_some _ r.title hTitle hTitleLen,
     optCleanField_of_map _ "translatedTitle" r.translatedTitle hTransTitle,
     hContVal,
     optCleanField_of_map _ "edition" r.edition hEd,
@@ -295,7 +312,7 @@ theorem decodeRecord_encodeRecord (r : CTRRecord) (hSec : validSection r.ctrSect
     optCleanField_of_map _ "eventDate" r.eventDate hEv,
     optCleanField_of_map _ "collectionName" r.collectionName hColl,
     optLocatorField_of_map _ r.locator hLoc,
-    optUrlField_of_map _ "doi" r.doi hDoi,
+    optDoiField_of_map _ "doi" r.doi hDoiValid hDoi,
     optUrlField_of_map _ "url" r.url hUrl,
     optPartialDateField_of_map _ r.accessedDate hAcc,
     optBoolField_of_ite _ "inTextOnly" r.inTextOnly hInText,
@@ -321,17 +338,20 @@ private theorem decodeList_map_ok_mem {α : Type} (field : String)
     rfl
 
 theorem decodeDocumentVal_encodeDocument (doc : CitationDocument)
-    (hSecs : doc.records.all (fun r => validSection r.ctrSection) = true) :
+    (hRecsValid : doc.records.all validRecordForWire = true)
+    (hItemsBound : totalClusterItems doc.clusters <= maxTotalClusterItems) :
     decodeDocumentVal (encodeDocument doc) = .ok doc := by
   rcases doc with ⟨recs, cls, listAll, strictAcc⟩
   have hRecs : decodeList "records" decodeRecord (.jarr (recs.map encodeRecord)) = .ok recs := by
     apply decodeList_map_ok_mem
     intro r hr
-    exact decodeRecord_encodeRecord r (List.all_eq_true.mp hSecs r hr)
+    exact decodeRecord_encodeRecord r (List.all_eq_true.mp hRecsValid r hr)
   have hCls : decodeList "clusters" decodeCluster (.jarr (cls.map encodeCluster)) = .ok cls :=
     decodeList_map_ok "clusters" encodeCluster decodeCluster decodeCluster_encodeCluster cls
+  dsimp only at hItemsBound
+  have hNotGt : ¬(totalClusterItems cls > maxTotalClusterItems) := by omega
   simp [encodeDocument, decodeDocumentVal, reqObj, checkAllowedKeys, objField?,
-    optBoolField, hRecs, hCls, bind_ok]
+    optBoolField, hRecs, hCls, hNotGt, bind_ok]
 
 /-- Full end-to-end bounded JSON string round-trip proof (`printJson`/`parseJson` + `encodeDocument`/`decodeDocumentVal`). -/
 theorem decodeDocumentJson_encodeDocumentJson (b : JsonBounds) (doc : CitationDocument)
@@ -339,55 +359,7 @@ theorem decodeDocumentJson_encodeDocumentJson (b : JsonBounds) (doc : CitationDo
     decodeDocumentJson b (encodeDocumentJson doc) = .ok doc := by
   simp only [withinWireBounds, Bool.and_eq_true, decide_eq_true_eq] at hBounds
   unfold decodeDocumentJson encodeDocumentJson
-  rw [parseJson_printJson b (encodeDocument doc) hBounds.1.1 hBounds.1.2]
-  exact decodeDocumentVal_encodeDocument doc hBounds.2
-
--- Bounded parser & security rejection theorems
-
-theorem parseJson_rejects_oversized (b : JsonBounds) (s : String)
-    (hBig : s.utf8ByteSize > b.maxBytes) :
-    parseJson b s = .error .inputTooLarge := by
-  unfold parseJson
-  simp [hBig]
-
-theorem parseJson_rejects_depth_zero_obj (b : JsonBounds)
-    (hDepth : b.maxDepth = 0) (hBytes : b.maxBytes ≥ 2) :
-    parseJson b "{}" = .error .depthExceeded := by
-  unfold parseJson
-  have hNotGt : ¬("{}".utf8ByteSize > b.maxBytes) := by
-    have : "{}".utf8ByteSize = 2 := rfl
-    omega
-  have hSkip : skipWs ['{', '}'] = ['{', '}'] := rfl
-  simp [hNotGt, hDepth, parseVal, hSkip]
-
-theorem parseJson_rejects_duplicate_key :
-    parseJson defaultBounds "{\"a\":1,\"a\":2}" = .error (.duplicateKey "a") := rfl
-
-theorem decodeDocumentJson_rejects_bidi_escape :
-    decodeDocumentJson defaultBounds
-      "{\"records\":[{\"id\":\"r\\u202e1\",\"section\":\"G1.1\"}]}" =
-      .error (.invalidCleanText "id") := rfl
-
-theorem decodeDocumentJson_rejects_nul_escape :
-    decodeDocumentJson defaultBounds
-      "{\"records\":[{\"id\":\"r\\u00001\",\"section\":\"G1.1\"}]}" =
-      .error (.invalidCleanText "id") := rfl
-
-theorem decodeDocumentJson_rejects_trailing_dot_url :
-    decodeDocumentJson defaultBounds
-      "{\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\",\"url\":\"https://example.org/book.\"}]}" =
-      .error (.invalidUrl "url") := rfl
-
-theorem decodeDocumentJson_rejects_unknown_field :
-    decodeDocumentJson defaultBounds "{\"records\":[],\"bogus\":1}" =
-      .error (.unknownField "bogus") := rfl
-
-theorem decodeDocumentJson_rejects_string_too_long :
-    parseJson { defaultBounds with maxStringLen := 3 } "\"abcd\"" =
-      .error .stringTooLong := rfl
-
-theorem decodeDocumentJson_rejects_collection_too_large :
-    parseJson { defaultBounds with maxElements := 2 } "[1,2,3]" =
-      .error .collectionTooLarge := rfl
+  rw [parseJson_printJson b (encodeDocument doc) hBounds.1.1.1 hBounds.1.1.2]
+  exact decodeDocumentVal_encodeDocument doc hBounds.1.2 hBounds.2
 
 end CampCite.Export.Proofs

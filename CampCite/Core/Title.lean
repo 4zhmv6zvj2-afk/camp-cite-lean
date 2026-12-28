@@ -121,15 +121,136 @@ def renderTokenTitleCase (isFirst : Bool) (tok : TitleToken) : CleanText :=
   | .quotedSpan w => w
   | .punct p => p
 
+abbrev isSpaceChar (c : Char) : Bool :=
+  isUnicodeWhitespace c
+
+private def trimCollapseGo (inWord pendingSpace : Bool) (acc : List Char) :
+    List Char → List Char
+  | [] => acc.reverse
+  | c :: cs =>
+    if isSpaceChar c then
+      if inWord then trimCollapseGo true true acc cs
+      else trimCollapseGo false false acc cs
+    else
+      let acc' := if pendingSpace then c :: ' ' :: acc else c :: acc
+      trimCollapseGo true false acc' cs
+
+def trimCollapseChars (cs : List Char) : List Char :=
+  trimCollapseGo false false [] cs
+
+private theorem isCleanChars_reverse (cs : List Char) (h : isCleanChars cs = true) :
+    isCleanChars cs.reverse = true := by
+  simp only [isCleanChars, List.all_reverse] at h ⊢
+  exact h
+
+private theorem trimCollapseGo_clean (inWord pendingSpace : Bool) (acc cs : List Char)
+    (hAcc : isCleanChars acc = true) (h : isCleanChars cs = true) :
+    isCleanChars (trimCollapseGo inWord pendingSpace acc cs) = true := by
+  induction cs generalizing inWord pendingSpace acc with
+  | nil => exact isCleanChars_reverse acc hAcc
+  | cons c rest ih =>
+    simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
+    unfold trimCollapseGo
+    by_cases hs : isSpaceChar c = true
+    . simp only [hs, ↓reduceIte]
+      cases inWord
+      . exact ih false false acc hAcc h.2
+      . exact ih true true acc hAcc h.2
+    . simp only [hs, Bool.false_eq_true, ↓reduceIte]
+      cases pendingSpace
+      . exact ih true false (c :: acc)
+          (by simp only [isCleanChars, List.all_cons, h.1, Bool.true_and]; exact hAcc) h.2
+      . have hSp : (!isForbiddenControl ' ') = true := by decide
+        exact ih true false (c :: ' ' :: acc)
+          (by simp only [isCleanChars, List.all_cons, h.1, hSp, Bool.true_and]; exact hAcc) h.2
+
+theorem trimCollapseChars_clean (cs : List Char) (h : isCleanChars cs = true) :
+    isCleanChars (trimCollapseChars cs) = true :=
+  trimCollapseGo_clean false false [] cs rfl h
+
+abbrev isBlankClean (t : CleanText) : Bool :=
+  CleanText.isBlank t
+
+private def needsTrimCharsAux (inWord prevSpace : Bool) : List Char → Bool
+  | [] => prevSpace
+  | c :: cs =>
+    if c == ' ' then
+      if !inWord || prevSpace then true
+      else needsTrimCharsAux true true cs
+    else if isSpaceChar c then true
+    else needsTrimCharsAux true false cs
+
+def trimCollapseClean (t : CleanText) : CleanText :=
+  if needsTrimCharsAux false false t.chars then
+    ⟨trimCollapseChars t.chars, trimCollapseChars_clean t.chars t.clean⟩
+  else
+    t
+
+def isDanglingEndPunct (c : Char) : Bool :=
+  c == ':' || c == ',' || c == ';'
+
+private theorem isCleanChars_dropWhile (p : Char → Bool) (cs : List Char)
+    (h : isCleanChars cs = true) : isCleanChars (cs.dropWhile p) = true := by
+  induction cs with
+  | nil => rfl
+  | cons c rest ih =>
+    simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
+    unfold List.dropWhile
+    cases p c
+    . simp only [isCleanChars, List.all_cons, h.1, h.2, Bool.and_self]
+    . exact ih h.2
+
+def stripTrailingDanglingClean (t : CleanText) : CleanText :=
+  let pred := fun c => isDanglingEndPunct c || isSpaceChar c
+  match t.chars.getLast? with
+  | some c =>
+    if pred c then
+      let trimmed := (t.chars.reverse.dropWhile pred).reverse
+      ⟨trimmed, isCleanChars_reverse _ (isCleanChars_dropWhile pred _ (isCleanChars_reverse _ t.clean))⟩
+    else t
+  | none => t
+
+def isPunctOnlyChar (c : Char) : Bool :=
+  isSpaceChar c ||
+  c == '.' || c == ',' || c == ':' || c == ';' || c == '!' || c == '?' ||
+  c == '-' || c == '–' || c == '—' || c == '\'' || c == '"' ||
+  c == '(' || c == ')' || c == '[' || c == ']' || c == '{' || c == '}'
+
+def hasSubstantiveToken (toks : List TitleToken) : Bool :=
+  toks.any fun tok =>
+    match tok with
+    | .punct _ => false
+    | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
+      w.chars.any (fun c => !isPunctOnlyChar c)
+
+private def normalizeToken (tok : TitleToken) : Option TitleToken :=
+  match tok with
+  | .plainWord w =>
+    let w' := trimCollapseClean w
+    if w'.isEmpty then none else some (.plainWord w')
+  | .properNoun w =>
+    let w' := trimCollapseClean w
+    if w'.isEmpty then none else some (.properNoun w')
+  | .acronym w =>
+    let w' := trimCollapseClean w
+    if w'.isEmpty then none else some (.acronym w')
+  | .quotedSpan w =>
+    let w' := trimCollapseClean w
+    if w'.isEmpty then none else some (.quotedSpan w')
+  | .punct p =>
+    let p' := trimCollapseClean p
+    if p'.isEmpty then none else some (.punct p')
+
 private def joinTokens (renderTok : Bool → TitleToken → CleanText)
     (toks : List TitleToken) : CleanText :=
-  let rec go (firstWord : Bool) (hasPrev : Bool) (prevOpen : Bool)
-      (acc : CleanText) : List TitleToken → CleanText
-    | [] => acc
+  let rec collect (firstWord : Bool) (hasPrev : Bool) (prevOpen : Bool)
+      (revAcc : List CleanText) : List TitleToken → List CleanText
+    | [] => revAcc
     | tok :: rest =>
       let piece := renderTok firstWord tok
-      let sep := if hasPrev && needsLeadingSpace prevOpen tok then spaceClean else CleanText.empty
-      let acc' := CleanText.append acc (CleanText.append sep piece)
+      let revAcc' :=
+        if hasPrev && needsLeadingSpace prevOpen tok then piece :: spaceClean :: revAcc
+        else piece :: revAcc
       let nextFirst :=
         match tok with
         | .punct _ => firstWord
@@ -138,19 +259,22 @@ private def joinTokens (renderTok : Bool → TitleToken → CleanText)
         match tok with
         | .punct p => isOpeningPunct p.chars
         | _ => false
-      go nextFirst true nextOpen acc' rest
-  go true false false CleanText.empty toks
+      collect nextFirst true nextOpen revAcc' rest
+  let revPieces := collect true false false [] (toks.filterMap normalizeToken)
+  revPieces.foldl (fun acc x => CleanText.append x acc) CleanText.empty
 
 end Title
 
 def WorkTitle.renderSentenceCase (wt : WorkTitle) : CleanText :=
-  Title.joinTokens Title.renderTokenSentence wt.tokens
+  if !Title.hasSubstantiveToken wt.tokens then CleanText.empty
+  else Title.stripTrailingDanglingClean (Title.joinTokens Title.renderTokenSentence wt.tokens)
 
 def WorkTitle.renderTitleCase (wt : WorkTitle) : CleanText :=
-  Title.joinTokens Title.renderTokenTitleCase wt.tokens
+  if !Title.hasSubstantiveToken wt.tokens then CleanText.empty
+  else Title.stripTrailingDanglingClean (Title.joinTokens Title.renderTokenTitleCase wt.tokens)
 
 def WorkTitle.isEmpty (wt : WorkTitle) : Bool :=
-  wt.tokens.isEmpty
+  !Title.hasSubstantiveToken wt.tokens
 
 def ContainerTitle.render (ct : ContainerTitle) : CleanText :=
   ct.text

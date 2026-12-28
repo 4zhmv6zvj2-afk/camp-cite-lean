@@ -19,7 +19,9 @@ private def venueDateSentence (venue : Option CleanText) (evDate : Option CleanT
     List RefSegment :=
   let ps := commaParts [venue, evDate]
   if ps.isEmpty then []
-  else [.plain (CleanText.concat [ct " ", CleanText.intercalate (ct ", ") ps, ct "."])]
+  else
+    let body := CleanText.intercalate (ct ", ") ps
+    [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])]
 
 private def formatProceedings (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
@@ -33,17 +35,16 @@ private def formatProceedings (listAll : Bool) (r : CTRRecord) (suffix : Option 
 
 private def formatPaper (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  let head := articleHead listAll r suffix r.title.renderSentenceCase
-  let confSeg : List RefSegment := match r.containerTitle with
+  let contOpt := nonEmptyContainer r.containerTitle
+  let head := articleHeadTerm listAll r suffix r.title.renderSentenceCase contOpt.isSome
+  let confSeg : List RefSegment := match contOpt with
     | none => []
-    | some c => [.italic c.render, .plain (ct ".")]
+    | some c => [.italic c.render, .plain (periodOrEmpty c.render)]
   let locOpt := r.locator.map (fun l => l.renderInRef)
-  let pubAndLoc : List RefSegment := match r.publisher, locOpt with
-    | some p, some l =>
-      if p.isEmpty then [.plain (CleanText.concat [ct " ", l, ct "."])]
-      else [.plain (CleanText.concat [ct " ", p, ct ", ", l, ct "."])]
+  let pubAndLoc : List RefSegment := match nonEmpty r.publisher, locOpt with
+    | some p, some l => [.plain (CleanText.concat [ct " ", p, ct ", ", l, periodOrEmpty l])]
     | some p, none => optPlainClause (some p)
-    | none, some l => [.plain (CleanText.concat [ct " ", l, ct "."])]
+    | none, some l => [.plain (CleanText.concat [ct " ", l, periodOrEmpty l])]
     | none, none => []
   head ++ confSeg ++ venueDateSentence r.venue r.eventDate ++ pubAndLoc ++
   availabilitySegments r.doi r.url r.accessedDate true
@@ -150,12 +151,12 @@ def diagnose (sub : G03Sub) (r : CTRRecord) : List Diagnostic :=
     match sub with
     | .g3_1 => []
     | _ =>
-      if r.containerTitle.isNone then
+      if isMissingContainer r.containerTitle then
         [missingDiag "MISSING_CONTAINER_TITLE"
           "Required conference proceedings, event, or journal title is missing." r.id]
       else []
   let missVenue :=
-    if r.venue.isNone then
+    if isMissingText r.venue then
       [missingDiag "MISSING_VENUE"
         "Conference location/venue is recommended for G3 entries." r.id .warning]
     else []

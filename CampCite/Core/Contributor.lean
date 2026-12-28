@@ -29,6 +29,12 @@ inductive Contributor where
   | organisation (o : Organisation)
   deriving DecidableEq, Repr
 
+structure ContributorSortKey where
+  primary : List Char
+  secondary : List Char
+  tertiary : List Char
+  deriving DecidableEq, Repr
+
 /-- Pure-Lean case and Latin-1 / Latin-Extended-A diacritic folding on NFC input. -/
 def foldSortChar (c : Char) : Char :=
   let n := c.toNat
@@ -70,21 +76,38 @@ def foldSortChar (c : Char) : Char :=
     | 0x179 | 0x17A | 0x17B | 0x17C | 0x17D | 0x17E => 'z'
     | _ => c
 
-private def collapseSpaces (prevSpace : Bool) : List Char → List Char
-  | [] => []
+private def foldNormAux (seenNonSpace pendingSpace : Bool) (acc : List Char) :
+    List Char → List Char
+  | [] => acc.reverse
   | c :: cs =>
-    if c == ' ' then
-      if prevSpace then collapseSpaces true cs
-      else ' ' :: collapseSpaces true cs
+    if isUnicodeWhitespace c then
+      foldNormAux seenNonSpace seenNonSpace acc cs
     else
-      c :: collapseSpaces false cs
-
-private def trimSpaces (cs : List Char) : List Char :=
-  let noLead := cs.dropWhile (fun c => c == ' ')
-  (noLead.reverse.dropWhile (fun c => c == ' ')).reverse
+      match c.toNat with
+      | 0x27 | 0x2018 | 0x2019 | 0x2D | 0x2013 =>
+        foldNormAux seenNonSpace pendingSpace acc cs
+      | 0xDF | 0x1E9E =>
+        let acc' := if pendingSpace then 's' :: 's' :: ' ' :: acc else 's' :: 's' :: acc
+        foldNormAux true false acc' cs
+      | 0xC6 | 0xE6 =>
+        let acc' := if pendingSpace then 'e' :: 'a' :: ' ' :: acc else 'e' :: 'a' :: acc
+        foldNormAux true false acc' cs
+      | 0x152 | 0x153 =>
+        let acc' := if pendingSpace then 'e' :: 'o' :: ' ' :: acc else 'e' :: 'o' :: acc
+        foldNormAux true false acc' cs
+      | 0xDE | 0xFE =>
+        let acc' := if pendingSpace then 'h' :: 't' :: ' ' :: acc else 'h' :: 't' :: acc
+        foldNormAux true false acc' cs
+      | 0x132 | 0x133 =>
+        let acc' := if pendingSpace then 'j' :: 'i' :: ' ' :: acc else 'j' :: 'i' :: acc
+        foldNormAux true false acc' cs
+      | _ =>
+        let fc := foldSortChar c
+        let acc' := if pendingSpace then fc :: ' ' :: acc else fc :: acc
+        foldNormAux true false acc' cs
 
 def foldSortChars (cs : List Char) : List Char :=
-  trimSpaces (collapseSpaces false (cs.map foldSortChar))
+  foldNormAux false false [] cs
 
 def foldSortText (s : String) : String :=
   String.ofList (foldSortChars s.toList)
@@ -97,26 +120,47 @@ def foldTitleSortChars (cs : List Char) : List Char :=
   else if listHasPrefix base ['a', ' '] then base.drop 2
   else base
 
-def contributorSortKey : Contributor → List Char
+/-- Structural contributor sort key (primary surname, secondary initials, tertiary particle). -/
+def contributorSortKey : Contributor → ContributorSortKey
   | .person p =>
-    -- CTR 13th Section F: demote surname particle after surname/initials when stored separately.
-    let base := foldSortChars p.surname.chars ++ [',', ' '] ++ foldSortChars p.initials.chars
-    match p.particle with
-    | none => base
-    | some part => base ++ [' '] ++ foldSortChars part.chars
+    let partKey := match p.particle with
+      | none => []
+      | some part => foldSortChars part.chars
+    { primary := foldSortChars p.surname.chars
+      secondary := foldSortChars p.initials.chars
+      tertiary := partKey }
   | .organisation o =>
-    foldTitleSortChars o.name.chars
+    { primary := foldTitleSortChars o.name.chars
+      secondary := []
+      tertiary := [] }
+
+/-- Surname-only structural key for co-authors / in-text sorting where initials are omitted. -/
+def contributorInTextSortKey (withInitials : Bool) : Contributor → ContributorSortKey
+  | .person p =>
+    let partKey := match p.particle with
+      | none => []
+      | some part => foldSortChars part.chars
+    { primary := foldSortChars p.surname.chars
+      secondary := if withInitials then foldSortChars p.initials.chars else []
+      tertiary := partKey }
+  | .organisation o =>
+    { primary := foldTitleSortChars o.name.chars
+      secondary := []
+      tertiary := [] }
 
 def personRefName (p : Person) : CleanText :=
   let commaSpace := CleanText.mkClean ", "
   let space := CleanText.mkClean " "
   let base :=
-    if p.initials.isEmpty then p.surname
+    if CleanText.isBlank p.surname then
+      if CleanText.isBlank p.initials then CleanText.empty else p.initials
+    else if CleanText.isBlank p.initials then p.surname
     else CleanText.append p.surname (CleanText.append commaSpace p.initials)
   match p.particle with
   | none => base
   | some part =>
-    if part.isEmpty then base
+    if CleanText.isBlank part then base
+    else if CleanText.isBlank base then part
     else CleanText.append base (CleanText.append space part)
 
 /-- CTR 13th G1.6/G1.7: editors after `in` appear initials-first (`Initials Surname`). -/
@@ -126,24 +170,35 @@ def personInitialsFirst (p : Person) : CleanText :=
     match p.particle with
     | none => p.surname
     | some part =>
-      if part.isEmpty then p.surname
+      if CleanText.isBlank part then p.surname
+      else if CleanText.isBlank p.surname then part
       else CleanText.append part (CleanText.append space p.surname)
-  if p.initials.isEmpty then withPart
+  if CleanText.isBlank p.initials then withPart
+  else if CleanText.isBlank withPart then p.initials
   else CleanText.append p.initials (CleanText.append space withPart)
 
 def personInTextName (withInitials : Bool) (p : Person) : CleanText :=
-  if withInitials && !p.initials.isEmpty then
-    CleanText.append p.initials (CleanText.append (CleanText.mkClean " ") p.surname)
+  if CleanText.isBlank p.surname then CleanText.empty
   else
-    p.surname
+    let space := CleanText.mkClean " "
+    let withPart :=
+      match p.particle with
+      | none => p.surname
+      | some part =>
+        if CleanText.isBlank part then p.surname
+        else CleanText.append part (CleanText.append space p.surname)
+    if withInitials && !CleanText.isBlank p.initials then
+      CleanText.append p.initials (CleanText.append space withPart)
+    else
+      withPart
 
 def contributorInTextName (withInitials : Bool) : Contributor → CleanText
   | .person p => personInTextName withInitials p
-  | .organisation o => o.name
+  | .organisation o => if CleanText.isBlank o.name then CleanText.empty else o.name
 
 def contributorRefName : Contributor → CleanText
   | .person p => personRefName p
-  | .organisation o => o.name
+  | .organisation o => if CleanText.isBlank o.name then CleanText.empty else o.name
 
 def isPersonalAuthor : Contributor → Bool
   | .person _ => true

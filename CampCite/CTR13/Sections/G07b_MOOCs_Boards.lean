@@ -14,23 +14,30 @@ namespace G07b
 
 private def formatLearningSupport (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  let head := articleHead listAll r suffix r.title.renderSentenceCase
-  let modSeg : List RefSegment := match r.containerTitle with
+  let contOpt := nonEmptyContainer r.containerTitle
+  let head := articleHeadTerm listAll r suffix r.title.renderSentenceCase contOpt.isSome
+  let modSeg : List RefSegment := match contOpt with
     | none => []
-    | some m => [.italic m.render, .plain (ct ".")]
+    | some m => [.italic m.render, .plain (periodOrEmpty m.render)]
   head ++ modSeg ++ availabilitySegments r.doi r.url r.accessedDate true
 
 private def formatDiscussionBoard (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
-  let head := articleHead listAll r suffix r.title.renderSentenceCase
-  let boardSeg : List RefSegment := match r.collectionName with
+  let boardOpt := nonEmpty r.collectionName
+  let contOpt := nonEmptyContainer r.containerTitle
+  let head := articleHeadTerm listAll r suffix r.title.renderSentenceCase
+    (boardOpt.isSome || contOpt.isSome)
+  let boardSeg : List RefSegment := match boardOpt with
     | none => []
-    | some b => if b.isEmpty then [] else [.italic b]
-  let modSeg : List RefSegment := match r.containerTitle with
-    | none => if boardSeg.isEmpty then [] else [.plain (ct ".")]
+    | some b => [.italic b]
+  let modSeg : List RefSegment := match contOpt with
+    | none =>
+      match boardOpt with
+      | none => []
+      | some b => [.plain (periodOrEmpty b)]
     | some m =>
       let sep := if boardSeg.isEmpty then ct "in " else ct ", in "
-      [.plain sep, .italic m.render, .plain (ct ".")]
+      [.plain sep, .italic m.render, .plain (periodOrEmpty m.render)]
   head ++ boardSeg ++ modSeg ++ availabilitySegments r.doi r.url r.accessedDate true
 
 private def formatMooc (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
@@ -64,7 +71,7 @@ def diagnose (sub : G07Sub) (r : CTRRecord) : List Diagnostic :=
     (if r.title.isEmpty then
       [missingDiag "MISSING_TITLE" "Required learning support item title is missing." r.id]
      else []) ++
-    (if r.containerTitle.isNone then
+    (if isMissingContainer r.containerTitle then
       [missingDiag "MISSING_CONTAINER_TITLE" "Required support module title is missing." r.id]
      else [])
   | .g7_7 => Sections.G02.diagnose .g2_1 r
@@ -73,7 +80,7 @@ def diagnose (sub : G07Sub) (r : CTRRecord) : List Diagnostic :=
     (if r.title.isEmpty then
       [missingDiag "MISSING_TITLE" "Required discussion message title is missing." r.id]
      else []) ++
-    (if r.containerTitle.isNone then
+    (if isMissingContainer r.containerTitle then
       [missingDiag "MISSING_CONTAINER_TITLE" "Required module title is missing." r.id]
      else [])
   | .g7_10 =>

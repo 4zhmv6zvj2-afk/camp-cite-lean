@@ -64,27 +64,21 @@ private theorem no_amp_append (a b : CleanText)
   simp only [CleanText.append, List.contains_append] at *
   simp_all
 
-private theorem no_amp_go (prev : CleanText) (rest : List CleanText)
-    (hp : !prev.chars.contains '&' = true)
+private theorem no_amp_go (rest : List CleanText)
     (hr : ∀ n ∈ rest, !n.chars.contains '&' = true) :
-    !(FormatCommon.joinNamesAnd.go prev rest).chars.contains '&' = true := by
-  induction rest generalizing prev with
-  | nil => exact hp
+    !(FormatCommon.joinNamesAnd.go rest).chars.contains '&' = true := by
+  induction rest with
+  | nil => rfl
   | cons x xs ih =>
     cases xs with
     | nil =>
       unfold FormatCommon.joinNamesAnd.go
-      have hx := hr x (by simp)
-      exact no_amp_append (CleanText.append (CleanText.append CleanText.empty prev) (ct " and ")) x
-        (no_amp_append (CleanText.append CleanText.empty prev) (ct " and ")
-          (no_amp_append CleanText.empty prev rfl hp) rfl) hx
+      exact no_amp_append (ct " and ") x rfl (hr x (by simp))
     | cons y ys =>
       unfold FormatCommon.joinNamesAnd.go
       have hx := hr x (by simp)
-      have hNext := no_amp_append (CleanText.append (CleanText.append CleanText.empty prev) (ct ", ")) x
-        (no_amp_append (CleanText.append CleanText.empty prev) (ct ", ")
-          (no_amp_append CleanText.empty prev rfl hp) rfl) hx
-      exact ih _ hNext (fun n hn => hr n (List.mem_cons_of_mem x hn))
+      have hTail := ih (fun n hn => hr n (List.mem_cons_of_mem x hn))
+      exact no_amp_append (ct ", ") _ rfl (no_amp_append x _ hx hTail)
 
 theorem joinNamesAnd_no_ampersand (ns : List CleanText)
     (hNoAmp : ∀ n ∈ ns, !n.chars.contains '&' = true) :
@@ -98,15 +92,12 @@ theorem joinNamesAnd_no_ampersand (ns : List CleanText)
       cases more with
       | nil =>
         unfold joinNamesAnd
-        have ha := hNoAmp a (by simp)
-        have hb := hNoAmp b (by simp)
-        exact no_amp_append (CleanText.append (CleanText.append CleanText.empty a) (ct " and ")) b
-          (no_amp_append (CleanText.append CleanText.empty a) (ct " and ")
-            (no_amp_append CleanText.empty a rfl ha) rfl) hb
+        exact no_amp_append a _ (hNoAmp a (by simp))
+          (no_amp_append (ct " and ") b rfl (hNoAmp b (by simp)))
       | cons c cs =>
         unfold joinNamesAnd
-        exact no_amp_go a (b :: c :: cs) (hNoAmp a (by simp))
-          (fun n hn => hNoAmp n (List.mem_cons_of_mem a hn))
+        exact no_amp_append a _ (hNoAmp a (by simp))
+          (no_amp_go (b :: c :: cs) (fun n hn => hNoAmp n (List.mem_cons_of_mem a hn)))
 
 theorem formatInTextCreators_four_plus_has_italic_et_al
     (withInit : Bool) (c1 c2 c3 c4 : Contributor) (rest : List Contributor) :

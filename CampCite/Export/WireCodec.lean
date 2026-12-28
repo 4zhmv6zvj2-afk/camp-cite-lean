@@ -204,6 +204,23 @@ def optPartialDateField (kvs : List (String × JsonVal)) (k : String) :
   | none | some .jnull => .ok none
   | some av => some <$> decodePartialDate av
 
+def optDoiField (kvs : List (String × JsonVal)) (k : String) :
+    Except WireError (Option NormalizedUrl) :=
+  match objField? kvs k with
+  | none | some .jnull => .ok none
+  | some v => do
+    let s ← reqStr k v
+    match NormalizedUrl.ofString? s with
+    | some u =>
+      if u.isValidDoi then .ok (some u)
+      else .error (.invalidUrl k)
+    | none => .error (.invalidUrl k)
+
+def maxTotalClusterItems : Nat := 4096
+
+def totalClusterItems (clusters : List CitationCluster) : Nat :=
+  clusters.foldl (fun acc c => acc + c.items.length) 0
+
 def decodeWireRecord (v : JsonVal) : Except WireError WireRecord := do
   let kvs ← reqObj "record" v
   checkAllowedKeys recordAllowedKeys kvs
@@ -236,7 +253,7 @@ def decodeWireRecord (v : JsonVal) : Except WireError WireRecord := do
   let eventDate ← optCleanField kvs "eventDate"
   let collectionName ← optCleanField kvs "collectionName"
   let locator ← optLocatorField kvs "locator"
-  let doi ← optUrlField kvs "doi"
+  let doi ← optDoiField kvs "doi"
   let url ← optUrlField kvs "url"
   let accessedDate ← optPartialDateField kvs "accessedDate"
   let inTextOnly ← optBoolField kvs "inTextOnly" false
@@ -273,7 +290,10 @@ def decodeDocumentVal (v : JsonVal) : Except WireError CitationDocument := do
     | some cv => decodeList "clusters" decodeCluster cv
   let listAllAuthorsInRefs ← optBoolField kvs "listAllAuthorsInRefs" true
   let strictAccessedDate ← optBoolField kvs "strictAccessedDate" false
-  .ok { records, clusters, listAllAuthorsInRefs, strictAccessedDate }
+  if totalClusterItems clusters > maxTotalClusterItems then
+    .error .collectionTooLarge
+  else
+    .ok { records, clusters, listAllAuthorsInRefs, strictAccessedDate }
 
 def encodeDocumentJson (doc : CitationDocument) : String :=
   printJson (encodeDocument doc)
@@ -287,6 +307,7 @@ def encodePlanJson (plan : DocumentPlan) : String :=
 
 def wireErrorCode : WireError → String
   | .inputTooLarge => "INPUT_TOO_LARGE"
+  | .outputTooLarge => "OUTPUT_TOO_LARGE"
   | .depthExceeded => "DEPTH_EXCEEDED"
   | .stringTooLong => "STRING_TOO_LONG"
   | .collectionTooLarge => "COLLECTION_TOO_LARGE"
@@ -299,19 +320,26 @@ def wireErrorCode : WireError → String
   | .invalidUrl _ => "INVALID_URL"
   | .invalidValue _ _ => "INVALID_VALUE"
 
+def truncatePreview (maxChars : Nat) (s : String) : String :=
+  let cs := s.toList
+  if cs.length <= maxChars then s
+  else String.ofList (cs.take maxChars) ++ "..."
+
 def wireErrorMessage : WireError → String
   | .inputTooLarge => "Input exceeds maximum allowed byte length."
+  | .outputTooLarge => "Rendered output exceeds maximum allowed byte length."
   | .depthExceeded => "JSON nesting exceeds maximum allowed depth."
   | .stringTooLong => "JSON string exceeds maximum allowed length."
   | .collectionTooLarge => "JSON array or object exceeds maximum allowed element count."
-  | .duplicateKey k => "Duplicate JSON object key: " ++ k
-  | .unknownField f => "Unknown JSON field: " ++ f
-  | .missingField f => "Missing required JSON field: " ++ f
-  | .invalidSyntax d => "Invalid JSON syntax: " ++ d
-  | .invalidEscape d => "Invalid JSON escape: " ++ d
-  | .invalidCleanText f => "Forbidden control or BiDi character in field: " ++ f
-  | .invalidUrl f => "Invalid or unnormalized URL in field: " ++ f
-  | .invalidValue f d => "Invalid value for field '" ++ f ++ "': " ++ d
+  | .duplicateKey k => "Duplicate JSON object key: " ++ truncatePreview 128 k
+  | .unknownField f => "Unknown JSON field: " ++ truncatePreview 128 f
+  | .missingField f => "Missing required JSON field: " ++ truncatePreview 128 f
+  | .invalidSyntax d => "Invalid JSON syntax: " ++ truncatePreview 128 d
+  | .invalidEscape d => "Invalid JSON escape: " ++ truncatePreview 128 d
+  | .invalidCleanText f => "Forbidden control or BiDi character in field: " ++ truncatePreview 128 f
+  | .invalidUrl f => "Invalid or unnormalized URL in field: " ++ truncatePreview 128 f
+  | .invalidValue f d =>
+    "Invalid value for field '" ++ truncatePreview 128 f ++ "': " ++ truncatePreview 128 d
 
 def encodeWireErrorJson (e : WireError) : String :=
   printJson (.jobj [("error", .jstr (wireErrorCode e)), ("message", .jstr (wireErrorMessage e))])
@@ -321,10 +349,18 @@ def validSection : CTRSection → Bool
     listHasPrefix sid.chars ['G'] && (CTRSection.parse sid.val).isNone
   | _ => true
 
+def validRecordForWire (r : CTRRecord) : Bool :=
+  validSection r.ctrSection &&
+  workTitleCharCount r.title <= maxTitleChars &&
+  match r.doi with
+  | none => true
+  | some u => u.isValidDoi
+
 def withinWireBounds (b : JsonBounds) (doc : CitationDocument) : Bool :=
   let jv := encodeDocument doc
   (printJson jv).utf8ByteSize <= b.maxBytes &&
   jsonWellFormed b b.maxDepth jv &&
-  doc.records.all (fun r => validSection r.ctrSection)
+  doc.records.all validRecordForWire &&
+  totalClusterItems doc.clusters <= maxTotalClusterItems
 
 end CampCite.Export

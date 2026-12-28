@@ -75,12 +75,12 @@ def diagnose (sub : G11Sub) (r : CTRRecord) : List Diagnostic :=
   let missContainer :=
     match sub with
     | .g11_1 | .g11_3 =>
-      if r.containerTitle.isNone then
+      if isMissingContainer r.containerTitle then
         [missingDiag "MISSING_PUBLICATION_TITLE"
           "EU legislation or judgement requires a publication title." r.id]
       else []
     | .g11_2 =>
-      if r.containerTitle.isNone && (nonEmpty r.identifier).isNone then
+      if isMissingContainer r.containerTitle && isMissingText r.identifier then
         [missingDiag "MISSING_PUBLICATION_TITLE"
           "EU directive, regulation, or decision requires a journal or decision label." r.id .warning]
       else []

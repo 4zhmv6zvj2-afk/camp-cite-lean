@@ -10,10 +10,12 @@ open CampCite.Core
 
 /-- Top-level deterministic CTR 13th document referencing kernel. -/
 def planDocument (doc : CitationDocument) : DocumentPlan :=
-  let diags := Audit.diagnoseDocument doc
+  let isRefused := doc.records.any (fun r => r.ctrSection.isUnsupported)
+  let idx := buildDocIndex doc.records doc.clusters
+  let diags := Audit.diagnoseDocumentWithIndex idx doc
   let verdict := Audit.computeVerdict doc diags
-  let clusters := doc.clusters.map (InText.renderCluster doc.records doc.clusters)
-  let bib := renderBibliography doc.listAllAuthorsInRefs doc.records doc.clusters
+  let clusters := if isRefused then [] else InText.renderClustersWithIndex idx doc.clusters
+  let bib := if isRefused then [] else renderBibliographyFast idx doc.listAllAuthorsInRefs doc.records
   { verdict := verdict
     renderedClusters := clusters
     bibliography := bib

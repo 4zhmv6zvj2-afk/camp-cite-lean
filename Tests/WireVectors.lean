@@ -1,6 +1,9 @@
 import CampCite.Core
 import CampCite.CTR13
 import CampCite.Export
+import Tests.HardeningWire
+import Tests.HardeningSections
+import Tests.HardeningInText
 
 namespace Tests.WireVectors
 
@@ -101,6 +104,9 @@ def runChecks : IO Unit := do
   | .error .depthExceeded => pure ()
   | _ => throw <| IO.userError "WireVectors: expected depthExceeded for deep nesting"
   IO.println "Tests.WireVectors: PASS (7 kernel theorems + 5 runtime checks)"
+  Tests.HardeningWire.runChecks
+  Tests.HardeningSections.runChecks
+  Tests.HardeningInText.runChecks
 
 end Tests.WireVectors
 

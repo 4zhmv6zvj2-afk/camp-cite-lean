@@ -108,12 +108,12 @@ def diagnose (sub : G10Sub) (r : CTRRecord) : List Diagnostic :=
     let missReport :=
       match sub with
       | .g10_13a =>
-        if r.containerTitle.isNone then
+        if isMissingContainer r.containerTitle then
           [missingDiag "MISSING_LAW_REPORT"
             "Law report case (G10.13a) requires a law report title." r.id]
         else []
       | .g10_13b =>
-        if (nonEmpty r.identifier).isNone then
+        if isMissingText r.identifier then
           [missingDiag "MISSING_NEUTRAL_CITATION"
             "Neutral-citation case (G10.13b) should provide court and case number." r.id .warning]
         else []

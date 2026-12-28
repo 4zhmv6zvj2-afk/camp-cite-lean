@@ -44,12 +44,14 @@ theorem decodeTitleToken_encodeTitleToken (t : TitleToken) :
     (simp [encodeTitleToken, decodeTitleToken, checkAllowedKeys, reqObj,
       reqCleanField, objField?, reqClean_of_clean, bind_ok]; rfl)
 
-theorem decodeWorkTitle_encodeWorkTitle (wt : WorkTitle) :
+theorem decodeWorkTitle_encodeWorkTitle (wt : WorkTitle)
+    (hLen : workTitleCharCount wt <= maxTitleChars) :
     decodeWorkTitle (encodeWorkTitle wt) = .ok wt := by
   rcases wt with ⟨toks⟩
+  have hNotGt : ¬(workTitleCharCount { tokens := toks } > maxTitleChars) := by omega
   simp only [encodeWorkTitle, decodeWorkTitle,
     decodeList_map_ok "title" encodeTitleToken decodeTitleToken decodeTitleToken_encodeTitleToken,
-    bind_ok]
+    bind_ok, hNotGt, ↓reduceIte]
 
 theorem decodeRole_encodeRole (r : ContributorRole) :
     decodeRole (encodeRole r) = .ok r := by
