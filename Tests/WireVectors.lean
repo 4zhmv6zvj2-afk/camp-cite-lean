@@ -156,7 +156,7 @@ def runChecks : IO Unit := do
   match decodeStyleRequestJson defaultBounds rawOverTitle with
   | .error .stringTooLong => pure ()
   | _ => throw <| IO.userError "WireVectors: APA7 expected stringTooLong on overlong title"
-  IO.println "Tests.WireVectors: PASS (7 kernel theorems + 10 runtime checks)"
+  IO.println "Tests.WireVectors: PASS (7 kernel theorems + 12 runtime checks)"
   Tests.HardeningWire.runChecks
   Tests.HardeningSections.runChecks
   Tests.HardeningInText.runChecks

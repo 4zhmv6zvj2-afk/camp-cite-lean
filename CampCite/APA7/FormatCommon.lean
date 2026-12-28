@@ -16,9 +16,6 @@ inductive APASegment where
 
 namespace FormatCommon
 
-def ct (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
-  CleanText.mkClean s h
-
 def segmentToRuns : APASegment → List TextRun
   | .plain t => [StyledText.plainRun t]
   | .italic t => [StyledText.italicRun t]
@@ -30,11 +27,6 @@ def segmentToRuns : APASegment → List TextRun
 
 def renderSegments (segs : List APASegment) : StyledText :=
   StyledText.normalize (segs.flatMap segmentToRuns)
-
-def endsWithTermPunct (cs : List Char) : Bool :=
-  match cs.getLast? with
-  | some '.' | some '?' | some '!' => true
-  | _ => false
 
 def isClosingDoubleQuote (c : Char) : Bool :=
   c == '"' || c == '”'
@@ -310,6 +302,21 @@ def formatRefAuthors (cs : List Contributor) : CleanText :=
     match leadRoleSuffixAPA cs with
     | none => base
     | some suf => CleanText.append base suf
+
+/-- APA 7th §9.14: author-led `(Year). Title.` or title-led `Title. (Year).` when authorless. -/
+def formatAuthorDateTitleHead (r : APARecord) (suffix : Option Char)
+    (titleSegs : List APASegment) : List APASegment :=
+  let dateParen := CleanText.concat [ct "(", FormatDates.fullDateRef r.date suffix, ct ")."]
+  let authors := formatRefAuthors r.creators
+  if authors.isEmpty then
+    if titleSegs.isEmpty then [.plain dateParen]
+    else titleSegs ++ [.plain (CleanText.append (ct " ") dateParen)]
+  else
+    let authTerm := appendPeriodSafe authors
+    if titleSegs.isEmpty then
+      [.plain (CleanText.concat [authTerm, ct " ", dateParen])]
+    else
+      [.plain (CleanText.concat [authTerm, ct " ", dateParen, ct " "])] ++ titleSegs
 
 /-- APA 7th §9.16 / §9.34: bare DOI/URL with no trailing period; `Retrieved` only when `isDynamicWeb = true`. -/
 def availabilitySegments (doi : Option NormalizedUrl) (url : Option NormalizedUrl)

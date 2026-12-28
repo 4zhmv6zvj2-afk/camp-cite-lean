@@ -6,43 +6,6 @@ namespace CampCite.APA7
 
 open CampCite.Core
 
-def lexOrd (o1 o2 : Ordering) : Ordering :=
-  match o1 with
-  | .eq => o2
-  | o => o
-
-def cmpNat (a b : Nat) : Ordering :=
-  if a < b then .lt else if a > b then .gt else .eq
-
-def cmpChar (a b : Char) : Ordering :=
-  cmpNat a.toNat b.toNat
-
-def cmpCharList : List Char → List Char → Ordering
-  | [], [] => .eq
-  | [], _ :: _ => .lt
-  | _ :: _, [] => .gt
-  | c1 :: cs1, c2 :: cs2 => lexOrd (cmpChar c1 c2) (cmpCharList cs1 cs2)
-
-def cmpCharListPair (a b : List Char × List Char) : Ordering :=
-  lexOrd (cmpCharList a.1 b.1) (cmpCharList a.2 b.2)
-
-def cmpOptChar : Option Char → Option Char → Ordering
-  | none, none => .eq
-  | some _, none => .lt
-  | none, some _ => .gt
-  | some a, some b => cmpChar a b
-
-def cmpContributorSortKey (a b : ContributorSortKey) : Ordering :=
-  lexOrd (cmpCharList a.primary b.primary)
-    (lexOrd (cmpCharList a.secondary b.secondary) (cmpCharList a.tertiary b.tertiary))
-
-def cmpContributorSortKeyList : List ContributorSortKey → List ContributorSortKey → Ordering
-  | [], [] => .eq
-  | [], _ :: _ => .lt
-  | _ :: _, [] => .gt
-  | k1 :: ks1, k2 :: ks2 =>
-    lexOrd (cmpContributorSortKey k1 k2) (cmpContributorSortKeyList ks1 ks2)
-
 /-- APA 7th §9.46 date sort key: `n.d.` (0) < dated chronological (1) < `in press`/`forthcoming` (2). -/
 structure APADateSortKey where
   group : Nat
@@ -89,17 +52,20 @@ structure VolumeSortKey where
   text : List Char
   deriving DecidableEq, Repr
 
+private def maxVolumeDigits : Nat := 18
+
 private def parseFirstNat (cs : List Char) : Option Nat :=
+  let rec collect (acc count : Nat) : List Char → Option Nat
+    | [] => some acc
+    | d :: ds =>
+      if '0' <= d && d <= '9' then
+        if count >= maxVolumeDigits then none
+        else collect (acc * 10 + (d.toNat - '0'.toNat)) (count + 1) ds
+      else some acc
   let rec skip : List Char → Option Nat
     | [] => none
     | c :: rest =>
-      if '0' <= c && c <= '9' then
-        let rec collect (acc : Nat) : List Char → Nat
-          | [] => acc
-          | d :: ds =>
-            if '0' <= d && d <= '9' then collect (acc * 10 + (d.toNat - '0'.toNat)) ds
-            else acc
-        some (collect (c.toNat - '0'.toNat) rest)
+      if '0' <= c && c <= '9' then collect (c.toNat - '0'.toNat) 1 rest
       else skip rest
   skip cs
 
@@ -147,15 +113,15 @@ structure APASortKey where
   deriving DecidableEq, Repr
 
 def makeAPASortKey (r : APARecord) : APASortKey :=
-  let nr := FormatNormalize.normalizeRecord r
+  let normCreators := r.creators.filterMap Core.FormatNormalize.normalizeContributor?
   let creators :=
-    if nr.creators.isEmpty then [creatorlessSortKey nr]
-    else nr.creators.map apaContributorSortKey
-  let titleFold := foldTitleSortChars (FormatCommon.renderTitleSentence nr.titlePreserveCase nr.title).chars
+    if normCreators.isEmpty then [creatorlessSortKey r]
+    else normCreators.map apaContributorSortKey
+  let titleFold := foldTitleSortChars (FormatCommon.renderTitleSentence r.titlePreserveCase r.title).chars
   { creatorKeys := creators
-    dateKey := apaDateSortKey nr.date
+    dateKey := apaDateSortKey r.date
     titleKey := titleFold
-    volumeKey := makeVolumeSortKey nr.volume }
+    volumeKey := makeVolumeSortKey r.volume }
 
 def apaCompareKey (k1 k2 : APASortKey) : Ordering :=
   lexOrd (cmpContributorSortKeyList k1.creatorKeys k2.creatorKeys)

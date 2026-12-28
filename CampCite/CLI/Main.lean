@@ -32,7 +32,8 @@ private def apaRecordInTextChars (r : CampCite.APA7.APARecord) : Nat :=
   let shortLen := (r.shortTitle.map WireCore.workTitleCharCount).getD 0
   let urlLen := (r.url.map (fun u => u.raw.chars.length)).getD 0
   let doiLen := (r.doi.map (fun d => d.raw.chars.length)).getD 0
-  max creatorLen (max (max titleLen shortLen) (max urlLen doiLen)) + 64
+  let genreLen := (r.genre.map (fun t => t.chars.length)).getD 0
+  max creatorLen (max (max titleLen shortLen) (max urlLen doiLen)) + genreLen + 64
 
 private def itemExtraChars (it : CitationItem) : Nat :=
   (it.prefixText.map (fun t => t.chars.length)).getD 0 +
@@ -48,10 +49,10 @@ private def dedupMaxWeight : List (RecordId × Nat) → List (RecordId × Nat)
 
 private def exceedsEstimatedOutputPairs (pairs : List (RecordId × Nat))
     (clusters : List CitationCluster) (maxEstPlain : Nat) : Bool :=
-  let sorted := mergeSort (fun a b => CampCite.CTR13.cmpCharList a.1.chars b.1.chars) pairs
+  let sorted := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs
   let tree := bstOfSorted (dedupMaxWeight sorted)
   let weightOf (rid : RecordId) : Nat :=
-    match bstFind (fun k (p : RecordId × Nat) => CampCite.CTR13.cmpCharList k.chars p.1.chars) rid tree with
+    match bstFind (fun k (p : RecordId × Nat) => cmpCharList k.chars p.1.chars) rid tree with
     | some (_, w) => w
     | none => 64
   let totalEst := clusters.foldl (fun acc c =>

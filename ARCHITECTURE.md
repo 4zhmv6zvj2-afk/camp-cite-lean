@@ -1,6 +1,6 @@
 # Architecture
 
-`camp-cite-lean` is the formally verified referencing kernel upstream of `essay-writer`. It formalizes *Cite Them Right* ("CTR", 13th ed., 2025) across Sections E, F, and G (`G1`-`G33`) in Lean 4.
+`camp-cite-lean` is the formally verified multi-style referencing kernel upstream of `essay-writer`. It formalizes *Cite Them Right* ("CTR", 13th ed., 2025) across Sections E, F, and G (`G1`-`G33`) and APA 7th Edition (Ch. 8–10) in Lean 4.
 
 ## Two-Problem Boundary
 
@@ -10,26 +10,28 @@
 | **Inputs** | Clean, NFC-normalized typed records (`CleanText`, `TitleToken`, `Contributor`, `PartialDate`, `Locator`, `CitationCluster`). | Unstructured text, PDFs, `.docx` files, API JSON, user forms. |
 | **Verification** | Machine-checked Lean 4 proofs, internal Section E/F/G traceability ledger, synthetic kernel-checked examples, and local maintainer verbatim oracle. | Empirical unit, property, integration, and fuzz tests. |
 
-## Four-Compartment DAG
+## Five-Compartment DAG
 
-Dependencies flow strictly downward from `CLI` to `Core`:
+Dependencies flow strictly downward from `CLI` to `Core`, with `CTR13` and `APA7` as strictly isolated sibling compartments (zero cross-imports between `CTR13` and `APA7`):
 
 ```text
 CampCite.CLI      (bounded stdin/stdout IO allowed; zero Lean.*)
     |
     v
-CampCite.Export   (total bounded JSON codec; zero IO; zero Lean.*)
+CampCite.Export   (total bounded JSON codecs & dispatch; zero IO; zero Lean.*)
     |
+    +-------------------+
+    v                   v
+CampCite.CTR13    CampCite.APA7   (style rules & proofs; zero IO; zero Lean.*; zero cross-imports)
+    |                   |
+    +-------------------+
     v
-CampCite.CTR13    (CTR 13th rules & proofs; zero IO; zero Lean.*)
-    |
-    v
-CampCite.Core     (data model primitives; zero IO; zero Lean.*)
+CampCite.Core     (data model, MergeSort/BST, Ordering, FormatNormalize; zero IO; zero Lean.*)
 ```
 
 `Tools.AuditAxioms` runs offline in dev/CI only to inspect compiled environments and is never linked into shipping binaries.
 
-- `CampCite.Core`, `CampCite.CTR13`, and `CampCite.Export` may import only `Init` and transitively pure modules from an allowlisted `Std.Data.*` set (zero external Lake packages, zero `Lean.*`, zero IO).
+- `CampCite.Core`, `CampCite.CTR13`, `CampCite.APA7`, and `CampCite.Export` may import only `Init` and transitively pure modules from an allowlisted `Std.Data.*` set (zero external Lake packages, zero `Lean.*`, zero IO).
 - `CampCite.CLI` is the only compartment permitted `IO` and remains free of `Lean.*`.
 - No `Lean.Data.Json` or `import Lean` is permitted inside `CampCite/`.
 

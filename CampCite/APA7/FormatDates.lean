@@ -7,9 +7,6 @@ open CampCite.Core
 
 namespace FormatDates
 
-def ct (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
-  CleanText.mkClean s h
-
 def formatPartialYear (d : PartialDate) : CleanText :=
   let base := d.yearText
   if d.circa then CleanText.append (ct "ca. ") base else base

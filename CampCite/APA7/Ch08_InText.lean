@@ -236,26 +236,14 @@ private def renderNarrativeItem (idx : APADocIndex) (seenOrgs : OrgSet)
       else (cr.segs ++ [.plain (ct " ")] ++ parenPart, s2)
 
 private structure ClusterItemKey where
-  found : Bool
-  sortKey : APASortKey
+  rank : Option Nat
   recordIdChars : List Char
 
 private def makeClusterItemKey (idx : APADocIndex) (item : CitationItem) : ClusterItemKey :=
-  match idx.lookupRecord item.recordId with
-  | some r => { found := true, sortKey := makeAPASortKey r, recordIdChars := r.id.chars }
-  | none =>
-    { found := false
-      sortKey := { creatorKeys := [], dateKey := apaDateSortKey .noDate,
-                   titleKey := [], volumeKey := makeVolumeSortKey none }
-      recordIdChars := item.recordId.chars }
+  { rank := idx.sortRankFor item.recordId, recordIdChars := item.recordId.chars }
 
 private def cmpClusterItemKey (a b : ClusterItemKey) : Ordering :=
-  match a.found, b.found with
-  | true, false => .lt
-  | false, true => .gt
-  | false, false => cmpCharList a.recordIdChars b.recordIdChars
-  | true, true =>
-    lexOrd (apaCompareKey a.sortKey b.sortKey) (cmpCharList a.recordIdChars b.recordIdChars)
+  lexOrd (cmpOptNat a.rank b.rank) (cmpCharList a.recordIdChars b.recordIdChars)
 
 /-- APA 7th §8.12: multi-work parenthetical clusters sort alphabetically in reference-list order. -/
 def sortClusterItemsWithIndex (idx : APADocIndex) (items : List CitationItem) : List CitationItem :=

@@ -55,49 +55,6 @@ structure SortKey where
   titleKey : List Char
   deriving DecidableEq, Repr
 
-def lexOrd (o1 o2 : Ordering) : Ordering :=
-  match o1 with
-  | .eq => o2
-  | o => o
-
-def cmpNat (a b : Nat) : Ordering :=
-  if a < b then .lt else if a > b then .gt else .eq
-
-def cmpChar (a b : Char) : Ordering :=
-  cmpNat a.toNat b.toNat
-
-def cmpCharList : List Char → List Char → Ordering
-  | [], [] => .eq
-  | [], _ :: _ => .lt
-  | _ :: _, [] => .gt
-  | c1 :: cs1, c2 :: cs2 => lexOrd (cmpChar c1 c2) (cmpCharList cs1 cs2)
-
-def cmpCharListList : List (List Char) → List (List Char) → Ordering
-  | [], [] => .eq
-  | [], _ :: _ => .lt
-  | _ :: _, [] => .gt
-  | s1 :: ss1, s2 :: ss2 => lexOrd (cmpCharList s1 s2) (cmpCharListList ss1 ss2)
-
-def cmpContributorSortKey (a b : ContributorSortKey) : Ordering :=
-  lexOrd (cmpCharList a.primary b.primary)
-    (lexOrd (cmpCharList a.secondary b.secondary) (cmpCharList a.tertiary b.tertiary))
-
-def cmpContributorSortKeyList : List ContributorSortKey → List ContributorSortKey → Ordering
-  | [], [] => .eq
-  | [], _ :: _ => .lt
-  | _ :: _, [] => .gt
-  | k1 :: ks1, k2 :: ks2 =>
-    lexOrd (cmpContributorSortKey k1 k2) (cmpContributorSortKeyList ks1 ks2)
-
-def cmpNatPair (a b : Nat × Nat) : Ordering :=
-  lexOrd (cmpNat a.1 b.1) (cmpNat a.2 b.2)
-
-def cmpNatTriple (a b : Nat × Nat × Nat) : Ordering :=
-  lexOrd (cmpNat a.1 b.1) (lexOrd (cmpNat a.2.1 b.2.1) (cmpNat a.2.2 b.2.2))
-
-def cmpCharListPair (a b : List Char × List Char) : Ordering :=
-  lexOrd (cmpCharList a.1 b.1) (cmpCharList a.2 b.2)
-
 def etAlSortMarker : ContributorSortKey :=
   { primary := ['e', 't', ' ', 'a', 'l', '.'], secondary := [], tertiary := [] }
 

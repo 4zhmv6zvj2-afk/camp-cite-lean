@@ -76,19 +76,7 @@ def sourceBlock (r : APARecord) : List APASegment :=
   else appendTerminalPeriodSegs core
 
 def format (r : APARecord) (suffix : Option Char) : List APASegment :=
-  let dateParen := CleanText.concat [ct "(", FormatDates.fullDateRef r.date suffix, ct ")."]
-  let authors := formatRefAuthors r.creators
-  let titleSegs := titleBlock r
-  let head : List APASegment :=
-    if authors.isEmpty then
-      if titleSegs.isEmpty then [.plain dateParen]
-      else titleSegs ++ [.plain (CleanText.append (ct " ") dateParen)]
-    else
-      let authTerm := appendPeriodSafe authors
-      if titleSegs.isEmpty then
-        [.plain (CleanText.concat [authTerm, ct " ", dateParen])]
-      else
-        [.plain (CleanText.concat [authTerm, ct " ", dateParen, ct " "])] ++ titleSegs
+  let head := formatAuthorDateTitleHead r suffix (titleBlock r)
   let src := sourceBlock r
   let srcPart := if src.isEmpty then [] else [.plain (ct " ")] ++ src
   let advancePart : List APASegment :=

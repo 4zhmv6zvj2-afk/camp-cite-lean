@@ -5,5 +5,6 @@ import CampCite.Core.Date
 import CampCite.Core.Locator
 import CampCite.Core.Document
 import CampCite.Core.MergeSort
+import CampCite.Core.Ordering
 import CampCite.Core.FormatNormalize
 import CampCite.Core.Smoke

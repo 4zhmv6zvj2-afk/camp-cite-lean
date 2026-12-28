@@ -26,7 +26,7 @@ def personInTextNameAPA (withInit : Bool) (p : Person) : CleanText :=
   else if p'.isStaticOrder then
     if p'.initials.isEmpty then p'.surname
     else if p'.surname.isEmpty then p'.initials
-    else CleanText.concat [p'.surname, FormatCommon.ct " ", p'.initials]
+    else CleanText.concat [p'.surname, ct " ", p'.initials]
   else
     personInTextName withInit p'
 
@@ -50,6 +50,7 @@ structure APADocIndex where
   leadInitSurnames : BST (List Char)
   etAlCountMap : BST (RecordId × Nat)
   suffixMap : BST (RecordId × Option Char)
+  sortRankMap : BST (RecordId × Nat)
   overflowGroupIds : List RecordId
 
 private def dedupFirstByKey {α κ : Type} [BEq κ] (keyOf : α → κ) : List α → List α
@@ -104,28 +105,41 @@ private def authorInTextKeys (withLeadInit : Bool) (cs : List Contributor) : Lis
     foldSortChars (contributorInTextNameAPA withLeadInit c1).chars ::
     rest.map (fun c => foldSortChars (contributorInTextNameAPA false c).chars)
 
-/-- APA 7th §8.18: expand colliding 3+ author works until distinct; never use `et al.` for 1 remaining author. -/
-private def minDistinguishingCount (selfKeys : List (List Char))
-    (others : List (List (List Char))) : Nat :=
-  let n := selfKeys.length
-  let rec findK (k fuel : Nat) : Nat :=
-    match fuel with
-    | 0 => n
-    | fuel' + 1 =>
-      if k >= n then n
-      else
-        let pref := selfKeys.take k
-        if others.all (fun ok => ok.take k != pref) then k
-        else findK (k + 1) fuel'
-  let rawK := findK 1 n
-  if rawK + 1 >= n then n else rawK
+private def commonPrefixLen : List (List Char) → List (List Char) → Nat
+  | [], _ => 0
+  | _, [] => 0
+  | a :: as, b :: bs => if a == b then 1 + commonPrefixLen as bs else 0
 
+private def groupSortedByAuthors : List EtAlItem → List (List (List Char) × List RecordId)
+  | [] => []
+  | x :: xs =>
+    let rec go (curKey : List (List Char)) (curIds : List RecordId) :
+        List EtAlItem → List (List (List Char) × List RecordId)
+      | [] => [(curKey, curIds.reverse)]
+      | y :: ys =>
+        if y.authorKeys == curKey then go curKey (y.recordId :: curIds) ys
+        else (curKey, curIds.reverse) :: go y.authorKeys [y.recordId] ys
+    go x.authorKeys [x.recordId] xs
+
+/-- APA 7th §8.18: expand colliding 3+ author works via sorted neighbors; never use `et al.` for 1 author. -/
 private def resolveEtAlBucket (grp : List EtAlItem) : List (RecordId × Nat) :=
-  grp.map fun it =>
-    let others := grp.filterMap fun o =>
-      if o.authorKeys == it.authorKeys then none else some o.authorKeys
-    if others.isEmpty then (it.recordId, 1)
-    else (it.recordId, minDistinguishingCount it.authorKeys others)
+  let sorted := mergeSort (fun a b => cmpCharListList a.authorKeys b.authorKeys) grp
+  let runs := groupSortedByAuthors sorted
+  if runs.length <= 1 then
+    grp.map fun it => (it.recordId, 1)
+  else
+    let rec walk (prevOpt : Option (List (List Char))) :
+        List (List (List Char) × List RecordId) → List (RecordId × Nat)
+      | [] => []
+      | (curKeys, rids) :: rest =>
+        let nextOpt := rest.head?.map Prod.fst
+        let pLen := match prevOpt with | some pk => commonPrefixLen curKeys pk | none => 0
+        let nLen := match nextOpt with | some nk => commonPrefixLen curKeys nk | none => 0
+        let n := curKeys.length
+        let rawK := min n (max pLen nLen + 1)
+        let finalK := if rawK + 1 >= n then n else rawK
+        rids.map (fun rid => (rid, finalK)) ++ walk (some curKeys) rest
+    walk none runs
 
 private def splitAndResolveEtAl : List EtAlItem → List (RecordId × Nat)
   | [] => []
@@ -168,7 +182,7 @@ private def etAlCountInTree (tree : BST (RecordId × Nat)) (r : APARecord) : Nat
     | none => 1
 
 private def flattenKeys (ks : List (List Char)) : List Char :=
-  ks.foldl (fun acc k => acc ++ ('|' :: k)) []
+  ks.flatMap (fun k => '|' :: k)
 
 private def inTextCreatorCollisionKey (leadTree : BST (List Char))
     (etAlTree : BST (RecordId × Nat)) (r : APARecord) : List Char :=
@@ -233,15 +247,29 @@ private def splitAndAssignGroups : List SuffixWorkItem →
           (s1 ++ s2, o1 ++ o2)
     collectRun x.collKey [x] xs
 
+private def zipWithRank (n : Nat) : List (APASortKey × APARecord) → List (RecordId × Nat)
+  | [] => []
+  | (_, r) :: rest => (r.id, n) :: zipWithRank (n + 1) rest
+
+private def buildSortRankMap (keyed : List (APASortKey × APARecord)) : BST (RecordId × Nat) :=
+  let ordered := mergeSort
+    (fun a b => lexOrd (apaCompareKey a.1 b.1) (cmpCharList a.2.id.chars b.2.id.chars)) keyed
+  let ranked := zipWithRank 0 ordered
+  let byId := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) ranked
+  bstOfSorted (dedupFirstByKey (fun p => p.1.chars) byId)
+
 def buildAPADocIndex (records : List APARecord) : APADocIndex :=
   let recMap := buildRecordMap records
   let leadTree := buildLeadInitSurnames records
   let etAlTree := buildEtAlCountMap leadTree records
-  let included := records.filter includeInBibliography
-  let items : List SuffixWorkItem := included.map fun r =>
-    { collKey := (inTextCreatorCollisionKey leadTree etAlTree r, FormatDates.dateCollisionKey r.date)
-      sortKey := makeAPASortKey r
-      recordId := r.id }
+  let keyedAll := records.map fun r => (makeAPASortKey r, r)
+  let rankTree := buildSortRankMap keyedAll
+  let items : List SuffixWorkItem := keyedAll.filterMap fun (sk, r) =>
+    if !includeInBibliography r then none
+    else some
+      { collKey := (inTextCreatorCollisionKey leadTree etAlTree r, FormatDates.dateCollisionKey r.date)
+        sortKey := sk
+        recordId := r.id }
   let sortedItems := mergeSort cmpSuffixWorkItem items
   let (suffixPairs, overflowIds) := splitAndAssignGroups sortedItems
   let sortedSuffixes := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) suffixPairs
@@ -249,6 +277,7 @@ def buildAPADocIndex (records : List APARecord) : APADocIndex :=
     leadInitSurnames := leadTree
     etAlCountMap := etAlTree
     suffixMap := bstOfSorted (dedupFirstByKey (fun p => p.1.chars) sortedSuffixes)
+    sortRankMap := rankTree
     overflowGroupIds := overflowIds }
 
 namespace APADocIndex
@@ -266,6 +295,9 @@ def suffixFor (idx : APADocIndex) (rid : RecordId) : Option Char :=
   match bstFind (fun k (e : RecordId × Option Char) => cmpCharList k e.1.chars) rid.chars idx.suffixMap with
   | some (_, suf) => suf
   | none => none
+
+def sortRankFor (idx : APADocIndex) (rid : RecordId) : Option Nat :=
+  (bstFind (fun k (e : RecordId × Nat) => cmpCharList k e.1.chars) rid.chars idx.sortRankMap).map Prod.snd
 
 end APADocIndex
 

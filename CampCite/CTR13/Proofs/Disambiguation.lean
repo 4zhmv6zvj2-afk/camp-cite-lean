@@ -121,7 +121,7 @@ theorem cmpFirstCited_earlier_lt (clusters : List CitationCluster) (r1 r2 : CTRR
     (h2 : firstCitedIndex clusters r2.id = some i2)
     (hLt : i1 < i2) :
     cmpFirstCited clusters r1 r2 = .lt := by
-  simp [cmpFirstCited, h1, h2, cmpNat, hLt, lexOrd]
+  simp [cmpFirstCited, h1, h2, cmpNat, hLt, Core.lexOrd]
 
 /-- Cited works strictly precede uncited works when assigning `a`, `b`, ... suffixes. -/
 theorem cmpFirstCited_cited_before_uncited (clusters : List CitationCluster) (r1 r2 : CTRRecord)

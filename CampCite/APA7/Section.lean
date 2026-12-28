@@ -4,6 +4,9 @@ namespace CampCite.APA7
 
 open CampCite.Core
 
+def ct (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
+  CleanText.mkClean s h
+
 inductive APASection where
   | ch10_1_journal
   | ch10_2_book

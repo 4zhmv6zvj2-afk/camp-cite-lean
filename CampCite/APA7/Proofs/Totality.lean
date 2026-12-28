@@ -8,14 +8,11 @@ open CampCite.APA7
 theorem renderBibliography_only_included (rs : List APARecord)
     (e : RenderedEntry) (he : e ∈ renderBibliography rs) :
     ∃ r ∈ rs, r.id = e.recordId ∧ includeInBibliography r = true := by
-  unfold renderBibliography renderBibliographyFast at he
+  unfold renderBibliography renderBibliographyFast sortRecords at he
   rw [List.mem_map] at he
-  rcases he with ⟨⟨_, r⟩, hrMem, hrEq⟩
-  rw [mem_mergeSort, List.mem_map] at hrMem
-  rcases hrMem with ⟨r', hr'Mem, hr'Eq⟩
-  rw [List.mem_filter] at hr'Mem
-  cases hr'Eq
-  exact ⟨r, hr'Mem.1, congrArg RenderedEntry.recordId hrEq, hr'Mem.2⟩
+  rcases he with ⟨r, hrMem, hrEq⟩
+  rw [mem_mergeSort, List.mem_filter] at hrMem
+  exact ⟨r, hrMem.1, congrArg RenderedEntry.recordId hrEq, hrMem.2⟩
 
 theorem planDocument_clusters_allClean (doc : APADocument) :
     (planDocument doc).renderedClusters.all (fun c => StyledText.allClean c.content) = true := by
@@ -88,7 +85,7 @@ theorem explicitlyUnsupported_bib_empty (doc : APADocument) (r : APARecord)
 theorem explicitlyUnsupported_emits_diagnostic (r : APARecord)
     (h : r.apaSection.isUnsupported = true) :
     ∃ d ∈ Audit.diagnoseRecord r,
-      d.severity = .error ∧ d.code = FormatCommon.ct "UNSUPPORTED_SECTION" := by
+      d.severity = .error ∧ d.code = ct "UNSUPPORTED_SECTION" := by
   simp [Audit.diagnoseRecord, Audit.unsupportedDiagnostic, h]
 
 theorem availabilitySegments_ignores_accessedDate_when_not_dynamic
@@ -106,12 +103,12 @@ theorem formatReferenceSegments_ignores_accessedDate_when_not_dynamic
   cases hSec : r.apaSection with
   | explicitlyUnsupported _ => simp [APASection.isUnsupported]
   | ch10_1_journal =>
-    simp [APASection.isUnsupported, Ch10_Periodicals.format, Ch10_Periodicals.titleBlock,
-      Ch10_Periodicals.sourceBlock, hNotDyn]
+    simp [APASection.isUnsupported, Ch10_Periodicals.format, FormatCommon.formatAuthorDateTitleHead,
+      Ch10_Periodicals.titleBlock, Ch10_Periodicals.sourceBlock, hNotDyn]
     exact availabilitySegments_ignores_accessedDate_when_not_dynamic _ _ _ _
   | ch10_2_book =>
-    simp [APASection.isUnsupported, Ch10_Books.format, Ch10_Books.titleAndMetaSegs,
-      Ch10_Books.bookParenthetical, Ch10_Books.effectivePublisher, hNotDyn]
+    simp [APASection.isUnsupported, Ch10_Books.format, FormatCommon.formatAuthorDateTitleHead,
+      Ch10_Books.titleAndMetaSegs, Ch10_Books.bookParenthetical, Ch10_Books.effectivePublisher, hNotDyn]
     exact availabilitySegments_ignores_accessedDate_when_not_dynamic _ _ _ _
 
 theorem diagnoseRecord_ignores_accessedDate_when_not_dynamic

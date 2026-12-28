@@ -64,19 +64,7 @@ def effectivePublisher (r : APARecord) : Option CleanText :=
   | pub, _ => pub
 
 def format (r : APARecord) (suffix : Option Char) : List APASegment :=
-  let dateParen := CleanText.concat [ct "(", FormatDates.fullDateRef r.date suffix, ct ")."]
-  let authors := formatRefAuthors r.creators
-  let titleSegs := titleAndMetaSegs r
-  let head : List APASegment :=
-    if authors.isEmpty then
-      if titleSegs.isEmpty then [.plain dateParen]
-      else titleSegs ++ [.plain (CleanText.append (ct " ") dateParen)]
-    else
-      let authTerm := appendPeriodSafe authors
-      if titleSegs.isEmpty then
-        [.plain (CleanText.concat [authTerm, ct " ", dateParen])]
-      else
-        [.plain (CleanText.concat [authTerm, ct " ", dateParen, ct " "])] ++ titleSegs
+  let head := formatAuthorDateTitleHead r suffix (titleAndMetaSegs r)
   let pubPart : List APASegment := match effectivePublisher r with
     | some pub => [.plain (CleanText.append (ct " ") (appendPeriodSafe pub))]
     | none => []

@@ -23,11 +23,8 @@ def renderReference (r : APARecord) (suffix : Option Char) : StyledText :=
   FormatCommon.renderSegments (formatReferenceSegments r suffix)
 
 def renderBibliographyFast (idx : APADocIndex) (records : List APARecord) : List RenderedEntry :=
-  let included := records.filter includeInBibliography
-  let keyed := included.map fun r => (makeAPASortKey r, r)
-  let ordered := mergeSort
-    (fun a b => lexOrd (apaCompareKey a.1 b.1) (cmpCharList a.2.id.chars b.2.id.chars)) keyed
-  ordered.map fun (_, r) =>
+  let ordered := sortRecords (records.filter includeInBibliography)
+  ordered.map fun r =>
     { recordId := r.id, content := renderReference r (idx.suffixFor r.id) }
 
 def renderBibliography (records : List APARecord) : List RenderedEntry :=

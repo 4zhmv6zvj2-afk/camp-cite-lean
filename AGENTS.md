@@ -17,7 +17,7 @@ Do not wire into `essay-writer` during Stages 0-3.
 
 - **Copyright and IP hygiene:** Never commit *Cite Them Right* PDFs or verbatim handbook prose or examples. Tracked Lean tests use structurally isomorphic synthetic examples with RFC-reserved URLs (`example.org`); verbatim checks run only in gitignored `local-oracle/`.
 - **Link 1 human checkpoint:** Lean proves spec-to-engine correctness only. Handbook fidelity (English prose to Lean spec) is established by the local verbatim handbook oracle and maintainer attestation, never by green CI alone.
-- **Maintainer approval boundaries:** Ask for explicit maintainer approval before widening the 4-compartment DAG, adding any axiom beyond `{propext, Quot.sound, Classical.choice}`, raising LOC ceilings, adding per-file size exemptions, or finalizing the `explicitlyUnsupported` cut at Stage 2.
+- **Maintainer approval boundaries:** Ask for explicit maintainer approval before widening the 5-compartment DAG, adding any axiom beyond `{propext, Quot.sound, Classical.choice}`, raising LOC ceilings, adding per-file size exemptions, or finalizing the `explicitlyUnsupported` cut at Stage 2.
 
 ## Pull-request workflow
 

@@ -63,18 +63,6 @@ def suffixChar (idx : Nat) : Char :=
 def suffixChar? (idx : Nat) : Option Char :=
   if idx < 26 then some (suffixChar idx) else none
 
-def cmpOptChar : Option Char → Option Char → Ordering
-  | none, none => .eq
-  | some _, none => .lt
-  | none, some _ => .gt
-  | some a, some b => cmpChar a b
-
-def cmpOptNat : Option Nat → Option Nat → Ordering
-  | some a, some b => cmpNat a b
-  | some _, none => .lt
-  | none, some _ => .gt
-  | none, none => .eq
-
 /-- Suffix-independent cluster item comparator preserving input order on same-collision-group ties. -/
 def compareClusterItemBase (lookup : RecordId → Option CTRRecord)
     (needInit : CTRRecord → Bool) (a b : CitationItem) : Ordering :=
