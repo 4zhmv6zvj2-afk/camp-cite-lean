@@ -42,18 +42,21 @@ theorem lexOrd_cmp_trans {α : Type} (c1 : α → α → Ordering)
   . exact Or.inl h2
   . exact Or.inr ⟨rfl, h2Trans h1 h2⟩
 
-theorem strict_lt_irrefl_of_eq_iff {α : Type} (cmp : α → α → Ordering)
-    (hEq : ∀ a b, cmp a b = .eq ↔ a = b) (x : α) : cmp x x ≠ .lt := by
-  rw [(hEq x x).mpr rfl]
+theorem strict_lt_irrefl_of_refl {α : Type} (cmp : α → α → Ordering)
+    (hRefl : ∀ x, cmp x x = .eq) (x : α) : cmp x x ≠ .lt := by
+  rw [hRefl x]
   intro h; cases h
 
-theorem strict_trichotomy_of_eq_iff {α : Type} (cmp : α → α → Ordering)
-    (hEq : ∀ a b, cmp a b = .eq ↔ a = b) {a b : α} (hNe : a ≠ b) :
-    cmp a b = .lt ∨ cmp a b = .gt := by
-  cases h : cmp a b with
+theorem strict_lt_irrefl_of_eq_iff {α : Type} (cmp : α → α → Ordering)
+    (hEq : ∀ a b, cmp a b = .eq ↔ a = b) (x : α) : cmp x x ≠ .lt :=
+  strict_lt_irrefl_of_refl cmp (fun a => (hEq a a).mpr rfl) x
+
+theorem strict_trichotomy_of_ne_eq {o : Ordering} (hNe : o ≠ .eq) :
+    o = .lt ∨ o = .gt := by
+  cases o with
   | lt => exact Or.inl rfl
   | gt => exact Or.inr rfl
-  | eq => exact False.elim (hNe ((hEq a b).mp h))
+  | eq => exact False.elim (hNe rfl)
 
 theorem recordCmp_eq_iff {ρ κ : Type} (cmpKey : κ → κ → Ordering)
     (hKeyEq : ∀ k1 k2, cmpKey k1 k2 = .eq ↔ k1 = k2)
@@ -75,9 +78,10 @@ theorem recordCmp_asymm {ρ κ : Type} (cmpKey : κ → κ → Ordering)
 theorem recordCmp_lt_irrefl {ρ κ : Type} (cmpKey : κ → κ → Ordering)
     (hKeyEq : ∀ k1 k2, cmpKey k1 k2 = .eq ↔ k1 = k2)
     (keyOf : ρ → κ) (idOf : ρ → RecordId) (r : ρ) :
-    lexOrd (cmpKey (keyOf r) (keyOf r)) (cmpCharList (idOf r).chars (idOf r).chars) ≠ .lt := by
-  rw [(recordCmp_eq_iff cmpKey hKeyEq keyOf idOf r r).mpr ⟨rfl, rfl⟩]
-  intro h; cases h
+    lexOrd (cmpKey (keyOf r) (keyOf r)) (cmpCharList (idOf r).chars (idOf r).chars) ≠ .lt :=
+  strict_lt_irrefl_of_refl
+    (fun a b => lexOrd (cmpKey (keyOf a) (keyOf b)) (cmpCharList (idOf a).chars (idOf b).chars))
+    (fun a => (recordCmp_eq_iff cmpKey hKeyEq keyOf idOf a a).mpr ⟨rfl, rfl⟩) r
 
 theorem recordCmp_lt_trans {ρ κ : Type} (cmpKey : κ → κ → Ordering)
     (hKeyEq : ∀ k1 k2, cmpKey k1 k2 = .eq ↔ k1 = k2)
@@ -93,13 +97,9 @@ theorem recordCmp_trichotomy {ρ κ : Type} (cmpKey : κ → κ → Ordering)
     (hKeyEq : ∀ k1 k2, cmpKey k1 k2 = .eq ↔ k1 = k2)
     (keyOf : ρ → κ) (idOf : ρ → RecordId) (r1 r2 : ρ) (hNe : idOf r1 ≠ idOf r2) :
     lexOrd (cmpKey (keyOf r1) (keyOf r2)) (cmpCharList (idOf r1).chars (idOf r2).chars) = .lt ∨
-    lexOrd (cmpKey (keyOf r1) (keyOf r2)) (cmpCharList (idOf r1).chars (idOf r2).chars) = .gt := by
-  cases h : lexOrd (cmpKey (keyOf r1) (keyOf r2)) (cmpCharList (idOf r1).chars (idOf r2).chars) with
-  | lt => exact Or.inl rfl
-  | gt => exact Or.inr rfl
-  | eq =>
-    have ⟨_, hId⟩ := (recordCmp_eq_iff cmpKey hKeyEq keyOf idOf r1 r2).mp h
-    exact False.elim (hNe hId)
+    lexOrd (cmpKey (keyOf r1) (keyOf r2)) (cmpCharList (idOf r1).chars (idOf r2).chars) = .gt :=
+  strict_trichotomy_of_ne_eq fun h =>
+    hNe ((recordCmp_eq_iff cmpKey hKeyEq keyOf idOf r1 r2).mp h).2
 
 theorem cmpContributorSortKey_eq_iff (a b : ContributorSortKey) :
     cmpContributorSortKey a b = .eq ↔ a = b := by
