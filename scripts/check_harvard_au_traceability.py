@@ -11,10 +11,12 @@ from pathlib import Path
 
 from traceability_common import (
     DEF_BOUNDARY_RE,
+    GoldenCache,
     check_common_entry_fields,
     check_cross_refs,
     check_ctor_and_unsup_parity,
     check_entry_proofs,
+    entry_has_verification,
     norm_ws,
     parse_section_files,
 )
@@ -23,6 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 LEDGER_REL = Path("contracts") / "harvard-au-traceability.json"
 HARVARD_AU_DIR = Path("CampCite") / "HarvardAU"
 SECTION_FILES = ("Section.lean",)
+ALLOWED_GOLDEN_FILES = ("Tests/HarvardAUGoldenVectors.json",)
+EXPECTED_STYLE = "harvard_au"
 
 VALID_BASES = {"unsw_official", "agps6", "apa_adaptation", "aglc_adaptation"}
 VALID_KINDS = {"rule", "leaf"}
@@ -144,6 +148,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
     seen_ctors: dict[str, str] = {}
     bases_present: set[str] = set()
     proof_cache: dict[str, str] = {}
+    golden_cache: GoldenCache = {}
     for idx, entry in enumerate(entries):
         if not isinstance(entry, dict):
             errors.append(f"entry[{idx}]: must be a JSON object")
@@ -170,6 +175,9 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
             errors,
             proof_prefix="CampCite/HarvardAU/Proofs",
             module_prefix="CampCite/HarvardAU",
+            golden_cache=golden_cache,
+            allowed_golden_files=ALLOWED_GOLDEN_FILES,
+            expected_style=EXPECTED_STYLE,
         )
 
     code_map, _parse_map, unsup_set, sec_errors = parse_section_files(
@@ -216,7 +224,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
         e for e in entries
         if isinstance(e, dict) and e.get("status") == "implemented" and e.get("kind") == "leaf"
     ]
-    empty_impl_leaves = sorted(e["id"] for e in impl_leaves if not e.get("proofNames"))
+    empty_impl_leaves = sorted(e["id"] for e in impl_leaves if not entry_has_verification(e))
     planned_ids = sorted(
         e["id"] for e in entries if isinstance(e, dict) and e.get("status") == "planned"
     )
@@ -229,7 +237,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
         if empty_impl_leaves:
             errors.append(
                 f"--strict-freeze: {len(empty_impl_leaves)} implemented leaf entries "
-                f"have empty proofNames ({', '.join(empty_impl_leaves)})"
+                f"have neither proofNames nor goldenVectors ({', '.join(empty_impl_leaves)})"
             )
 
     stats: dict[str, object] = {
@@ -260,8 +268,8 @@ def main(argv: list[str] | None = None) -> int:
         for err in errors:
             print(f"  - {err}")
         print(
-            "Fix: align contracts/harvard-au-traceability.json with CampCite/HarvardAU/Section.lean "
-            "and CampCite/HarvardAU/Proofs/*.lean."
+            "Fix: align contracts/harvard-au-traceability.json with CampCite/HarvardAU/Section.lean, "
+            "Proofs/*.lean, and Tests/HarvardAUGoldenVectors.json."
         )
         return 1
     print(

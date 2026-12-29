@@ -223,6 +223,18 @@ class TestApa7TraceabilityGate(unittest.TestCase):
             errors, _ = check_apa7_traceability.validate_traceability(root)
             self.assertTrue(any("nonexistent_override" in e for e in errors), errors)
 
+    def test_golden_vector_unknown_and_traversal_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries = _full_valid_entries()
+            entries[2]["proofModule"] = None
+            entries[2]["proofNames"] = []
+            entries[2]["goldenFile"] = "Tests/../escape.json"
+            entries[2]["goldenVectors"] = ["missing_vec"]
+            _write_fixture(root, entries)
+            errors, _ = check_apa7_traceability.validate_traceability(root, strict_freeze=True)
+            self.assertTrue(any("traversal" in e for e in errors), errors)
+
     def test_cli_strict_freeze_passes_on_repo(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS / "check_apa7_traceability.py"), "--strict-freeze"],

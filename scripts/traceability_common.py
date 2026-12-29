@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Shared helpers for CTR 13th (Gate 9) and APA 7th (Gate 9b) traceability parity checks."""
+"""Shared helpers for CTR 13th (Gate 9), APA 7th (Gate 9b), and Harvard AU (Gate 9c) traceability parity checks."""
 
 from __future__ import annotations
 
 import re
 from pathlib import Path
+
+from traceability_golden import GoldenCache, check_entry_golden_vectors
 
 CODE_ARM_RE = re.compile(r'^\s*\|\s*(.+?)\s*=>\s*"([^"]+)"\s*$')
 PARSE_ARM_RE = re.compile(r'^\s*\|\s*"([^"]+)"\s*=>\s*some\s*\((.+?)\)\s*$')
@@ -148,6 +150,14 @@ def check_common_entry_fields(
     proof_names = entry.get("proofNames")
     if not isinstance(proof_names, list) or any(not isinstance(n, str) or not n.strip() for n in proof_names):
         errors.append(f"{eid}: 'proofNames' must be a list of non-empty declaration names")
+    golden_file = entry.get("goldenFile")
+    if golden_file is not None and (not isinstance(golden_file, str) or not golden_file.strip()):
+        errors.append(f"{eid}: 'goldenFile' must be null or a non-empty relative path under Tests/")
+    golden_vecs = entry.get("goldenVectors")
+    if golden_vecs is not None and (
+        not isinstance(golden_vecs, list) or any(not isinstance(v, str) or not v.strip() for v in golden_vecs)
+    ):
+        errors.append(f"{eid}: 'goldenVectors' must be null or a list of non-empty vector names")
     return eid
 
 
@@ -180,6 +190,14 @@ def check_contained_rel_path(
     return cand_resolved, None
 
 
+def entry_has_verification(entry: dict[str, object]) -> bool:
+    pnames = entry.get("proofNames")
+    gvecs = entry.get("goldenVectors")
+    has_proofs = isinstance(pnames, list) and any(isinstance(n, str) and n.strip() for n in pnames)
+    has_golden = isinstance(gvecs, list) and any(isinstance(v, str) and v.strip() for v in gvecs)
+    return has_proofs or has_golden
+
+
 def check_entry_proofs(
     root: Path,
     entry: dict[str, object],
@@ -189,11 +207,15 @@ def check_entry_proofs(
     errors: list[str],
     proof_prefix: str | None = None,
     module_prefix: str | None = None,
+    golden_cache: GoldenCache | None = None,
+    allowed_golden_files: tuple[str, ...] | None = None,
+    expected_style: str | None = None,
 ) -> None:
     eid = str(entry["id"])
     status = entry.get("status")
     module = entry.get("module")
     proof_module = entry.get("proofModule")
+    golden_file = entry.get("goldenFile")
     raw_names = entry.get("proofNames")
     proof_names = [n for n in raw_names if isinstance(n, str) and n.strip()] if isinstance(raw_names, list) else []
     if isinstance(module, str) and module:
@@ -202,16 +224,26 @@ def check_entry_proofs(
             errors.append(f"{eid}: module {mod_err}")
         elif status == "implemented" and (mod_path is None or not mod_path.is_file()):
             errors.append(f"{eid}: implemented module '{module}' does not exist")
-    if require_proof_module:
-        if not isinstance(proof_module, str) or not proof_module:
-            errors.append(f"{eid}: implemented {leaf_label} must specify 'proofModule'")
-            return
-    if not proof_names and not (isinstance(proof_module, str) and proof_module):
+    has_proof_module = isinstance(proof_module, str) and bool(proof_module.strip())
+    has_golden_file = isinstance(golden_file, str) and bool(golden_file.strip())
+    check_entry_golden_vectors(
+        root,
+        entry,
+        golden_cache if golden_cache is not None else {},
+        errors,
+        check_contained_rel_path,
+        allowed_golden_files=allowed_golden_files,
+        expected_style=expected_style,
+    )
+    if require_proof_module and not has_proof_module and not has_golden_file:
+        errors.append(f"{eid}: implemented {leaf_label} must specify 'proofModule' or 'goldenFile'")
         return
-    if not isinstance(proof_module, str) or not proof_module:
+    if not proof_names and not has_proof_module:
+        return
+    if not has_proof_module:
         errors.append(f"{eid}: lists proofNames {proof_names} without a 'proofModule'")
         return
-    proof_path, proof_err = check_contained_rel_path(root, proof_module, proof_prefix)
+    proof_path, proof_err = check_contained_rel_path(root, str(proof_module), proof_prefix)
     if proof_err:
         errors.append(f"{eid}: proofModule {proof_err}")
         return
@@ -220,10 +252,10 @@ def check_entry_proofs(
     if proof_path is None or not proof_path.is_file():
         errors.append(f"{eid}: proofModule '{proof_module}' does not exist")
         return
-    if proof_module not in file_cache:
-        file_cache[proof_module] = proof_path.read_text(encoding="utf-8")
+    if str(proof_module) not in file_cache:
+        file_cache[str(proof_module)] = proof_path.read_text(encoding="utf-8")
     for name in proof_names:
-        if not decl_exists(file_cache[proof_module], name):
+        if not decl_exists(file_cache[str(proof_module)], name):
             errors.append(f"{eid}: proof declaration '{name}' not found in '{proof_module}'")
 
 

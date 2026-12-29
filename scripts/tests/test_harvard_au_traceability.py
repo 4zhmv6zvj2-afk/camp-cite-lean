@@ -344,6 +344,18 @@ class TestHarvardAuTraceabilityGate(unittest.TestCase):
             errors, _ = check_harvard_au_traceability.validate_traceability(root)
             self.assertTrue(any("symlink" in e for e in errors), errors)
 
+    def test_golden_vector_missing_file_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries = _full_valid_entries()
+            entries[1]["proofModule"] = None
+            entries[1]["proofNames"] = []
+            entries[1]["goldenFile"] = "Tests/HarvardAUGoldenVectors.json"
+            entries[1]["goldenVectors"] = ["vec_1"]
+            _write_fixture(root, entries)
+            errors, _ = check_harvard_au_traceability.validate_traceability(root, strict_freeze=True)
+            self.assertTrue(any("does not exist" in e for e in errors), errors)
+
     def test_cli_strict_freeze_passes_on_repo(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS / "check_harvard_au_traceability.py"), "--strict-freeze"],

@@ -241,12 +241,15 @@ def _build_steps(py: str) -> list[tuple[str, list[str], str]]:
         ("Gate 8d: Harvard AU golden CLI regression vectors",
          [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/HarvardAUGoldenVectors.json"],
          "Inspect failing vector(s) in Tests/HarvardAUGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/HarvardAUGoldenVectors.json."),
-        ("Gate 9: CTR 13th traceability ledger parity", [py, "scripts/check_traceability.py"],
-         "Align contracts/ctr13-traceability.json with CampCite/CTR13/Section.lean and CampCite/CTR13/Proofs/*.lean."),
+        ("Gate 8e: CTR 13th leaf golden CLI vectors",
+         [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/CTR13LeafVectors.json"],
+         "Inspect failing vector(s) in Tests/CTR13LeafVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/CTR13LeafVectors.json."),
+        ("Gate 9: CTR 13th traceability ledger parity", [py, "scripts/check_traceability.py", "--strict-freeze"],
+         "Align contracts/ctr13-traceability.json with CampCite/CTR13/Section*.lean, Proofs/*.lean, and Tests/*.json."),
         ("Gate 9b: APA 7th traceability ledger parity", [py, "scripts/check_apa7_traceability.py", "--strict-freeze"],
-         "Align contracts/apa7-traceability.json with CampCite/APA7/Section.lean and CampCite/APA7/Proofs/*.lean."),
+         "Align contracts/apa7-traceability.json with CampCite/APA7/Section.lean, Proofs/*.lean, and Tests/APAGoldenVectors.json."),
         ("Gate 9c: Harvard AU traceability ledger parity", [py, "scripts/check_harvard_au_traceability.py", "--strict-freeze"],
-         "Align contracts/harvard-au-traceability.json with CampCite/HarvardAU/Section.lean and CampCite/HarvardAU/Proofs/*.lean."),
+         "Align contracts/harvard-au-traceability.json with CampCite/HarvardAU/Section.lean, Proofs/*.lean, and Tests/HarvardAUGoldenVectors.json."),
         ("Gate 10: Release version, changelog & contract parity", [py, "scripts/check_release_version.py"],
          "Align lakefile.toml version, CHANGELOG.md dated release heading, and contracts/*.json schemaVersion."),
     ]
@@ -309,6 +312,9 @@ def main(argv: list[str] | None = None) -> int:
     au_golden_line = _extract_line(
         results, "Gate 8d:", "check_core_golden_vectors", "Harvard AU golden vectors passed"
     )
+    ctr_leaf_golden_line = _extract_line(
+        results, "Gate 8e:", "check_core_golden_vectors", "CTR 13th leaf golden vectors passed"
+    )
     trace_line = _extract_line(results, "Gate 9:", "check_traceability:", "check_traceability passed")
     apa_trace_line = _extract_line(
         results, "Gate 9b:", "check_apa7_traceability:", "check_apa7_traceability passed"
@@ -335,6 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"- Core golden CLI vectors: {golden_line}")
     print(f"- APA 7th golden CLI vectors: {apa_golden_line}")
     print(f"- Harvard AU golden CLI vectors: {au_golden_line}")
+    print(f"- CTR 13th leaf golden CLI vectors: {ctr_leaf_golden_line}")
     print(f"- Release metadata parity: {release_line}")
     if stamp_path is not None:
         print(f"- Untracked gate stamp written: {stamp_path.name} (mode 0600 inside git dir).")

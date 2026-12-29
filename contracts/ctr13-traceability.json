@@ -32,13 +32,13 @@
     ],
     "remainingWireProof": "COMPLETE: full decodeDocumentJson b (encodeDocumentJson d) = .ok d round-trip proof completed in CampCite/Export/JsonLeafProofs.lean, JsonProofs.lean, WireCoreProofs.lean, and WireProofs.lean.",
     "sectionFindings": [
-      "E.same_year_same_author: implemented and proved first-cited-in-text ordering in Disambiguate.lean, Disambiguation.lean, and G02_Examples.lean (PDF p. 56).",
-      "G1.7c: dedicated synthetic theorem g1_7c_collection_reference proved in G01_Examples.lean.",
-      "G1.12: includeInBibliography=true with non-italic title in References and in-text proved in G01_Examples.lean and Totality.lean (PDF p. 76).",
-      "G1.14: split into G1.14a (whole play) and G1.14b (lines within plays, act.scene: line locator) in SectionGroups.lean, G01_Books.lean, Locator.lean, and G01_Examples.lean (PDF pp. 76-77).",
+      "E.same_year_same_author: implemented and proved first-cited-in-text ordering in Disambiguate.lean, Disambiguation.lean, and Tests/CoreGoldenVectors.json (PDF p. 56).",
+      "G1.7c: verified via synthetic golden vector in Tests/CTR13LeafVectors.json.",
+      "G1.12: includeInBibliography=true with non-italic title in References and in-text proved in Totality.lean and verified in Tests/CTR13LeafVectors.json (PDF p. 76).",
+      "G1.14: split into G1.14a (whole play) and G1.14b (lines within plays, act.scene: line locator) in SectionGroups.lean, G01_Books.lean, Locator.lean, and Tests/{CoreGoldenVectors,CTR13LeafVectors}.json (PDF pp. 76-77).",
       "G2.1: keeps comma between journal title and volume per Citation Order rule (PDF p. 78).",
-      "G32 & G33.1: confirmed includeInBibliography=true in Totality.lean (g32_included_in_bib, g33_1_included_in_bib); implemented and proved in G32_Examples.lean and G33_Examples.lean.",
-      "G33.3: retained G33.3a-G33.3e as separate frozen constructors in G33Sub; implemented and proved in G33_Examples.lean."
+      "G32 & G33.1: confirmed includeInBibliography=true in Totality.lean (g32_included_in_bib, g33_1_included_in_bib); implemented and verified in Tests/{CoreGoldenVectors,CTR13LeafVectors}.json.",
+      "G33.3: retained G33.3a-G33.3e as separate frozen constructors in G33Sub; implemented and verified in Tests/{CoreGoldenVectors,CTR13LeafVectors}.json."
     ],
     "officialOptionalRulesEFG1G2": {
       "policy": "Only official optional rules explicitly stated in Cite Them Right (13th ed., 2025) for Sections E, F, G1, and G2 are modeled or noted; zero speculative custom options outside the book.",
@@ -273,10 +273,8 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/InText.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "sampleDoc_suppress_author_para"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
       "titleCasing": "not_applicable",
@@ -285,7 +283,11 @@
       "includeInBibliography": null,
       "inTextRule": null,
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "disambig_same_author_same_year_first_cited_and_suppress"
+      ]
     },
     {
       "id": "E.one_author",
@@ -471,10 +473,8 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/InText.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "sampleDoc_multi_cluster_chronological"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
       "titleCasing": "not_applicable",
@@ -483,7 +483,11 @@
       "includeInBibliography": null,
       "inTextRule": null,
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "cluster_chronological_collapse_and_quote_mode"
+      ]
     },
     {
       "id": "E.same_year_same_author",
@@ -1298,7 +1302,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -1327,13 +1331,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_1",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_1_single_reference",
-        "g1_1_three_reference",
-        "g1_1_no_author_reference",
-        "g1_1_corp_doi_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "year",
@@ -1349,7 +1348,26 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g1_1_single_author_book_edition_and_no_city",
+        "g1_1_two_and_three_author_books_named_in_text",
+        "g1_1_four_authors_etal_text_all_named_refs",
+        "g1_1_four_authors_etal_in_refs_option",
+        "g1_1_edited_books_single_and_multi_editors",
+        "disambig_same_author_same_year_first_cited_and_suppress",
+        "disambig_same_surname_different_initials_mixed",
+        "no_author_and_no_date_works",
+        "secondary_cited_in_in_text_only",
+        "title_casing_proper_nouns_acronyms_subtitles",
+        "cluster_chronological_collapse_and_quote_mode",
+        "sort_order_diacritics_and_surname_particle",
+        "validation_duplicate_and_unknown_record_id",
+        "person_generational_suffix_jr_and_iii",
+        "g1_1_suppress_date_quote_and_non_collapse",
+        "g1_1_corp_doi_reference"
+      ]
     },
     {
       "id": "G1.2",
@@ -1368,10 +1386,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_2",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_2_reprint_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "original_year",
@@ -1387,7 +1403,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_2_reprint_reference"
+      ]
     },
     {
       "id": "G1.3",
@@ -1404,10 +1424,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_3",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_3_ebook_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "year",
@@ -1421,7 +1439,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Supports optional para./paras. (Locator.para) and unpaginated ebook %/chapter pinpoints (Locator.statute) per PDF p. 71."
+      "notes": "Supports optional para./paras. (Locator.para) and unpaginated ebook %/chapter pinpoints (Locator.statute) per PDF p. 71.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_3_ebook_reference"
+      ]
     },
     {
       "id": "G1.4",
@@ -1438,10 +1460,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_4",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_4_audio_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "year",
@@ -1455,7 +1475,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "In-text uses timestamp."
+      "notes": "In-text uses timestamp.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_4_audio_reference"
+      ]
     },
     {
       "id": "G1.5",
@@ -1474,10 +1498,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_5",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_5_multivol_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "year_or_range",
@@ -1493,7 +1515,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_5_multivol_reference"
+      ]
     },
     {
       "id": "G1.6",
@@ -1512,10 +1538,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_6",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_6_chapter_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "chapter_author",
         "year",
@@ -1534,7 +1558,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g1_6_book_chapters_print_and_doi",
+        "secondary_cited_in_in_text_only"
+      ]
     },
     {
       "id": "G1.7a",
@@ -1551,10 +1580,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_7a",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_7a_anthology_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "editor_or_compiler",
         "year",
@@ -1568,7 +1595,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Supports custom roles e.g. compiler and illustrator."
+      "notes": "Supports custom roles e.g. compiler and illustrator.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_7a_anthology_reference"
+      ]
     },
     {
       "id": "G1.7b",
@@ -1587,10 +1618,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_7b",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_7b_poem_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "poem_author",
         "year",
@@ -1607,7 +1636,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "In-text may include stanza."
+      "notes": "In-text may include stanza.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_7b_poem_reference"
+      ]
     },
     {
       "id": "G1.7c",
@@ -1624,10 +1657,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_7c",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_7c_collection_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -1641,7 +1672,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Follows G1.1; synthetic theorem proved in G01_Examples.lean."
+      "notes": "Follows G1.1; verified in Tests/CTR13LeafVectors.json.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_7c_collection_reference"
+      ]
     },
     {
       "id": "G1.8",
@@ -1658,10 +1693,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_8",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_8_foreign_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "year",
@@ -1675,7 +1708,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_8_foreign_reference"
+      ]
     },
     {
       "id": "G1.9",
@@ -1694,10 +1731,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_9",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_9_translated_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "translated_year",
@@ -1712,7 +1747,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_9_translated_reference"
+      ]
     },
     {
       "id": "G1.10",
@@ -1729,10 +1768,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_10",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_10_ancient_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -1750,7 +1787,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_10_ancient_reference"
+      ]
     },
     {
       "id": "G1.11",
@@ -1769,10 +1810,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_11",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_11_hist_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "year",
@@ -1786,7 +1825,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "CTR 13th allows place of publication when significant for early privately printed works."
+      "notes": "CTR 13th allows place of publication when significant for early privately printed works.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_11_hist_reference"
+      ]
     },
     {
       "id": "G1.12",
@@ -1803,12 +1846,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_12",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_12_sacred_included_in_bib",
-        "g1_12_sacred_reference_non_italic",
-        "g1_12_sacred_intext_non_italic"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_roman",
         "year",
@@ -1822,7 +1861,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Included in References with non-italic title in both References and in-text (PDF p. 76)."
+      "notes": "Included in References with non-italic title in both References and in-text (PDF p. 76).",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_12_sacred_reference_non_italic"
+      ]
     },
     {
       "id": "G1.13",
@@ -1839,10 +1882,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_13",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_13_graphic_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_and_artist_roles",
         "year",
@@ -1859,7 +1900,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_13_graphic_reference"
+      ]
     },
     {
       "id": "G1.14",
@@ -1911,10 +1956,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_15",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_15_catalogue_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editors",
         "year",
@@ -1930,7 +1973,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_15_catalogue_reference"
+      ]
     },
     {
       "id": "G1.16",
@@ -1947,10 +1994,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_16",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_16_programme_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_performers",
         "year",
@@ -1965,7 +2010,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_16_programme_reference"
+      ]
     },
     {
       "id": "G1.7",
@@ -1982,7 +2031,7 @@
       "status": "contextual",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -2011,10 +2060,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_14a",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_14a_whole_play_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -2031,7 +2078,11 @@
       "crossRefs": [
         "G1.14"
       ],
-      "notes": "Whole play leaf (PDF pp. 76-77)."
+      "notes": "Whole play leaf (PDF pp. 76-77).",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g1_14a_whole_play_reference"
+      ]
     },
     {
       "id": "G1.14b",
@@ -2048,11 +2099,8 @@
       "status": "implemented",
       "constructor": ".g01 .g1_14b",
       "module": "CampCite/CTR13/Sections/G01_Books.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G01_Examples.lean",
-      "proofNames": [
-        "g1_14b_play_lines_reference",
-        "g1_14b_play_lines_intext"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -2070,7 +2118,12 @@
         "G1.14",
         "G20"
       ],
-      "notes": "Lines within plays with act.scene: line locator (PDF p. 77)."
+      "notes": "Lines within plays with act.scene: line locator (PDF p. 77).",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "person_generational_suffix_jr_and_iii",
+        "g1_14b_play_lines_reference_and_intext"
+      ]
     },
     {
       "id": "G2",
@@ -2087,7 +2140,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -2116,13 +2169,8 @@
       "status": "implemented",
       "constructor": ".g02 .g2_1",
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "g2_1_four_reference_all",
-        "g2_1_four_reference_etal",
-        "g2_1_doi_reference",
-        "g2_1_article_num_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -2144,7 +2192,17 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Approved Stage 2 policy: keeps comma between journal title and volume per Citation Order rule (PDF p. 78 electronic-DOI example omission treated as a printed typo)."
+      "notes": "Approved Stage 2 policy: keeps comma between journal title and volume per Citation Order rule (PDF p. 78 electronic-DOI example omission treated as a printed typo).",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g2_1_journal_doi_pages_and_article_number",
+        "g2_1_journal_url_only_with_accessed",
+        "g2_1_force_accessed_with_doi_present_and_g2_2_no_duplicate",
+        "g2_1_force_accessed_with_doi_missing_warning",
+        "g2_1_force_accessed_with_doi_missing_strict_error",
+        "g2_1_four_reference_all",
+        "g2_1_four_reference_etal"
+      ]
     },
     {
       "id": "G2.2",
@@ -2161,11 +2219,8 @@
       "status": "implemented",
       "constructor": ".g02 .g2_2",
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "g2_2_in_press_reference",
-        "g2_2_preproof_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year_available",
@@ -2186,7 +2241,15 @@
       "crossRefs": [
         "G8.4"
       ],
-      "notes": "CTR 13th explicitly requires Accessed date even when DOI is present."
+      "notes": "CTR 13th explicitly requires Accessed date even when DOI is present.",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g2_2_journal_in_press_with_doi_and_accessed",
+        "g2_2_preprint_with_url_and_accessed",
+        "g2_2_strict_accessed_date_needs_input",
+        "g2_1_force_accessed_with_doi_present_and_g2_2_no_duplicate",
+        "g2_2_preproof_reference"
+      ]
     },
     {
       "id": "G2.3",
@@ -2203,10 +2266,8 @@
       "status": "implemented",
       "constructor": ".g02 .g2_3",
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "g2_3_abstract_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "same_as_G2.1"
       ],
@@ -2219,7 +2280,11 @@
       "crossRefs": [
         "G2.1"
       ],
-      "notes": "Delegates to G2.1; clarify abstract in text."
+      "notes": "Delegates to G2.1; clarify abstract in text.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g2_3_abstract_reference"
+      ]
     },
     {
       "id": "G2.4",
@@ -2236,10 +2301,8 @@
       "status": "implemented",
       "constructor": ".g02 .g2_4",
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "g2_4_issue_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "issue_editor_or_journal_title",
         "year",
@@ -2255,7 +2318,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g2_4_issue_reference"
+      ]
     },
     {
       "id": "G2.5",
@@ -2272,10 +2339,8 @@
       "status": "implemented",
       "constructor": ".g02 .g2_5",
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "g2_5_review_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -2292,7 +2357,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g2_5_review_reference"
+      ]
     },
     {
       "id": "G2.6",
@@ -2309,10 +2378,8 @@
       "status": "implemented",
       "constructor": ".g02 .g2_6",
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "g2_6_mag_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -2329,7 +2396,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g2_6_mag_reference"
+      ]
     },
     {
       "id": "G2.7",
@@ -2350,11 +2421,8 @@
       "status": "implemented",
       "constructor": ".g02 .g2_7",
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "g2_7_no_author_reference",
-        "g2_7_translated_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_newspaper_title",
         "year",
@@ -2379,7 +2447,13 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "No-author uses italic newspaper title as creator."
+      "notes": "No-author uses italic newspaper title as creator.",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g2_7_newspaper_article_online",
+        "g2_7_no_author_reference",
+        "g2_7_translated_reference"
+      ]
     },
     {
       "id": "G2.8",
@@ -2396,11 +2470,8 @@
       "status": "implemented",
       "constructor": ".g02 .g2_8",
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "g2_8_issue_reference",
-        "g2_8_strip_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_comic_title",
         "title_italic",
@@ -2421,7 +2492,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g2_8_issue_reference",
+        "g2_8_strip_reference"
+      ]
     },
     {
       "id": "G2.9",
@@ -2438,10 +2514,8 @@
       "status": "implemented",
       "constructor": ".g02 .g2_9",
       "module": "CampCite/CTR13/Sections/G02_Periodicals.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G02_Examples.lean",
-      "proofNames": [
-        "g2_9_press_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_org",
         "year",
@@ -2457,7 +2531,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g2_9_press_reference"
+      ]
     },
     {
       "id": "G3",
@@ -2474,7 +2552,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G03_Conferences.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G03_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -2501,10 +2579,8 @@
       "status": "implemented",
       "constructor": ".g03 .g3_1",
       "module": "CampCite/CTR13/Sections/G03_Conferences.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G03_Examples.lean",
-      "proofNames": [
-        "g3_1_proceedings_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "year",
@@ -2520,7 +2596,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g3_1_proceedings_reference"
+      ]
     },
     {
       "id": "G3.2",
@@ -2539,10 +2619,8 @@
       "status": "implemented",
       "constructor": ".g03 .g3_2",
       "module": "CampCite/CTR13/Sections/G03_Conferences.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G03_Examples.lean",
-      "proofNames": [
-        "g3_2_paper_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -2560,7 +2638,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g3_2_conference_paper_and_locators"
+      ]
     },
     {
       "id": "G3.3",
@@ -2577,10 +2659,8 @@
       "status": "implemented",
       "constructor": ".g03 .g3_3",
       "module": "CampCite/CTR13/Sections/G03_Conferences.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G03_Examples.lean",
-      "proofNames": [
-        "g3_3_jproc_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "conference_title_loc_date_quoted",
         "year",
@@ -2595,7 +2675,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Full conference proceedings published in journals follow journal DOI behavior: permanent DOIs omit the accessed date, while URL-only entries include it."
+      "notes": "Full conference proceedings published in journals follow journal DOI behavior: permanent DOIs omit the accessed date, while URL-only entries include it.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g3_3_jproc_reference"
+      ]
     },
     {
       "id": "G3.4",
@@ -2614,10 +2698,8 @@
       "status": "implemented",
       "constructor": ".g03 .g3_4",
       "module": "CampCite/CTR13/Sections/G03_Conferences.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G03_Examples.lean",
-      "proofNames": [
-        "g3_4_jpaper_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -2634,7 +2716,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Conference papers published in journals follow journal DOI behavior: permanent DOIs omit the accessed date, while URL-only entries include it."
+      "notes": "Conference papers published in journals follow journal DOI behavior: permanent DOIs omit the accessed date, while URL-only entries include it.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g3_4_jpaper_reference"
+      ]
     },
     {
       "id": "G3.5",
@@ -2651,10 +2737,8 @@
       "status": "implemented",
       "constructor": ".g03 .g3_5",
       "module": "CampCite/CTR13/Sections/G03_Conferences.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G03_Examples.lean",
-      "proofNames": [
-        "g3_5_poster_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -2671,7 +2755,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g3_5_and_g3_6_poster_and_live_lecture"
+      ]
     },
     {
       "id": "G3.6",
@@ -2688,10 +2776,8 @@
       "status": "implemented",
       "constructor": ".g03 .g3_6",
       "module": "CampCite/CTR13/Sections/G03_Conferences.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G03_Examples.lean",
-      "proofNames": [
-        "g3_6_live_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "speaker",
         "year",
@@ -2712,7 +2798,11 @@
         "G7.2",
         "G22.4"
       ],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g3_5_and_g3_6_poster_and_live_lecture"
+      ]
     },
     {
       "id": "G4",
@@ -2729,11 +2819,8 @@
       "status": "implemented",
       "constructor": ".g04",
       "module": "CampCite/CTR13/Sections/G04_Theses.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G04_Examples.lean",
-      "proofNames": [
-        "g4_print_reference",
-        "g4_online_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year_submission",
@@ -2752,7 +2839,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g4_thesis_phd_and_roman_locator",
+        "g4_print_reference"
+      ]
     },
     {
       "id": "G5",
@@ -2769,7 +2861,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G05_Reviews.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G05_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -2796,10 +2888,8 @@
       "status": "implemented",
       "constructor": ".g05 .g5_1",
       "module": "CampCite/CTR13/Sections/G05_Reviews.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G05_Examples.lean",
-      "proofNames": [
-        "g5_1_book_review_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "reviewer",
         "year",
@@ -2814,7 +2904,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g5_1_book_review_reference"
+      ]
     },
     {
       "id": "G5.2",
@@ -2831,10 +2925,8 @@
       "status": "implemented",
       "constructor": ".g05 .g5_2",
       "module": "CampCite/CTR13/Sections/G05_Reviews.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G05_Examples.lean",
-      "proofNames": [
-        "g5_2_drama_review_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "reviewer",
         "year",
@@ -2848,7 +2940,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g5_2_drama_review_reference"
+      ]
     },
     {
       "id": "G5.3",
@@ -2865,10 +2961,8 @@
       "status": "implemented",
       "constructor": ".g05 .g5_3",
       "module": "CampCite/CTR13/Sections/G05_Reviews.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G05_Examples.lean",
-      "proofNames": [
-        "g5_3_film_review_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "reviewer",
         "year",
@@ -2883,7 +2977,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g5_3_film_review_reference"
+      ]
     },
     {
       "id": "G5.4",
@@ -2900,10 +2998,8 @@
       "status": "implemented",
       "constructor": ".g05 .g5_4",
       "module": "CampCite/CTR13/Sections/G05_Reviews.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G05_Examples.lean",
-      "proofNames": [
-        "g5_4_music_review_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "reviewer",
         "year",
@@ -2918,7 +3014,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g5_4_music_review_reference"
+      ]
     },
     {
       "id": "G5.5",
@@ -2935,10 +3035,8 @@
       "status": "implemented",
       "constructor": ".g05 .g5_5",
       "module": "CampCite/CTR13/Sections/G05_Reviews.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G05_Examples.lean",
-      "proofNames": [
-        "g5_5_blurb_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "same_as_G1.1"
       ],
@@ -2951,7 +3049,11 @@
       "crossRefs": [
         "G1.1"
       ],
-      "notes": "Delegates to G1.1; cover location in text."
+      "notes": "Delegates to G1.1; cover location in text.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g5_5_blurb_reference"
+      ]
     },
     {
       "id": "G5.6",
@@ -2968,10 +3070,8 @@
       "status": "implemented",
       "constructor": ".g05 .g5_6",
       "module": "CampCite/CTR13/Sections/G05_Reviews.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G05_Examples.lean",
-      "proofNames": [
-        "g5_6_cover_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "same_as_G1.1"
       ],
@@ -2984,7 +3084,11 @@
       "crossRefs": [
         "G1.1"
       ],
-      "notes": "Delegates to G1.1; reviewer named in text with cover/flyleaf locator."
+      "notes": "Delegates to G1.1; reviewer named in text with cover/flyleaf locator.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g5_6_cover_reference"
+      ]
     },
     {
       "id": "G5.7",
@@ -3001,10 +3105,8 @@
       "status": "implemented",
       "constructor": ".g05 .g5_7",
       "module": "CampCite/CTR13/Sections/G05_Reviews.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G05_Examples.lean",
-      "proofNames": [
-        "g5_7_product_review_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "reviewer",
         "year",
@@ -3018,7 +3120,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g5_7_product_review_reference"
+      ]
     },
     {
       "id": "G6",
@@ -3035,11 +3141,8 @@
       "status": "implemented",
       "constructor": ".g06",
       "module": "CampCite/CTR13/Sections/G06_Interviews.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G06_Examples.lean",
-      "proofNames": [
-        "g6_news_reference",
-        "g6_tv_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "interviewee",
         "year",
@@ -3060,7 +3163,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g6_news_reference",
+        "g6_tv_reference"
+      ]
     },
     {
       "id": "G7",
@@ -3104,10 +3212,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_1",
       "module": "CampCite/CTR13/Sections/G07a_Lectures_VLE.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07a_Examples.lean",
-      "proofNames": [
-        "g7_1_live_lecture_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "speaker",
         "year",
@@ -3126,7 +3232,11 @@
       "crossRefs": [
         "G22.4"
       ],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_1_live_lecture_reference"
+      ]
     },
     {
       "id": "G7.2",
@@ -3145,10 +3255,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_2",
       "module": "CampCite/CTR13/Sections/G07a_Lectures_VLE.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07a_Examples.lean",
-      "proofNames": [
-        "g7_2_recorded_lecture_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "speaker",
         "year",
@@ -3168,7 +3276,11 @@
       "crossRefs": [
         "G22.4"
       ],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_2_recorded_lecture_reference"
+      ]
     },
     {
       "id": "G7.3",
@@ -3185,10 +3297,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_3",
       "module": "CampCite/CTR13/Sections/G07a_Lectures_VLE.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07a_Examples.lean",
-      "proofNames": [
-        "g7_3_handout_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "tutor",
         "year",
@@ -3204,7 +3314,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_3_handout_reference"
+      ]
     },
     {
       "id": "G7.4",
@@ -3221,10 +3335,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_4",
       "module": "CampCite/CTR13/Sections/G07a_Lectures_VLE.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07a_Examples.lean",
-      "proofNames": [
-        "g7_4_vle_notes_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_tutor",
         "year",
@@ -3240,7 +3352,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_4_vle_notes_reference"
+      ]
     },
     {
       "id": "G7.5",
@@ -3257,10 +3373,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_5",
       "module": "CampCite/CTR13/Sections/G07a_Lectures_VLE.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07a_Examples.lean",
-      "proofNames": [
-        "g7_5_slides_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_tutor",
         "year",
@@ -3277,7 +3391,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_5_slides_reference"
+      ]
     },
     {
       "id": "G7.6",
@@ -3294,10 +3412,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_6",
       "module": "CampCite/CTR13/Sections/G07b_MOOCs_Boards.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07b_Examples.lean",
-      "proofNames": [
-        "g7_6_support_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -3312,7 +3428,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_6_support_reference"
+      ]
     },
     {
       "id": "G7.7",
@@ -3329,10 +3449,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_7",
       "module": "CampCite/CTR13/Sections/G07b_MOOCs_Boards.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07b_Examples.lean",
-      "proofNames": [
-        "g7_7_vle_article_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "same_as_G2.1"
       ],
@@ -3345,7 +3463,11 @@
       "crossRefs": [
         "G2.1"
       ],
-      "notes": "Delegates to G2.1."
+      "notes": "Delegates to G2.1.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_7_vle_article_reference"
+      ]
     },
     {
       "id": "G7.8",
@@ -3362,10 +3484,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_8",
       "module": "CampCite/CTR13/Sections/G07b_MOOCs_Boards.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07b_Examples.lean",
-      "proofNames": [
-        "g7_8_book_extract_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "same_as_G1.6"
       ],
@@ -3378,7 +3498,11 @@
       "crossRefs": [
         "G1.6"
       ],
-      "notes": "Delegates to G1.6."
+      "notes": "Delegates to G1.6.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_8_book_extract_reference"
+      ]
     },
     {
       "id": "G7.9",
@@ -3395,10 +3519,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_9",
       "module": "CampCite/CTR13/Sections/G07b_MOOCs_Boards.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07b_Examples.lean",
-      "proofNames": [
-        "g7_9_board_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -3414,7 +3536,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_9_board_reference"
+      ]
     },
     {
       "id": "G7.10",
@@ -3433,10 +3559,8 @@
       "status": "implemented",
       "constructor": ".g07 .g7_10",
       "module": "CampCite/CTR13/Sections/G07b_MOOCs_Boards.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G07b_Examples.lean",
-      "proofNames": [
-        "g7_10_mooc_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "producer",
         "year",
@@ -3451,7 +3575,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g7_10_mooc_reference"
+      ]
     },
     {
       "id": "G8",
@@ -3468,7 +3596,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G08_Repositories.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G08_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -3495,10 +3623,8 @@
       "status": "implemented",
       "constructor": ".g08 .g8_1",
       "module": "CampCite/CTR13/Sections/G08_Repositories.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G08_Examples.lean",
-      "proofNames": [
-        "g8_1_repo_report_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -3513,7 +3639,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g8_1_repo_report_reference"
+      ]
     },
     {
       "id": "G8.2",
@@ -3530,10 +3660,8 @@
       "status": "implemented",
       "constructor": ".g08 .g8_2",
       "module": "CampCite/CTR13/Sections/G08_Repositories.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G08_Examples.lean",
-      "proofNames": [
-        "g8_2_repo_chapter_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -3550,7 +3678,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g8_2_repo_chapter_reference"
+      ]
     },
     {
       "id": "G8.3",
@@ -3567,10 +3699,8 @@
       "status": "implemented",
       "constructor": ".g08 .g8_3",
       "module": "CampCite/CTR13/Sections/G08_Repositories.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G08_Examples.lean",
-      "proofNames": [
-        "g8_3_repo_conf_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -3587,7 +3717,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g8_3_repo_conf_reference"
+      ]
     },
     {
       "id": "G8.4",
@@ -3606,12 +3740,8 @@
       "status": "implemented",
       "constructor": ".g08 .g8_4",
       "module": "CampCite/CTR13/Sections/G08_Repositories.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G08_Examples.lean",
-      "proofNames": [
-        "g8_4_prepub_reference",
-        "g8_4_repo_only_reference",
-        "g8_4_subsequently_published_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -3632,7 +3762,13 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g8_4_prepub_reference",
+        "g8_4_repo_only_reference",
+        "g8_4_subsequently_published_reference"
+      ]
     },
     {
       "id": "G9",
@@ -3651,7 +3787,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G09_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G09_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -3680,11 +3816,8 @@
       "status": "implemented",
       "constructor": ".g09 .g9_1",
       "module": "CampCite/CTR13/Sections/G09_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G09_Examples.lean",
-      "proofNames": [
-        "g9_1_gov_report_with_country",
-        "g9_1_gov_report_plain"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "department_optional_country",
         "year",
@@ -3699,7 +3832,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Add (Country) when multi-country and not in name."
+      "notes": "Add (Country) when multi-country and not in name.",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g9_government_and_research_reports",
+        "g9_1_gov_report_with_country"
+      ]
     },
     {
       "id": "G9.2",
@@ -3716,10 +3854,8 @@
       "status": "implemented",
       "constructor": ".g09 .g9_2",
       "module": "CampCite/CTR13/Sections/G09_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G09_Examples.lean",
-      "proofNames": [
-        "g9_2_intl_org_report"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "organisation",
         "year",
@@ -3734,7 +3870,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g9_2_intl_org_report"
+      ]
     },
     {
       "id": "G9.3",
@@ -3751,10 +3891,8 @@
       "status": "implemented",
       "constructor": ".g09 .g9_3",
       "module": "CampCite/CTR13/Sections/G09_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G09_Examples.lean",
-      "proofNames": [
-        "g9_3_working_paper_doi"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_org",
         "year",
@@ -3769,7 +3907,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g9_government_and_research_reports"
+      ]
     },
     {
       "id": "G9.4",
@@ -3786,10 +3928,8 @@
       "status": "implemented",
       "constructor": ".g09 .g9_4",
       "module": "CampCite/CTR13/Sections/G09_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G09_Examples.lean",
-      "proofNames": [
-        "g9_4_company_meeting_report"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "company",
         "year",
@@ -3804,7 +3944,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g9_4_company_meeting_report"
+      ]
     },
     {
       "id": "G9.5",
@@ -3821,10 +3965,8 @@
       "status": "implemented",
       "constructor": ".g09 .g9_5",
       "module": "CampCite/CTR13/Sections/G09_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G09_Examples.lean",
-      "proofNames": [
-        "g9_5_market_research_report"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "publisher",
         "year",
@@ -3838,7 +3980,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g9_5_market_research_report"
+      ]
     },
     {
       "id": "G9.6",
@@ -3855,10 +4001,8 @@
       "status": "implemented",
       "constructor": ".g09 .g9_6",
       "module": "CampCite/CTR13/Sections/G09_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G09_Examples.lean",
-      "proofNames": [
-        "g9_6_financial_online_report"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "publisher",
         "year",
@@ -3872,7 +4016,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g9_6_financial_online_report"
+      ]
     },
     {
       "id": "G9.7",
@@ -3891,10 +4039,8 @@
       "status": "implemented",
       "constructor": ".g09 .g9_7",
       "module": "CampCite/CTR13/Sections/G09_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G09_Examples.lean",
-      "proofNames": [
-        "g9_7_terminal_database_report"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "publisher",
         "year",
@@ -3908,7 +4054,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Uses database name instead of URL."
+      "notes": "Uses database name instead of URL.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g9_7_terminal_database_report"
+      ]
     },
     {
       "id": "G10",
@@ -3952,11 +4102,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_1",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_1_commons_paper",
-        "g10_1_lords_paper_double_parens"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "parliament_house",
         "year",
@@ -3974,7 +4121,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "HL paper number nested in double parens."
+      "notes": "HL paper number nested in double parens.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_1_commons_paper",
+        "g10_1_lords_paper_double_parens"
+      ]
     },
     {
       "id": "G10.2",
@@ -3993,10 +4145,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_2",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_2_research_briefing_doi"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_org",
         "year",
@@ -4011,7 +4161,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_2_research_briefing_doi"
+      ]
     },
     {
       "id": "G10.3a",
@@ -4028,10 +4182,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_3a",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_3a_hansard_debate"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "speaker",
         "year",
@@ -4048,7 +4200,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_3a_hansard_debate"
+      ]
     },
     {
       "id": "G10.3b",
@@ -4067,10 +4223,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_3b",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_3b_written_statement_db"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -4090,7 +4244,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Cutoff: 12 Sept 2014."
+      "notes": "Cutoff: 12 Sept 2014.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_3b_written_statement_db"
+      ]
     },
     {
       "id": "G10.4",
@@ -4107,10 +4265,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_4",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_4_lords_bill"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "bill_title_italic",
         "year",
@@ -4125,7 +4281,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "No separate author slot."
+      "notes": "No separate author slot.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_4_lords_bill"
+      ]
     },
     {
       "id": "G10.5",
@@ -4142,10 +4302,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_5",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_5_uk_statute"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "act_title_year_chapter_italic",
         "optional_jurisdiction",
@@ -4158,7 +4316,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Year inside title; no repeated (year)."
+      "notes": "Year inside title; no repeated (year).",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g10_uk_statute_and_case_law"
+      ]
     },
     {
       "id": "G10.6",
@@ -4175,10 +4337,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_6",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_6_statutory_instrument"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "si_title_year_italic",
         "si_no_parens",
@@ -4191,7 +4351,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_6_statutory_instrument"
+      ]
     },
     {
       "id": "G10.7a",
@@ -4210,10 +4374,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_7a",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_7a_scottish_act"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "act_title_year_italic",
         "asp_no_parens",
@@ -4226,7 +4388,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_7a_scottish_act"
+      ]
     },
     {
       "id": "G10.7b",
@@ -4243,10 +4409,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_7b",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_7b_scottish_si"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "ssi_title_year_italic",
         "ssi_no_parens",
@@ -4259,7 +4423,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_7b_scottish_si"
+      ]
     },
     {
       "id": "G10.8",
@@ -4276,10 +4444,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_8",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_8_ni_act"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "act_title_ni_year_italic",
         "url_accessed"
@@ -4291,7 +4457,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_8_ni_act"
+      ]
     },
     {
       "id": "G10.8a",
@@ -4308,10 +4478,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_8a",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_8a_ni_statutory_rule"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "rule_title_ni_year_italic",
         "sr_no_parens",
@@ -4324,7 +4492,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_8a_ni_statutory_rule"
+      ]
     },
     {
       "id": "G10.9a",
@@ -4341,10 +4513,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_9a",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_9a_wales_measure"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "measure_title_year_italic",
         "nawm_no_parens",
@@ -4357,7 +4527,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_9a_wales_measure"
+      ]
     },
     {
       "id": "G10.9b",
@@ -4374,10 +4548,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_9b",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_9b_wales_act"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "act_title_year_italic",
         "anaw_no_parens",
@@ -4390,7 +4562,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_9b_wales_act"
+      ]
     },
     {
       "id": "G10.9c",
@@ -4407,10 +4583,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_9c",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_9c_senedd_act"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "act_title_year_italic",
         "asc_no_parens",
@@ -4423,7 +4597,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_9c_senedd_act"
+      ]
     },
     {
       "id": "G10.9d",
@@ -4442,10 +4620,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_9d",
       "module": "CampCite/CTR13/Sections/G10a_Parliament_Statutes.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10a_Examples.lean",
-      "proofNames": [
-        "g10_9d_wales_si"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "order_title_year_italic",
         "si_and_w_no_parens",
@@ -4458,7 +4634,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_9d_wales_si"
+      ]
     },
     {
       "id": "G10.10",
@@ -4475,11 +4655,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_10",
       "module": "CampCite/CTR13/Sections/G10b_Cases_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10b_Examples.lean",
-      "proofNames": [
-        "g10_10_cross_jurisdiction_act",
-        "g10_10_devolved_act"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "act_title_year_num_italic",
         "non_italic_jurisdiction_parens",
@@ -4492,7 +4669,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_10_cross_jurisdiction_act",
+        "g10_10_devolved_act"
+      ]
     },
     {
       "id": "G10.11",
@@ -4511,10 +4693,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_11",
       "module": "CampCite/CTR13/Sections/G10b_Cases_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10b_Examples.lean",
-      "proofNames": [
-        "g10_11_law_commission_report"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "commission",
         "year",
@@ -4529,7 +4709,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_11_law_commission_report"
+      ]
     },
     {
       "id": "G10.12",
@@ -4546,10 +4730,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_12",
       "module": "CampCite/CTR13/Sections/G10b_Cases_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10b_Examples.lean",
-      "proofNames": [
-        "g10_12_command_paper"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "department",
         "year",
@@ -4564,7 +4746,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_12_command_paper"
+      ]
     },
     {
       "id": "G10.13a",
@@ -4581,10 +4767,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_13a",
       "module": "CampCite/CTR13/Sections/G10b_Cases_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10b_Examples.lean",
-      "proofNames": [
-        "g10_13a_legacy_law_report"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "case_name_quoted",
         "year",
@@ -4599,7 +4783,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_13a_legacy_law_report"
+      ]
     },
     {
       "id": "G10.13b",
@@ -4616,10 +4804,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_13b",
       "module": "CampCite/CTR13/Sections/G10b_Cases_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10b_Examples.lean",
-      "proofNames": [
-        "g10_13b_neutral_citation_case"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "parties_quoted",
         "year",
@@ -4634,7 +4820,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g10_uk_statute_and_case_law"
+      ]
     },
     {
       "id": "G10.13c",
@@ -4653,10 +4843,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_13c",
       "module": "CampCite/CTR13/Sections/G10b_Cases_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10b_Examples.lean",
-      "proofNames": [
-        "g10_13c_case_analysis"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_org",
         "year",
@@ -4671,7 +4859,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_13c_case_analysis"
+      ]
     },
     {
       "id": "G10.14",
@@ -4688,11 +4880,8 @@
       "status": "implemented",
       "constructor": ".g10 .g10_14",
       "module": "CampCite/CTR13/Sections/G10b_Cases_Reports.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G10b_Examples.lean",
-      "proofNames": [
-        "g10_14_public_inquiry_author",
-        "g10_14_public_inquiry_no_author"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "chair_or_title",
         "year",
@@ -4707,7 +4896,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g10_14_public_inquiry_author",
+        "g10_14_public_inquiry_no_author"
+      ]
     },
     {
       "id": "G10.3",
@@ -4832,7 +5026,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G11_EU_Legal.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G11_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -4859,10 +5053,8 @@
       "status": "implemented",
       "constructor": ".g11 .g11_1",
       "module": "CampCite/CTR13/Sections/G11_EU_Legal.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G11_Examples.lean",
-      "proofNames": [
-        "g11_1_eu_treaty_oj"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year",
@@ -4877,7 +5069,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g11_eu_regulation_and_case_law"
+      ]
     },
     {
       "id": "G11.2",
@@ -4896,11 +5092,8 @@
       "status": "implemented",
       "constructor": ".g11 .g11_2",
       "module": "CampCite/CTR13/Sections/G11_EU_Legal.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G11_Examples.lean",
-      "proofNames": [
-        "g11_2_eu_directive",
-        "g11_2_commission_decision"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "type_num_title_quoted",
         "year",
@@ -4918,7 +5111,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g11_2_eu_directive",
+        "g11_2_commission_decision"
+      ]
     },
     {
       "id": "G11.3",
@@ -4935,10 +5133,8 @@
       "status": "implemented",
       "constructor": ".g11 .g11_3",
       "module": "CampCite/CTR13/Sections/G11_EU_Legal.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G11_Examples.lean",
-      "proofNames": [
-        "g11_3_ecj_judgement"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "case_name_quoted",
         "year",
@@ -4953,7 +5149,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g11_eu_regulation_and_case_law",
+        "g11_3_ecj_judgement"
+      ]
     },
     {
       "id": "G12",
@@ -4970,10 +5171,8 @@
       "status": "implemented",
       "constructor": ".g12",
       "module": "CampCite/CTR13/Sections/G12_UN_Resolutions.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G12_Examples.lean",
-      "proofNames": [
-        "g12_un_resolution"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "organisation",
         "year",
@@ -4988,7 +5187,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g12_un_resolution"
+      ]
     },
     {
       "id": "G13",
@@ -5005,10 +5208,8 @@
       "status": "implemented",
       "constructor": ".g13",
       "module": "CampCite/CTR13/Sections/G13_Treaties.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G13_Examples.lean",
-      "proofNames": [
-        "g13_international_treaty"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "treaty_title_italic",
         "year",
@@ -5024,7 +5225,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g13_international_treaty"
+      ]
     },
     {
       "id": "G14",
@@ -5041,11 +5246,8 @@
       "status": "implemented",
       "constructor": ".g14",
       "module": "CampCite/CTR13/Sections/G14_ICJ_Cases.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G14_Examples.lean",
-      "proofNames": [
-        "g14_icj_case_basic",
-        "g14_icj_case_judgement_date"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "case_name_quoted",
         "year",
@@ -5060,7 +5262,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g14_icj_case_basic",
+        "g14_icj_case_judgement_date"
+      ]
     },
     {
       "id": "G15",
@@ -5106,11 +5313,8 @@
       "status": "implemented",
       "constructor": ".g16",
       "module": "CampCite/CTR13/Sections/G16_Protocols_Guidelines.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G16_Examples.lean",
-      "proofNames": [
-        "g16_guideline_with_abbrev",
-        "g16_protocol_plain"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_org",
         "year",
@@ -5127,7 +5331,12 @@
       "crossRefs": [
         "G17.1"
       ],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g16_corporate_author_with_short_name",
+        "g16_protocol_plain"
+      ]
     },
     {
       "id": "G17",
@@ -5144,7 +5353,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G17_Scientific_Technical.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G17_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -5171,10 +5380,8 @@
       "status": "implemented",
       "constructor": ".g17 .g17_1",
       "module": "CampCite/CTR13/Sections/G17_Scientific_Technical.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G17_Examples.lean",
-      "proofNames": [
-        "g17_1_standard_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "authorising_org",
         "year",
@@ -5188,7 +5395,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g17_1_standard_with_identifier"
+      ]
     },
     {
       "id": "G17.2",
@@ -5207,10 +5418,8 @@
       "status": "implemented",
       "constructor": ".g17 .g17_2",
       "module": "CampCite/CTR13/Sections/G17_Scientific_Technical.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G17_Examples.lean",
-      "proofNames": [
-        "g17_2_patent_etal_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "inventors",
         "year",
@@ -5225,7 +5434,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g17_2_patent_etal_reference"
+      ]
     },
     {
       "id": "G17.3",
@@ -5242,10 +5455,8 @@
       "status": "implemented",
       "constructor": ".g17 .g17_3",
       "module": "CampCite/CTR13/Sections/G17_Scientific_Technical.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G17_Examples.lean",
-      "proofNames": [
-        "g17_3_dataset_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_org",
         "year",
@@ -5259,7 +5470,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g17_3_dataset_roman_quoted_title"
+      ]
     },
     {
       "id": "G17.4",
@@ -5276,10 +5491,8 @@
       "status": "implemented",
       "constructor": ".g17 .g17_4",
       "module": "CampCite/CTR13/Sections/G17_Scientific_Technical.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G17_Examples.lean",
-      "proofNames": [
-        "g17_4_rfc_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_editor",
         "year",
@@ -5294,7 +5507,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g17_4_rfc_reference"
+      ]
     },
     {
       "id": "G17.5",
@@ -5311,10 +5528,8 @@
       "status": "implemented",
       "constructor": ".g17 .g17_5",
       "module": "CampCite/CTR13/Sections/G17_Scientific_Technical.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G17_Examples.lean",
-      "proofNames": [
-        "g17_5_equation_journal_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "same_as_container"
       ],
@@ -5327,7 +5542,11 @@
       "crossRefs": [
         "G2.1"
       ],
-      "notes": "Delegates to container journal/book reference."
+      "notes": "Delegates to container journal/book reference.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g17_5_equation_journal_reference"
+      ]
     },
     {
       "id": "G17.6",
@@ -5344,10 +5563,8 @@
       "status": "implemented",
       "constructor": ".g17 .g17_6",
       "module": "CampCite/CTR13/Sections/G17_Scientific_Technical.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G17_Examples.lean",
-      "proofNames": [
-        "g17_6_graph_book_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "same_as_container",
         "page_or_fig",
@@ -5362,7 +5579,11 @@
       "crossRefs": [
         "G1.1"
       ],
-      "notes": "Delegates to container book/article + page, graph."
+      "notes": "Delegates to container book/article + page, graph.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g17_6_graph_book_reference"
+      ]
     },
     {
       "id": "G18",
@@ -5379,7 +5600,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G18_Maps.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G18_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -5406,10 +5627,8 @@
       "status": "implemented",
       "constructor": ".g18 .g18_1",
       "module": "CampCite/CTR13/Sections/G18_Maps.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G18_Examples.lean",
-      "proofNames": [
-        "g18_1_survey_map_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "corporate_author",
         "year",
@@ -5425,7 +5644,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g18_1_survey_map_reference"
+      ]
     },
     {
       "id": "G18.2",
@@ -5442,10 +5665,8 @@
       "status": "implemented",
       "constructor": ".g18 .g18_2",
       "module": "CampCite/CTR13/Sections/G18_Maps.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G18_Examples.lean",
-      "proofNames": [
-        "g18_2_online_map_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "publisher",
         "year",
@@ -5460,7 +5681,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g18_2_online_map_reference"
+      ]
     },
     {
       "id": "G18.3",
@@ -5477,10 +5702,8 @@
       "status": "implemented",
       "constructor": ".g18 .g18_3",
       "module": "CampCite/CTR13/Sections/G18_Maps.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G18_Examples.lean",
-      "proofNames": [
-        "g18_3_gis_map_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "corporate_author",
         "year",
@@ -5497,7 +5720,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g18_3_gis_map_reference"
+      ]
     },
     {
       "id": "G18.4",
@@ -5514,10 +5741,8 @@
       "status": "implemented",
       "constructor": ".g18 .g18_4",
       "module": "CampCite/CTR13/Sections/G18_Maps.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G18_Examples.lean",
-      "proofNames": [
-        "g18_4_map_dataset_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "corporate_author",
         "year",
@@ -5532,7 +5757,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g18_4_map_dataset_reference"
+      ]
     },
     {
       "id": "G18.5",
@@ -5549,10 +5778,8 @@
       "status": "implemented",
       "constructor": ".g18 .g18_5",
       "module": "CampCite/CTR13/Sections/G18_Maps.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G18_Examples.lean",
-      "proofNames": [
-        "g18_5_atlas_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_title",
         "year",
@@ -5567,7 +5794,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g18_5_atlas_reference"
+      ]
     },
     {
       "id": "G19",
@@ -5611,11 +5842,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_1a",
       "module": "CampCite/CTR13/Sections/G19a_Art_Images.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19a_Examples.lean",
-      "proofNames": [
-        "g19_1a_venue_exhibition_reference",
-        "g19_1a_online_exhibition_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist_or_title",
         "year_or_range",
@@ -5631,7 +5859,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_1a_venue_exhibition_reference",
+        "g19_1a_online_exhibition_reference"
+      ]
     },
     {
       "id": "G19.1b",
@@ -5648,10 +5881,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_1b",
       "module": "CampCite/CTR13/Sections/G19a_Art_Images.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19a_Examples.lean",
-      "proofNames": [
-        "g19_1b_installation_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist",
         "year",
@@ -5667,7 +5898,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_1b_installation_reference"
+      ]
     },
     {
       "id": "G19.2",
@@ -5684,10 +5919,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_2",
       "module": "CampCite/CTR13/Sections/G19a_Art_Images.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19a_Examples.lean",
-      "proofNames": [
-        "g19_2_original_art_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist",
         "year",
@@ -5703,7 +5936,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_2_original_art_reference"
+      ]
     },
     {
       "id": "G19.3",
@@ -5720,10 +5957,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_3",
       "module": "CampCite/CTR13/Sections/G19a_Art_Images.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19a_Examples.lean",
-      "proofNames": [
-        "g19_3_online_art_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist",
         "year",
@@ -5738,7 +5973,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_3_online_art_reference"
+      ]
     },
     {
       "id": "G19.4",
@@ -5755,10 +5994,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_4",
       "module": "CampCite/CTR13/Sections/G19a_Art_Images.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19a_Examples.lean",
-      "proofNames": [
-        "g19_4_digital_art_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist",
         "year",
@@ -5773,7 +6010,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_4_digital_art_reference"
+      ]
     },
     {
       "id": "G19.5",
@@ -5790,10 +6031,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_5",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_5_illustration_book_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "same_as_container"
       ],
@@ -5807,7 +6046,11 @@
         "G1.1",
         "G2.1"
       ],
-      "notes": "Delegates to container source; caption/page locator in text."
+      "notes": "Delegates to container source; caption/page locator in text.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_5_illustration_book_reference"
+      ]
     },
     {
       "id": "G19.6a",
@@ -5824,10 +6067,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_6a",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_6a_photo_print_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "photographer",
         "year",
@@ -5842,7 +6083,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_6a_photo_print_reference"
+      ]
     },
     {
       "id": "G19.6b",
@@ -5861,10 +6106,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_6b",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_6b_photo_online_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "photographer",
         "year",
@@ -5879,7 +6122,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_6b_photo_online_reference"
+      ]
     },
     {
       "id": "G19.6c",
@@ -5896,10 +6143,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_6c",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_6c_no_creator_image_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year",
@@ -5913,7 +6158,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_6c_no_creator_image_reference"
+      ]
     },
     {
       "id": "G19.7",
@@ -5930,10 +6179,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_7",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_7_gif_personal_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "same_as_G32"
       ],
@@ -5946,7 +6193,11 @@
       "crossRefs": [
         "G32"
       ],
-      "notes": "Delegates to G32 for private GIFs."
+      "notes": "Delegates to G32 for private GIFs.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_7_gif_personal_reference"
+      ]
     },
     {
       "id": "G19.8",
@@ -5965,10 +6216,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_8",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_8_infographic_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "creator",
         "year",
@@ -5983,7 +6232,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_8_infographic_reference"
+      ]
     },
     {
       "id": "G19.9",
@@ -6000,10 +6253,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_9",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_9_clip_art_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year_or_no_date",
@@ -6017,7 +6268,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_9_clip_art_reference"
+      ]
     },
     {
       "id": "G19.10",
@@ -6034,10 +6289,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_10",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_10_stock_image_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year_or_no_date",
@@ -6051,7 +6304,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "No URL required for bundled Office/Canva stock."
+      "notes": "No URL required for bundled Office/Canva stock.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_10_stock_image_reference"
+      ]
     },
     {
       "id": "G19.11",
@@ -6070,10 +6327,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_11",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_11_adapted_image_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist",
         "year",
@@ -6088,7 +6343,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Caption notes Adapted from."
+      "notes": "Caption notes Adapted from.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_11_adapted_image_reference"
+      ]
     },
     {
       "id": "G19.12",
@@ -6105,11 +6364,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_12",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_12_medical_db_reference",
-        "g19_12_medical_clinical_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_or_anonymised_patient",
         "year",
@@ -6125,7 +6381,12 @@
       "crossRefs": [
         "G31"
       ],
-      "notes": "Anonymised variant retains location."
+      "notes": "Anonymised variant retains location.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_12_medical_db_reference",
+        "g19_12_medical_clinical_reference"
+      ]
     },
     {
       "id": "G19.13a",
@@ -6447,10 +6708,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_20",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_20_cartoon_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist",
         "date",
@@ -6467,7 +6726,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_20_cartoon_reference"
+      ]
     },
     {
       "id": "G19.21",
@@ -6486,11 +6749,8 @@
       "status": "implemented",
       "constructor": ".g19 .g19_21",
       "module": "CampCite/CTR13/Sections/G19b_Figures_Photos_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G19b_Examples.lean",
-      "proofNames": [
-        "g19_21_poster_copy_reference",
-        "g19_21_poster_exhibition_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist_or_title",
         "year",
@@ -6507,7 +6767,12 @@
       "crossRefs": [
         "G3.5"
       ],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_21_poster_copy_reference",
+        "g19_21_poster_exhibition_reference"
+      ]
     },
     {
       "id": "G19.22",
@@ -6749,7 +7014,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G20_Performances.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G20_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -6776,11 +7041,8 @@
       "status": "implemented",
       "constructor": ".g20 .g20_1",
       "module": "CampCite/CTR13/Sections/G20_Performances.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G20_Examples.lean",
-      "proofNames": [
-        "g20_1_concert_bare_reference",
-        "g20_1_concert_attributed_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "creator_optional_role",
         "year",
@@ -6798,7 +7060,12 @@
       "crossRefs": [
         "G22"
       ],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g20_1_concert_bare_reference",
+        "g20_1_concert_attributed_reference"
+      ]
     },
     {
       "id": "G20.2",
@@ -6815,10 +7082,8 @@
       "status": "implemented",
       "constructor": ".g20 .g20_2",
       "module": "CampCite/CTR13/Sections/G20_Performances.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G20_Examples.lean",
-      "proofNames": [
-        "g20_2_dance_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "creator_optional_role",
         "year",
@@ -6836,7 +7101,11 @@
       "crossRefs": [
         "G22"
       ],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g20_2_dance_reference"
+      ]
     },
     {
       "id": "G20.3",
@@ -6853,10 +7122,8 @@
       "status": "implemented",
       "constructor": ".g20 .g20_3",
       "module": "CampCite/CTR13/Sections/G20_Performances.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G20_Examples.lean",
-      "proofNames": [
-        "g20_3_play_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "creator_optional_role",
         "year",
@@ -6874,7 +7141,11 @@
       "crossRefs": [
         "G22"
       ],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g20_3_play_reference"
+      ]
     },
     {
       "id": "G20.4",
@@ -6891,10 +7162,8 @@
       "status": "implemented",
       "constructor": ".g20 .g20_4",
       "module": "CampCite/CTR13/Sections/G20_Performances.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G20_Examples.lean",
-      "proofNames": [
-        "g20_4_musical_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "creator_optional_role",
         "year",
@@ -6912,7 +7181,11 @@
       "crossRefs": [
         "G22"
       ],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g20_4_musical_reference"
+      ]
     },
     {
       "id": "G20.5",
@@ -6929,7 +7202,7 @@
       "status": "explicitly_unsupported",
       "constructor": ".g20 .g20_5",
       "module": null,
-      "proofModule": "CampCite/CTR13/Proofs/G20_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
         "creator_optional_role",
@@ -6965,7 +7238,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G21_Audio.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G21_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -6994,10 +7267,8 @@
       "status": "implemented",
       "constructor": ".g21 .g21_1",
       "module": "CampCite/CTR13/Sections/G21_Audio.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G21_Examples.lean",
-      "proofNames": [
-        "g21_1_radio_live_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "programme_title_italic",
         "year",
@@ -7012,7 +7283,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g21_1_radio_live_reference"
+      ]
     },
     {
       "id": "G21.2",
@@ -7029,10 +7304,8 @@
       "status": "implemented",
       "constructor": ".g21 .g21_2",
       "module": "CampCite/CTR13/Sections/G21_Audio.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G21_Examples.lean",
-      "proofNames": [
-        "g21_2_podcast_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "presenter",
         "year",
@@ -7048,7 +7321,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g21_2_podcast_and_g22_4_online_video"
+      ]
     },
     {
       "id": "G21.3",
@@ -7065,11 +7342,8 @@
       "status": "implemented",
       "constructor": ".g21 .g21_3",
       "module": "CampCite/CTR13/Sections/G21_Audio.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G21_Examples.lean",
-      "proofNames": [
-        "g21_3_streaming_track_reference",
-        "g21_3_streaming_album_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist",
         "year",
@@ -7084,7 +7358,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g21_3_streaming_track_reference",
+        "g21_3_streaming_album_reference"
+      ]
     },
     {
       "id": "G21.4",
@@ -7101,10 +7380,8 @@
       "status": "implemented",
       "constructor": ".g21 .g21_4",
       "module": "CampCite/CTR13/Sections/G21_Audio.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G21_Examples.lean",
-      "proofNames": [
-        "g21_4_cd_track_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "artist_or_composer",
         "year",
@@ -7121,7 +7398,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g21_4_cd_track_reference"
+      ]
     },
     {
       "id": "G21.5",
@@ -7138,10 +7419,8 @@
       "status": "implemented",
       "constructor": ".g21 .g21_5",
       "module": "CampCite/CTR13/Sections/G21_Audio.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G21_Examples.lean",
-      "proofNames": [
-        "g21_5_score_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "composer_or_librettist",
         "year",
@@ -7157,7 +7436,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g21_5_score_reference"
+      ]
     },
     {
       "id": "G21.6",
@@ -7174,10 +7457,8 @@
       "status": "implemented",
       "constructor": ".g21 .g21_6",
       "module": "CampCite/CTR13/Sections/G21_Audio.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G21_Examples.lean",
-      "proofNames": [
-        "g21_6_lyrics_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "lyricist",
         "year",
@@ -7191,7 +7472,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g21_6_lyrics_reference"
+      ]
     },
     {
       "id": "G21.7",
@@ -7208,10 +7493,8 @@
       "status": "implemented",
       "constructor": ".g21 .g21_7",
       "module": "CampCite/CTR13/Sections/G21_Audio.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G21_Examples.lean",
-      "proofNames": [
-        "g21_7_liner_notes_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -7227,7 +7510,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g21_7_liner_notes_reference"
+      ]
     },
     {
       "id": "G22",
@@ -7366,11 +7653,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_1a",
       "module": "CampCite/CTR13/Sections/G22a_Films_TV.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22a_Examples.lean",
-      "proofNames": [
-        "g22_1a_programme_reference",
-        "g22_1a_presenter_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_or_presenter",
         "year",
@@ -7384,7 +7668,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_1a_programme_reference",
+        "g22_1a_presenter_reference"
+      ]
     },
     {
       "id": "G22.1b",
@@ -7403,11 +7692,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_1b",
       "module": "CampCite/CTR13/Sections/G22a_Films_TV.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22a_Examples.lean",
-      "proofNames": [
-        "g22_1b_episode_reference",
-        "g22_1b_whole_series_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "episode_title_quoted",
         "year",
@@ -7423,7 +7709,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g22_film_cinema_and_tv_episode",
+        "g22_1b_whole_series_reference"
+      ]
     },
     {
       "id": "G22.1c",
@@ -7440,10 +7731,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_1c",
       "module": "CampCite/CTR13/Sections/G22a_Films_TV.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22a_Examples.lean",
-      "proofNames": [
-        "g22_1c_dvd_boxset_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year_dist",
@@ -7459,7 +7748,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_1c_dvd_boxset_reference"
+      ]
     },
     {
       "id": "G22.1d",
@@ -7476,10 +7769,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_1d",
       "module": "CampCite/CTR13/Sections/G22a_Films_TV.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22a_Examples.lean",
-      "proofNames": [
-        "g22_1d_dvd_episode_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "episode_title_quoted",
         "year_dist",
@@ -7494,7 +7785,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_1d_dvd_episode_reference"
+      ]
     },
     {
       "id": "G22.2a",
@@ -7513,10 +7808,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_2a",
       "module": "CampCite/CTR13/Sections/G22a_Films_TV.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22a_Examples.lean",
-      "proofNames": [
-        "g22_2a_streamed_programme_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year_orig",
@@ -7531,7 +7824,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_2a_streamed_programme_reference"
+      ]
     },
     {
       "id": "G22.2b",
@@ -7548,11 +7845,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_2b",
       "module": "CampCite/CTR13/Sections/G22a_Films_TV.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22a_Examples.lean",
-      "proofNames": [
-        "g22_2b_streamed_episode_numbered_reference",
-        "g22_2b_streamed_episode_dated_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "episode_title_quoted",
         "year_orig",
@@ -7568,7 +7862,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_2b_streamed_episode_numbered_reference",
+        "g22_2b_streamed_episode_dated_reference"
+      ]
     },
     {
       "id": "G22.3a",
@@ -7585,10 +7884,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_3a",
       "module": "CampCite/CTR13/Sections/G22a_Films_TV.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22a_Examples.lean",
-      "proofNames": [
-        "g22_3a_cinema_film_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year_dist",
@@ -7603,7 +7900,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g22_film_cinema_and_tv_episode"
+      ]
     },
     {
       "id": "G22.3b",
@@ -7622,10 +7923,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_3b",
       "module": "CampCite/CTR13/Sections/G22a_Films_TV.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22a_Examples.lean",
-      "proofNames": [
-        "g22_3b_streamed_film_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year_dist",
@@ -7639,7 +7938,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_3b_streamed_film_reference"
+      ]
     },
     {
       "id": "G22.3c",
@@ -7656,11 +7959,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_3c",
       "module": "CampCite/CTR13/Sections/G22a_Films_TV.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22a_Examples.lean",
-      "proofNames": [
-        "g22_3c_dvd_film_reference",
-        "g22_3c_reissued_film_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year_orig",
@@ -7676,7 +7976,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_3c_dvd_film_reference",
+        "g22_3c_reissued_film_reference"
+      ]
     },
     {
       "id": "G22.3d",
@@ -7695,10 +8000,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_3d",
       "module": "CampCite/CTR13/Sections/G22b_OnlineVideo_Broadcast.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22b_Examples.lean",
-      "proofNames": [
-        "g22_3d_commentary_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "commentator",
         "year",
@@ -7715,7 +8018,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_3d_commentary_reference"
+      ]
     },
     {
       "id": "G22.3e",
@@ -7732,10 +8039,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_3e",
       "module": "CampCite/CTR13/Sections/G22b_OnlineVideo_Broadcast.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22b_Examples.lean",
-      "proofNames": [
-        "g22_3e_interview_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "interviewee",
         "year",
@@ -7752,7 +8057,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_3e_interview_reference"
+      ]
     },
     {
       "id": "G22.4",
@@ -7769,10 +8078,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_4",
       "module": "CampCite/CTR13/Sections/G22b_OnlineVideo_Broadcast.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22b_Examples.lean",
-      "proofNames": [
-        "g22_4_online_video_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "poster_or_org",
         "year",
@@ -7787,7 +8094,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g21_2_podcast_and_g22_4_online_video"
+      ]
     },
     {
       "id": "G22.5",
@@ -7806,10 +8117,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_5",
       "module": "CampCite/CTR13/Sections/G22b_OnlineVideo_Broadcast.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22b_Examples.lean",
-      "proofNames": [
-        "g22_5_online_presentation_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -7824,7 +8133,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_5_online_presentation_reference"
+      ]
     },
     {
       "id": "G22.6",
@@ -7841,10 +8154,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_6",
       "module": "CampCite/CTR13/Sections/G22b_OnlineVideo_Broadcast.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22b_Examples.lean",
-      "proofNames": [
-        "g22_6_vodcast_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -7859,7 +8170,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_6_vodcast_reference"
+      ]
     },
     {
       "id": "G22.7",
@@ -7876,10 +8191,8 @@
       "status": "implemented",
       "constructor": ".g22 .g22_7",
       "module": "CampCite/CTR13/Sections/G22b_OnlineVideo_Broadcast.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G22b_Examples.lean",
-      "proofNames": [
-        "g22_7_screencast_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_narrator",
         "year",
@@ -7894,7 +8207,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g22_7_screencast_reference"
+      ]
     },
     {
       "id": "G23",
@@ -7911,7 +8228,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G23_Software_Games.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G23_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -7940,10 +8257,8 @@
       "status": "implemented",
       "constructor": ".g23 .g23_1",
       "module": "CampCite/CTR13/Sections/G23_Software_Games.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G23_Examples.lean",
-      "proofNames": [
-        "g23_1_video_game_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "developer",
         "year",
@@ -7959,7 +8274,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g23_1_video_game_reference"
+      ]
     },
     {
       "id": "G23.2",
@@ -7976,10 +8295,8 @@
       "status": "implemented",
       "constructor": ".g23 .g23_2",
       "module": "CampCite/CTR13/Sections/G23_Software_Games.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G23_Examples.lean",
-      "proofNames": [
-        "g23_2_software_title_case_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "date",
@@ -7995,7 +8312,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g23_software_and_mobile_app_title_case"
+      ]
     },
     {
       "id": "G23.3",
@@ -8012,10 +8333,8 @@
       "status": "implemented",
       "constructor": ".g23 .g23_3",
       "module": "CampCite/CTR13/Sections/G23_Software_Games.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G23_Examples.lean",
-      "proofNames": [
-        "g23_3_mobile_app_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "developer_or_title",
         "year",
@@ -8031,7 +8350,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g23_software_and_mobile_app_title_case"
+      ]
     },
     {
       "id": "G24",
@@ -8050,7 +8373,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G24_Websites_Blogs_Wikis.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G24_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -8077,10 +8400,8 @@
       "status": "implemented",
       "constructor": ".g24 .g24_1",
       "module": "CampCite/CTR13/Sections/G24_Websites_Blogs_Wikis.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G24_Examples.lean",
-      "proofNames": [
-        "g24_1_individual_website_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -8094,7 +8415,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_para",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g24_webpage_blog_and_wiki"
+      ]
     },
     {
       "id": "G24.2",
@@ -8111,10 +8436,8 @@
       "status": "implemented",
       "constructor": ".g24 .g24_2",
       "module": "CampCite/CTR13/Sections/G24_Websites_Blogs_Wikis.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G24_Examples.lean",
-      "proofNames": [
-        "g24_2_org_website_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "organisation",
         "year",
@@ -8128,7 +8451,11 @@
       "includeInBibliography": true,
       "inTextRule": "org_year_optional_para",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g24_2_org_website_reference"
+      ]
     },
     {
       "id": "G24.3",
@@ -8145,10 +8472,8 @@
       "status": "implemented",
       "constructor": ".g24 .g24_3",
       "module": "CampCite/CTR13/Sections/G24_Websites_Blogs_Wikis.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G24_Examples.lean",
-      "proofNames": [
-        "g24_3_no_author_website_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
         "year_or_range",
@@ -8161,7 +8486,11 @@
       "includeInBibliography": true,
       "inTextRule": "title_year",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g24_3_no_author_website_reference"
+      ]
     },
     {
       "id": "G24.4",
@@ -8178,10 +8507,8 @@
       "status": "implemented",
       "constructor": ".g24 .g24_4",
       "module": "CampCite/CTR13/Sections/G24_Websites_Blogs_Wikis.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G24_Examples.lean",
-      "proofNames": [
-        "g24_4_no_date_website_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_org",
         "no_date",
@@ -8195,7 +8522,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_no_date",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "no_author_and_no_date_works"
+      ]
     },
     {
       "id": "G24.5",
@@ -8212,10 +8543,8 @@
       "status": "implemented",
       "constructor": ".g24 .g24_5",
       "module": "CampCite/CTR13/Sections/G24_Websites_Blogs_Wikis.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G24_Examples.lean",
-      "proofNames": [
-        "g24_5_bare_url_website_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "url",
         "year",
@@ -8228,7 +8557,11 @@
       "includeInBibliography": true,
       "inTextRule": "url_year",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g24_5_bare_url_no_author_no_title"
+      ]
     },
     {
       "id": "G24.6",
@@ -8247,10 +8580,8 @@
       "status": "implemented",
       "constructor": ".g24 .g24_6",
       "module": "CampCite/CTR13/Sections/G24_Websites_Blogs_Wikis.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G24_Examples.lean",
-      "proofNames": [
-        "g24_6_blog_post_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -8266,7 +8597,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g24_webpage_blog_and_wiki"
+      ]
     },
     {
       "id": "G24.7",
@@ -8283,10 +8618,8 @@
       "status": "implemented",
       "constructor": ".g24 .g24_7",
       "module": "CampCite/CTR13/Sections/G24_Websites_Blogs_Wikis.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G24_Examples.lean",
-      "proofNames": [
-        "g24_7_wiki_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "article_title_quoted",
         "year",
@@ -8300,7 +8633,11 @@
       "includeInBibliography": true,
       "inTextRule": "quoted_title_year_para",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g24_webpage_blog_and_wiki"
+      ]
     },
     {
       "id": "G25",
@@ -8317,7 +8654,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G25_Public_Comms.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G25_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -8346,10 +8683,8 @@
       "status": "implemented",
       "constructor": ".g25 .g25_1",
       "module": "CampCite/CTR13/Sections/G25_Public_Comms.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G25_Examples.lean",
-      "proofNames": [
-        "g25_1_discussion_message_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -8365,7 +8700,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Handbook text refers to G25.2-3 (typo for G25.1-2)."
+      "notes": "Handbook text refers to G25.2-3 (typo for G25.1-2).",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g25_1_discussion_message_reference"
+      ]
     },
     {
       "id": "G25.2",
@@ -8382,10 +8721,8 @@
       "status": "implemented",
       "constructor": ".g25 .g25_2",
       "module": "CampCite/CTR13/Sections/G25_Public_Comms.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G25_Examples.lean",
-      "proofNames": [
-        "g25_2_discussion_group_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "list_name_italic",
         "year",
@@ -8399,7 +8736,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g25_2_discussion_group_reference"
+      ]
     },
     {
       "id": "G25.3",
@@ -8416,10 +8757,8 @@
       "status": "implemented",
       "constructor": ".g25 .g25_3",
       "module": "CampCite/CTR13/Sections/G25_Public_Comms.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G25_Examples.lean",
-      "proofNames": [
-        "g25_3_leaflet_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_org",
         "date_or_no_date",
@@ -8434,7 +8773,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g25_3_leaflet_reference"
+      ]
     },
     {
       "id": "G25.4",
@@ -8453,7 +8796,7 @@
       "status": "explicitly_unsupported",
       "constructor": ".g25 .g25_4",
       "module": null,
-      "proofModule": "CampCite/CTR13/Proofs/G25_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
         "advertiser_or_pub",
@@ -8485,7 +8828,7 @@
       "status": "explicitly_unsupported",
       "constructor": ".g25 .g25_5",
       "module": null,
-      "proofModule": "CampCite/CTR13/Proofs/G25_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
         "title_italic",
@@ -8517,7 +8860,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G26_Social_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G26_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -8544,10 +8887,8 @@
       "status": "implemented",
       "constructor": ".g26 .g26_1",
       "module": "CampCite/CTR13/Sections/G26_Social_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G26_Examples.lean",
-      "proofNames": [
-        "g26_1_social_site_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_title",
         "year",
@@ -8561,7 +8902,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g26_1_social_site_reference"
+      ]
     },
     {
       "id": "G26.2",
@@ -8580,11 +8925,8 @@
       "status": "implemented",
       "constructor": ".g26 .g26_2",
       "module": "CampCite/CTR13/Sections/G26_Social_Media.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G26_Examples.lean",
-      "proofNames": [
-        "g26_2_public_post_reference",
-        "g26_2_gated_channel_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author",
         "year",
@@ -8604,7 +8946,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g26_2_social_media_post",
+        "g26_2_gated_channel_reference"
+      ]
     },
     {
       "id": "G27",
@@ -8816,7 +9163,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G28_Archives.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G28_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -8845,11 +9192,8 @@
       "status": "implemented",
       "constructor": ".g28 .g28_1",
       "module": "CampCite/CTR13/Sections/G28_Archives.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G28_Examples.lean",
-      "proofNames": [
-        "g28_1_authored_manuscript_reference",
-        "g28_1_anon_manuscript_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_title",
         "year",
@@ -8865,7 +9209,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g28_1_authored_manuscript_reference",
+        "g28_1_anon_manuscript_reference"
+      ]
     },
     {
       "id": "G28.2",
@@ -8882,10 +9231,8 @@
       "status": "implemented",
       "constructor": ".g28 .g28_2",
       "module": "CampCite/CTR13/Sections/G28_Archives.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G28_Examples.lean",
-      "proofNames": [
-        "g28_2_collection_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "repository_location",
         "collection_name"
@@ -8897,7 +9244,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "No date used for whole MS collection."
+      "notes": "No date used for whole MS collection.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g28_2_collection_reference"
+      ]
     },
     {
       "id": "G28.3",
@@ -8914,10 +9265,8 @@
       "status": "implemented",
       "constructor": ".g28 .g28_3",
       "module": "CampCite/CTR13/Sections/G28_Archives.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G28_Examples.lean",
-      "proofNames": [
-        "g28_3_digital_manuscript_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_title",
         "year",
@@ -8933,7 +9282,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g28_3_digital_manuscript_reference"
+      ]
     },
     {
       "id": "G28.4",
@@ -8950,7 +9303,7 @@
       "status": "explicitly_unsupported",
       "constructor": ".g28 .g28_4",
       "module": null,
-      "proofModule": "CampCite/CTR13/Proofs/G28_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
         "author",
@@ -8983,11 +9336,8 @@
       "status": "implemented",
       "constructor": ".g29",
       "module": "CampCite/CTR13/Sections/G29_Unpublished.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G29_Examples.lean",
-      "proofNames": [
-        "g29_unpublished_person_reference",
-        "g29_unpublished_org_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "author_or_org",
         "year",
@@ -9002,7 +9352,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g29_unpublished_person_reference",
+        "g29_unpublished_org_reference"
+      ]
     },
     {
       "id": "G30",
@@ -9019,10 +9374,8 @@
       "status": "implemented",
       "constructor": ".g30",
       "module": "CampCite/CTR13/Sections/G30_Student_Assignments.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G30_Examples.lean",
-      "proofNames": [
-        "g30_student_assignment_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "student_name",
         "year",
@@ -9038,7 +9391,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g30_student_assignment_reference"
+      ]
     },
     {
       "id": "G31",
@@ -9055,10 +9412,8 @@
       "status": "implemented",
       "constructor": ".g31",
       "module": "CampCite/CTR13/Sections/G31_Confidential.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G31_Examples.lean",
-      "proofNames": [
-        "g31_confidential_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "anonymised_agency_brackets",
         "year",
@@ -9074,7 +9429,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "CTR 13th retains Location (city or county if needed for anonymity) before [Producer]."
+      "notes": "CTR 13th retains Location (city or county if needed for anonymity) before [Producer].",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g31_confidential_reference"
+      ]
     },
     {
       "id": "G32",
@@ -9093,11 +9452,8 @@
       "status": "implemented",
       "constructor": ".g32",
       "module": "CampCite/CTR13/Sections/G32_Personal_Comms.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G32_Examples.lean",
-      "proofNames": [
-        "g32_email_reference",
-        "g32_conversation_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "sender",
         "year",
@@ -9111,7 +9467,12 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Confirmed includeInBibliography=true (Totality.g32_included_in_bib; PDF p. 147); implemented and proved in G32_Examples.lean."
+      "notes": "Confirmed includeInBibliography=true (Totality.g32_included_in_bib; PDF p. 147); verified in Tests/CTR13LeafVectors.json.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g32_email_reference",
+        "g32_conversation_reference"
+      ]
     },
     {
       "id": "G33",
@@ -9128,7 +9489,7 @@
       "status": "implemented",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G33_AI.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G33_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -9157,10 +9518,8 @@
       "status": "implemented",
       "constructor": ".g33 .g33_1",
       "module": "CampCite/CTR13/Sections/G33_AI.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G33_Examples.lean",
-      "proofNames": [
-        "g33_1_private_ai_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "ai_company_or_name",
         "year",
@@ -9174,7 +9533,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Confirmed includeInBibliography=true (Totality.g33_1_included_in_bib; PDF p. 148); implemented and proved in G33_Examples.lean."
+      "notes": "Confirmed includeInBibliography=true (Totality.g33_1_included_in_bib; PDF p. 148); implemented and verified in Tests/{CoreGoldenVectors,CTR13LeafVectors}.json.",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g33_generative_ai_private_art_and_prompted"
+      ]
     },
     {
       "id": "G33.2",
@@ -9191,10 +9554,8 @@
       "status": "implemented",
       "constructor": ".g33 .g33_2",
       "module": "CampCite/CTR13/Sections/G33_AI.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G33_Examples.lean",
-      "proofNames": [
-        "g33_2_third_party_ai_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "ai_company",
         "year",
@@ -9209,7 +9570,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g33_generative_ai_private_art_and_prompted"
+      ]
     },
     {
       "id": "G33.3",
@@ -9226,7 +9591,7 @@
       "status": "contextual",
       "constructor": null,
       "module": "CampCite/CTR13/Sections/G33_AI.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G33_Examples.lean",
+      "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [],
       "variants": [],
@@ -9242,7 +9607,7 @@
         "G33.3d",
         "G33.3e"
       ],
-      "notes": "Retained G33.3a-G33.3e as separate frozen constructors in G33Sub; implemented and proved in G33_Examples.lean."
+      "notes": "Retained G33.3a-G33.3e as separate frozen constructors in G33Sub; implemented and verified in Tests/{CoreGoldenVectors,CTR13LeafVectors}.json."
     },
     {
       "id": "G33.3a",
@@ -9259,10 +9624,8 @@
       "status": "implemented",
       "constructor": ".g33 .g33_3a",
       "module": "CampCite/CTR13/Sections/G33_AI.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G33_Examples.lean",
-      "proofNames": [
-        "g33_3a_ai_text_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "ai_company",
         "year",
@@ -9277,7 +9640,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and proved in G33_Examples.lean."
+      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and verified in Tests/{CoreGoldenVectors,CTR13LeafVectors}.json.",
+      "goldenFile": "Tests/CoreGoldenVectors.json",
+      "goldenVectors": [
+        "g33_generative_ai_private_art_and_prompted"
+      ]
     },
     {
       "id": "G33.3b",
@@ -9294,10 +9661,8 @@
       "status": "implemented",
       "constructor": ".g33 .g33_3b",
       "module": "CampCite/CTR13/Sections/G33_AI.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G33_Examples.lean",
-      "proofNames": [
-        "g33_3b_ai_code_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "ai_company",
         "year",
@@ -9312,7 +9677,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and proved in G33_Examples.lean."
+      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and verified in Tests/{CoreGoldenVectors,CTR13LeafVectors}.json.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g33_3b_ai_code_reference"
+      ]
     },
     {
       "id": "G33.3c",
@@ -9329,10 +9698,8 @@
       "status": "implemented",
       "constructor": ".g33 .g33_3c",
       "module": "CampCite/CTR13/Sections/G33_AI.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G33_Examples.lean",
-      "proofNames": [
-        "g33_3c_ai_music_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "ai_company",
         "year",
@@ -9347,7 +9714,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and proved in G33_Examples.lean."
+      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and verified in Tests/{CoreGoldenVectors,CTR13LeafVectors}.json.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g33_3c_ai_music_reference"
+      ]
     },
     {
       "id": "G33.3d",
@@ -9364,10 +9735,8 @@
       "status": "implemented",
       "constructor": ".g33 .g33_3d",
       "module": "CampCite/CTR13/Sections/G33_AI.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G33_Examples.lean",
-      "proofNames": [
-        "g33_3d_ai_video_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "ai_company",
         "year",
@@ -9382,7 +9751,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and proved in G33_Examples.lean."
+      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and verified in Tests/{CoreGoldenVectors,CTR13LeafVectors}.json.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g33_3d_ai_video_reference"
+      ]
     },
     {
       "id": "G33.3e",
@@ -9401,10 +9774,8 @@
       "status": "implemented",
       "constructor": ".g33 .g33_3e",
       "module": "CampCite/CTR13/Sections/G33_AI.lean",
-      "proofModule": "CampCite/CTR13/Proofs/G33_Examples.lean",
-      "proofNames": [
-        "g33_3e_ai_image_reference"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "citationOrderSlots": [
         "ai_company",
         "year",
@@ -9419,7 +9790,11 @@
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and proved in G33_Examples.lean."
+      "notes": "Frozen constructor in G33Sub (retained from PDF body text); implemented and verified in Tests/{CoreGoldenVectors,CTR13LeafVectors}.json.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g33_3e_ai_image_reference"
+      ]
     }
   ]
 }

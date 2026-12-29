@@ -92,6 +92,13 @@ theorem explicitlyUnsupported_emits_diagnostic (r : APARecord)
       d.severity = .error ∧ d.code = ct "UNSUPPORTED_SECTION" := by
   simp [Audit.diagnoseRecord, Audit.unsupportedDiagnostic, h]
 
+def allUnsupportedConstructors : List APASection :=
+  [.ch10_11_test_scale, .ch11_6_constitutions, .ch11_7_admin_reg, .ch11_8_leg_history]
+
+theorem all_4_unsupported_ctors_marked :
+    allUnsupportedConstructors.length = 4 ∧
+    allUnsupportedConstructors.all APASection.isUnsupported = true := ⟨rfl, rfl⟩
+
 theorem availabilitySegments_ignores_accessedDate_when_not_dynamic
     (doi url : Option NormalizedUrl) (a1 a2 : Option PartialDate) :
     FormatCommon.availabilitySegments doi url a1 false =

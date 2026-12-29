@@ -9,10 +9,12 @@ from collections import Counter
 from pathlib import Path
 
 from traceability_common import (
+    GoldenCache,
     check_common_entry_fields,
     check_cross_refs,
     check_ctor_and_unsup_parity,
     check_entry_proofs,
+    entry_has_verification,
     norm_ws,
     parse_section_files,
 )
@@ -21,6 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 LEDGER_REL = Path("contracts") / "ctr13-traceability.json"
 CTR13_DIR = Path("CampCite") / "CTR13"
 SECTION_FILES = ("SectionGroups.lean", "SectionCode.lean", "SectionParse.lean", "Section.lean")
+ALLOWED_GOLDEN_FILES = ("Tests/CoreGoldenVectors.json", "Tests/CTR13LeafVectors.json")
+EXPECTED_STYLE = "harvard_ctr"
 
 VALID_SECTIONS = {"E", "F", "G"}
 VALID_KINDS = {"group", "subheading", "leaf", "rule"}
@@ -93,6 +97,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
     seen_ctors: dict[str, str] = {}
     groups_present: set[str] = set()
     proof_cache: dict[str, str] = {}
+    golden_cache: GoldenCache = {}
     for idx, entry in enumerate(entries):
         if not isinstance(entry, dict):
             errors.append(f"entry[{idx}]: must be a JSON object")
@@ -110,7 +115,17 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
             continue
         req_pm = entry.get("status") == "implemented" and entry.get("section") == "G" and entry.get("kind") == "leaf"
-        check_entry_proofs(root, entry, req_pm, "Section G leaf", proof_cache, errors)
+        check_entry_proofs(
+            root,
+            entry,
+            req_pm,
+            "Section G leaf",
+            proof_cache,
+            errors,
+            golden_cache=golden_cache,
+            allowed_golden_files=ALLOWED_GOLDEN_FILES,
+            expected_style=EXPECTED_STYLE,
+        )
 
     code_map, _parse_map, unsup_set, sec_errors = parse_section_files(root, CTR13_DIR, SECTION_FILES, "CTRSection")
     errors.extend(sec_errors)
@@ -140,7 +155,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
         e for e in entries
         if isinstance(e, dict) and e.get("section") == "G" and e.get("status") == "implemented" and e.get("kind") == "leaf"
     ]
-    empty_impl_g_leaves = sorted(e["id"] for e in impl_g_leaves if not e.get("proofNames"))
+    empty_impl_g_leaves = sorted(e["id"] for e in impl_g_leaves if not entry_has_verification(e))
     planned_ids = sorted(e["id"] for e in entries if isinstance(e, dict) and e.get("status") == "planned")
     cand_ids = sorted(e["id"] for e in entries if isinstance(e, dict) and e.get("status") == "candidate_unsupported")
 
@@ -155,7 +170,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
         if empty_impl_g_leaves:
             errors.append(
                 f"--strict-freeze: {len(empty_impl_g_leaves)} implemented Section G leaf entries "
-                f"have empty proofNames ({', '.join(empty_impl_g_leaves)})"
+                f"have neither proofNames nor goldenVectors ({', '.join(empty_impl_g_leaves)})"
             )
 
     stats: dict[str, object] = {
@@ -183,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"check_traceability{mode}: FAIL ({len(errors)} violation(s))")
         for err in errors:
             print(f"  - {err}")
-        print("Fix: align contracts/ctr13-traceability.json with CampCite/CTR13/Section*.lean and CampCite/CTR13/Proofs/*.lean.")
+        print("Fix: align contracts/ctr13-traceability.json with CampCite/CTR13/Section*.lean, Proofs/*.lean, and Tests/*.json.")
         return 1
     empty_leaves = stats["empty_proof_g_leaves"]
     empty_note = f"; {len(empty_leaves)} leaf proof gap(s): {', '.join(empty_leaves)}" if isinstance(empty_leaves, list) and empty_leaves else ""

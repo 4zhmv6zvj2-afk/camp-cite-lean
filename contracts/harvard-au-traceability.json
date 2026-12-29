@@ -18,9 +18,14 @@
       "constructor": null,
       "module": "CampCite/HarvardAU/FormatCommon.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/Disambiguation.lean",
-      "proofNames": ["unsw_four_author_et_al_cutoff"],
+      "proofNames": [
+        "unsw_four_author_et_al_cutoff"
+      ],
       "sourceType": null,
-      "crossRefs": ["unsw_journal", "unsw_book"],
+      "crossRefs": [
+        "unsw_journal",
+        "unsw_book"
+      ],
       "notes": "2-3 authors use & in parentheses and and in narrative; 4+ use roman et al. in-text while naming all authors in References."
     },
     {
@@ -32,9 +37,15 @@
       "constructor": null,
       "module": "CampCite/HarvardAU/FormatDates.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/SortOrder.lean",
-      "proofNames": ["unsw_dated_precedes_nodate", "unsw_nodate_precedes_in_press"],
+      "proofNames": [
+        "unsw_dated_precedes_nodate",
+        "unsw_nodate_precedes_in_press"
+      ],
       "sourceType": null,
-      "crossRefs": ["unsw_ai_tool", "unsw_conference_unpublished"],
+      "crossRefs": [
+        "unsw_ai_tool",
+        "unsw_conference_unpublished"
+      ],
       "notes": "Dated works precede n.d., which precedes in press/forthcoming."
     },
     {
@@ -46,9 +57,15 @@
       "constructor": null,
       "module": "CampCite/HarvardAU/UNSW_InText.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/Totality.lean",
-      "proofNames": ["planDocument_clusters_allClean", "unsw_four_author_roman_et_al"],
+      "proofNames": [
+        "planDocument_clusters_allClean",
+        "unsw_four_author_roman_et_al"
+      ],
       "sourceType": null,
-      "crossRefs": ["unsw_film", "aglc_legislation"],
+      "crossRefs": [
+        "unsw_film",
+        "aglc_legislation"
+      ],
       "notes": "Handles parenthetical, narrative, and quote clusters with linear deduplication and ordering."
     },
     {
@@ -67,7 +84,9 @@
         "unsw_org_abbrev_first_vs_subsequent"
       ],
       "sourceType": null,
-      "crossRefs": ["unsw_rule_in_text"],
+      "crossRefs": [
+        "unsw_rule_in_text"
+      ],
       "notes": "Parenthetical inverted initials (Smith, A K 2019), narrative leading (A K Smith), first-mention full org name then shortName."
     },
     {
@@ -86,7 +105,9 @@
         "unsw_legal_embedded_year_precedes_nodate"
       ],
       "sourceType": null,
-      "crossRefs": ["aglc_case"],
+      "crossRefs": [
+        "aglc_case"
+      ],
       "notes": "Strict total order up to distinct record IDs proved in SortOrder.lean."
     },
     {
@@ -98,9 +119,14 @@
       "constructor": null,
       "module": "CampCite/HarvardAU/UNSW_InText.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/Totality.lean",
-      "proofNames": ["unsw_secondary_with_primary_and_secondary_locators", "secondaryOnly_excluded"],
+      "proofNames": [
+        "unsw_secondary_with_primary_and_secondary_locators",
+        "secondaryOnly_excluded"
+      ],
       "sourceType": null,
-      "crossRefs": ["unsw_rule_non_interference"],
+      "crossRefs": [
+        "unsw_rule_non_interference"
+      ],
       "notes": "Only the opened secondary source appears in References."
     },
     {
@@ -112,9 +138,15 @@
       "constructor": null,
       "module": "CampCite/HarvardAU/FormatCommon.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/Totality.lean",
-      "proofNames": ["unsw_angle_bracket_encoding", "unsw_dynamic_web_with_doi_keeps_accessed_date"],
+      "proofNames": [
+        "unsw_angle_bracket_encoding",
+        "unsw_dynamic_web_with_doi_keeps_accessed_date"
+      ],
       "sourceType": null,
-      "crossRefs": ["unsw_journal", "unsw_webpage"],
+      "crossRefs": [
+        "unsw_journal",
+        "unsw_webpage"
+      ],
       "notes": "Percent-encodes literal < and > inside URLs before wrapping in <...>."
     },
     {
@@ -137,7 +169,14 @@
         "ai_tool_ignores_doi_and_publisherPlace"
       ],
       "sourceType": null,
-      "crossRefs": ["unsw_book", "unsw_journal", "unsw_film", "aglc_case", "aglc_legislation", "unsw_ai_tool"],
+      "crossRefs": [
+        "unsw_book",
+        "unsw_journal",
+        "unsw_film",
+        "aglc_case",
+        "aglc_legislation",
+        "unsw_ai_tool"
+      ],
       "notes": "Proves non-interference for excluded flags and unused template fields."
     },
     {
@@ -148,11 +187,22 @@
       "status": "implemented",
       "constructor": ".unsw_journal",
       "module": "CampCite/HarvardAU/UNSW_Journals.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
-      "proofNames": ["unsw_ex_journal"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "journal_article",
-      "crossRefs": ["unsw_rule_authors", "unsw_rule_online_tail"],
-      "notes": "Single-quoted minimal title, maximal italic journal title, vol./no./pp. or art., DOI or accessed <URL>."
+      "crossRefs": [
+        "unsw_rule_authors",
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Single-quoted minimal title, maximal italic journal title, vol./no./pp. or art., DOI or accessed <URL>.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_journal_doi_omits_accessed",
+        "unsw_journal_dynamic_web_keeps_accessed_with_doi",
+        "unsw_journal_article_number_and_supplement",
+        "unsw_journal_four_authors_all_named_in_ref_et_al_in_text",
+        "unsw_social_media_genre_casing_and_journal_question_cap"
+      ]
     },
     {
       "id": "unsw_book",
@@ -162,11 +212,30 @@
       "status": "implemented",
       "constructor": ".unsw_book",
       "module": "CampCite/HarvardAU/UNSW_Books.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
-      "proofNames": ["unsw_ex_book"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "book",
-      "crossRefs": ["unsw_rule_authors"],
-      "notes": "Italic minimal title, 2nd edn (1st omitted), Publisher, Place."
+      "crossRefs": [
+        "unsw_rule_authors"
+      ],
+      "notes": "Italic minimal title, 2nd edn (1st omitted), Publisher, Place.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_book_minimal_colon_and_edition",
+        "unsw_book_first_edition_omitted_and_edited_collection",
+        "unsw_book_volume_editor_translator_and_ebook_doi",
+        "unsw_book_authorless_title_led",
+        "unsw_intext_same_surname_initials_and_colliding_org_abbr",
+        "unsw_intext_same_author_collapsing_narrative_and_parenthetical",
+        "unsw_secondary_citation_and_in_text_only_exclusion",
+        "unsw_intext_prefix_suffix_suppress_author_and_dedup",
+        "unsw_audit_quote_missing_locator_warning",
+        "unsw_book_plural_eds_partlabel_genre_version_archive",
+        "unsw_title_sentence_end_q_bang_and_open_delim",
+        "unsw_suppress_date_and_non_collapse",
+        "unsw_book_ebook_reader_doi_accessed_and_plain_doi_book",
+        "unsw_intext_nd_and_same_year_suffix_spacing"
+      ]
     },
     {
       "id": "unsw_book_chapter",
@@ -176,11 +245,18 @@
       "status": "implemented",
       "constructor": ".unsw_book_chapter",
       "module": "CampCite/HarvardAU/UNSW_Books.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
-      "proofNames": ["unsw_ex_book_chapter"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "book_chapter",
-      "crossRefs": ["unsw_book"],
-      "notes": "Natural-order editors with (ed.)/(eds), minimal italic book title, Publisher, Place, pages."
+      "crossRefs": [
+        "unsw_book"
+      ],
+      "notes": "Natural-order editors with (ed.)/(eds), minimal italic book title, Publisher, Place, pages.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_chapter_plural_eds_and_pages",
+        "unsw_chapter_single_ed_and_edition"
+      ]
     },
     {
       "id": "unsw_report",
@@ -190,11 +266,22 @@
       "status": "implemented",
       "constructor": ".unsw_report",
       "module": "CampCite/HarvardAU/UNSW_Reports.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
-      "proofNames": ["unsw_ex_report_cat_no", "unsw_ex_report_auto_prefix"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "report",
-      "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Preserves labeled report numbers (Cat. no., Working Paper) verbatim; prefixes bare numbers with genre or Report No."
+      "crossRefs": [
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Preserves labeled report numbers (Cat. no., Working Paper) verbatim; prefixes bare numbers with genre or Report No.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_report_cat_no_preserved_verbatim",
+        "unsw_report_bare_number_auto_prefix",
+        "unsw_report_genre_prefix_and_url",
+        "unsw_report_working_paper_preserved",
+        "unsw_intext_same_surname_initials_and_colliding_org_abbr",
+        "unsw_report_partlabel_and_brochure_without_number"
+      ]
     },
     {
       "id": "unsw_thesis",
@@ -204,11 +291,19 @@
       "status": "implemented",
       "constructor": ".unsw_thesis",
       "module": "CampCite/HarvardAU/UNSW_Theses.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
-      "proofNames": ["unsw_ex_thesis_database"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "thesis",
-      "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Single-quoted roman title, default PhD thesis, institution, optional database accessed tail or URL."
+      "crossRefs": [
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Single-quoted roman title, default PhD thesis, institution, optional database accessed tail or URL.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_thesis_default_phd_and_database",
+        "unsw_thesis_masters_with_place_and_url",
+        "unsw_thesis_archive_without_accessed_date"
+      ]
     },
     {
       "id": "unsw_newspaper",
@@ -218,11 +313,20 @@
       "status": "implemented",
       "constructor": ".unsw_newspaper",
       "module": "CampCite/HarvardAU/UNSW_News.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
-      "proofNames": ["unsw_ex_newspaper"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "news_article",
-      "crossRefs": ["unsw_rule_dates"],
-      "notes": "Single-quoted minimal title, maximal italic newspaper name, Day Month, page or online tail."
+      "crossRefs": [
+        "unsw_rule_dates"
+      ],
+      "notes": "Single-quoted minimal title, maximal italic newspaper name, Day Month, page or online tail.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_newspaper_print_author_day_month_page",
+        "unsw_newspaper_authorless_online",
+        "unsw_newspaper_authorless_db_year_only_and_attributed_db",
+        "unsw_newspaper_authorless_same_paper_same_year_suffix"
+      ]
     },
     {
       "id": "unsw_webpage",
@@ -232,11 +336,21 @@
       "status": "implemented",
       "constructor": ".unsw_webpage",
       "module": "CampCite/HarvardAU/UNSW_Web.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
-      "proofNames": ["unsw_ex_webpage_same_entity_omitted"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "webpage",
-      "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Omits site/publisher when identical to sole organisation author via sameEntity check."
+      "crossRefs": [
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Omits site/publisher when identical to sole organisation author via sameEntity check.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_webpage_same_entity_omits_site",
+        "unsw_webpage_distinct_site_kept_and_nodate",
+        "unsw_webpage_authorless_title_led",
+        "unsw_webpage_genre_media_release",
+        "unsw_intext_nd_and_same_year_suffix_spacing"
+      ]
     },
     {
       "id": "unsw_social_media",
@@ -246,11 +360,21 @@
       "status": "implemented",
       "constructor": ".unsw_social_media",
       "module": "CampCite/HarvardAU/UNSW_SocialMedia.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
-      "proofNames": ["unsw_ex_social_media_real_name", "unsw_ex_social_media_handle_fallback"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "social_media",
-      "crossRefs": ["unsw_rule_dates", "unsw_rule_online_tail"],
-      "notes": "Roman '<Platform> post'; uses real name when known and falls back to normalized handle otherwise."
+      "crossRefs": [
+        "unsw_rule_dates",
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Roman '<Platform> post'; uses real name when known and falls back to normalized handle otherwise.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_social_media_real_name_and_platform_post",
+        "unsw_social_media_handle_fallback_no_double_at",
+        "unsw_social_media_reddit_handle_and_custom_genre",
+        "unsw_social_media_genre_casing_and_journal_question_cap"
+      ]
     },
     {
       "id": "unsw_film",
@@ -260,11 +384,18 @@
       "status": "implemented",
       "constructor": ".unsw_film",
       "module": "CampCite/HarvardAU/UNSW_Audiovisual.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesB.lean",
-      "proofNames": ["unsw_ex_film_ref_and_intext_comma"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "audiovisual",
-      "crossRefs": ["unsw_rule_in_text"],
-      "notes": "Title-led with comma before year in both References and in-text citations."
+      "crossRefs": [
+        "unsw_rule_in_text"
+      ],
+      "notes": "Title-led with comma before year in both References and in-text citations.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_film_title_led_comma_in_text_and_ref",
+        "unsw_film_translated_title_and_lowercase_film_genre"
+      ]
     },
     {
       "id": "unsw_tv_program",
@@ -274,11 +405,19 @@
       "status": "implemented",
       "constructor": ".unsw_tv_program",
       "module": "CampCite/HarvardAU/UNSW_Audiovisual.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesB.lean",
-      "proofNames": ["unsw_ex_tv_program"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "audiovisual",
-      "crossRefs": ["unsw_film"],
-      "notes": "Title-led italic title without comma before year, television program, broadcaster, place, Day Month."
+      "crossRefs": [
+        "unsw_film"
+      ],
+      "notes": "Title-led italic title without comma before year, television program, broadcaster, place, Day Month.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_tv_program_no_comma_before_year",
+        "unsw_tv_program_year_only_intext",
+        "unsw_tv_program_vs_episode_and_title_led_online_video"
+      ]
     },
     {
       "id": "unsw_tv_episode",
@@ -288,11 +427,18 @@
       "status": "implemented",
       "constructor": ".unsw_tv_episode",
       "module": "CampCite/HarvardAU/UNSW_Audiovisual.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesB.lean",
-      "proofNames": ["unsw_ex_tv_episode_roman_quoted"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "audiovisual",
-      "crossRefs": ["unsw_tv_program"],
-      "notes": "Title-led single-quoted roman episode title in-text and in References, followed by italic series title."
+      "crossRefs": [
+        "unsw_tv_program"
+      ],
+      "notes": "Title-led single-quoted roman episode title in-text and in References, followed by italic series title.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_tv_episode_roman_quoted_in_text_and_ref",
+        "unsw_tv_program_vs_episode_and_title_led_online_video"
+      ]
     },
     {
       "id": "unsw_online_video",
@@ -302,11 +448,20 @@
       "status": "implemented",
       "constructor": ".unsw_online_video",
       "module": "CampCite/HarvardAU/UNSW_Audiovisual.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesB.lean",
-      "proofNames": ["unsw_ex_online_video"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "audiovisual",
-      "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Creator-led when author/handle supplied, otherwise title-led; Day Month precedes platform/creator."
+      "crossRefs": [
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Creator-led when author/handle supplied, otherwise title-led; Day Month precedes platform/creator.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_online_video_creator_led_and_day_month_before_platform",
+        "unsw_online_video_handle_fallback",
+        "unsw_online_video_place_before_genre_and_title_led_comma",
+        "unsw_tv_program_vs_episode_and_title_led_online_video"
+      ]
     },
     {
       "id": "unsw_podcast",
@@ -316,11 +471,18 @@
       "status": "implemented",
       "constructor": ".unsw_podcast",
       "module": "CampCite/HarvardAU/UNSW_Audiovisual.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesB.lean",
-      "proofNames": ["unsw_ex_podcast"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "audiovisual",
-      "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Default descriptor 'podcast radio programme'; supports creator/handle-led or title-led forms."
+      "crossRefs": [
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Default descriptor 'podcast radio programme'; supports creator/handle-led or title-led forms.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_podcast_title_led_default_descriptor",
+        "unsw_podcast_creator_led"
+      ]
     },
     {
       "id": "unsw_conference_unpublished",
@@ -330,11 +492,19 @@
       "status": "implemented",
       "constructor": ".unsw_conference_unpublished",
       "module": "CampCite/HarvardAU/UNSW_Conferences.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesB.lean",
-      "proofNames": ["unsw_ex_conference_unpublished"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "conference_paper",
-      "crossRefs": ["agps6_conference_published", "unsw_rule_dates"],
-      "notes": "Roman 'paper presented at Conference Name, Institution, Location, Day-Day Month' with conferenceDate fallback."
+      "crossRefs": [
+        "agps6_conference_published",
+        "unsw_rule_dates"
+      ],
+      "notes": "Roman 'paper presented at Conference Name, Institution, Location, Day-Day Month' with conferenceDate fallback.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_conference_unpublished_same_month_span",
+        "unsw_conference_unpublished_cross_month_span_and_nodate_fallback"
+      ]
     },
     {
       "id": "unsw_ai_tool",
@@ -344,11 +514,19 @@
       "status": "implemented",
       "constructor": ".unsw_ai_tool",
       "module": "CampCite/HarvardAU/UNSW_AI.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesB.lean",
-      "proofNames": ["unsw_ex_ai_tool_feb_2025"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "software",
-      "crossRefs": ["unsw_ai_chat"],
-      "notes": "Creator period + Year, *Tool* [Large language model], Retrieved Month Day, Year, from URL (no angle brackets, terminal period)."
+      "crossRefs": [
+        "unsw_ai_chat"
+      ],
+      "notes": "Creator period + Year, *Tool* [Large language model], Retrieved Month Day, Year, from URL (no angle brackets, terminal period).",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_ai_tool_feb_2025_exact_format",
+        "unsw_ai_tool_with_version_and_custom_descriptor",
+        "unsw_ai_tool_without_url_gets_terminal_period"
+      ]
     },
     {
       "id": "unsw_ai_chat",
@@ -358,11 +536,17 @@
       "status": "implemented",
       "constructor": ".unsw_ai_chat",
       "module": "CampCite/HarvardAU/UNSW_AI.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/UNSW_ExamplesB.lean",
-      "proofNames": ["unsw_ex_ai_chat_feb_2025"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "software",
-      "crossRefs": ["unsw_ai_tool"],
-      "notes": "Single-quoted minimal title + [Generative AI chat], italic model name, version, Day Month, US Retrieved tail."
+      "crossRefs": [
+        "unsw_ai_tool"
+      ],
+      "notes": "Single-quoted minimal title + [Generative AI chat], italic model name, version, Day Month, US Retrieved tail.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "unsw_ai_chat_feb_2025_with_model_version_and_date"
+      ]
     },
     {
       "id": "agps6_conference_published",
@@ -372,11 +556,19 @@
       "status": "implemented",
       "constructor": ".agps6_conference_published",
       "module": "CampCite/HarvardAU/Fallback_AGPS6_Conferences.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_conference_published", "fallback_ex_conference_published_location_fallback"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "conference_paper",
-      "crossRefs": ["unsw_conference_unpublished"],
-      "notes": "Single-quoted paper title, in Editor (ed./eds), maximal italic Proceedings Title, Publisher, Place (with conferenceLocation fallback), pages."
+      "crossRefs": [
+        "unsw_conference_unpublished"
+      ],
+      "notes": "Single-quoted paper title, in Editor (ed./eds), maximal italic Proceedings Title, Publisher, Place (with conferenceLocation fallback), pages.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "agps6_conference_published_single_editor",
+        "agps6_conference_published_plural_editors_and_doi",
+        "agps6_conference_published_location_fallback"
+      ]
     },
     {
       "id": "agps6_dataset",
@@ -386,11 +578,18 @@
       "status": "implemented",
       "constructor": ".agps6_dataset",
       "module": "CampCite/HarvardAU/Fallback_AGPS6_Datasets.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_dataset"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "dataset",
-      "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Italic minimal title, lowercase version, Cat. no./archiveId, dataset descriptor, archive/publisher, DOI or URL."
+      "crossRefs": [
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Italic minimal title, lowercase version, Cat. no./archiveId, dataset descriptor, archive/publisher, DOI or URL.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "agps6_dataset_abs_cat_no_version_doi",
+        "agps6_dataset_url_tail_and_v_prefix"
+      ]
     },
     {
       "id": "agps6_standard",
@@ -400,11 +599,18 @@
       "status": "implemented",
       "constructor": ".agps6_standard",
       "module": "CampCite/HarvardAU/Fallback_AGPS6_Standards.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_standard"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "standard",
-      "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Preserves standard code verbatim; never invents publisher place."
+      "crossRefs": [
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Preserves standard code verbatim; never invents publisher place.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "agps6_standard_as_nzs_with_place",
+        "agps6_standard_online_never_invents_place"
+      ]
     },
     {
       "id": "agps6_other",
@@ -414,11 +620,20 @@
       "status": "implemented",
       "constructor": ".agps6_other",
       "module": "CampCite/HarvardAU/Fallback_AGPS6_Other.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_other", "fallback_ex_other_with_genre_and_warning"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "other",
-      "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Standalone italic title when no container or single-quoted title + maximal italic container when contained, optional genre descriptor before publisher/place, emitting GENERIC_FALLBACK_USED warning."
+      "crossRefs": [
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Standalone italic title when no container or single-quoted title + maximal italic container when contained, optional genre descriptor before publisher/place, emitting GENERIC_FALLBACK_USED warning.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "agps6_other_standalone_italic",
+        "agps6_other_contained_quoted_and_intext_authorless",
+        "unsw_secondary_citation_and_in_text_only_exclusion",
+        "agps6_other_with_genre_descriptor_and_warning"
+      ]
     },
     {
       "id": "apa_preprint",
@@ -428,11 +643,19 @@
       "status": "implemented",
       "constructor": ".apa_preprint",
       "module": "CampCite/HarvardAU/Fallback_APA_Ch10_Preprints.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_preprint_arxiv"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "preprint",
-      "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Single-quoted title, italic repository, roman preprint, DOI/URL or arXiv <https://arxiv.org/abs/...> fallback."
+      "crossRefs": [
+        "unsw_rule_online_tail"
+      ],
+      "notes": "Single-quoted title, italic repository, roman preprint, DOI/URL or arXiv <https://arxiv.org/abs/...> fallback.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "apa_preprint_arxiv_modern_url_fallback",
+        "apa_preprint_doi_and_named_archive",
+        "apa_preprint_arxiv_legacy_id_fallback"
+      ]
     },
     {
       "id": "apa_software",
@@ -442,11 +665,18 @@
       "status": "implemented",
       "constructor": ".apa_software",
       "module": "CampCite/HarvardAU/Fallback_APA_Ch10_Software.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_software"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "software",
-      "crossRefs": ["apa_mobile_app"],
-      "notes": "Verbatim italic product title, version + [Computer software], publisher/place or online tail."
+      "crossRefs": [
+        "apa_mobile_app"
+      ],
+      "notes": "Verbatim italic product title, version + [Computer software], publisher/place or online tail.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "apa_software_version_and_place",
+        "apa_software_no_version_no_comma_before_bracket"
+      ]
     },
     {
       "id": "apa_mobile_app",
@@ -456,11 +686,18 @@
       "status": "implemented",
       "constructor": ".apa_mobile_app",
       "module": "CampCite/HarvardAU/Fallback_APA_Ch10_Software.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_mobile_app", "fallback_ex_mobile_app_store_fallback"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "software",
-      "crossRefs": ["apa_software"],
-      "notes": "Verbatim italic app title, version + [Mobile app], publisher/institution/store fallback, place or online tail."
+      "crossRefs": [
+        "apa_software"
+      ],
+      "notes": "Verbatim italic app title, version + [Mobile app], publisher/institution/store fallback, place or online tail.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "apa_mobile_app_with_version_and_url",
+        "apa_mobile_app_container_store_fallback"
+      ]
     },
     {
       "id": "aglc_case",
@@ -470,11 +707,23 @@
       "status": "implemented",
       "constructor": ".aglc_case",
       "module": "CampCite/HarvardAU/Fallback_AGLC_Ch02_Cases.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_case_au_and_intext", "fallback_ex_case_au_authorised_series_and_neutral_omit_court"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "case_law",
-      "crossRefs": ["aglc_legislation", "unsw_rule_sort"],
-      "notes": "Italic case name, verbatim legal citation, smart court/year deduplication in References and italic in-text name."
+      "crossRefs": [
+        "aglc_legislation",
+        "unsw_rule_sort"
+      ],
+      "notes": "Italic case name, verbatim legal citation, smart court/year deduplication in References and italic in-text name.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "aglc_case_au_clr_court_encoded_omitted",
+        "aglc_case_au_hca_neutral_undated_embedded_year",
+        "aglc_case_uk_hk_eu_us_international",
+        "unsw_legal_sorting_embedded_year_vs_nodate",
+        "unsw_audit_legal_missing_title_and_citation_needs_input",
+        "aglc_case_au_authorised_series_and_neutral_omit_court"
+      ]
     },
     {
       "id": "aglc_legislation",
@@ -484,11 +733,22 @@
       "status": "implemented",
       "constructor": ".aglc_legislation",
       "module": "CampCite/HarvardAU/Fallback_AGLC_Ch03_Legislation.lean",
-      "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_legislation_au_cth_and_nsw", "fallback_ex_legislation_au_pinpoint_space_no_comma"],
+      "proofModule": null,
+      "proofNames": [],
       "sourceType": "legislation",
-      "crossRefs": ["aglc_case", "unsw_rule_in_text"],
-      "notes": "Maps AU to (Cth) and preserves AU state codes (NSW/Vic/Qld/WA/SA/Tas/ACT/NT) with smart year deduplication and space-separated AGLC4 3.1.4 statutory pinpoints."
+      "crossRefs": [
+        "aglc_case",
+        "unsw_rule_in_text"
+      ],
+      "notes": "Maps AU to (Cth) and preserves AU state codes (NSW/Vic/Qld/WA/SA/Tas/ACT/NT) with smart year deduplication and space-separated AGLC4 3.1.4 statutory pinpoints.",
+      "goldenFile": "Tests/HarvardAUGoldenVectors.json",
+      "goldenVectors": [
+        "aglc_legislation_au_cth_with_statute_locator_and_year_dedup",
+        "aglc_legislation_au_states_all_preserved",
+        "aglc_legislation_uk_hk_us_eu_international",
+        "unsw_audit_legal_missing_title_and_citation_needs_input",
+        "aglc_legislation_au_pinpoint_space_no_comma"
+      ]
     }
   ]
 }

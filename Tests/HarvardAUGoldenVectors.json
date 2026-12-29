@@ -6624,6 +6624,211 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_social_media_genre_casing_and_journal_question_cap",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "soc_cap",
+            "section": "unsw_social_media",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Civic Cycle Network"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 5
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "New"
+              },
+              {
+                "kind": "plainWord",
+                "text": "riverside"
+              },
+              {
+                "kind": "plainWord",
+                "text": "bike"
+              },
+              {
+                "kind": "plainWord",
+                "text": "counter"
+              },
+              {
+                "kind": "plainWord",
+                "text": "opened"
+              }
+            ],
+            "containerTitle": "X",
+            "genre": "Post",
+            "url": "https://example.org/civiccyclenet/status/88",
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 7
+            }
+          },
+          {
+            "id": "soc_mw",
+            "section": "unsw_social_media",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "J."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 8
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "update"
+              }
+            ],
+            "containerTitle": "Facebook",
+            "genre": "Status Update",
+            "url": "https://example.org/posts/404",
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 9
+            }
+          },
+          {
+            "id": "soc_pref",
+            "section": "unsw_social_media",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "J."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 10
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Wave"
+              },
+              {
+                "kind": "plainWord",
+                "text": "chart"
+              }
+            ],
+            "containerTitle": "Instagram",
+            "genre": "Instagram Reel",
+            "url": "https://example.org/reel/505",
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 11
+            }
+          },
+          {
+            "id": "jn_q",
+            "section": "unsw_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Cho",
+                "initials": "E."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Is"
+              },
+              {
+                "kind": "plainWord",
+                "text": "this"
+              },
+              {
+                "kind": "plainWord",
+                "text": "stable"
+              },
+              {
+                "kind": "punct",
+                "text": "?"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Long-term"
+              },
+              {
+                "kind": "plainWord",
+                "text": "trends"
+              }
+            ],
+            "containerTitle": "Estuary Review",
+            "issue": "7"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "jn_q",
+          "plain": "Cho, E 2024, 'Is this stable? Long-term trends', Estuary Review, no. 7.",
+          "expectedItalics": [
+            "Estuary Review"
+          ]
+        },
+        {
+          "recordId": "soc_cap",
+          "plain": "Civic Cycle Network 2024, 'New riverside bike counter opened', X post, 5 June, accessed 7 June 2024, <https://example.org/civiccyclenet/status/88>.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "soc_mw",
+          "plain": "Mercer, J 2024a, 'Harbour update', Facebook status update, 8 June, accessed 9 June 2024, <https://example.org/posts/404>.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "soc_pref",
+          "plain": "Mercer, J 2024b, 'Wave chart', Instagram Reel, 10 June, accessed 11 June 2024, <https://example.org/reel/505>.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

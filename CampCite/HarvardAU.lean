@@ -34,6 +34,3 @@ import CampCite.HarvardAU.Proofs.SortOrder
 import CampCite.HarvardAU.Proofs.Totality
 import CampCite.HarvardAU.Proofs.Disambiguation
 import CampCite.HarvardAU.Proofs.NonInterference
-import CampCite.HarvardAU.Proofs.UNSW_ExamplesA
-import CampCite.HarvardAU.Proofs.UNSW_ExamplesB
-import CampCite.HarvardAU.Proofs.Fallback_Examples

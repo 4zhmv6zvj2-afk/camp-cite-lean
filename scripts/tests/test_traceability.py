@@ -269,6 +269,31 @@ class TestTraceabilityGate(unittest.TestCase):
                     errors, _ = check_traceability.validate_traceability(root)
                     self.assertTrue(any("unrecognized arm" in e.lower() for e in errors), errors)
 
+    def test_golden_vector_strict_freeze_and_mismatch_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries = _full_valid_entries()
+            entries[2]["proofModule"] = None
+            entries[2]["proofNames"] = []
+            entries[2]["goldenFile"] = "Tests/CTR13LeafVectors.json"
+            entries[2]["goldenVectors"] = ["wrong_vec"]
+            _write_fixture(root, entries)
+            vec_path = root / "Tests" / "CTR13LeafVectors.json"
+            vec_path.parent.mkdir(parents=True, exist_ok=True)
+            vec_path.write_text(
+                json.dumps(
+                    {
+                        "schemaVersion": 1,
+                        "vectors": [
+                            {"name": "wrong_vec", "input": {"records": [{"section": "G2.1"}]}}
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            errors, _ = check_traceability.validate_traceability(root, strict_freeze=True)
+            self.assertTrue(any("wrong_vec" in e and "section" in e for e in errors), errors)
+
     def test_cli_strict_freeze_passes_on_repo(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS / "check_traceability.py"), "--strict-freeze"],

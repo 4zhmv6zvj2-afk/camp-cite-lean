@@ -4892,6 +4892,1105 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g1_1_corp_doi_reference",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g1_1_corp_doi",
+            "section": "G1.1",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Northern Transport Council"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Rail"
+              },
+              {
+                "kind": "plainWord",
+                "text": "electrification"
+              },
+              {
+                "kind": "plainWord",
+                "text": "standards"
+              }
+            ],
+            "publisher": "Northern Transport Council",
+            "doi": "https://doi.org/10.5555/example.rail.2024"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g1_1_corp_doi"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Northern Transport Council, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g1_1_corp_doi",
+          "plain": "Northern Transport Council (2024) Rail electrification standards. Northern Transport Council. Available at: https://doi.org/10.5555/example.rail.2024",
+          "expectedItalics": [
+            "Rail electrification standards"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g1_14b_play_lines_reference_and_intext",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g1_14b_lines",
+            "section": "G1.14b",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Marlowe",
+                "initials": "T.",
+                "role": "author"
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Evans",
+                "initials": "G.",
+                "role": "editor"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2019
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "The"
+              },
+              {
+                "kind": "plainWord",
+                "text": "lighthouse"
+              },
+              {
+                "kind": "plainWord",
+                "text": "keeper"
+              }
+            ],
+            "publisher": "Stagecraft Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_play_line",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g1_14b_lines",
+                "locator": {
+                  "kind": "actSceneLine",
+                  "act": "2",
+                  "scene": "3",
+                  "line": "41"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_play_line",
+          "plain": "(Marlowe, 2019, 2.3: 41)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g1_14b_lines",
+          "plain": "Marlowe, T. (2019) The lighthouse keeper. Edited by G. Evans. Stagecraft Press.",
+          "expectedItalics": [
+            "The lighthouse keeper"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_1_four_reference_all",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "listAllAuthorsInRefs": true,
+        "records": [
+          {
+            "id": "g2_1_four",
+            "section": "G2.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kowalski",
+                "initials": "M.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Sato",
+                "initials": "K.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Nkosi",
+                "initials": "T.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Reflective"
+              },
+              {
+                "kind": "plainWord",
+                "text": "fieldwork"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "acronym",
+                "text": "GIS"
+              },
+              {
+                "kind": "plainWord",
+                "text": "courses"
+              }
+            ],
+            "containerTitle": "Journal of Spatial Pedagogy",
+            "volume": "14",
+            "issue": "2",
+            "locator": {
+              "kind": "numericRange",
+              "start": 210,
+              "finish": 228
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g2_1_four"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Kowalski et al., 2023)",
+          "expectedItalics": [
+            "et al."
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g2_1_four",
+          "plain": "Kowalski, M., Patel, R., Sato, K. and Nkosi, T. (2023) 'Reflective fieldwork in GIS courses', Journal of Spatial Pedagogy, 14(2), pp. 210–228.",
+          "expectedItalics": [
+            "Journal of Spatial Pedagogy"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_1_four_reference_etal",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "listAllAuthorsInRefs": false,
+        "records": [
+          {
+            "id": "g2_1_four",
+            "section": "G2.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kowalski",
+                "initials": "M.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Sato",
+                "initials": "K.",
+                "role": "author"
+              },
+              {
+                "kind": "person",
+                "surname": "Nkosi",
+                "initials": "T.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Reflective"
+              },
+              {
+                "kind": "plainWord",
+                "text": "fieldwork"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "acronym",
+                "text": "GIS"
+              },
+              {
+                "kind": "plainWord",
+                "text": "courses"
+              }
+            ],
+            "containerTitle": "Journal of Spatial Pedagogy",
+            "volume": "14",
+            "issue": "2",
+            "locator": {
+              "kind": "numericRange",
+              "start": 210,
+              "finish": 228
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g2_1_four"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Kowalski et al., 2023)",
+          "expectedItalics": [
+            "et al."
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g2_1_four",
+          "plain": "Kowalski, M. et al. (2023) 'Reflective fieldwork in GIS courses', Journal of Spatial Pedagogy, 14(2), pp. 210–228.",
+          "expectedItalics": [
+            "et al.",
+            "Journal of Spatial Pedagogy"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_2_preproof_reference",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g2_2_preproof",
+            "section": "G2.2",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Diaz",
+                "initials": "P.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "advance_online",
+              "date": {
+                "year": 2025
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Wave"
+              },
+              {
+                "kind": "plainWord",
+                "text": "sensor"
+              },
+              {
+                "kind": "plainWord",
+                "text": "calibration"
+              }
+            ],
+            "containerTitle": "Coastal Instrumentation",
+            "formatTag": "pre-proof",
+            "doi": "https://doi.org/10.5555/example.ci.2025.09",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 1
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g2_2_preproof"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Diaz, 2025)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g2_2_preproof",
+          "plain": "Diaz, P. (2025) 'Wave sensor calibration', Coastal Instrumentation (pre-proof). Available at: https://doi.org/10.5555/example.ci.2025.09 (Accessed: 1 May 2025).",
+          "expectedItalics": [
+            "Coastal Instrumentation"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_7_no_author_reference",
+      "category": "newspapers",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g2_7_noauth",
+            "section": "G2.7",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 4
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Ferry"
+              },
+              {
+                "kind": "plainWord",
+                "text": "schedule"
+              },
+              {
+                "kind": "plainWord",
+                "text": "updates"
+              }
+            ],
+            "containerTitle": "The Harbour Herald",
+            "locator": {
+              "kind": "single",
+              "page": 5
+            }
+          },
+          {
+            "id": "g2_7_noauth_b",
+            "section": "G2.7",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 12
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Pier"
+              },
+              {
+                "kind": "plainWord",
+                "text": "repairs"
+              },
+              {
+                "kind": "plainWord",
+                "text": "begin"
+              }
+            ],
+            "containerTitle": "The Harbour Herald",
+            "locator": {
+              "kind": "single",
+              "page": 8
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_a",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g2_7_noauth"
+              }
+            ]
+          },
+          {
+            "id": "cl_b",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g2_7_noauth_b"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_a",
+          "plain": "(The Harbour Herald, 2024a)",
+          "expectedItalics": [
+            "The Harbour Herald"
+          ]
+        },
+        {
+          "id": "cl_b",
+          "plain": "(The Harbour Herald, 2024b)",
+          "expectedItalics": [
+            "The Harbour Herald"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g2_7_noauth",
+          "plain": "The Harbour Herald (2024a) 'Ferry schedule updates', 4 June, p. 5.",
+          "expectedItalics": [
+            "The Harbour Herald"
+          ]
+        },
+        {
+          "recordId": "g2_7_noauth_b",
+          "plain": "The Harbour Herald (2024b) 'Pier repairs begin', 12 June, p. 8.",
+          "expectedItalics": [
+            "The Harbour Herald"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g2_7_translated_reference",
+      "category": "newspapers",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g2_7_trans",
+            "section": "G2.7",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Moreau",
+                "initials": "C.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 2,
+                "day": 9
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Ponts"
+              },
+              {
+                "kind": "plainWord",
+                "text": "du"
+              },
+              {
+                "kind": "plainWord",
+                "text": "nord"
+              }
+            ],
+            "translatedTitle": "'Bridges of the north'",
+            "containerTitle": "Le Courrier",
+            "description": "Arts",
+            "url": "https://example.org/c9",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 5
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g2_7_trans"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Moreau, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g2_7_trans",
+          "plain": "Moreau, C. (2024) 'Ponts du nord' ['Bridges of the north']. Le Courrier, 9 February. Arts. Available at: https://example.org/c9 (Accessed: 5 February 2025).",
+          "expectedItalics": [
+            "Le Courrier"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g4_print_reference",
+      "category": "theses",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g4_print",
+            "section": "G4",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Hussain",
+                "initials": "Z.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Sediment"
+              },
+              {
+                "kind": "plainWord",
+                "text": "flows"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "tidal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "basins"
+              }
+            ],
+            "description": "Unpublished PhD thesis",
+            "publisher": "University of Northbridge"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g4_print"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Hussain, 2021)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g4_print",
+          "plain": "Hussain, Z. (2021) Sediment flows in tidal basins. Unpublished PhD thesis. University of Northbridge.",
+          "expectedItalics": [
+            "Sediment flows in tidal basins"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g9_1_gov_report_with_country",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g9_1_c",
+            "section": "G9.1",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Department of Coastal Affairs"
+              }
+            ],
+            "jurisdiction": "UK",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Marine"
+              },
+              {
+                "kind": "plainWord",
+                "text": "planning"
+              },
+              {
+                "kind": "plainWord",
+                "text": "framework"
+              }
+            ],
+            "url": "https://example.org/gov/marine-plan",
+            "accessedDate": {
+              "year": 2025,
+              "month": 3,
+              "day": 4
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g9_1_c"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Department of Coastal Affairs, 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g9_1_c",
+          "plain": "Department of Coastal Affairs (UK) (2023) Marine planning framework. Available at: https://example.org/gov/marine-plan (Accessed: 4 March 2025).",
+          "expectedItalics": [
+            "Marine planning framework"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g11_3_ecj_judgement",
+      "category": "eu_legal",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g11_3",
+            "section": "G11.3",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2019
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Union"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Board"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "properNoun",
+                "text": "North"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Republic"
+              }
+            ],
+            "identifier": "Case no. C-204/18; ECLI:EU:C:2019:310",
+            "containerTitle": "Union Court Reports",
+            "volume": "II",
+            "locator": {
+              "kind": "statute",
+              "pinpoint": "04120"
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g11_3"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "('Union Board v North Republic', 2019)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g11_3",
+          "plain": "'Union Board v North Republic' (2019) Case no. C-204/18; ECLI:EU:C:2019:310. Union Court Reports, II, 04120.",
+          "expectedItalics": [
+            "Union Court Reports"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g16_protocol_plain",
+      "category": "corporate",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g16_plain",
+            "section": "G16",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Harbour Clinic Trust"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Infusion"
+              },
+              {
+                "kind": "plainWord",
+                "text": "safety"
+              },
+              {
+                "kind": "plainWord",
+                "text": "protocol"
+              }
+            ],
+            "identifier": "HCT-019",
+            "url": "https://example.org/protocols/hct-019",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 30
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g16_plain"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Harbour Clinic Trust, 2022)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g16_plain",
+          "plain": "Harbour Clinic Trust (2022) Infusion safety protocol. HCT-019. Available at: https://example.org/protocols/hct-019 (Accessed: 30 May 2025).",
+          "expectedItalics": [
+            "Infusion safety protocol"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g22_1b_whole_series_reference",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g22_1b_whole",
+            "section": "G22.1b",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2019,
+                "endYear": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Beacon"
+              },
+              {
+                "kind": "plainWord",
+                "text": "ridge"
+              }
+            ],
+            "formatTag": "TV series",
+            "publisher": "Channel West"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g22_1b_whole"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Beacon ridge, 2019–2023)",
+          "expectedItalics": [
+            "Beacon ridge"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g22_1b_whole",
+          "plain": "Beacon ridge (2019–2023) [TV series]. Channel West.",
+          "expectedItalics": [
+            "Beacon ridge"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g26_2_gated_channel_reference",
+      "category": "social",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g26_2_gated",
+            "section": "G26.2",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "harbour-bot"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 20
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Survey"
+              },
+              {
+                "kind": "plainWord",
+                "text": "checklist"
+              }
+            ],
+            "containerTitle": "Hydrology group # field",
+            "medium": "ChatServer",
+            "eventDate": "17:00",
+            "url": "https://example.org/channels/101/202",
+            "accessedDate": {
+              "year": 2025,
+              "month": 6,
+              "day": 3
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g26_2_gated"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(harbour-bot, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g26_2_gated",
+          "plain": "harbour-bot (2024) 'Survey checklist', Hydrology group # field [ChatServer] 20 May, 17:00. Available at: https://example.org/channels/101/202 (Accessed: 3 June 2025).",
+          "expectedItalics": [
+            "Hydrology group # field"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

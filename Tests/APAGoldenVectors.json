@@ -3281,6 +3281,1121 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_ch10a_abstract_illus_refwork_and_report_variants",
+      "category": "regression",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "j_abs",
+            "section": "10.1",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Ramos",
+                "initials": "J."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "flow"
+              },
+              {
+                "kind": "plainWord",
+                "text": "summary"
+              }
+            ],
+            "archiveId": "Accession No. 20210042",
+            "genre": "Abstract from Harbour Abstracts",
+            "containerTitle": "Marine Digest",
+            "volume": "9",
+            "issue": "2",
+            "locator": {
+              "kind": "numericRange",
+              "start": 3,
+              "finish": 7
+            }
+          },
+          {
+            "id": "b_ill",
+            "section": "10.2",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Mendes",
+                "initials": "L."
+              }
+            ],
+            "otherContributors": [
+              {
+                "kind": "person",
+                "surname": "Park",
+                "initials": "N.",
+                "role": "illustrator"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "lanterns"
+              }
+            ],
+            "publisher": "Bayside Press"
+          },
+          {
+            "id": "rw_app",
+            "section": "10.2_reference_work",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Harbour Reference Group"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Salinity"
+              }
+            ],
+            "containerTitle": "Harbour lexicon",
+            "version": "4.2.1",
+            "genre": "Mobile app",
+            "publisher": "Example Store",
+            "url": "https://example.org/app/lexicon"
+          },
+          {
+            "id": "rep_ag",
+            "section": "10.4",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Maritime Office"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "chart"
+              },
+              {
+                "kind": "plainWord",
+                "text": "notes"
+              }
+            ],
+            "reportNumber": "Maritime Office Publication No. 24-109",
+            "url": "https://example.org/reports/24-109"
+          },
+          {
+            "id": "rep_arc",
+            "section": "10.4",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Nolan",
+                "initials": "E."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Buoy"
+              },
+              {
+                "kind": "plainWord",
+                "text": "drift"
+              },
+              {
+                "kind": "plainWord",
+                "text": "findings"
+              }
+            ],
+            "archiveId": "EX901234",
+            "archive": "Coastal Archive",
+            "url": "https://example.org/archive/EX901234"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "rw_app",
+          "plain": "Harbour Reference Group. (2025). Salinity. In Harbour lexicon (Version 4.2.1) [Mobile app]. Example Store. https://example.org/app/lexicon",
+          "expectedItalics": [
+            "Harbour lexicon"
+          ]
+        },
+        {
+          "recordId": "rep_ag",
+          "plain": "Maritime Office. (2024). Harbour chart notes (Maritime Office Publication No. 24-109). https://example.org/reports/24-109",
+          "expectedItalics": [
+            "Harbour chart notes"
+          ]
+        },
+        {
+          "recordId": "b_ill",
+          "plain": "Mendes, L. (2022). Harbour lanterns (N. Park, Illus.). Bayside Press.",
+          "expectedItalics": [
+            "Harbour lanterns"
+          ]
+        },
+        {
+          "recordId": "rep_arc",
+          "plain": "Nolan, E. (2023). Buoy drift findings (EX901234). Coastal Archive. https://example.org/archive/EX901234",
+          "expectedItalics": [
+            "Buoy drift findings"
+          ]
+        },
+        {
+          "recordId": "j_abs",
+          "plain": "Ramos, J. (2021). Estuary flow summary (Accession No. 20210042) [Abstract from Harbour Abstracts]. Marine Digest, 9(2), 3–7.",
+          "expectedItalics": [
+            "Marine Digest",
+            "9"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_ch10b_empty_arxiv_and_em_dash_case_and_truncation",
+      "category": "regression",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "pre_empty",
+            "section": "10.8_preprint",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Cho",
+                "initials": "E."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Fast"
+              },
+              {
+                "kind": "plainWord",
+                "text": "spectral"
+              },
+              {
+                "kind": "plainWord",
+                "text": "wave"
+              },
+              {
+                "kind": "plainWord",
+                "text": "solvers"
+              }
+            ],
+            "arxivId": "arXiv:"
+          },
+          {
+            "id": "web_el",
+            "section": "10.16",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Coastal Lab"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025,
+                "month": 1,
+                "day": 8
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "SolventX"
+              },
+              {
+                "kind": "punct",
+                "text": "—"
+              },
+              {
+                "kind": "plainWord",
+                "text": "aqueous"
+              },
+              {
+                "kind": "plainWord",
+                "text": "solution"
+              }
+            ],
+            "genre": "Reference sheet",
+            "containerTitle": "Lab Index",
+            "url": "https://example.org/sheets/solventx"
+          },
+          {
+            "id": "web_eu",
+            "section": "10.16",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Coastal Lab"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025,
+                "month": 1,
+                "day": 9
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Retraction"
+              },
+              {
+                "kind": "punct",
+                "text": "—"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Methods"
+              },
+              {
+                "kind": "plainWord",
+                "text": "overview"
+              }
+            ],
+            "containerTitle": "Lab Index",
+            "url": "https://example.org/sheets/retraction"
+          },
+          {
+            "id": "soc_em",
+            "section": "10.15",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Ortega",
+                "initials": "M."
+              }
+            ],
+            "handle": "harbour_mod",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 4,
+                "day": 2
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "w1"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w2"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w3"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w4"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w5"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w6"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w7"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w8"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w9"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w10"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w11"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w12"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w13"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w14"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w15"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w16"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w17—w18"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w19"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w20"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w21"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w22"
+              }
+            ],
+            "genre": "Online forum post",
+            "containerTitle": "Reddit",
+            "url": "https://example.org/r/harbour/1"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pre_empty",
+          "plain": "Cho, E. (2024). Fast spectral wave solvers.",
+          "expectedItalics": [
+            "Fast spectral wave solvers"
+          ]
+        },
+        {
+          "recordId": "web_el",
+          "plain": "Coastal Lab. (2025a, January 8). SolventX—aqueous solution [Reference sheet]. Lab Index. https://example.org/sheets/solventx",
+          "expectedItalics": [
+            "SolventX—aqueous solution"
+          ]
+        },
+        {
+          "recordId": "web_eu",
+          "plain": "Coastal Lab. (2025b, January 9). Retraction—Methods overview. Lab Index. https://example.org/sheets/retraction",
+          "expectedItalics": [
+            "Retraction—Methods overview"
+          ]
+        },
+        {
+          "recordId": "soc_em",
+          "plain": "Ortega, M. [harbour_mod]. (2024, April 2). w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17—w18 w19 w20 [Online forum post]. Reddit. https://example.org/r/harbour/1",
+          "expectedItalics": [
+            "w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17—w18 w19 w20"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [
+        "INVALID_ARXIV_ID"
+      ]
+    },
+    {
+      "name": "apa_reg_ch11_legal_edge_cases_and_boundaries",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "c_rep_nd",
+            "section": "11.4",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "North"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "plainWord",
+                "text": "South"
+              }
+            ],
+            "legalCitation": "210 F.3d 1997",
+            "court": "4th Cir.",
+            "date": {
+              "status": "no_date"
+            }
+          },
+          {
+            "id": "c_term",
+            "section": "11.4",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "North"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Ltd."
+              }
+            ],
+            "date": {
+              "status": "no_date"
+            }
+          },
+          {
+            "id": "c_euf",
+            "section": "11.4",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Port"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "plainWord",
+                "text": "Agency"
+              }
+            ],
+            "legalCitation": "ECLI:EU:F:2016:50",
+            "court": "EU Civil Service Tribunal",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2016
+              }
+            }
+          },
+          {
+            "id": "c_scc",
+            "section": "11.4",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "R"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              }
+            ],
+            "legalCitation": "2021 SCC 9",
+            "court": "Supreme Court of Canada",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            }
+          },
+          {
+            "id": "c_sa",
+            "section": "11.4",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "plainWord",
+                "text": "State"
+              }
+            ],
+            "legalCitation": "2021 (2) SA 4",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            }
+          },
+          {
+            "id": "c_cb",
+            "section": "11.4",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "plainWord",
+                "text": "Pier"
+              }
+            ],
+            "legalCitation": "50 IFCA 12",
+            "court": "Regional Court",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            }
+          },
+          {
+            "id": "l_sec",
+            "section": "11.5",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Charter"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "1875"
+              }
+            ],
+            "legalCitation": "42 U.S.C. § 1998e",
+            "date": {
+              "status": "no_date"
+            }
+          },
+          {
+            "id": "l_si",
+            "section": "11.5",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Port"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Order"
+              }
+            ],
+            "legalCitation": "SI No. 1986 of 2021",
+            "jurisdiction": "UK",
+            "date": {
+              "status": "no_date"
+            }
+          },
+          {
+            "id": "l_sec_b",
+            "section": "11.5",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Dock"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Act"
+              }
+            ],
+            "legalCitation": "Sec. 4",
+            "jurisdiction": "UK",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            }
+          },
+          {
+            "id": "l_sp_uk",
+            "section": "11.5",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Dock"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Act"
+              },
+              {
+                "kind": "plainWord",
+                "text": "2022"
+              }
+            ],
+            "legalCitation": "c. 8",
+            "jurisdiction": "United Kingdom",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            }
+          },
+          {
+            "id": "l_loc",
+            "section": "11.5",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Statute"
+              }
+            ],
+            "legalCitation": "42 U.S.C.",
+            "locator": {
+              "kind": "statute",
+              "pinpoint": "§ 4010"
+            },
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2019
+              }
+            }
+          },
+          {
+            "id": "l_cfr",
+            "section": "11.5",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Safety"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Rule"
+              }
+            ],
+            "titlePreserveCase": true,
+            "legalCitation": "46 C.F.R. § 10.1",
+            "jurisdiction": "US",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            }
+          },
+          {
+            "id": "l_ccr",
+            "section": "11.5",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Standards"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Rule"
+              }
+            ],
+            "titlePreserveCase": true,
+            "legalCitation": "16 CCR § 204",
+            "jurisdiction": "US",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_sec",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "l_sec"
+              }
+            ]
+          },
+          {
+            "id": "cl_si",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "l_si"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_sec",
+          "plain": "(Harbour Charter of 1875)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_si",
+          "plain": "(Port Order, 2021)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "l_ccr",
+          "plain": "Coastal Standards Rule, 16 CCR § 204 (2023).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_loc",
+          "plain": "Coastal Statute, 42 U.S.C. § 4010 (2019).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_sec_b",
+          "plain": "Dock Act, Sec. 4 (UK 2022).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_sp_uk",
+          "plain": "Dock Act 2022, c. 8.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_sec",
+          "plain": "Harbour Charter of 1875, 42 U.S.C. § 1998e (1875).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_cfr",
+          "plain": "Harbour Safety Rule, 46 C.F.R. § 10.1 (2022).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "c_sa",
+          "plain": "Harbour v State, 2021 (2) SA 4.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "c_cb",
+          "plain": "Harbour v. Pier, 50 IFCA 12 (Regional Court 2022).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "c_term",
+          "plain": "North v. Harbour Ltd. (n.d.).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "c_rep_nd",
+          "plain": "North v. South, 210 F.3d 1997 (4th Cir.).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "l_si",
+          "plain": "Port Order, SI No. 1986 of 2021 (UK).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "c_euf",
+          "plain": "Port v. Agency, ECLI:EU:F:2016:50.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "c_scc",
+          "plain": "R v Harbour, 2021 SCC 9.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_2_reference_work_full_date_example",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "rw_fd",
+            "section": "10.2_reference_work",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023,
+                "month": 11,
+                "day": 4
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Tidal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "bore"
+              }
+            ],
+            "containerTitle": "Open coastal wiki",
+            "url": "https://example.org/wiki/tidal-bore"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "rw_fd"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(\"Tidal Bore,\" 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "rw_fd",
+          "plain": "Tidal bore. (2023, November 4). In Open coastal wiki. https://example.org/wiki/tidal-bore",
+          "expectedItalics": [
+            "Open coastal wiki"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_15_social_em_dash_boundary_cut",
+      "category": "social",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "soc_em_cut",
+            "section": "10.15",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Ortega",
+                "initials": "M."
+              }
+            ],
+            "handle": "harbour_mod",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 4,
+                "day": 3
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "w1"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w2"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w3"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w4"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w5"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w6"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w7"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w8"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w9"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w10"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w11"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w12"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w13"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w14"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w15"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w16"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w17"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w18"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w19"
+              },
+              {
+                "kind": "plainWord",
+                "text": "w20—w21"
+              }
+            ],
+            "genre": "Online forum post",
+            "containerTitle": "Reddit",
+            "url": "https://example.org/r/harbour/2"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "soc_em_cut",
+          "plain": "Ortega, M. [harbour_mod]. (2024, April 3). w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20 [Online forum post]. Reddit. https://example.org/r/harbour/2",
+          "expectedItalics": [
+            "w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }
