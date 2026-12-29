@@ -12,8 +12,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCRIPTS = ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS))
+TESTS_DIR = Path(__file__).resolve().parent
+for p in (str(SCRIPTS), str(TESTS_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
+from _golden_fixture import write_golden_file  # noqa: E402
 import check_apa7_traceability  # noqa: E402
 
 
@@ -50,6 +54,8 @@ def _entry(
     module: str | None = None,
     proof_module: str | None = None,
     proof_names: list[str] | None = None,
+    golden_file: str | None = None,
+    golden_vectors: list[str] | None = None,
     cross_refs: list[str] | None = None,
     ctr_section_h: str | None = None,
     ctr_divergence: str | None = None,
@@ -65,6 +71,8 @@ def _entry(
         "module": module,
         "proofModule": proof_module,
         "proofNames": proof_names if proof_names is not None else [],
+        "goldenFile": golden_file,
+        "goldenVectors": golden_vectors if golden_vectors is not None else [],
         "ctrSectionH": ctr_section_h,
         "ctrDivergence": ctr_divergence,
         "crossRefs": cross_refs if cross_refs is not None else [],
@@ -85,6 +93,8 @@ def _full_valid_entries() -> list[dict[str, object]]:
             module="CampCite/APA7/Ch10_Periodicals.lean",
             proof_module="CampCite/APA7/Proofs/Ch10a_Examples.lean",
             proof_names=["apa_10_1_ok"],
+            golden_file="Tests/APAGoldenVectors.json",
+            golden_vectors=["vec_10_1"],
             ctr_section_h="H6",
         ),
         _entry(
@@ -96,6 +106,8 @@ def _full_valid_entries() -> list[dict[str, object]]:
             module="CampCite/APA7/Ch11_Legal.lean",
             proof_module="CampCite/APA7/Proofs/Ch11_Examples.lean",
             proof_names=["apa_11_4_ok"],
+            golden_file="Tests/APAGoldenVectors.json",
+            golden_vectors=["vec_11_4"],
             ctr_section_h="H13.1",
             cross_refs=["10.1"],
         ),
@@ -114,6 +126,7 @@ def _write_fixture(
     entries: list[dict[str, object]],
     section_lean: str | None = None,
     divergences: list[object] | None = None,
+    write_golden: bool = True,
 ) -> None:
     (root / "contracts").mkdir(parents=True, exist_ok=True)
     ledger = {
@@ -137,6 +150,13 @@ def _write_fixture(
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
+    if write_golden:
+        write_golden_file(
+            root,
+            "Tests/APAGoldenVectors.json",
+            [("vec_10_1", ["10.1"]), ("vec_11_4", ["11.4"])],
+            style="apa7",
+        )
 
 
 class TestApa7TraceabilityGate(unittest.TestCase):
@@ -193,15 +213,22 @@ class TestApa7TraceabilityGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             entries = _full_valid_entries()
-            entries[2]["proofNames"] = []
             entries[3]["status"] = "planned"
             _write_fixture(root, entries)
             non_strict, _ = check_apa7_traceability.validate_traceability(root, strict_freeze=False)
             self.assertEqual(non_strict, [])
             strict, _ = check_apa7_traceability.validate_traceability(root, strict_freeze=True)
-            joined = "\n".join(strict)
-            self.assertIn("planned", joined)
-            self.assertIn("10.1", joined)
+            self.assertTrue(any("planned" in e for e in strict), strict)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries = _full_valid_entries()
+            entries[2]["goldenVectors"] = []
+            _write_fixture(root, entries)
+            non_strict, _ = check_apa7_traceability.validate_traceability(root, strict_freeze=False)
+            self.assertTrue(any("10.1" in e for e in non_strict), non_strict)
+            strict, _ = check_apa7_traceability.validate_traceability(root, strict_freeze=True)
+            self.assertTrue(any("10.1" in e for e in strict), strict)
 
     def test_rejects_missing_divergences_and_bad_cross_ref(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

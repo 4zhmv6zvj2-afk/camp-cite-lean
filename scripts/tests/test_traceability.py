@@ -12,8 +12,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCRIPTS = ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS))
+TESTS_DIR = Path(__file__).resolve().parent
+for p in (str(SCRIPTS), str(TESTS_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
+from _golden_fixture import write_golden_file  # noqa: E402
 import check_traceability  # noqa: E402
 
 
@@ -48,6 +52,7 @@ def _entry(
     entry_id: str, section: str = "G", group: str = "G01", kind: str = "leaf",
     status: str = "planned", ctor: str | None = None, module: str | None = None,
     proof_module: str | None = None, proof_names: list[str] | None = None,
+    golden_file: str | None = None, golden_vectors: list[str] | None = None,
     cross_refs: list[str] | None = None,
 ) -> dict[str, object]:
     return {
@@ -55,6 +60,7 @@ def _entry(
         "title": "Synthetic heading", "pdfPages": [69], "handbookPages": [42],
         "status": status, "constructor": ctor, "module": module,
         "proofModule": proof_module, "proofNames": proof_names if proof_names is not None else [],
+        "goldenFile": golden_file, "goldenVectors": golden_vectors if golden_vectors is not None else [],
         "citationOrderSlots": [], "variants": [], "titleCasing": "sentence",
         "placeRule": "omit", "doiUrlRule": "none", "includeInBibliography": True,
         "inTextRule": "author_year", "crossRefs": cross_refs if cross_refs is not None else [], "notes": "",
@@ -63,7 +69,7 @@ def _entry(
 
 def _write_fixture(
     root: Path, entries: list[dict[str, object]], section_lean: str | None = None,
-    sections_covered: object = None,
+    sections_covered: object = None, write_golden: bool = True,
 ) -> None:
     (root / "contracts").mkdir(parents=True, exist_ok=True)
     ledger = {
@@ -87,6 +93,10 @@ def _write_fixture(
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
+    if write_golden:
+        write_golden_file(
+            root, "Tests/CTR13LeafVectors.json", [("vec_g1_1", ["G1.1"]), ("vec_g2_1", ["G2.1"])]
+        )
 
 
 def _full_valid_entries() -> list[dict[str, object]]:
@@ -95,10 +105,12 @@ def _full_valid_entries() -> list[dict[str, object]]:
         _entry("F.rule", section="F", group="F", kind="rule", status="contextual"),
         _entry("G1.1", group="G01", status="implemented", ctor=".g01 .g1_1",
                module="CampCite/CTR13/Sections/G01_Books.lean",
-               proof_module="CampCite/CTR13/Proofs/G01_Examples.lean", proof_names=["g1_1_ok"]),
+               proof_module="CampCite/CTR13/Proofs/G01_Examples.lean", proof_names=["g1_1_ok"],
+               golden_file="Tests/CTR13LeafVectors.json", golden_vectors=["vec_g1_1"]),
         _entry("G2.1", group="G02", status="implemented", ctor=".g02 .g2_1",
                module="CampCite/CTR13/Sections/G02_Periodicals.lean",
                proof_module="CampCite/CTR13/Proofs/G02_Examples.lean", proof_names=["g2_1_ok"],
+               golden_file="Tests/CTR13LeafVectors.json", golden_vectors=["vec_g2_1"],
                cross_refs=["G1.1"]),
     ]
     for idx in range(3, 34):
@@ -220,7 +232,6 @@ class TestTraceabilityGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             entries = _full_valid_entries()
-            entries[2]["proofNames"] = []
             entries[-1]["status"] = "candidate_unsupported"
             _write_fixture(root, entries)
             non_strict_errors, _ = check_traceability.validate_traceability(root, strict_freeze=False)
@@ -229,7 +240,16 @@ class TestTraceabilityGate(unittest.TestCase):
             joined = "\n".join(strict_errors)
             self.assertIn("planned", joined)
             self.assertIn("candidate_unsupported", joined)
-            self.assertIn("G1.1", joined)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries = _full_valid_entries()
+            entries[2]["goldenVectors"] = []
+            _write_fixture(root, entries)
+            non_strict_errors, _ = check_traceability.validate_traceability(root, strict_freeze=False)
+            self.assertTrue(any("G1.1" in e for e in non_strict_errors), non_strict_errors)
+            strict_errors, _ = check_traceability.validate_traceability(root, strict_freeze=True)
+            self.assertTrue(any("G1.1" in e for e in strict_errors), strict_errors)
 
     def test_rejects_code_parse_constructor_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -16,7 +16,7 @@ from traceability_common import (
     check_cross_refs,
     check_ctor_and_unsup_parity,
     check_entry_proofs,
-    entry_has_verification,
+    entry_has_golden_vectors,
     norm_ws,
     parse_section_files,
 )
@@ -165,11 +165,11 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
     for entry in entries:
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
             continue
-        req_pm = entry.get("status") == "implemented" and entry.get("kind") == "leaf"
+        req_golden = entry.get("status") == "implemented" and entry.get("kind") == "leaf"
         check_entry_proofs(
             root,
             entry,
-            req_pm,
+            req_golden,
             "leaf",
             proof_cache,
             errors,
@@ -224,7 +224,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
         e for e in entries
         if isinstance(e, dict) and e.get("status") == "implemented" and e.get("kind") == "leaf"
     ]
-    empty_impl_leaves = sorted(e["id"] for e in impl_leaves if not entry_has_verification(e))
+    empty_impl_leaves = sorted(e["id"] for e in impl_leaves if not entry_has_golden_vectors(e))
     planned_ids = sorted(
         e["id"] for e in entries if isinstance(e, dict) and e.get("status") == "planned"
     )
@@ -237,7 +237,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
         if empty_impl_leaves:
             errors.append(
                 f"--strict-freeze: {len(empty_impl_leaves)} implemented leaf entries "
-                f"have neither proofNames nor goldenVectors ({', '.join(empty_impl_leaves)})"
+                f"lack goldenFile/goldenVectors ({', '.join(empty_impl_leaves)})"
             )
 
     stats: dict[str, object] = {
