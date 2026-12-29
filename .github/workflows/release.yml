@@ -170,12 +170,14 @@ jobs:
           INPUT_TAG: ${{ needs.resolve-tag.outputs.tag }}
         run: |
           set -euo pipefail
-          python3 scripts/run_gates.py
+          axiom_file="$RUNNER_TEMP/axiom-audit.txt"
+          python3 scripts/run_gates.py --write-axiom-output "$axiom_file"
+          test -f "$axiom_file" && test ! -L "$axiom_file" && test -s "$axiom_file"
+          grep -q 'AuditAxioms: PASS' "$axiom_file"
           trace_out=$(python3 scripts/check_traceability.py --strict-freeze)
           echo "$trace_out"
           python3 scripts/check_release_version.py --tag "$INPUT_TAG" --verify-git-tag
-          axiom_out=$(python3 scripts/check_axioms.py --verbose)
-          axiom_digest=$(printf '%s\n' "$axiom_out" | sha256sum | awk '{print $1}')
+          axiom_digest=$(sha256sum "$axiom_file" | awk '{print $1}')
           trace_summary=$(printf '%s\n' "$trace_out" | grep '^check_traceability:' | head -n 1)
           {
             echo "axiom_audit_digest=${axiom_digest}"
@@ -352,6 +354,7 @@ jobs:
       - name: Install hash-pinned Windows elan and Lean toolchain
         run: |
           $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
           $tmpDir = Join-Path $env:RUNNER_TEMP ("lean-install-" + [Guid]::NewGuid().ToString("N"))
           New-Item -ItemType Directory -Path $tmpDir | Out-Null
           try {

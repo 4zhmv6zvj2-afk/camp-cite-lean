@@ -3,11 +3,24 @@
 
 from __future__ import annotations
 
+import os
 import re
+import stat
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+SCRIPTS = ROOT / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
+import run_gates  # noqa: E402
+
+CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
 RELEASE_YML = ROOT / ".github" / "workflows" / "release.yml"
 CAMP_CITE_ROOT = ROOT / "CampCite.lean"
 CLI_MAIN = ROOT / "CampCite" / "CLI" / "Main.lean"
@@ -208,6 +221,96 @@ class TestReleaseWorkflow(unittest.TestCase):
         for asset in sorted(expected_contracts):
             with self.subTest(asset=asset):
                 self.assertTrue((ROOT / asset).is_file(), f"missing contract asset: {asset}")
+
+    def test_ci_smoke_macos_skips_push_keeps_pr_and_dispatch(self) -> None:
+        text = CI_YML.read_text(encoding="utf-8")
+        jobs = _parse_workflow_jobs(text)
+        smoke = jobs["smoke-macos"]
+        if_match = re.search(r"^    if:\s*(.+)$", smoke, re.MULTILINE)
+        self.assertIsNotNone(if_match, "smoke-macos is missing job-level if condition")
+        cond = if_match.group(1).strip()
+        self.assertIn("github.event_name != 'push'", cond)
+        self.assertIn("needs.changes.outputs.docs_only != 'true'", cond)
+        self.assertNotIn("github.event_name == 'pull_request'", cond)
+        self.assertIn("name: Gates (ubuntu-24.04)", jobs["gates"])
+        self.assertIn("fetch-depth: 0", jobs["gates"])
+        self.assertIn("cancel-in-progress: true", text)
+
+    def test_release_validate_reuses_axiom_output_without_second_run(self) -> None:
+        jobs = _parse_workflow_jobs(RELEASE_YML.read_text(encoding="utf-8"))
+        validate = jobs["validate"]
+        self.assertIn("python3 scripts/run_gates.py --write-axiom-output", validate)
+        self.assertIn('axiom_file="$RUNNER_TEMP/axiom-audit.txt"', validate)
+        self.assertIn("test -f", validate)
+        self.assertIn("test ! -L", validate)
+        self.assertIn("test -s", validate)
+        self.assertIn("AuditAxioms: PASS", validate)
+        self.assertRegex(
+            validate,
+            r'(?m)^\s*axiom_digest=\$\(sha256sum "\$axiom_file" \| awk \'\{print \$1\}\'\)\s*$',
+        )
+        self.assertNotIn("check_axioms.py", validate)
+
+    def test_release_build_windows_silences_progress_before_download(self) -> None:
+        jobs = _parse_workflow_jobs(RELEASE_YML.read_text(encoding="utf-8"))
+        win = jobs["build-windows"]
+        pref_pos = win.find('$ProgressPreference = "SilentlyContinue"')
+        dl_pos = win.find("Invoke-WebRequest")
+        self.assertGreater(pref_pos, 0)
+        self.assertGreater(dl_pos, pref_pos)
+
+    def test_write_axiom_output_atomic_and_refuses_symlinks(self) -> None:
+        sample = "AuditAxioms: PASS (synthetic)\nline two\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            target = base / "nested" / "axiom-audit.txt"
+            with mock.patch.object(run_gates.os, "replace", wraps=os.replace) as replace_spy:
+                written = run_gates.write_axiom_output(target, sample)
+            self.assertEqual(replace_spy.call_count, 1)
+            src_tmp, dst_out = (Path(arg) for arg in replace_spy.call_args.args)
+            self.assertNotEqual(src_tmp, target)
+            self.assertEqual(src_tmp.parent, target.parent)
+            self.assertEqual(dst_out, target)
+            self.assertEqual(written.read_text(encoding="utf-8"), sample)
+            if os.name == "posix":
+                self.assertEqual(stat.S_IMODE(written.stat().st_mode), 0o600)
+            self.assertEqual(sorted(p.name for p in target.parent.iterdir()), ["axiom-audit.txt"])
+            with mock.patch.object(run_gates.os, "replace", side_effect=OSError("boom")):
+                with self.assertRaises(OSError):
+                    run_gates.write_axiom_output(target, "overwrite\n")
+            self.assertEqual(target.read_text(encoding="utf-8"), sample)
+            self.assertEqual(sorted(p.name for p in target.parent.iterdir()), ["axiom-audit.txt"])
+
+            real_file = base / "real.txt"
+            real_file.write_text("keep", encoding="utf-8")
+            link_file = base / "link.txt"
+            link_file.symlink_to(real_file)
+            with self.assertRaises(ValueError):
+                run_gates.write_axiom_output(link_file, sample)
+            self.assertEqual(real_file.read_text(encoding="utf-8"), "keep")
+
+            real_dir = base / "real-dir"
+            real_dir.mkdir()
+            link_dir = base / "link-dir"
+            link_dir.symlink_to(real_dir)
+            with self.assertRaises(ValueError):
+                run_gates.write_axiom_output(link_dir / "axiom.txt", sample)
+            self.assertEqual(list(real_dir.iterdir()), [])
+
+            with self.assertRaises(ValueError):
+                run_gates.write_axiom_output(real_dir, sample)
+            with self.assertRaises(ValueError):
+                run_gates.write_axiom_output(base / "nested" / ".." / "out.txt", sample)
+
+            cli_proc = subprocess.run(
+                [sys.executable, str(SCRIPTS / "run_gates.py"), "--write-axiom-output", str(link_file)],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(cli_proc.returncode, 1)
+            self.assertIn("symlink", (cli_proc.stdout + cli_proc.stderr).lower())
 
 
 class TestCliProofDecoupling(unittest.TestCase):

@@ -247,7 +247,7 @@ jobs:
   smoke-macos:
     name: CLI smoke (macOS arm64)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: github.event_name != 'push' && needs.changes.outputs.docs_only != 'true'
     runs-on: macos-latest
     permissions:
       contents: read
