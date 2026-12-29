@@ -31,7 +31,7 @@ def formatSocialMedia (r : HarvardAURecord) (suffix : Option Char) : List UNSWSe
     match platOpt, genreOpt with
     | some plat, some g =>
       if containsWordBounded (toLowerAsciiList g.chars) (toLowerAsciiList plat.chars) then g
-      else CleanText.concat [plat, ct " ", g]
+      else CleanText.concat [plat, ct " ", Title.lowerClean g]
     | some plat, none => CleanText.append plat (ct " post")
     | none, some g => g
     | none, none => ct "social media post"
