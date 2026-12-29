@@ -298,4 +298,54 @@ theorem apa_09_other_fallback_warning :
     (Audit.diagnoseRecord recWebpage).any
       (fun d => d.code == ct "GENERIC_FALLBACK_USED") = false := ⟨by decide, by decide⟩
 
+theorem apa_10_15_social_em_dash_truncation_example :
+    (Ch10_SocialWeb.truncateWordsClean 20
+      (c "w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17—w18 w19 w20 w21 w22")).chars =
+    ch ["w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17—w18 w19 w20"] := by decide
+
+theorem apa_10_15_social_em_dash_boundary_cut_example :
+    (Ch10_SocialWeb.truncateWordsClean 20
+      (c "w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20—w21")).chars =
+    ch ["w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20"] := by decide
+
+private def recSocialRedditHandle : APARecord :=
+  { id := c "soc_rd", apaSection := .ch10_15_social
+    creators := [p "Ortega" "M."]
+    handle := some (c "harbour_mod")
+    date := .published { year := 2024, month := some 4, day := some 2 }
+    title := { tokens := [pw "Harbour", pw "sensor", pw "notes"] }
+    genre := some (c "Online forum post")
+    containerTitle := some { text := c "Reddit" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/r/harbour/1") }
+
+theorem apa_10_15_social_reddit_plain_handle_example :
+    (renderReference recSocialRedditHandle none).plainChars =
+    ch ["Ortega, M. [harbour_mod]. (2024, April 2). Harbour sensor notes ",
+        "[Online forum post]. Reddit. https://example.org/r/harbour/1"] := by decide
+
+private def recWebEmDashLower : APARecord :=
+  { id := c "web_el", apaSection := .ch10_16_webpage
+    creators := [.organisation { name := c "Coastal Lab" }]
+    date := .published { year := 2025, month := some 1, day := some 8 }
+    title := { tokens := [.properNoun (c "SolventX"), .punct (c "—"), pw "aqueous", pw "solution"] }
+    genre := some (c "Reference sheet")
+    containerTitle := some { text := c "Lab Index" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/sheets/solventx") }
+
+private def recWebEmDashUpper : APARecord :=
+  { id := c "web_eu", apaSection := .ch10_16_webpage
+    creators := [.organisation { name := c "Coastal Lab" }]
+    date := .published { year := 2025, month := some 1, day := some 9 }
+    title := { tokens := [pw "Retraction", .punct (c "—"), pw "Methods", pw "overview"] }
+    containerTitle := some { text := c "Lab Index" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/sheets/retraction") }
+
+theorem apa_10_16_webpage_em_dash_preserves_leading_case :
+    (renderReference recWebEmDashLower none).plainChars =
+      ch ["Coastal Lab. (2025, January 8). SolventX—aqueous solution [Reference sheet]. ",
+          "Lab Index. https://example.org/sheets/solventx"] ∧
+    (renderReference recWebEmDashUpper none).plainChars =
+      ch ["Coastal Lab. (2025, January 9). Retraction—Methods overview. ",
+          "Lab Index. https://example.org/sheets/retraction"] := by decide
+
 end CampCite.APA7.Proofs

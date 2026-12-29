@@ -80,15 +80,12 @@ private structure CreatorRender where
   useCommaBeforeYear : Bool := false
 
 private def renderNoAuthorHeading (r : HarvardAURecord) : CreatorRender :=
-  match noAuthorNewspaperTitle? r with
-  | some paper => { segs := [.italic paper], useCommaBeforeYear := false }
-  | none =>
-    let txt := renderNoAuthorTitleText r
-    if txt.isEmpty then { segs := [] }
-    else if isRecordItalicTitleInText r then
-      { segs := [.italic txt], useCommaBeforeYear := r.harvardSection.isFilm }
-    else
-      { segs := [.plain (CleanText.concat [ct "'", txt, ct "'"])], useCommaBeforeYear := false }
+  let txt := renderNoAuthorTitleText r
+  if txt.isEmpty then { segs := [] }
+  else if isRecordItalicTitleInText r then
+    { segs := [.italic txt], useCommaBeforeYear := r.harvardSection.isFilm }
+  else
+    { segs := [.plain (CleanText.concat [ct "'", txt, ct "'"])], useCommaBeforeYear := false }
 
 /-- UNSW in-text creators: 1-3 named in full, 4+ use roman `et al.`, no comma before year except title-led films. -/
 private def renderCreatorsTracked (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)

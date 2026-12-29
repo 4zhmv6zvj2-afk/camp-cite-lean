@@ -151,4 +151,124 @@ theorem unsw_ex_social_media_handle_fallback :
     ch ["@reefwatch_au 2024, 'Morning tide chart', Instagram post, ",
         "2 May, accessed 3 May 2024, <https://example.org/reel/202>."] := by decide
 
+private def exSocialCapGenre : HarvardAURecord :=
+  { id := c "ex_soc3", harvardSection := .unsw_social_media
+    creators := [.organisation { name := c "Civic Cycle Network" }]
+    date := .published { year := 2024, month := some 6, day := some 5 }
+    title := { tokens := [.plainWord (c "New"), .plainWord (c "riverside"), .plainWord (c "bike"), .plainWord (c "counter"), .plainWord (c "opened")] }
+    containerTitle := some { text := c "X" }
+    genre := some (c "Post")
+    url := some (NormalizedUrl.mkUrl "https://example.org/civiccyclenet/status/88")
+    accessedDate := some { year := 2024, month := some 6, day := some 7 } }
+
+theorem unsw_ex_social_media_capitalized_genre :
+    (renderReference exSocialCapGenre none).plainChars =
+    ch ["Civic Cycle Network 2024, 'New riverside bike counter opened', X post, ",
+        "5 June, accessed 7 June 2024, <https://example.org/civiccyclenet/status/88>."] := by decide
+
+private def exSocialMultiWordGenre : HarvardAURecord :=
+  { id := c "ex_soc4", harvardSection := .unsw_social_media
+    creators := [p "Mercer" "J."]
+    date := .published { year := 2024, month := some 6, day := some 8 }
+    title := { tokens := [.plainWord (c "Harbour"), .plainWord (c "update")] }
+    containerTitle := some { text := c "Facebook" }
+    genre := some (c "Status Update")
+    url := some (NormalizedUrl.mkUrl "https://example.org/posts/404")
+    accessedDate := some { year := 2024, month := some 6, day := some 9 } }
+
+theorem unsw_ex_social_media_multiword_genre :
+    (renderReference exSocialMultiWordGenre none).plainChars =
+    ch ["Mercer, J 2024, 'Harbour update', Facebook status update, ",
+        "8 June, accessed 9 June 2024, <https://example.org/posts/404>."] := by decide
+
+private def exSocialPrefixedGenre : HarvardAURecord :=
+  { id := c "ex_soc5", harvardSection := .unsw_social_media
+    creators := [p "Mercer" "J."]
+    date := .published { year := 2024, month := some 6, day := some 10 }
+    title := { tokens := [.plainWord (c "Wave"), .plainWord (c "chart")] }
+    containerTitle := some { text := c "Instagram" }
+    genre := some (c "Instagram Reel")
+    url := some (NormalizedUrl.mkUrl "https://example.org/reel/505")
+    accessedDate := some { year := 2024, month := some 6, day := some 11 } }
+
+theorem unsw_ex_social_media_platform_prefixed_genre :
+    (renderReference exSocialPrefixedGenre none).plainChars =
+    ch ["Mercer, J 2024, 'Wave chart', Instagram Reel, ",
+        "10 June, accessed 11 June 2024, <https://example.org/reel/505>."] := by decide
+
+private def exNewspaperNoAuthorOnline : HarvardAURecord :=
+  { id := c "ex_news_na", harvardSection := .unsw_newspaper
+    date := .published { year := 2024, month := some 8, day := some 9 }
+    title := { tokens := [.plainWord (c "Ferry"), .plainWord (c "service"), .plainWord (c "expanded")] }
+    containerTitle := some { text := c "The Bayside Post" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/news/ferry")
+    accessedDate := some { year := 2024, month := some 9, day := some 1 } }
+
+theorem unsw_ex_newspaper_unattributed_online :
+    let doc : HarvardAUDocument :=
+      { records := [exNewspaperNoAuthorOnline]
+        clusters := [{ id := c "cl_n", mode := .parenthetical, items := [{ recordId := c "ex_news_na" }] }] }
+    (renderReference exNewspaperNoAuthorOnline none).plainChars =
+      ch ["'Ferry service expanded', The Bayside Post, 9 August 2024, ",
+          "accessed 1 September 2024, <https://example.org/news/ferry>."] ∧
+    ((planDocument doc).renderedClusters.head?.map (fun rc => rc.content)) =
+      some [ StyledText.plainRun (c "("),
+             StyledText.italicRun (c "The Bayside Post"),
+             StyledText.plainRun (c " 2024)") ] := by decide
+
+private def exNewspaperNoAuthorDb : HarvardAURecord :=
+  { id := c "ex_news_db", harvardSection := .unsw_newspaper
+    date := .published { year := 2022, month := some 10, day := some 14 }
+    title := { tokens := [.plainWord (c "Dock"), .plainWord (c "charter"), .plainWord (c "updated")] }
+    containerTitle := some { text := c "Harbour Daily" }
+    locator := some (.single 4)
+    archive := some (c "Example News Archive")
+    accessedDate := some { year := 2025, month := some 5, day := some 3 } }
+
+theorem unsw_ex_newspaper_unattributed_database :
+    (renderReference exNewspaperNoAuthorDb none).plainChars =
+    ch ["'Dock charter updated', Harbour Daily, 14 October 2022, p. 4, ",
+        "accessed 3 May 2025 from Example News Archive."] := by decide
+
+private def exOnlineEbook : HarvardAURecord :=
+  { id := c "ex_ebk", harvardSection := .unsw_book
+    editors := [p "Patel" "R."]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (c "Coastal"), .plainWord (c "field"), .plainWord (c "notes")] }
+    genre := some (c "e-book")
+    url := some (NormalizedUrl.mkUrl "https://example.org/ebooks/coastal-notes")
+    accessedDate := some { year := 2025, month := some 1, day := some 12 } }
+
+theorem unsw_ex_book_online_ebook_and_no_place_warning :
+    (renderReference exOnlineEbook none).plainChars =
+      ch ["Patel, R (ed.) 2024, Coastal field notes, e-book, ",
+          "accessed 12 January 2025, <https://example.org/ebooks/coastal-notes>."] ∧
+    ((planDocument { records := [exOnlineEbook], clusters := [] }).diagnostics.all
+      (fun d => d.code != c "MISSING_PUBLISHER_PLACE")) = true := by decide
+
+private def exReportGenreOnly : HarvardAURecord :=
+  { id := c "ex_rep_g", harvardSection := .unsw_report
+    creators := [.organisation { name := c "Harbour Council" }]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (c "Safe"), .plainWord (c "boating"), .plainWord (c "guide")] }
+    genre := some (c "Brochure")
+    publisher := some (c "Harbour Council"), publisherPlace := some (c "Sydney") }
+
+theorem unsw_ex_report_genre_without_number :
+    (renderReference exReportGenreOnly none).plainChars =
+    ch ["Harbour Council 2024, Safe boating guide, brochure, Harbour Council, Sydney."] := by decide
+
+private def exJournalQuestion : HarvardAURecord :=
+  { id := c "ex_jn_q", harvardSection := .unsw_journal
+    creators := [p "Cho" "E."]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (c "Is"), .plainWord (c "this"), .plainWord (c "stable"),
+                          .punct (c "?"), .plainWord (c "Long-term"), .plainWord (c "trends")] }
+    containerTitle := some { text := c "Estuary Review" }
+    issue := some (c "7") }
+
+theorem unsw_ex_journal_question_mark_cap :
+    (renderReference exJournalQuestion none).plainChars =
+    ch ["Cho, E 2024, 'Is this stable? Long-term trends', Estuary Review, no. 7."] := by decide
+
 end CampCite.HarvardAU.Proofs

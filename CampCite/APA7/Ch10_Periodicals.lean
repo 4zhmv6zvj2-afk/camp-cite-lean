@@ -14,12 +14,23 @@ def titleBlock (r : APARecord) (includeTrans : Bool := true) : List APASegment :
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   if titleTxt.isEmpty then []
   else
-    let trParen := if includeTrans then translatorsParenSeg r else []
+    let trGroup : Option CleanText :=
+      if !includeTrans then none
+      else
+        let names := r.translators.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
+        if names.isEmpty then none
+        else some (CleanText.append (joinNaturalNamesAPA names) (ct ", Trans."))
+    let archGroup : Option CleanText :=
+      if r.apaSection == .ch10_1_journal then r.archiveId.bind nonEmptyField? else none
+    let parenParts := [trGroup, archGroup].filterMap id
+    let parenSeg : List APASegment :=
+      if parenParts.isEmpty then []
+      else [.plain (CleanText.concat [ct " (", CleanText.intercalate (ct "; ") parenParts, ct ")"])]
     let trans := translatedTitleText r
     let brackets := stackedBracketsText r.descriptors r.genre
     let tail := CleanText.concat [trans, brackets]
     let tailSeg : List APASegment := if tail.isEmpty then [] else [.plain tail]
-    titleWithSuffixSegs [.plain titleTxt] (trParen ++ tailSeg)
+    titleWithSuffixSegs [.plain titleTxt] (parenSeg ++ tailSeg)
 
 def formatJournal (r : APARecord) (suffix : Option Char) : List APASegment :=
   let head := formatAuthorDateHead r suffix (titleBlock r)

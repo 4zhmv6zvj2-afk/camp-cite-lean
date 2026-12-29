@@ -14,13 +14,23 @@ def bookParenthetical (r : APARecord) (includeEditors : Bool) : Option CleanText
   let edKeys := r.editors.map contributorSortKey
   let trKeys := r.translators.map contributorSortKey
   let sameEdTr := includeEditors && !r.editors.isEmpty && !r.translators.isEmpty && edKeys == trKeys
+  let isIllustrator : Contributor → Bool
+    | .person p => p.role == .illustrator
+    | .organisation _ => false
+  let illusGroup : Option CleanText :=
+    let names := (r.otherContributors.filter isIllustrator).map contributorNaturalNameAPA
+      |>.filter (fun n => !n.isEmpty)
+    if names.isEmpty then none
+    else some (CleanText.append (joinNaturalNamesAPA names) (ct ", Illus."))
   let contribParts : List CleanText :=
     if sameEdTr then
       let names := r.editors.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
-      if names.isEmpty then []
-      else
-        let lbl := if names.length > 1 then ct ", Eds. & Trans." else ct ", Ed. & Trans."
-        [CleanText.append (joinNaturalNamesAPA names) lbl]
+      let edTrGroup : Option CleanText :=
+        if names.isEmpty then none
+        else
+          let lbl := if names.length > 1 then ct ", Eds. & Trans." else ct ", Ed. & Trans."
+          some (CleanText.append (joinNaturalNamesAPA names) lbl)
+      [edTrGroup, illusGroup].filterMap id
     else
       let edGroup : Option CleanText :=
         if !includeEditors then none
@@ -34,7 +44,7 @@ def bookParenthetical (r : APARecord) (includeEditors : Bool) : Option CleanText
         let names := r.translators.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
         if names.isEmpty then none
         else some (CleanText.append (joinNaturalNamesAPA names) (ct ", Trans."))
-      [edGroup, trGroup].filterMap id
+      [edGroup, trGroup, illusGroup].filterMap id
   let contribGroup : Option CleanText :=
     if contribParts.isEmpty then none
     else some (CleanText.intercalate (ct "; ") contribParts)
@@ -94,11 +104,11 @@ def formatReferenceWork (r : APARecord) (suffix : Option Char) : List APASegment
       if titleTxt.isEmpty then []
       else
         let trParen := translatorsParenSeg r
-        let tb := CleanText.concat [translatedTitleText r, stackedBracketsText r.descriptors r.genre]
+        let tb := translatedTitleText r
         let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
         titleWithSuffixSegs [.plain titleTxt] (trParen ++ tbSeg)
     let head := formatAuthorDateHead r suffix titleSegs
-    let src := bookChapterSourceBlock r
+    let src := bookChapterSourceBlock r (stackedBracketsText r.descriptors r.genre)
     let srcPart := if src.isEmpty then [] else [.plain (ct " ")] ++ src
     let pubPart := publisherSegs r r.publisher
     let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb

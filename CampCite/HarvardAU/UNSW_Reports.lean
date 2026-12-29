@@ -60,13 +60,22 @@ def formatReportNumberUNSW? (r : HarvardAURecord) : Option CleanText :=
       | some g => some (CleanText.concat [g, ct " ", raw])
       | none => some (CleanText.append (ct "Report No. ") raw)
 
+private def lowerGenreWord (w : CleanText) : CleanText :=
+  let uppers := w.chars.filter isAsciiUpper
+  if uppers.length >= 2 then w else Title.lowerClean w
+
+private def lowerGenreLabel (g : CleanText) : CleanText :=
+  CleanText.intercalate (ct " ") ((splitWordsClean g).map lowerGenreWord)
+
 def formatReport (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :=
   let yearDisp := formatDateWithSuffix (effectiveBibDate r) suffix
   let (head, hasCreators) := authorYearHead r yearDisp
   let title := renderTitleMinimal r.titlePreserveCase r.title
   let s1 := appendTitleAndYear head r title yearDisp hasCreators true false
   let s2 := addCommaPlain s1 (r.partLabel.map stripStrayTrailingPeriod)
-  let s3 := addCommaPlain s2 ((formatReportNumberUNSW? r).orElse (fun _ => cleanGenre? r.genre))
+  let s3 := match formatReportNumberUNSW? r with
+    | some rn => addCommaPlain s2 (some rn)
+    | none => addCommaPlain s2 ((cleanGenre? r.genre).map lowerGenreLabel)
   let pub := r.publisher.orElse (fun _ => r.institution)
   let s4 := appendPublisherPlace s3 pub r.publisherPlace
   finishEntry s4 r

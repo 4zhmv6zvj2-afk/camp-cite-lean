@@ -15,17 +15,27 @@ def formatNewspaper (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegm
   let yearDisp := formatDateWithSuffix (effectiveBibDate r) suffix
   let (head, hasCreators) := authorYearHead r yearDisp
   let title := renderTitleMinimal r.titlePreserveCase r.title
-  let s1 := appendTitleAndYear head r title yearDisp true false true
   let paperOpt := r.containerTitle.bind fun c =>
     let pt := renderContainerTitleMaximal r.containerPreserveCase c
     if pt.isEmpty then none else some pt
-  let s2 := addCommaItalic s1 paperOpt
-  let dateOpt :=
-    if hasCreators then formatDayMonthFromDateStatus r.date
-    else match formatDayMonthFromDateStatus r.date with
-      | some dm => some (CleanText.concat [dm, ct " ", yearDisp])
-      | none => some yearDisp
-  let s3 := addCommaPlain s2 dateOpt
+  let s3 :=
+    if !hasCreators && paperOpt.isSome then
+      let s1 :=
+        if title.isEmpty then head
+        else
+          let base := appendSpaceSegs head [.plain (CleanText.concat [ct "'", title, ct "'"])]
+          match translatedTitleOpt r with
+          | some tt => appendSpaceSegs base [.plain tt]
+          | none => base
+      let s2 := addCommaItalic s1 paperOpt
+      let dateTail := match formatDayMonthFromDateStatus r.date with
+        | some dm => CleanText.concat [dm, ct " ", yearDisp]
+        | none => yearDisp
+      addCommaPlain s2 (some dateTail)
+    else
+      let s1 := appendTitleAndYear head r title yearDisp hasCreators false true
+      let s2 := addCommaItalic s1 paperOpt
+      addCommaPlain s2 (formatDayMonthFromDateStatus r.date)
   let s4 := addCommaPlain s3 (formatOptLocatorUNSW r.locator)
   ensureTerminalPeriod (appendArchiveOrOnlineTail s4 r)
 

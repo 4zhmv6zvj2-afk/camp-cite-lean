@@ -223,4 +223,102 @@ theorem apa_10_6_unpublished_example :
     ch ["Farah, N. (2022). Saltmarsh carbon budgets [Unpublished doctoral dissertation]. ",
         "University of Northbridge."] := by decide
 
+private def recJournalSeason : APARecord :=
+  { id := c "j_sea", apaSection := .ch10_1_journal
+    creators := [p "Keller" "D."]
+    date := .published { year := 2023, season := some (c "Winter") }
+    title := { tokens := [pw "Seasonal", pw "dune", pw "profiles"] }
+    containerTitle := some { text := c "Coastal Notes Quarterly" }
+    issue := some (c "12")
+    locator := some (.numericRange 10 18) }
+
+theorem apa_10_1_journal_season_example :
+    (renderReference recJournalSeason none).plainChars =
+    ch ["Keller, D. (2023, Winter). Seasonal dune profiles. ",
+        "Coastal Notes Quarterly, (12), 10–18."] := by decide
+
+private def recJournalAbstract : APARecord :=
+  { id := c "j_abs", apaSection := .ch10_1_journal
+    creators := [p "Ramos" "J."]
+    date := .published { year := 2021 }
+    title := { tokens := [pw "Estuary", pw "flow", pw "summary"] }
+    archiveId := some (c "Accession No. 20210042")
+    genre := some (c "Abstract from Harbour Abstracts")
+    containerTitle := some { text := c "Marine Digest" }
+    volume := some (c "9"), issue := some (c "2")
+    locator := some (.numericRange 3 7) }
+
+theorem apa_10_1_journal_abstract_archive_id_example :
+    (renderReference recJournalAbstract none).plainChars =
+    ch ["Ramos, J. (2021). Estuary flow summary (Accession No. 20210042) ",
+        "[Abstract from Harbour Abstracts]. Marine Digest, 9(2), 3–7."] := by decide
+
+private def recBookIllus : APARecord :=
+  { id := c "b_ill", apaSection := .ch10_2_book
+    creators := [p "Mendes" "L."]
+    otherContributors := [.person { surname := c "Park", initials := c "N.", role := .illustrator }]
+    date := .published { year := 2022 }
+    title := { tokens := [pw "Harbour", pw "lanterns"] }
+    publisher := some (c "Bayside Press") }
+
+theorem apa_10_2_book_illustrator_example :
+    (renderReference recBookIllus none).plainChars =
+    ch ["Mendes, L. (2022). Harbour lanterns (N. Park, Illus.). Bayside Press."] := by decide
+
+private def recRefWorkFullDate : APARecord :=
+  { id := c "rw_fd", apaSection := .ch10_2_reference_work
+    date := .published { year := 2023, month := some 11, day := some 4 }
+    title := { tokens := [pw "Tidal", pw "bore"] }
+    containerTitle := some { text := c "Open coastal wiki" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/wiki/tidal-bore") }
+
+theorem apa_10_2_reference_work_full_date_example :
+    (renderReference recRefWorkFullDate none).plainChars =
+    ch ["Tidal bore. (2023, November 4). In Open coastal wiki. ",
+        "https://example.org/wiki/tidal-bore"] := by decide
+
+private def recRefWorkApp : APARecord :=
+  { id := c "rw_app", apaSection := .ch10_2_reference_work
+    creators := [.organisation { name := c "Harbour Reference Group" }]
+    date := .published { year := 2025 }
+    title := { tokens := [pw "Salinity"] }
+    containerTitle := some { text := c "Harbour lexicon" }
+    version := some (c "4.2.1")
+    genre := some (c "Mobile app")
+    publisher := some (c "Example Store")
+    url := some (NormalizedUrl.mkUrl "https://example.org/app/lexicon") }
+
+theorem apa_10_2_reference_work_app_version_genre_example :
+    (renderReference recRefWorkApp none).plainChars =
+    ch ["Harbour Reference Group. (2025). Salinity. ",
+        "In Harbour lexicon (Version 4.2.1) [Mobile app]. ",
+        "Example Store. https://example.org/app/lexicon"] := by decide
+
+private def recReportAgencyPrefixed : APARecord :=
+  { id := c "rep_ag", apaSection := .ch10_4_report
+    creators := [.organisation { name := c "Maritime Office" }]
+    date := .published { year := 2024 }
+    title := { tokens := [pw "Harbour", pw "chart", pw "notes"] }
+    reportNumber := some (c "Maritime Office Publication No. 24-109")
+    url := some (NormalizedUrl.mkUrl "https://example.org/reports/24-109") }
+
+theorem apa_10_4_report_agency_prefixed_number_example :
+    (renderReference recReportAgencyPrefixed none).plainChars =
+    ch ["Maritime Office. (2024). Harbour chart notes ",
+        "(Maritime Office Publication No. 24-109). https://example.org/reports/24-109"] := by decide
+
+private def recReportArchive : APARecord :=
+  { id := c "rep_arc", apaSection := .ch10_4_report
+    creators := [p "Nolan" "E."]
+    date := .published { year := 2023 }
+    title := { tokens := [pw "Buoy", pw "drift", pw "findings"] }
+    archiveId := some (c "EX901234")
+    archive := some (c "Coastal Archive")
+    url := some (NormalizedUrl.mkUrl "https://example.org/archive/EX901234") }
+
+theorem apa_10_4_report_archive_example :
+    (renderReference recReportArchive none).plainChars =
+    ch ["Nolan, E. (2023). Buoy drift findings (EX901234). ",
+        "Coastal Archive. https://example.org/archive/EX901234"] := by decide
+
 end CampCite.APA7.Proofs

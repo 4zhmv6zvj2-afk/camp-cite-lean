@@ -79,8 +79,10 @@ def diagnoseBook (r : HarvardAURecord) : List Diagnostic :=
     if r.title.isEmpty then
       [missingDiag "MISSING_TITLE" "Required book title is missing." r.id]
     else []
+  let isOnlineEbook :=
+    (r.url.isSome || r.doi.isSome) && (cleanGenre? r.genre).isSome
   let dPlace :=
-    if Core.FormatNormalize.isMissingText r.publisherPlace then
+    if Core.FormatNormalize.isMissingText r.publisherPlace && !isOnlineEbook then
       [missingDiag "MISSING_PUBLISHER_PLACE"
         "Missing city or place of publication (expected for UNSW Harvard books)." r.id .warning]
     else []

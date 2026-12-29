@@ -13,13 +13,44 @@ open CampCite.APA7.FormatMeta
 private def reportFullPrefixes : List (List Char) :=
   ["report", "technical", "working", "policy", "publication", "brief", "issue"].map String.toList
 
+private def reportContainedMarkers : List (List Char) :=
+  ["publication no.", "publication no", "publication number",
+   "report no.", "report no", "report number",
+   "technical report", "working paper", "policy brief",
+   "bulletin no.", "bulletin no", "bulletin number",
+   "brief no.", "brief no", "issue no.", "issue no",
+   "circular no.", "circular no", "document no.", "document no",
+   "monograph no.", "monograph no", "paper no.", "paper no",
+   "series no.", "series no"].map String.toList
+
+private def isAsciiAlphaChar (c : Char) : Bool :=
+  ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
+
 private def hasWordPrefix (cs pref : List Char) : Bool :=
   let low := cs.map Title.asciiToLower
   if listHasPrefix low pref then
     match low.drop pref.length with
     | [] => true
-    | c :: _ => !('a' <= c && c <= 'z')
+    | c :: _ => !isAsciiAlphaChar c
   else false
+
+private def hasContainedMarkerWithId (cs pat : List Char) : Bool :=
+  let low := cs.map Title.asciiToLower
+  let rec go (prevAlpha : Bool) : List Char → Bool
+    | [] => false
+    | c :: rest =>
+      let hit :=
+        !prevAlpha && listHasPrefix (c :: rest) pat &&
+        match (c :: rest).drop pat.length with
+        | [] => false
+        | next :: tail =>
+          !isAsciiAlphaChar next &&
+          (next :: tail).any (fun x => isAsciiAlphaChar x || ('0' <= x && x <= '9'))
+      hit || go (isAsciiAlphaChar c) rest
+  go false low
+
+private def hasAgencyPrefixedReportMarker (cs : List Char) : Bool :=
+  reportContainedMarkers.any (fun pat => hasContainedMarkerWithId cs pat)
 
 private def stripNoPrefixOpt (t : CleanText) : Option CleanText :=
   let cleaned := stripLeadingPrefixes
@@ -50,6 +81,8 @@ private def formatReportNumberOpt (r : APARecord) : Option CleanText :=
   | some rn =>
     if reportFullPrefixes.any (fun p => hasWordPrefix rn.chars p) then
       if (stripFullReportPrefixOpt rn).isSome then some rn else none
+    else if hasAgencyPrefixedReportMarker rn.chars then
+      some rn
     else
       match stripNoPrefixOpt rn with
       | none => none
@@ -63,6 +96,13 @@ private def reportIdentifier (r : APARecord) (repGroup : Option CleanText) : Opt
     let names := r.translators.map contributorNaturalNameAPA |>.filter (fun n => !n.isEmpty)
     if names.isEmpty then none
     else some (CleanText.append (joinNaturalNamesAPA names) (ct ", Trans."))
+  let archIdGroup : Option CleanText :=
+    match r.archiveId.bind nonEmptyField? with
+    | none => none
+    | some aid =>
+      match repGroup with
+      | some rg => if sameEntity rg aid then none else some aid
+      | none => some aid
   let vtOpt := r.volumeTitle.bind fun vt =>
     substantiveText? (renderTextSentence r.volumeTitlePreserveCase vt)
   let volOpt := if vtOpt.isSome then none else r.volume.bind formatBookVolume?
@@ -72,7 +112,7 @@ private def reportIdentifier (r : APARecord) (repGroup : Option CleanText) : Opt
   let monoGroup : Option CleanText :=
     if monoParts.isEmpty then none
     else some (CleanText.intercalate (ct ", ") monoParts)
-  let groups := [trGroup, repGroup, monoGroup].filterMap id
+  let groups := [trGroup, repGroup, archIdGroup, monoGroup].filterMap id
   if groups.isEmpty then none
   else some (CleanText.intercalate (ct "; ") groups)
 
@@ -95,9 +135,15 @@ def formatReport (r : APARecord) (suffix : Option Char) : List APASegment :=
   let head := formatAuthorDateHead r suffix titleSegs
   let pubOpt := match r.publisher with | some p => some p | none => r.institution
   let pubPart := publisherSegs r pubOpt
+  let archPart : List APASegment :=
+    match r.archive.bind nonEmptyField? with
+    | some arch =>
+      let dupPub := match pubOpt with | some p => sameEntity p arch | none => false
+      if dupPub then [] else publisherSegs r (some arch) false
+    | none => []
   let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
   let orig := originalWorkSegments r.originalDate r.originalTitle true
-  head ++ pubPart ++ avail ++ orig
+  head ++ pubPart ++ archPart ++ avail ++ orig
 
 /-- APA 7th §10.4 technical standard: verbatim standard code in parentheses, never `Report No.`. -/
 def formatStandard (r : APARecord) (suffix : Option Char) : List APASegment :=

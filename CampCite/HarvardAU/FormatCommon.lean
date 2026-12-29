@@ -231,6 +231,8 @@ def renderTitleVerbatim (r : HarvardAURecord) : CleanText :=
 def isRecordItalicTitleInText (r : HarvardAURecord) : Bool :=
   if r.harvardSection == .agps6_other then
     Core.FormatNormalize.isMissingContainer r.containerTitle
+  else if r.harvardSection == .unsw_newspaper then
+    !Core.FormatNormalize.isMissingContainer r.containerTitle
   else
     r.harvardSection.isItalicTitleInText
 
@@ -409,13 +411,6 @@ def appendArchiveOrOnlineTail (segs : List UNSWSegment) (r : HarvardAURecord) : 
 
 def finishEntry (segs : List UNSWSegment) (r : HarvardAURecord) : List UNSWSegment :=
   ensureTerminalPeriod (appendOnlineTail segs r)
-
-def noAuthorNewspaperTitle? (r : HarvardAURecord) : Option CleanText :=
-  if r.harvardSection == .unsw_newspaper then
-    r.containerTitle.bind fun c =>
-      let pt := renderContainerTitleMaximal r.containerPreserveCase c
-      if pt.isEmpty then none else some pt
-  else none
 
 def missingDiag (code msg : String) (id : RecordId) (sev : Severity := .error)
     (hc : isCleanChars code.toList = true := by decide)

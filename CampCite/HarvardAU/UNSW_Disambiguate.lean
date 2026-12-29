@@ -79,10 +79,18 @@ def sameContributorList (ca cb : List Contributor) : Bool :=
   ca.length == cb.length && (ca.zip cb).all (fun p => sameContributorIdentity p.1 p.2)
 
 def renderNoAuthorTitleText (r : HarvardAURecord) : CleanText :=
-  let wt := match r.shortTitle with
-    | some st => if st.isEmpty then r.title else st
-    | none => r.title
-  stripStrayTrailingPeriod (renderTitleMinimal true wt)
+  let fallbackTitle := fun _ =>
+    let wt := match r.shortTitle with
+      | some st => if st.isEmpty then r.title else st
+      | none => r.title
+    stripStrayTrailingPeriod (renderTitleMinimal true wt)
+  if r.harvardSection == .unsw_newspaper then
+    match r.containerTitle with
+    | some c =>
+      let pt := renderContainerTitleMaximal r.containerPreserveCase c
+      if !pt.isEmpty then pt else fallbackTitle ()
+    | none => fallbackTitle ()
+  else fallbackTitle ()
 
 structure HarvardAUDocIndex where
   recordMap : BST (RecordId × HarvardAURecord)
@@ -188,12 +196,9 @@ private def inTextCreatorCollisionKey (leadTree : BST (List Char)) (r : HarvardA
     let cs := normalizedCreators r
     match cs with
     | [] =>
-      match noAuthorNewspaperTitle? r with
-      | some paper => .title true (foldSortChars paper.chars)
-      | none =>
-        let t := renderNoAuthorTitleText r
-        if !t.isEmpty then .title (isRecordItalicTitleInText r) (foldSortChars t.chars)
-        else .empty r.id.chars
+      let t := renderNoAuthorTitleText r
+      if !t.isEmpty then .title (isRecordItalicTitleInText r) (foldSortChars t.chars)
+      else .empty r.id.chars
     | [.organisation o] =>
       if r.hasEtAl then
         .authors [normalizeOrgKey (normalizeOrgUNSW o).name] true
