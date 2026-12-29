@@ -284,8 +284,8 @@ def wireErrorCode : WireError → String
   | .invalidValue _ _ => "INVALID_VALUE"
 
 def truncatePreview (maxChars : Nat) (s : String) : String :=
-  let cs := s.toList
-  if cs.length <= maxChars then s
+  let cs := s.toList.filter (fun c => !isForbiddenControl c)
+  if cs.length <= maxChars then String.ofList cs
   else String.ofList (cs.take maxChars) ++ "..."
 
 def wireErrorMessage : WireError → String

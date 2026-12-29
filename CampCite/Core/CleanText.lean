@@ -21,12 +21,13 @@ def isUnicodeWhitespace (c : Char) : Bool :=
       n == 0x2800 || n == 0x3000 || n == 0x3164
 
 def isBlankChar (c : Char) : Bool :=
-  isUnicodeWhitespace c || c.toNat == 0x200C || c.toNat == 0x200D
+  let n := c.toNat
+  isUnicodeWhitespace c ||
+  n == 0x115F || n == 0x1160 || n == 0x17B4 || n == 0x17B5 ||
+  n == 0x200C || n == 0x200D || n == 0xFFA0 || n == 0xFFFC
 
 def isIllegalUrlChar (c : Char) : Bool :=
-  let n := c.toNat
-  isForbiddenControl c || isUnicodeWhitespace c ||
-  n == 0x200C || n == 0x200D ||
+  isForbiddenControl c || isBlankChar c ||
   c == '<' || c == '>' || c == '"' || c == '\\' ||
   c == '{' || c == '}' || c == '|' || c == '^' || c == '`'
 

@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.4.1 - 2026-12-29
+
+### Fixed
+
+- **Blank/filler Unicode rejection and `harvard_ctr` blank `record_id` audit:**
+  - Added `U+115F`, `U+1160`, `U+17B4`, `U+17B5`, `U+FFA0`, and `U+FFFC` to `CampCite.Core.isBlankChar`, routed `isIllegalUrlChar` and `Title.isPunctOnlyChar` through `isBlankChar` so blank filler-only authors, titles, IDs, URLs, and DOIs are rejected/diagnosed across `harvard_ctr`, `apa7`, and `harvard_au` while preserving `U+FE00`/`U+FE0F` emoji variation selectors in titles.
+  - Added `EMPTY_RECORD_ID` error diagnostic emission in `CampCite.CTR13.Audit` on blank record IDs (matching `APA7` and `HarvardAU`) and included `r.id` in `ctrRecordBibJsonBytes`.
+- **Sanitized `WireError` previews:**
+  - Filtered `isForbiddenControl` characters (including C0/C1 controls, ANSI escapes, BiDi controls, and newlines) inside `WireCodec.truncatePreview` before length truncation so `WireError` JSON messages never echo raw forbidden control/BiDi/newline characters while preserving printable Unicode and serializer-layer escaping.
+  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.4.1` (wire `schemaVersion` remains `1`).
+
 ## 0.4.0 - 2026-12-29
 
 ### Added

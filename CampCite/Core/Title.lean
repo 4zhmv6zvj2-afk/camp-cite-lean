@@ -213,7 +213,7 @@ def stripTrailingDanglingClean (t : CleanText) : CleanText :=
   | none => t
 
 def isPunctOnlyChar (c : Char) : Bool :=
-  isSpaceChar c ||
+  isBlankChar c ||
   c == '.' || c == ',' || c == ':' || c == ';' || c == '!' || c == '?' ||
   c == '-' || c == '–' || c == '—' || c == '\'' || c == '"' ||
   c == '(' || c == ')' || c == '[' || c == ']' || c == '{' || c == '}'

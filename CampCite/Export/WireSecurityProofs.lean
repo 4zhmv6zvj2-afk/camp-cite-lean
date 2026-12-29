@@ -94,8 +94,15 @@ theorem decodeDocumentJson_rejects_zwsp_clean_text :
       "{\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\",\"publisher\":\"Fjord\\u200bPress\"}]}" =
       .error (.invalidCleanText "publisher") := rfl
 
-theorem encodeWireErrorJson_escapes_bidi_rlo :
+theorem escapeJsonString_escapes_bidi_rlo :
+    escapeJsonString "k\u202ev" = "\"k\\u202ev\"" := rfl
+
+theorem encodeWireErrorJson_strips_bidi_rlo :
     encodeWireErrorJson (.unknownField "k\u202ev") =
-      "{\"error\":\"UNKNOWN_FIELD\",\"message\":\"Unknown JSON field: k\\u202ev\"}" := rfl
+      "{\"error\":\"UNKNOWN_FIELD\",\"message\":\"Unknown JSON field: kv\"}" := rfl
+
+theorem encodeWireErrorJson_strips_controls_and_newline :
+    encodeWireErrorJson (.unknownField "bad\u001b[31m\u009b32m\u202e\nkey") =
+      "{\"error\":\"UNKNOWN_FIELD\",\"message\":\"Unknown JSON field: bad[31m32mkey\"}" := rfl
 
 end CampCite.Export.Proofs
