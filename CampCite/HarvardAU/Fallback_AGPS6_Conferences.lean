@@ -34,7 +34,8 @@ def formatConferencePublished (r : HarvardAURecord) (suffix : Option Char) : Lis
       appendCommaSegs s1 inSegs
     else s1
   let pub := r.publisher.orElse (fun _ => r.institution)
-  let s3 := appendPublisherPlace s2 pub r.publisherPlace
+  let place := r.publisherPlace.orElse (fun _ => r.conferenceLocation)
+  let s3 := appendPublisherPlace s2 pub place
   let s4 := addCommaPlain s3 (formatOptLocatorUNSW r.locator)
   finishEntry s4 r
 

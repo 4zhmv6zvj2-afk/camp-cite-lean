@@ -348,7 +348,7 @@
       "proofNames": ["unsw_ex_ai_tool_feb_2025"],
       "sourceType": "software",
       "crossRefs": ["unsw_ai_chat"],
-      "notes": "Creator period + Year, *Tool* [Large language model], Retrieved Month Day, Year, from URL (no angle brackets, no trailing period)."
+      "notes": "Creator period + Year, *Tool* [Large language model], Retrieved Month Day, Year, from URL (no angle brackets, terminal period)."
     },
     {
       "id": "unsw_ai_chat",
@@ -373,10 +373,10 @@
       "constructor": ".agps6_conference_published",
       "module": "CampCite/HarvardAU/Fallback_AGPS6_Conferences.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_conference_published"],
+      "proofNames": ["fallback_ex_conference_published", "fallback_ex_conference_published_location_fallback"],
       "sourceType": "conference_paper",
       "crossRefs": ["unsw_conference_unpublished"],
-      "notes": "Single-quoted paper title, in Editor (ed./eds), maximal italic Proceedings Title, Publisher, Place, pages."
+      "notes": "Single-quoted paper title, in Editor (ed./eds), maximal italic Proceedings Title, Publisher, Place (with conferenceLocation fallback), pages."
     },
     {
       "id": "agps6_dataset",
@@ -415,10 +415,10 @@
       "constructor": ".agps6_other",
       "module": "CampCite/HarvardAU/Fallback_AGPS6_Other.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_other"],
+      "proofNames": ["fallback_ex_other", "fallback_ex_other_with_genre_and_warning"],
       "sourceType": "other",
       "crossRefs": ["unsw_rule_online_tail"],
-      "notes": "Standalone italic title when no container; single-quoted title + maximal italic container when contained."
+      "notes": "Standalone italic title when no container or single-quoted title + maximal italic container when contained, optional genre descriptor before publisher/place, emitting GENERIC_FALLBACK_USED warning."
     },
     {
       "id": "apa_preprint",
@@ -457,10 +457,10 @@
       "constructor": ".apa_mobile_app",
       "module": "CampCite/HarvardAU/Fallback_APA_Ch10_Software.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_mobile_app"],
+      "proofNames": ["fallback_ex_mobile_app", "fallback_ex_mobile_app_store_fallback"],
       "sourceType": "software",
       "crossRefs": ["apa_software"],
-      "notes": "Verbatim italic app title, version + [Mobile app], publisher/place or online tail."
+      "notes": "Verbatim italic app title, version + [Mobile app], publisher/institution/store fallback, place or online tail."
     },
     {
       "id": "aglc_case",
@@ -471,7 +471,7 @@
       "constructor": ".aglc_case",
       "module": "CampCite/HarvardAU/Fallback_AGLC_Ch02_Cases.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_case_au_and_intext"],
+      "proofNames": ["fallback_ex_case_au_and_intext", "fallback_ex_case_au_authorised_series_and_neutral_omit_court"],
       "sourceType": "case_law",
       "crossRefs": ["aglc_legislation", "unsw_rule_sort"],
       "notes": "Italic case name, verbatim legal citation, smart court/year deduplication in References and italic in-text name."
@@ -485,10 +485,10 @@
       "constructor": ".aglc_legislation",
       "module": "CampCite/HarvardAU/Fallback_AGLC_Ch03_Legislation.lean",
       "proofModule": "CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-      "proofNames": ["fallback_ex_legislation_au_cth_and_nsw"],
+      "proofNames": ["fallback_ex_legislation_au_cth_and_nsw", "fallback_ex_legislation_au_pinpoint_space_no_comma"],
       "sourceType": "legislation",
       "crossRefs": ["aglc_case", "unsw_rule_in_text"],
-      "notes": "Maps AU to (Cth) and preserves AU state codes (NSW/Vic/Qld/WA/SA/Tas/ACT/NT) with smart year deduplication."
+      "notes": "Maps AU to (Cth) and preserves AU state codes (NSW/Vic/Qld/WA/SA/Tas/ACT/NT) with smart year deduplication and space-separated AGLC4 3.1.4 statutory pinpoints."
     }
   ]
 }

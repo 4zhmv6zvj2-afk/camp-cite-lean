@@ -74,9 +74,7 @@ def formatLegislation (r : HarvardAURecord) (suffix : Option Char) : List UNSWSe
               appendSpaceSegs head [.plain (CleanText.concat [ct "(", jurisLbl, ct ")"])]
             else head
           if legalCit.isEmpty then s1
-          else if startsWithOpenParenOrBracket legalCit false then
-            appendSpaceSegs s1 [.plain legalCit]
-          else appendCommaSegs s1 [.plain legalCit]
+          else appendSpaceSegs s1 [.plain legalCit]
       if yr2.isEmpty then baseAu
       else appendSpaceSegs baseAu [.plain (CleanText.concat [ct "(", yr2, ct ")"])]
     else

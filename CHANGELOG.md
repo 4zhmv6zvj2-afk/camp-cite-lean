@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-30
+
+### Fixed
+
+- **APA 7th and UNSW Harvard official-guide alignment (PR #30):**
+  - Preserved opening quotation marks when truncating 20-word APA 7th social-media titles in `CampCite/APA7/Ch10_SocialWeb.lean`, backed by synthetic Lean proofs in `CampCite/APA7/Proofs/Ch10a_Examples.lean` and `Ch10b_Examples.lean`.
+  - Standardized terminal periods on UNSW generative AI tool and chat references in `CampCite/HarvardAU/UNSW_AI.lean` (reconciling `contracts/harvard-au-traceability.json`) and preserved accessed dates alongside DOIs on UNSW e-books (`unsw_book`) in `CampCite/HarvardAU/FormatCommon.lean`, with synthetic proofs in `CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean` and `UNSW_ExamplesB.lean`.
+- **Australian Harvard fallback verification against primary official guides (AGLC4, AGPS/Style Manual, UNSW AI, APA 7th):**
+  - Expanded `auCourtEncodedTokens` in `CampCite/HarvardAU/Fallback_AGLC_LegalMatch.lean` with all AGLC4 2.2.3 Australian authorised report series (`Qd R`, `St R Qd`, `QSR`, `SASR`, `SALR`, `WAR`, `WALR`, `Tas R`, `Tas SR`, `Tas LR`, `ACTLR`, `ACTR`, `NTLR`, `NTR`, `SR (NSW)`, `NSWR`, `VLR`) and AGLC4 2.3.1 unique court identifiers (`HCASL`, `FamCA`, `FamCAFC`, `ACTCA`, `NSWCCA`, `NTCA`, `NTCCA`, `SASCFC`, `TASCCA`, `TASFC`, `TASCC`) so redundant parenthetical court names are omitted per AGLC4 2.2.6.
+  - Joined Australian statute pinpoints in `CampCite/HarvardAU/Fallback_AGLC_Ch03_Legislation.lean` after `(Jurisdiction)` with a space instead of a comma per AGLC4 3.1.4 while keeping non-Australian legislation formatting unchanged.
+  - Added `conferenceLocation` fallback for `agps6_conference_published` in `CampCite/HarvardAU/Fallback_AGPS6_Conferences.lean`, optional `genre` descriptor emission (preserving `GENERIC_FALLBACK_USED` warning) for `agps6_other` in `CampCite/HarvardAU/Fallback_AGPS6_Other.lean`, and `containerTitle` store/platform fallback for `apa_software` and `apa_mobile_app` in `CampCite/HarvardAU/Fallback_APA_Ch10_Software.lean`.
+  - Added matching synthetic kernel-checked Lean 4 theorems in `CampCite/HarvardAU/Proofs/Fallback_Examples.lean` and RFC-reserved golden vectors in `Tests/HarvardAUGoldenVectors.json`.
+
+### Changed
+
+- **CI and release pipeline acceleration (PRs #28, #29):**
+  - Parallelized post-build CI gates and OS smoke jobs (`macos-latest`), streamlined release workflow packaging, and tightened digest/atomic-replace tests.
+- **100% local official-guide verification & `0.5.0` release metadata:**
+  - Updated `README.md` with dated (2026-12-30) 100% verification results across UK Harvard (*Cite Them Right* 13th ed. `231/231`), unified APA 7th (`184/184`), unified UNSW Australian Harvard (`100/100` across all `25/25` implemented leaves), and the public synthetic cross-style bank (`57/57`).
+  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.5.0` (wire `schemaVersion` remains `1`).
+
 ## 0.4.4 - 2026-12-29
 
 ### Added

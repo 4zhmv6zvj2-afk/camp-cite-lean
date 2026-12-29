@@ -26,7 +26,8 @@ def formatSoftwareWithDefault (r : HarvardAURecord) (suffix : Option Char)
     | none =>
       if lbl.isEmpty then s1
       else appendSpaceSegs s1 [.plain (CleanText.concat [ct "[", lbl, ct "]"])]
-  let pub := r.publisher.orElse (fun _ => r.institution)
+  let pub := r.publisher.orElse (fun _ =>
+    r.institution.orElse (fun _ => r.containerTitle.map ContainerTitle.text))
   let s3 := appendPublisherPlace s2 pub r.publisherPlace
   finishEntry s3 r
 

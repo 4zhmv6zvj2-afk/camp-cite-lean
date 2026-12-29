@@ -156,4 +156,87 @@ theorem fallback_ex_legislation_au_cth_and_nsw :
       [ch ["(Coastal Protection Act 1988 (Cth), s. 13)"],
        ch ["(Marine Safety Act 1998 (NSW))"]] := ⟨rfl, rfl, rfl⟩
 
+private def mkCaseCit (idStr cit courtStr : String) (yr : Nat)
+    (hi : isCleanChars idStr.toList = true := by decide)
+    (hc : isCleanChars cit.toList = true := by decide)
+    (hct : isCleanChars courtStr.toList = true := by decide) : HarvardAURecord :=
+  { id := CleanText.mkClean idStr hi, harvardSection := .aglc_case
+    title := { tokens := [.properNoun (c "Harbour"), .plainWord (c "v"), .properNoun (c "Bayside")] }
+    legalCitation := some (CleanText.mkClean cit hc)
+    court := some (CleanText.mkClean courtStr hct)
+    date := .published { year := yr } }
+
+theorem fallback_ex_case_au_authorised_series_and_neutral_omit_court :
+    (renderReference (mkCaseCit "c_qd" "[2004] 1 Qd R 82" "Supreme Court of Queensland" 2004) none).plainChars =
+      ch ["Harbour v Bayside [2004] 1 Qd R 82."] ∧
+    (renderReference (mkCaseCit "c_sa" "(2014) 119 SASR 71" "Supreme Court of South Australia" 2014) none).plainChars =
+      ch ["Harbour v Bayside (2014) 119 SASR 71."] ∧
+    (renderReference (mkCaseCit "c_nt" "(2013) 33 NTLR 65" "Supreme Court of the Northern Territory" 2013) none).plainChars =
+      ch ["Harbour v Bayside (2013) 33 NTLR 65."] ∧
+    (renderReference (mkCaseCit "c_tas" "(2010) 20 Tas R 12" "Supreme Court of Tasmania" 2010) none).plainChars =
+      ch ["Harbour v Bayside (2010) 20 Tas R 12."] ∧
+    (renderReference (mkCaseCit "c_wa" "(2000) 23 WAR 254" "Supreme Court of Western Australia" 2000) none).plainChars =
+      ch ["Harbour v Bayside (2000) 23 WAR 254."] ∧
+    (renderReference (mkCaseCit "c_act" "(2012) 6 ACTLR 14" "Supreme Court of the ACT" 2012) none).plainChars =
+      ch ["Harbour v Bayside (2012) 6 ACTLR 14."] ∧
+    (renderReference (mkCaseCit "c_sr" "(1950) 50 SR (NSW) 40" "Supreme Court of New South Wales" 1950) none).plainChars =
+      ch ["Harbour v Bayside (1950) 50 SR (NSW) 40."] ∧
+    (renderReference (mkCaseCit "c_fam" "[2018] FamCA 42" "Family Court of Australia" 2018) none).plainChars =
+      ch ["Harbour v Bayside [2018] FamCA 42."] ∧
+    (renderReference (mkCaseCit "c_cca" "[2019] NSWCCA 15" "NSW Court of Criminal Appeal" 2019) none).plainChars =
+      ch ["Harbour v Bayside [2019] NSWCCA 15."] ∧
+    (renderReference (mkCaseCit "c_tascc" "[2009] TASCC 80" "Supreme Court of Tasmania" 2009) none).plainChars =
+      ch ["Harbour v Bayside [2009] TASCC 80."] := by decide
+
+theorem fallback_ex_legislation_au_pinpoint_space_no_comma :
+    (renderReference { exLegAU with legalCitation := some (c "pt 3A div 2") } none).plainChars =
+      ch ["Coastal Protection Act 1988 (Cth) pt 3A div 2."] ∧
+    (renderReference { exLegNSW with legalCitation := some (c "s 55") } none).plainChars =
+      ch ["Marine Safety Act 1998 (NSW) s 55."] := ⟨rfl, rfl⟩
+
+private def exConfPubLocFallback : HarvardAURecord :=
+  { id := c "ex_cp_loc", harvardSection := .agps6_conference_published
+    creators := [p "Okafor" "C."]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (c "Wave"), .plainWord (c "Energy"), .plainWord (c "Arrays")] }
+    containerTitle := some { text := c "pacific engineering symposium" }
+    conferenceLocation := some (c "Hobart")
+    url := some (NormalizedUrl.mkUrl "https://example.org/conf/wave-energy")
+    accessedDate := some { year := 2025, month := some 3, day := some 4 } }
+
+theorem fallback_ex_conference_published_location_fallback :
+    (renderReference exConfPubLocFallback none).plainChars =
+    ch ["Okafor, C 2024, 'Wave energy arrays', in Pacific Engineering Symposium, ",
+        "Hobart, accessed 4 March 2025, <https://example.org/conf/wave-energy>."] := by decide
+
+private def exOtherBrochure : HarvardAURecord :=
+  { id := c "ex_oth_b", harvardSection := .agps6_other
+    creators := [.organisation { name := c "Department of Coastal Planning" }]
+    date := .published { year := 2023 }
+    title := { tokens := [.plainWord (c "Harbour"), .plainWord (c "Guide")] }
+    genre := some (c "printed brochure")
+    publisher := some (c "Coastal Government"), publisherPlace := some (c "Canberra") }
+
+theorem fallback_ex_other_with_genre_and_warning :
+    (renderReference exOtherBrochure none).plainChars =
+      ch ["Department of Coastal Planning 2023, Harbour guide, printed brochure, ",
+          "Coastal Government, Canberra."] ∧
+    (Audit.diagnoseRecord exOtherBrochure).any
+      (fun d => d.code == ct "GENERIC_FALLBACK_USED" && d.severity == .warning) = true := by decide
+
+private def exMobileAppStore : HarvardAURecord :=
+  { id := c "ex_app_store", harvardSection := .apa_mobile_app
+    creators := [.organisation { name := c "Harbour Safety Labs" }]
+    date := .published { year := 2025 }
+    title := { tokens := [.properNoun (c "TideTrack")] }
+    version := some (c "9.1.2")
+    containerTitle := some { text := c "App Store" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/apps/tidetrack")
+    accessedDate := some { year := 2025, month := some 4, day := some 1 } }
+
+theorem fallback_ex_mobile_app_store_fallback :
+    (renderReference exMobileAppStore none).plainChars =
+    ch ["Harbour Safety Labs 2025, TideTrack, version 9.1.2 [Mobile app], ",
+        "App Store, accessed 1 April 2025, <https://example.org/apps/tidetrack>."] := by decide
+
 end CampCite.HarvardAU.Proofs

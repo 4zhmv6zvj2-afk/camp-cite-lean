@@ -21,8 +21,9 @@ def formatOther (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment 
   let hasCont := contOpt.isSome
   let s1 := appendTitleAndYear head r title yearDisp hasCreators (!hasCont) hasCont
   let s2 := addCommaItalic s1 contOpt
+  let s2g := addCommaPlain s2 (cleanGenre? r.genre)
   let pub := r.publisher.orElse (fun _ => r.institution)
-  let s3 := appendPublisherPlace s2 pub r.publisherPlace
+  let s3 := appendPublisherPlace s2g pub r.publisherPlace
   let s4 := addCommaPlain s3 (formatOptLocatorUNSW r.locator)
   finishEntry s4 r
 

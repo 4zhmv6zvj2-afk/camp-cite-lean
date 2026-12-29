@@ -332,9 +332,15 @@ private def hasUsReports (cit : List Char) : Bool :=
   go false cit
 
 private def auCourtEncodedTokens : List (List Char) :=
-  ["clr", "hca", "fca", "fcafc", "fcr",
-   "nswca", "nswsc", "nswlr", "vsca", "vsc", "vr",
-   "qca", "qsc", "wasca", "wasc", "sasc", "tassc", "actsc", "ntsc",
+  ["clr", "hca", "hcasl", "fca", "fcafc", "fcr", "famca", "famcafc",
+   "nswca", "nswcca", "nswsc", "nswlr", "nswr", "sr (nsw)",
+   "vsca", "vsc", "vr", "vlr",
+   "qca", "qsc", "qd r", "st r qd", "qsr",
+   "wasca", "wasc", "war", "walr",
+   "sasc", "sascfc", "sasr", "salr",
+   "tassc", "tascca", "tasfc", "tascc", "tas r", "tas sr", "tas lr",
+   "actsc", "actca", "actlr", "actr",
+   "ntsc", "ntca", "ntcca", "ntlr", "ntr",
    "uksc", "ukhl", "ewca", "ewhc", "ukut", "ukpc",
    "hkcfa", "hkcfar", "hkca", "hkcfi", "hkdc",
    "ecli:eu:c", "ecli:eu:t", "case c-", "case t-"].map String.toList
