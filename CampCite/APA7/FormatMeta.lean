@@ -51,7 +51,7 @@ def effectiveCreators (r : APARecord) : List Contributor × Option CleanText :=
     let av := dedupeContributors (avPrimaryCreators r)
     if !av.isEmpty then (av, none)
     else
-      match r.handle.bind normalizeHandleAPA? with
+      match r.handle.bind (normalizeHandleForRecordAPA? r) with
       | some hn =>
         ([.person { surname := hn, initials := CleanText.empty, isMononym := true }], none)
       | none =>
@@ -62,7 +62,7 @@ def effectiveCreators (r : APARecord) : List Contributor × Option CleanText :=
     let cs := r.creators.filterMap Core.FormatNormalize.normalizeContributor?
     if !cs.isEmpty then (cs, none)
     else if r.apaSection == .ch10_15_social then
-      match r.handle.bind normalizeHandleAPA? with
+      match r.handle.bind (normalizeHandleForRecordAPA? r) with
       | some hn =>
         ([.person { surname := hn, initials := CleanText.empty, isMononym := true }], none)
       | none => ([], none)
@@ -154,7 +154,7 @@ def journalSourceBlock (r : APARecord) : List APASegment :=
   if core.isEmpty then []
   else appendTerminalPeriodSegs core
 
-def bookChapterSourceBlock (r : APARecord) : List APASegment :=
+def bookChapterSourceBlock (r : APARecord) (containerBrackets : CleanText := CleanText.empty) : List APASegment :=
   let bookTitle : CleanText := match r.containerTitle with
     | some c => renderContainerSentence r.containerPreserveCase c
     | none => CleanText.empty
@@ -183,13 +183,16 @@ def bookChapterSourceBlock (r : APARecord) : List APASegment :=
         | none => [.italic bookTitle]
     let volPart := if vtOpt.isSome then none else r.volume.bind formatBookVolume?
     let edPart := r.edition.bind formatEditionAPA?
+    let verPart := r.version.bind formatVersionAPA?
     let artPart := r.articleNumber.bind formatArticleNumber?
     let pagePart := formatBookLocator r.locator
-    let idParts := [edPart, volPart, artPart, pagePart].filterMap id
+    let idParts := [edPart, volPart, verPart, artPart, pagePart].filterMap id
     let parenSeg : List APASegment :=
       if idParts.isEmpty then []
       else [.plain (CleanText.concat [ct " (", CleanText.intercalate (ct ", ") idParts, ct ")"])]
-    titleWithSuffixSegs ([.plain (ct "In ")] ++ edSegs ++ titleSegs) parenSeg
+    let brSeg : List APASegment :=
+      if containerBrackets.isEmpty then [] else [.plain containerBrackets]
+    titleWithSuffixSegs ([.plain (ct "In ")] ++ edSegs ++ titleSegs) (parenSeg ++ brSeg)
 
 def formatAuthorDateHead (r : APARecord) (suffix : Option Char)
     (titleSegs : List APASegment) : List APASegment :=

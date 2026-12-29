@@ -231,6 +231,8 @@ def renderTitleVerbatim (r : HarvardAURecord) : CleanText :=
 def isRecordItalicTitleInText (r : HarvardAURecord) : Bool :=
   if r.harvardSection == .agps6_other then
     Core.FormatNormalize.isMissingContainer r.containerTitle
+  else if r.harvardSection == .unsw_newspaper then
+    !Core.FormatNormalize.isMissingContainer r.containerTitle
   else
     r.harvardSection.isItalicTitleInText
 

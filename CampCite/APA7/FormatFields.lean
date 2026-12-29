@@ -31,7 +31,20 @@ def stripHandleSigilChars (cs : List Char) : List Char :=
     if rest.isEmpty then cs else rest
   | _ => cs
 
-def normalizeHandleAPA? (h : CleanText) : Option CleanText :=
+private def bareHandlePlatforms : List (List Char) :=
+  ["reddit", "quora", "stack overflow", "stackoverflow", "hacker news",
+   "github", "gitlab", "forum", "discourse"].map String.toList
+
+private def containsAsciiSublist (hay needle : List Char) : Bool :=
+  match needle with
+  | [] => true
+  | _ =>
+    let rec go : List Char → Bool
+      | [] => false
+      | c :: cs => listHasPrefix (c :: cs) needle || go cs
+    go hay
+
+def normalizeHandleAPA? (h : CleanText) (prependAt : Bool := true) : Option CleanText :=
   let t := Title.trimCollapseClean h
   match t.chars with
   | [] => none
@@ -43,8 +56,20 @@ def normalizeHandleAPA? (h : CleanText) : Option CleanText :=
   | 'r' :: '/' :: rest | 'R' :: '/' :: rest =>
     if rest.isEmpty then none else some t
   | _ =>
-    if t.chars.any isUnicodeWhitespace then some t
+    if !prependAt || t.chars.any isUnicodeWhitespace then some t
     else some (CleanText.append (ct "@") t)
+
+def normalizeHandleForRecordAPA? (r : APARecord) (h : CleanText) : Option CleanText :=
+  let platLow := match r.containerTitle with
+    | some c => (Title.trimCollapseClean c.text).chars.map Title.asciiToLower
+    | none => []
+  let genreLow := match r.genre with
+    | some g => (Title.trimCollapseClean g).chars.map Title.asciiToLower
+    | none => []
+  let isForum :=
+    r.apaSection == .ch10_15_social &&
+    (bareHandlePlatforms.contains platLow || containsAsciiSublist genreLow "forum".toList)
+  normalizeHandleAPA? h (!isForum)
 
 def stripOuterPairClean (openC closeC : Char) (t : CleanText) : CleanText :=
   let t1 := Title.trimCollapseClean t
