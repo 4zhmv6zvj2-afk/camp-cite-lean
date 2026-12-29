@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.4.3 - 2026-12-29
+
+### Fixed
+
+- **UNSW social media genre casing & CTR 13th `G3.3`/`G3.4` traceability notes (PR #23):**
+  - Lowercased the `X post` social-media genre label in `CampCite/HarvardAU/UNSW_SocialMedia.lean` (with synthetic proof coverage in `CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean` and an updated cross-style synthetic bank expectation).
+  - Reconciled `G3.3` and `G3.4` DOI notes in `contracts/ctr13-traceability.json` with the verified implementation.
+- **APA 7th and UNSW Australian Harvard official-guide fixes (PR #24):**
+  - Fixed 11 APA 7th formatting and matching bugs across `Ch10_Books`, `Ch10_Periodicals`, `Ch10_Reports`, `Ch10_SocialWeb`, `Ch11_LegalMatch`, `FormatDates`, `FormatFields`, `FormatMeta`, `FormatText`, and `Section` (word-bounded agency-prefixed report numbers, journal season when month is absent, full reference-work dates, journal `archiveId` placement, book illustrators from `otherContributors`, repository report `archiveId`/`archive`, em-dash word boundary in 20-word social truncation, plain forum usernames without forced `@`, reference-work container version and post-container genre brackets, post-em-dash sentence case, and `C.F.R.`/US state administrative code recognition).
+  - Fixed 7 UNSW Australian Harvard formatting and disambiguation bugs across `UNSW_News`, `UNSW_Books`, `UNSW_Reports`, `UNSW_Audiovisual`, `UNSW_Conferences`, `UNSW_Disambiguate`, `FormatCommon`, and `CampCite/Core/Title.lean` (newspaper day/month-before-year dates, unattributed italicized newspaper in-text titles and accessed/database archive tails, e-book genre rendering and online `publisherPlace` suppression, lowercased report genre when `reportNumber` is absent, sentence-case capitalization after `?`, `publisherPlace` before online video format labels, and non-duplicated `paper presented at the`).
+  - Added 20 fresh synthetic kernel-checked Lean proofs covering the fixes across `CampCite/APA7/Proofs/` and `CampCite/HarvardAU/Proofs/`, and updated affected synthetic UNSW golden vectors.
+
+### Changed
+
+- **Dated local official-guide checks & release metadata:**
+  - Updated `README.md` with dated (2026-12-29) verification results: UK Harvard (*Cite Them Right* 13th ed.) `231/231`, APA 7th `116/117` (across 28/32 implemented leaves; 1 deferred truncation quote-stripping divergence; 4 leaves without worked examples in the local set), UNSW Australian Harvard `42/44` (across 14/16 UNSW official leaves; `42/42` on unambiguous rules; 2 deferred cases where UNSW's own HTML pages disagree on comma/period punctuation; 2 official and 9 fallback leaves without worked examples in the local set), and Bucket 1 public synthetic cross-style bank `57/57`.
+  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.4.3` (wire `schemaVersion` remains `1`).
+
 ## 0.4.2 - 2026-12-29
 
 ### Fixed
