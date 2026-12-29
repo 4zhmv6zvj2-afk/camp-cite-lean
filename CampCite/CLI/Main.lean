@@ -10,7 +10,7 @@ open CampCite.Core
 open CampCite.Export
 
 def cliVersion : String :=
-  "camp-cite-lean 0.4.0 (CTR 13th + APA 7th + Harvard AU kernel)"
+  "camp-cite-lean 0.4.1 (CTR 13th + APA 7th + Harvard AU kernel)"
 
 private def estJsonCharBytes (c : Char) : Nat :=
   let n := c.toNat
@@ -79,6 +79,7 @@ private def ctrRecordInTextJsonBytes (r : CampCite.CTR13.CTRRecord) : Nat :=
 
 private def ctrRecordBibJsonBytes (r : CampCite.CTR13.CTRRecord) : Nat :=
   let body :=
+    estJsonTextBytes r.id +
     contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
     estWorkTitleJsonBytes r.title + estOptTextBytes r.translatedTitle +
     (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0 +

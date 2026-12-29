@@ -69,6 +69,11 @@ private def usesRecordLocator : CTRSection → Bool
 
 private abbrev dateAccessedDiags (strictAccessed : Bool) (requireAccessedForDoi : Bool)
     (r : CTRRecord) : List Diagnostic :=
+  let idDiag :=
+    if CleanText.isBlank r.id then
+      [{ code := ct "EMPTY_RECORD_ID", severity := .error, recordId := some r.id,
+         message := ct "Record ID must not be empty or blank." }]
+    else []
   let dateDiag :=
     if !r.date.isValid then
       [{ code := ct "INVALID_DATE", severity := .error, recordId := some r.id,
@@ -107,7 +112,7 @@ private abbrev dateAccessedDiags (strictAccessed : Bool) (requireAccessedForDoi 
         else []
       | none => []
     else []
-  dateDiag ++ accessedInvalidDiag ++ accessedDiag ++ creatorDiag ++ locDiag
+  idDiag ++ dateDiag ++ accessedInvalidDiag ++ accessedDiag ++ creatorDiag ++ locDiag
 
 abbrev diagnoseCommon (strictAccessed : Bool) (requireAccessedForDoi : Bool)
     (r : CTRRecord) (groupDiags : List Diagnostic) : List Diagnostic :=

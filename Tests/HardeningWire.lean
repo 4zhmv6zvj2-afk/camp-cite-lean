@@ -1,5 +1,7 @@
 import CampCite.Core
 import CampCite.CTR13
+import CampCite.APA7
+import CampCite.HarvardAU
 import CampCite.Export
 
 namespace Tests.HardeningWire
@@ -87,14 +89,31 @@ private def checkWire04 : IO Unit := do
   expectWireErr "WIRE-04 >4096 total cluster items" rawClusters "COLLECTION_TOO_LARGE"
 
 private def checkWire05 : IO Unit := do
-  -- WIRE-05: control/BiDi/DEL escaping and 128-char preview cap in error JSON
+  -- WIRE-05: control/BiDi/newline stripping in WireError previews, serializer escaping, and 128-char cap
+  let esc := String.singleton (Char.ofNat 0x001B)
   let csi := String.singleton (Char.ofNat 0x009B)
   let rlo := String.singleton (Char.ofNat 0x202E)
   let del := String.singleton (Char.ofNat 0x007F)
-  let e1 := encodeWireErrorJson (.unknownField ("bad" ++ csi ++ rlo ++ del))
-  assertTrue "WIRE-05 escapes CSI" (!e1.toList.contains (Char.ofNat 0x009B) && hasSubstring e1 "\\u009b")
-  assertTrue "WIRE-05 escapes RLO" (!e1.toList.contains (Char.ofNat 0x202E) && hasSubstring e1 "\\u202e")
-  assertTrue "WIRE-05 escapes DEL" (!e1.toList.contains (Char.ofNat 0x007F) && hasSubstring e1 "\\u007f")
+  let lf := String.singleton (Char.ofNat 0x000A)
+  let hostileKey := "bad" ++ esc ++ "[31m" ++ csi ++ "32m" ++ rlo ++ del ++ lf ++ "key"
+  let e1 := encodeWireErrorJson (.unknownField hostileKey)
+  assertTrue "WIRE-05 strips controls/BiDi/newline from unknownField"
+    (e1 == "{\"error\":\"UNKNOWN_FIELD\",\"message\":\"Unknown JSON field: bad[31m32mkey\"}")
+  let eStyle := encodeWireErrorJson (.invalidValue "style" ("bad" ++ esc ++ rlo ++ lf ++ "style"))
+  assertTrue "WIRE-05 strips controls/BiDi/newline from invalid style"
+    (eStyle == "{\"error\":\"INVALID_VALUE\",\"message\":\"Invalid value for field 'style': badstyle\"}")
+  let s1 := escapeJsonString ("bad" ++ csi ++ rlo ++ del)
+  assertTrue "WIRE-05 serializer escapes CSI" (!s1.toList.contains (Char.ofNat 0x009B) && hasSubstring s1 "\\u009b")
+  assertTrue "WIRE-05 serializer escapes RLO" (!s1.toList.contains (Char.ofNat 0x202E) && hasSubstring s1 "\\u202e")
+  assertTrue "WIRE-05 serializer escapes DEL" (!s1.toList.contains (Char.ofNat 0x007F) && hasSubstring s1 "\\u007f")
+  let ctrlPrefix := String.ofList (List.replicate 140 (Char.ofNat 0x001B))
+  let eStripFirst := encodeWireErrorJson (.unknownField (ctrlPrefix ++ "ok"))
+  assertTrue "WIRE-05 strips controls before 128-char cap"
+    (eStripFirst == "{\"error\":\"UNKNOWN_FIELD\",\"message\":\"Unknown JSON field: ok\"}")
+  let heart := String.singleton (Char.ofNat 0x2764) ++ String.singleton (Char.ofNat 0xFE0F)
+  let eUni := encodeWireErrorJson (.unknownField ("café_" ++ heart))
+  assertTrue "WIRE-05 preserves printable Unicode and U+FE0F"
+    (hasSubstring eUni ("café_" ++ heart))
   let longKey := String.ofList (List.replicate 260 'k')
   let e2 := encodeWireErrorJson (.unknownField longKey)
   assertTrue "WIRE-05 caps reflected preview" (e2.length < 220 && hasSubstring e2 "...")
@@ -162,6 +181,50 @@ private def checkWire11 : IO Unit := do
   expectWireErr "WIRE-11 non-bool forceAccessedWithDoi" "{\"forceAccessedWithDoi\":\"yes\",\"records\":[]}" "INVALID_VALUE"
   expectWireErr "WIRE-11 BiDi in suffix rejected" "{\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\",\"creators\":[{\"kind\":\"person\",\"surname\":\"King\",\"initials\":\"M.L.\",\"suffix\":\"Jr.\\u202e\"}]}]}" "INVALID_CLEAN_TEXT"
 
+private def checkWire12 : IO Unit := do
+  -- WIRE-12: Unicode filler codepoints treated as blank/illegal-URL; U+FE00/U+FE0F allowed
+  let fillers : List Nat := [0x115F, 0x1160, 0x17B4, 0x17B5, 0xFFA0, 0xFFFC]
+  for cp in fillers do
+    let ch := Char.ofNat cp
+    assertTrue s!"WIRE-12 isBlankChar {cp}" (isBlankChar ch)
+    assertTrue s!"WIRE-12 isIllegalUrlChar {cp}" (isIllegalUrlChar ch)
+    let s := String.singleton ch
+    assertTrue s!"WIRE-12 URL rejects {cp}" ((NormalizedUrl.ofString? s!"https://example.org/{s}").isNone)
+    assertTrue s!"WIRE-12 DOI rejects {cp}" ((NormalizedUrl.ofString? s!"https://doi.org/10.5555/{s}").isNone)
+    let mkJson (style sec : String) : String :=
+      "{\"style\":\"" ++ style ++ "\",\"records\":[{\"id\":\"" ++ s ++ "\",\"section\":\"" ++ sec ++
+      "\",\"creators\":[{\"kind\":\"person\",\"surname\":\"" ++ s ++ "\",\"initials\":\"A.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"" ++ s ++ "\"}]}]}"
+    for (style, sec) in [("harvard_ctr", "G1.1"), ("apa7", "10.2"), ("harvard_au", "unsw_book")] do
+      match decodeStyleRequestJson defaultBounds (mkJson style sec) with
+      | .error e =>
+        throw <| IO.userError s!"HardeningWire FAIL (WIRE-12 {style} {cp}): {wireErrorCode e}"
+      | .ok req =>
+        let plan := match req with
+          | .ctr13 d => CampCite.CTR13.planDocument d
+          | .apa7 d => CampCite.APA7.planDocument d
+          | .harvardAU d => CampCite.HarvardAU.planDocument d
+        let codes := plan.diagnostics.map (fun d => d.code.val)
+        assertTrue s!"WIRE-12 {style} {cp} EMPTY_RECORD_ID" (codes.contains "EMPTY_RECORD_ID")
+        assertTrue s!"WIRE-12 {style} {cp} EMPTY_CREATOR_NAME" (codes.contains "EMPTY_CREATOR_NAME")
+        assertTrue s!"WIRE-12 {style} {cp} MISSING_TITLE" (codes.contains "MISSING_TITLE")
+  assertTrue "WIRE-12 U+FE00 not blank" (!isBlankChar (Char.ofNat 0xFE00))
+  assertTrue "WIRE-12 U+FE0F not blank" (!isBlankChar (Char.ofNat 0xFE0F))
+  assertTrue "WIRE-12 U+FE0F not illegal URL" (!isIllegalUrlChar (Char.ofNat 0xFE0F))
+  let heart := String.singleton (Char.ofNat 0x2764) ++ String.singleton (Char.ofNat 0xFE0F)
+  for (style, sec) in [("harvard_ctr", "G1.1"), ("apa7", "10.2"), ("harvard_au", "unsw_book")] do
+    let rawOk :=
+      "{\"style\":\"" ++ style ++ "\",\"records\":[{\"id\":\"ok1\",\"section\":\"" ++ sec ++
+      "\",\"creators\":[{\"kind\":\"person\",\"surname\":\"Sato\",\"initials\":\"K.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Care\"},{\"kind\":\"plainWord\",\"text\":\"" ++ heart ++ "\"}],\"publisher\":\"Fjord Press\"}]}"
+    match decodeStyleRequestJson defaultBounds rawOk with
+    | .error e =>
+      throw <| IO.userError s!"HardeningWire FAIL (WIRE-12 emoji {style}): {wireErrorCode e}"
+    | .ok req =>
+      let plan := match req with
+        | .ctr13 d => CampCite.CTR13.planDocument d
+        | .apa7 d => CampCite.APA7.planDocument d
+        | .harvardAU d => CampCite.HarvardAU.planDocument d
+      assertTrue s!"WIRE-12 emoji {style} verdict ready" (plan.verdict == .ready)
+
 def runChecks : IO Unit := do
   checkWire01
   checkWire02
@@ -172,6 +235,7 @@ def runChecks : IO Unit := do
   checkWire08
   checkWire10
   checkWire11
-  IO.println "Tests.HardeningWire: PASS (WIRE-01..11)"
+  checkWire12
+  IO.println "Tests.HardeningWire: PASS (WIRE-01..12)"
 
 end Tests.HardeningWire
