@@ -6317,6 +6317,313 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "aglc_case_au_authorised_series_and_neutral_omit_court",
+      "category": "case_law",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "cs_qd",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "[2004] 1 Qd R 82",
+            "court": "Supreme Court of Queensland",
+            "date": {"status": "published", "date": {"year": 2004}}
+          },
+          {
+            "id": "cs_sa",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "(2014) 119 SASR 71",
+            "court": "Supreme Court of South Australia",
+            "date": {"status": "published", "date": {"year": 2014}}
+          },
+          {
+            "id": "cs_nt",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "(2013) 33 NTLR 65",
+            "court": "Supreme Court of the Northern Territory",
+            "date": {"status": "published", "date": {"year": 2013}}
+          },
+          {
+            "id": "cs_tas",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "(2010) 20 Tas R 12",
+            "court": "Supreme Court of Tasmania",
+            "date": {"status": "published", "date": {"year": 2010}}
+          },
+          {
+            "id": "cs_wa",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "(2000) 23 WAR 254",
+            "court": "Supreme Court of Western Australia",
+            "date": {"status": "published", "date": {"year": 2000}}
+          },
+          {
+            "id": "cs_act",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "(2012) 6 ACTLR 14",
+            "court": "Supreme Court of the ACT",
+            "date": {"status": "published", "date": {"year": 2012}}
+          },
+          {
+            "id": "cs_sr",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "(1950) 50 SR (NSW) 40",
+            "court": "Supreme Court of New South Wales",
+            "date": {"status": "published", "date": {"year": 1950}}
+          },
+          {
+            "id": "cs_fam",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "[2018] FamCA 42",
+            "court": "Family Court of Australia",
+            "date": {"status": "published", "date": {"year": 2018}}
+          },
+          {
+            "id": "cs_cca",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "[2019] NSWCCA 15",
+            "court": "NSW Court of Criminal Appeal",
+            "date": {"status": "published", "date": {"year": 2019}}
+          },
+          {
+            "id": "cs_tascc",
+            "section": "aglc_case",
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "properNoun", "text": "Bayside"}
+            ],
+            "legalCitation": "[2009] TASCC 80",
+            "court": "Supreme Court of Tasmania",
+            "date": {"status": "published", "date": {"year": 2009}}
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {"recordId": "cs_sr", "plain": "Harbour v Bayside (1950) 50 SR (NSW) 40.", "expectedItalics": ["Harbour v Bayside"]},
+        {"recordId": "cs_wa", "plain": "Harbour v Bayside (2000) 23 WAR 254.", "expectedItalics": ["Harbour v Bayside"]},
+        {"recordId": "cs_qd", "plain": "Harbour v Bayside [2004] 1 Qd R 82.", "expectedItalics": ["Harbour v Bayside"]},
+        {"recordId": "cs_tascc", "plain": "Harbour v Bayside [2009] TASCC 80.", "expectedItalics": ["Harbour v Bayside"]},
+        {"recordId": "cs_tas", "plain": "Harbour v Bayside (2010) 20 Tas R 12.", "expectedItalics": ["Harbour v Bayside"]},
+        {"recordId": "cs_act", "plain": "Harbour v Bayside (2012) 6 ACTLR 14.", "expectedItalics": ["Harbour v Bayside"]},
+        {"recordId": "cs_nt", "plain": "Harbour v Bayside (2013) 33 NTLR 65.", "expectedItalics": ["Harbour v Bayside"]},
+        {"recordId": "cs_sa", "plain": "Harbour v Bayside (2014) 119 SASR 71.", "expectedItalics": ["Harbour v Bayside"]},
+        {"recordId": "cs_fam", "plain": "Harbour v Bayside [2018] FamCA 42.", "expectedItalics": ["Harbour v Bayside"]},
+        {"recordId": "cs_cca", "plain": "Harbour v Bayside [2019] NSWCCA 15.", "expectedItalics": ["Harbour v Bayside"]}
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "aglc_legislation_au_pinpoint_space_no_comma",
+      "category": "legislation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "lg_p1",
+            "section": "aglc_legislation",
+            "title": [
+              {"kind": "properNoun", "text": "Coastal"},
+              {"kind": "properNoun", "text": "Protection"},
+              {"kind": "properNoun", "text": "Act"},
+              {"kind": "plainWord", "text": "1988"}
+            ],
+            "jurisdiction": "Cth",
+            "legalCitation": "pt 3A div 2",
+            "date": {"status": "published", "date": {"year": 1988}}
+          },
+          {
+            "id": "lg_p2",
+            "section": "aglc_legislation",
+            "title": [
+              {"kind": "properNoun", "text": "Marine"},
+              {"kind": "properNoun", "text": "Safety"},
+              {"kind": "properNoun", "text": "Act"}
+            ],
+            "jurisdiction": "NSW",
+            "legalCitation": "s 55",
+            "date": {"status": "published", "date": {"year": 1998}}
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "lg_p1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(Coastal Protection Act 1988 (Cth))", "expectedItalics": ["Coastal Protection Act 1988"]}
+      ],
+      "expectedBibliography": [
+        {"recordId": "lg_p1", "plain": "Coastal Protection Act 1988 (Cth) pt 3A div 2.", "expectedItalics": ["Coastal Protection Act 1988"]},
+        {"recordId": "lg_p2", "plain": "Marine Safety Act 1998 (NSW) s 55.", "expectedItalics": ["Marine Safety Act 1998"]}
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_conference_published_location_fallback",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "cp_loc",
+            "section": "agps6_conference_published",
+            "creators": [{"kind": "person", "surname": "Okafor", "initials": "C."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Wave"},
+              {"kind": "plainWord", "text": "Energy"},
+              {"kind": "plainWord", "text": "Arrays"}
+            ],
+            "containerTitle": "pacific engineering symposium",
+            "conferenceLocation": "Hobart",
+            "url": "https://example.org/conf/wave-energy",
+            "accessedDate": {"year": 2025, "month": 3, "day": 4}
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "cp_loc"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(Okafor 2024)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "cp_loc",
+          "plain": "Okafor, C 2024, 'Wave energy arrays', in Pacific Engineering Symposium, Hobart, accessed 4 March 2025, <https://example.org/conf/wave-energy>.",
+          "expectedItalics": ["Pacific Engineering Symposium"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_other_with_genre_descriptor_and_warning",
+      "category": "other",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ot_g",
+            "section": "agps6_other",
+            "creators": [{"kind": "organisation", "name": "Department of Coastal Planning"}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "Guide"}
+            ],
+            "genre": "printed brochure",
+            "publisher": "Coastal Government",
+            "publisherPlace": "Canberra"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "ot_g"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(Department of Coastal Planning 2023)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ot_g",
+          "plain": "Department of Coastal Planning 2023, Harbour guide, printed brochure, Coastal Government, Canberra.",
+          "expectedItalics": ["Harbour guide"]
+        }
+      ],
+      "expectedDiagnosticCodes": ["GENERIC_FALLBACK_USED"]
+    },
+    {
+      "name": "apa_mobile_app_container_store_fallback",
+      "category": "software",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "app_s",
+            "section": "apa_mobile_app",
+            "creators": [{"kind": "organisation", "name": "Harbour Safety Labs"}],
+            "date": {"status": "published", "date": {"year": 2025}},
+            "title": [{"kind": "properNoun", "text": "TideTrack"}],
+            "version": "9.1.2",
+            "containerTitle": "App Store",
+            "url": "https://example.org/apps/tidetrack",
+            "accessedDate": {"year": 2025, "month": 4, "day": 1}
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "app_s"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(Harbour Safety Labs 2025)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "app_s",
+          "plain": "Harbour Safety Labs 2025, TideTrack, version 9.1.2 [Mobile app], App Store, accessed 1 April 2025, <https://example.org/apps/tidetrack>.",
+          "expectedItalics": ["TideTrack"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }
