@@ -20,6 +20,24 @@ theorem isCleanChars_drop (n : Nat) (cs : List Char)
       simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
       exact ih rest h.2
 
+private theorem isCleanChars_flatMap_chars (xs : List CleanText) :
+    isCleanChars (xs.flatMap CleanText.chars) = true := by
+  induction xs with
+  | nil => rfl
+  | cons x rest ih =>
+    simp only [List.flatMap_cons, isCleanChars_append, x.clean, ih, Bool.and_self]
+
+def concatCleanLinear (xs : List CleanText) : CleanText :=
+  ⟨xs.flatMap CleanText.chars, isCleanChars_flatMap_chars xs⟩
+
+private def intersperseClean (sep : CleanText) : List CleanText → List CleanText
+  | [] => []
+  | [x] => [x]
+  | x :: xs => x :: sep :: intersperseClean sep xs
+
+def intercalateCleanLinear (sep : CleanText) (xs : List CleanText) : CleanText :=
+  concatCleanLinear (intersperseClean sep xs)
+
 def stripTrailingDotClean (t : CleanText) : CleanText :=
   match hRev : t.chars.reverse with
   | '.' :: rest =>
@@ -146,38 +164,15 @@ private def unswMinorWords : List (List Char) :=
    "nor", "of", "off", "on", "or", "over", "per", "so", "the", "to", "up", "via",
    "with", "yet"].map String.toList
 
-/-- UNSW minimal sentence case: first word capitalized; words after `: ` stay lowercase unless proper noun/acronym/preserved. -/
-private def renderTokMinimal (preserveCase isFirst : Bool) (tok : TitleToken) : CleanText :=
-  match tok with
-  | .plainWord w =>
-    if preserveCase then w
-    else if isFirst then Title.capitalizeClean w
-    else Title.lowerClean w
-  | .properNoun w | .acronym w | .quotedSpan w | .punct w => w
+private def preservePlainWord : TitleToken → TitleToken
+  | .plainWord w => .properNoun w
+  | tok => tok
 
-private def joinTokensMinimal (preserveCase : Bool) (toks : List TitleToken) : CleanText :=
-  let rec collect (firstWord hasPrev prevOpen inDQuote : Bool) (revAcc : List CleanText) :
-      List TitleToken → List CleanText
-    | [] => revAcc
-    | tok :: rest =>
-      let piece := renderTokMinimal preserveCase firstWord tok
-      let isDQ := Title.isStraightDoubleQuote tok
-      let addSpace :=
-        if isDQ && inDQuote then false
-        else hasPrev && Title.needsLeadingSpace prevOpen tok
-      let revAcc' := if addSpace then piece :: ct " " :: revAcc else piece :: revAcc
-      let nextFirst := match tok with | .punct _ => firstWord | _ => false
-      let nextOpen :=
-        if isDQ then !inDQuote
-        else match tok with | .punct p => Title.isOpeningPunct p.chars | _ => false
-      let nextInDQ := if isDQ then !inDQuote else inDQuote
-      collect nextFirst true nextOpen nextInDQ revAcc' rest
-  let revPieces := collect true false false false [] (toks.filterMap Title.normalizeToken)
-  revPieces.foldl (fun acc x => CleanText.append x acc) CleanText.empty
-
+/-- UNSW minimal sentence case via `Core.WorkTitle.renderSentenceCase` (keeps words after `: ` lowercase). -/
 def renderTitleMinimal (preserveCase : Bool) (wt : WorkTitle) : CleanText :=
-  if !Title.hasSubstantiveToken wt.tokens then CleanText.empty
-  else Title.stripTrailingDanglingClean (joinTokensMinimal preserveCase wt.tokens)
+  let wt' : WorkTitle :=
+    if preserveCase then { tokens := wt.tokens.map preservePlainWord } else wt
+  wt'.renderSentenceCase
 
 private def maximalCasePart (capNow : Bool) (w : CleanText) : CleanText :=
   let low := Title.lowerClean w
@@ -199,7 +194,7 @@ private def maximalCaseWord (capNow : Bool) (w : CleanText) : CleanText :=
       | [last] => [maximalCasePart (if idx == 0 then capNow else true) last]
       | p :: rest =>
         maximalCasePart (if idx == 0 then capNow else false) p :: go (idx + 1) rest
-    CleanText.intercalate (ct "-") (go 0 parts)
+    intercalateCleanLinear (ct "-") (go 0 parts)
 
 /-- UNSW maximal (Title) case for journal and newspaper titles. -/
 def renderContainerTitleMaximal (preserveCase : Bool) (c : ContainerTitle) : CleanText :=
@@ -215,7 +210,7 @@ def renderContainerTitleMaximal (preserveCase : Bool) (c : ContainerTitle) : Cle
           | some ch => isSubtitleHardBreak ch
           | none => false
         maximalCaseWord (capNext || isLast || nextCap) w :: mapWords nextCap ws
-    CleanText.intercalate (ct " ") (mapWords true words)
+    intercalateCleanLinear (ct " ") (mapWords true words)
 
 /-- UNSW minimal sentence case for edited book container titles (keeps word after `: ` lowercase). -/
 def renderContainerTitleMinimal (preserveCase : Bool) (c : ContainerTitle) : CleanText :=
@@ -231,7 +226,7 @@ def renderContainerTitleMinimal (preserveCase : Bool) (c : ContainerTitle) : Cle
           else if isFirst then Title.capitalizeClean w
           else Title.lowerClean w
         rendered :: mapWords false ws
-    CleanText.intercalate (ct " ") (mapWords true words)
+    intercalateCleanLinear (ct " ") (mapWords true words)
 
 private def isStackedInitialsToken (cs : List Char) : Bool :=
   let n := cs.length
@@ -242,16 +237,14 @@ private def isStackedInitialsToken (cs : List Char) : Bool :=
 private def firstLetterUpper? (cs : List Char) : Option CleanText :=
   match cs.find? isLetterChar with
   | none => none
-  | some c =>
-    let u := Title.asciiToUpper c
-    CleanText.ofChars? [u]
+  | some c => CleanText.ofChars? [Title.asciiToUpper c]
 
 private def expandWordToInitials (w : CleanText) : List CleanText :=
   if w.chars.any isDashChar then
     let norm := normalizeToAsciiHyphens w
     let parts := splitOnCharClean '-' true norm
     let letters := parts.filterMap fun p => firstLetterUpper? p.chars
-    if letters.isEmpty then [] else [CleanText.intercalate (ct "-") letters]
+    if letters.isEmpty then [] else [intercalateCleanLinear (ct "-") letters]
   else if w.chars.contains '.' then
     let pieces := splitOnCharClean '.' true w
     pieces.flatMap fun p =>
@@ -273,11 +266,11 @@ def extractInitialTokens (givenName : CleanText) : List CleanText :=
 
 /-- UNSW reference-list undotted stacked initials (`G`, `SR`, `J-P`). -/
 def formatInitialsStacked (givenName : CleanText) : CleanText :=
-  CleanText.concat (extractInitialTokens givenName)
+  concatCleanLinear (extractInitialTokens givenName)
 
 /-- UNSW in-text disambiguation spaced undotted initials (`A K`, `J A`, `J-P`). -/
 def formatInitialsSpaced (givenName : CleanText) : CleanText :=
-  CleanText.intercalate (ct " ") (extractInitialTokens givenName)
+  intercalateCleanLinear (ct " ") (extractInitialTokens givenName)
 
 private def encodeAngleChar (c : Char) : List Char :=
   if c == '<' then ['%', '3', 'C']
@@ -303,20 +296,15 @@ private theorem encodeAngleChars_clean (cs : List Char) (h : isCleanChars cs = t
     simp only [List.flatMap_cons, isCleanChars_append, Bool.and_eq_true]
     exact ⟨encodeAngleChar_clean c h.1, ih h.2⟩
 
-/-- Percent-encode `<` and `>` before wrapping a URL in UNSW `<URL>`. -/
 def encodeAngleBracketsUrl (u : CleanText) : CleanText :=
   ⟨u.chars.flatMap encodeAngleChar, encodeAngleChars_clean u.chars u.clean⟩
 
-/-- Strip DOI URL/label prefixes to emit bare `10.xxxx/...` for UNSW `DOI:10.xxxx/...`. -/
 def displayDoiClean (raw : CleanText) : CleanText :=
   let low := raw.chars.map Title.asciiToLower
   let dropN :=
-    if listHasPrefix low "https://doi.org/".toList then 16
-    else if listHasPrefix low "https://dx.doi.org/".toList then 19
-    else if listHasPrefix low "http://dx.doi.org/".toList then 18
-    else if listHasPrefix low "http://doi.org/".toList then 15
-    else if listHasPrefix low "doi:".toList then 4
-    else 0
+    match stripDoiPrefixChars low with
+    | some rest => low.length - rest.length
+    | none => if listHasPrefix low "doi:".toList then 4 else 0
   if dropN == 0 then raw
   else ⟨raw.chars.drop dropN, isCleanChars_drop dropN raw.chars raw.clean⟩
 

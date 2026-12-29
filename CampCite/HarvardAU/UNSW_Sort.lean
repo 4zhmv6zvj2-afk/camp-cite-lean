@@ -83,11 +83,14 @@ def unswCompareKey (k1 k2 : UNSWSortKey) : Ordering :=
     (lexOrd (cmpUNSWDateSortKey k1.dateKey k2.dateKey)
       (cmpCharList k1.titleKey k2.titleKey))
 
+def unswCompareKeyed (a b : UNSWSortKey × HarvardAURecord) : Ordering :=
+  lexOrd (unswCompareKey a.1 b.1) (cmpCharList a.2.id.chars b.2.id.chars)
+
 def unswCompareRecord (r1 r2 : HarvardAURecord) : Ordering :=
-  lexOrd (unswCompareKey (makeUNSWSortKey r1) (makeUNSWSortKey r2))
-    (cmpCharList r1.id.chars r2.id.chars)
+  unswCompareKeyed (makeUNSWSortKey r1, r1) (makeUNSWSortKey r2, r2)
 
 def sortRecords (rs : List HarvardAURecord) : List HarvardAURecord :=
-  mergeSort unswCompareRecord rs
+  let keyed := rs.map fun r => (makeUNSWSortKey r, r)
+  (mergeSort unswCompareKeyed keyed).map Prod.snd
 
 end CampCite.HarvardAU

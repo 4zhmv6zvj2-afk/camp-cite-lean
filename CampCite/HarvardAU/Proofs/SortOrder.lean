@@ -76,13 +76,13 @@ theorem unswCompareKey_lt_trans (k1 k2 k3 : UNSWSortKey) :
 
 theorem unswCompareRecord_eq_iff (r1 r2 : HarvardAURecord) :
     unswCompareRecord r1 r2 = .eq ↔ makeUNSWSortKey r1 = makeUNSWSortKey r2 ∧ r1.id = r2.id := by
-  simp only [unswCompareRecord, lexOrd_eq_iff, unswCompareKey_eq_iff, cmpCharList_eq_iff]
+  simp only [unswCompareRecord, unswCompareKeyed, lexOrd_eq_iff, unswCompareKey_eq_iff, cmpCharList_eq_iff]
   exact ⟨fun ⟨h1, h2⟩ => ⟨h1, cleanText_eq_of_chars h2⟩,
          fun ⟨h1, h2⟩ => ⟨h1, congrArg CleanText.chars h2⟩⟩
 
 theorem unswCompareRecord_asymm (r1 r2 : HarvardAURecord) :
     unswCompareRecord r1 r2 = .lt ↔ unswCompareRecord r2 r1 = .gt := by
-  simp only [unswCompareRecord, lexOrd_lt_iff, lexOrd_gt_iff,
+  simp only [unswCompareRecord, unswCompareKeyed, lexOrd_lt_iff, lexOrd_gt_iff,
     unswCompareKey_asymm (makeUNSWSortKey r1) (makeUNSWSortKey r2),
     unswCompareKey_eq_iff, cmpCharList_asymm r1.id.chars r2.id.chars]
   constructor
@@ -101,7 +101,7 @@ theorem unswCompareRecord_lt_irrefl (r : HarvardAURecord) : unswCompareRecord r 
 theorem unswCompareRecord_lt_trans (r1 r2 r3 : HarvardAURecord) :
     unswCompareRecord r1 r2 = .lt → unswCompareRecord r2 r3 = .lt →
     unswCompareRecord r1 r3 = .lt := by
-  simp only [unswCompareRecord, lexOrd_lt_iff, unswCompareKey_eq_iff]
+  simp only [unswCompareRecord, unswCompareKeyed, lexOrd_lt_iff, unswCompareKey_eq_iff]
   rintro (h1 | ⟨hEq1, h1⟩) (h2 | ⟨hEq2, h2⟩)
   . exact Or.inl (unswCompareKey_lt_trans _ _ _ h1 h2)
   . rw [← hEq2]; exact Or.inl h1
@@ -117,9 +117,47 @@ theorem unswCompareRecord_trichotomy (r1 r2 : HarvardAURecord) (hNe : r1.id ≠ 
     have ⟨_, hId⟩ := (unswCompareRecord_eq_iff r1 r2).mp h
     exact False.elim (hNe hId)
 
+theorem unswCompareKeyed_asymm (a b : UNSWSortKey × HarvardAURecord) :
+    unswCompareKeyed a b = .lt ↔ unswCompareKeyed b a = .gt := by
+  simp only [unswCompareKeyed, lexOrd_lt_iff, lexOrd_gt_iff,
+    unswCompareKey_asymm a.1 b.1, unswCompareKey_eq_iff,
+    cmpCharList_asymm a.2.id.chars b.2.id.chars]
+  constructor
+  . rintro (h | ⟨hEq, h⟩)
+    . exact Or.inl h
+    . exact Or.inr ⟨hEq.symm, h⟩
+  . rintro (h | ⟨hEq, h⟩)
+    . exact Or.inl h
+    . exact Or.inr ⟨hEq.symm, h⟩
+
+private theorem isSortedBy_map_keyed :
+    ∀ xs : List (UNSWSortKey × HarvardAURecord),
+      (∀ p ∈ xs, p.1 = makeUNSWSortKey p.2) →
+      isSortedBy unswCompareKeyed xs = true →
+      isSortedBy unswCompareRecord (xs.map Prod.snd) = true
+  | [], _, _ => rfl
+  | [_], _, _ => rfl
+  | p1 :: p2 :: rest, hKey, hSorted => by
+    have h1 : p1.1 = makeUNSWSortKey p1.2 := hKey p1 (by simp)
+    have h2 : p2.1 = makeUNSWSortKey p2.2 := hKey p2 (by simp)
+    simp only [isSortedBy, Bool.and_eq_true] at hSorted
+    simp only [List.map_cons, isSortedBy, Bool.and_eq_true, unswCompareRecord]
+    have hHead : (unswCompareKeyed (makeUNSWSortKey p1.2, p1.2)
+        (makeUNSWSortKey p2.2, p2.2) != .gt) = true := by
+      rw [← h1, ← h2]
+      exact hSorted.1
+    exact ⟨hHead, isSortedBy_map_keyed (p2 :: rest)
+      (fun q hq => hKey q (List.mem_cons_of_mem p1 hq)) hSorted.2⟩
+
 theorem sortRecords_sorted (rs : List HarvardAURecord) :
-    isSortedBy unswCompareRecord (sortRecords rs) = true :=
-  mergeSort_sorted unswCompareRecord unswCompareRecord_asymm rs
+    isSortedBy unswCompareRecord (sortRecords rs) = true := by
+  unfold sortRecords
+  apply isSortedBy_map_keyed
+  . intro p hp
+    rw [mem_mergeSort, List.mem_map] at hp
+    rcases hp with ⟨r, _, rfl⟩
+    rfl
+  . exact mergeSort_sorted unswCompareKeyed unswCompareKeyed_asymm _
 
 theorem unsw_dated_precedes_nodate :
     cmpUNSWDateSortKey (unswDateSortKey (.published { year := 2024 }))

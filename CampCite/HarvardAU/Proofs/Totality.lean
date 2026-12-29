@@ -11,8 +11,12 @@ theorem renderBibliography_only_included (rs : List HarvardAURecord)
   unfold renderBibliography renderBibliographyFast sortRecords at he
   rw [List.mem_map] at he
   rcases he with ⟨r, hrMem, hrEq⟩
-  rw [mem_mergeSort, List.mem_filter] at hrMem
-  exact ⟨r, hrMem.1, congrArg RenderedEntry.recordId hrEq, hrMem.2⟩
+  rw [List.mem_map] at hrMem
+  rcases hrMem with ⟨p, hpMem, rfl⟩
+  rw [mem_mergeSort, List.mem_map] at hpMem
+  rcases hpMem with ⟨r', hr'Mem, rfl⟩
+  rw [List.mem_filter] at hr'Mem
+  exact ⟨r', hr'Mem.1, congrArg RenderedEntry.recordId hrEq, hr'Mem.2⟩
 
 theorem planDocument_clusters_allClean (doc : HarvardAUDocument) :
     (planDocument doc).renderedClusters.all (fun c => StyledText.allClean c.content) = true := by
@@ -225,5 +229,20 @@ theorem unsw_dynamic_web_with_doi_keeps_accessed_date :
     (renderReference synthDynJournal none).plainChars =
     ch ["Nolan, E 2023, 'Tides', Ocean Review, vol. 4, ",
         "accessed 15 April 2025, DOI:10.5555/ex.1."] := rfl
+
+theorem basis_eq_unsupported_iff_isUnsupported (s : HarvardAUSection) :
+    s.basis = .unsupported ↔ s.isUnsupported = true := by
+  cases s <;> simp [HarvardAUSection.basis, HarvardAUSection.isUnsupported]
+
+theorem implemented_has_unswOfficial_basis (s : HarvardAUSection)
+    (h : s.isImplemented = true) : s.basis = .unswOfficial := by
+  cases s <;> simp_all [HarvardAUSection.isImplemented, HarvardAUSection.basis]
+
+theorem basis_code_nonempty (b : HarvardAUBasis) : b.code.isEmpty = false := by
+  cases b <;> rfl
+
+theorem section_parse_code_named (s : HarvardAUSection)
+    (h : s.isUnsupported = false) : HarvardAUSection.parse s.code = some s := by
+  cases s <;> simp_all [HarvardAUSection.isUnsupported, HarvardAUSection.code, HarvardAUSection.parse]
 
 end CampCite.HarvardAU.Proofs

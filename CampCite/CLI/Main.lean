@@ -26,12 +26,17 @@ private def estJsonTextBytes (t : CleanText) : Nat :=
 private def estOptTextBytes (ot : Option CleanText) : Nat :=
   (ot.map estJsonTextBytes).getD 0
 
+private def estPartialDateSeasonBytes (d : PartialDate) : Nat :=
+  match d.season with
+  | none => 0
+  | some s =>
+    s.chars.foldl (fun acc c => acc + if c == '-' then 3 else estJsonCharBytes c) 0
+
+private def estOptPartialDateSeasonBytes (od : Option PartialDate) : Nat :=
+  (od.map estPartialDateSeasonBytes).getD 0
+
 private def estSeasonJsonBytes : DateStatus → Nat
-  | .published d | .advanceOnline d =>
-    match d.season with
-    | none => 0
-    | some s =>
-      s.chars.foldl (fun acc c => acc + if c == '-' then 3 else estJsonCharBytes c) 0
+  | .published d | .advanceOnline d => estPartialDateSeasonBytes d
   | _ => 0
 
 private def estCustomRolesJsonBytes (cs : List Contributor) : Nat :=
@@ -141,16 +146,22 @@ private def apaRecordBibJsonBytes (r : CampCite.APA7.APARecord) : Nat :=
   2 * body + emojiOverhead + 192
 
 private def harvardAURecordInTextJsonBytes (r : CampCite.HarvardAU.HarvardAURecord) : Nat :=
-  let creatorLen := contributorsJsonBytes r.creators
-  let editorLen := contributorsJsonBytes r.editors
-  let otherLen := contributorsJsonBytes r.otherContributors
+  let creatorLen := contributorsJsonBytes r.creators + estCustomRolesJsonBytes r.creators
+  let editorLen := contributorsJsonBytes r.editors + estCustomRolesJsonBytes r.editors
+  let transLen := contributorsJsonBytes r.translators + estCustomRolesJsonBytes r.translators
+  let otherLen := contributorsJsonBytes r.otherContributors + estCustomRolesJsonBytes r.otherContributors
   let handleLen := estOptTextBytes r.handle
   let legalLen := estOptTextBytes r.legalCitation
   let titleLen := estWorkTitleJsonBytes r.title
   let shortLen := (r.shortTitle.map estWorkTitleJsonBytes).getD 0
-  let authMax := max (max creatorLen editorLen) (max otherLen handleLen)
-  let workMax := max (max titleLen shortLen) legalLen
-  2 * max authMax workMax + 128
+  let contLen := (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0
+  let genreLen := estOptTextBytes r.genre
+  let seasonLen := estSeasonJsonBytes r.date + estOptPartialDateSeasonBytes r.conferenceDate
+  let urlLen := (r.url.map (fun u => 3 * estJsonTextBytes u.raw)).getD 0
+  let doiLen := (r.doi.map (fun d => estJsonTextBytes d.raw)).getD 0
+  let authMax := max (max creatorLen editorLen) (max (max transLen otherLen) handleLen)
+  let workMax := max (max titleLen shortLen) (max (max contLen legalLen) (max urlLen doiLen))
+  2 * (max authMax workMax + genreLen + seasonLen) + 128
 
 private def harvardAURecordBibJsonBytes (r : CampCite.HarvardAU.HarvardAURecord) : Nat :=
   let descLen := r.descriptors.foldl (fun acc t => acc + estJsonTextBytes t + 2) 0
@@ -160,7 +171,13 @@ private def harvardAURecordBibJsonBytes (r : CampCite.HarvardAU.HarvardAURecord)
     estJsonTextBytes r.id +
     contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
     contributorsJsonBytes r.translators + contributorsJsonBytes r.otherContributors +
+    estCustomRolesJsonBytes r.creators + estCustomRolesJsonBytes r.editors +
+    estCustomRolesJsonBytes r.translators + estCustomRolesJsonBytes r.otherContributors +
+    estSeasonJsonBytes r.date +
+    estOptPartialDateSeasonBytes r.conferenceDate +
+    estOptPartialDateSeasonBytes r.accessedDate +
     estWorkTitleJsonBytes r.title +
+    (r.shortTitle.map estWorkTitleJsonBytes).getD 0 +
     estOptTextBytes r.translatedTitle +
     (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0 +
     estOptTextBytes r.edition + estOptTextBytes r.volume +

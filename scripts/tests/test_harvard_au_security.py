@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Security, DoS, and estimator regression checks for Harvard AU (UNSW) CLI."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+CLI_BIN = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
+
+
+class TestHarvardAuSecurityBounds(unittest.TestCase):
+    def _run_cli(self, payload: dict, timeout: float = 5.0) -> tuple[subprocess.CompletedProcess[str], float]:
+        if not CLI_BIN.exists():
+            self.skipTest(f"CLI binary not built at {CLI_BIN}")
+        raw = json.dumps(payload, ensure_ascii=False)
+        t0 = time.monotonic()
+        proc = subprocess.run(
+            [str(CLI_BIN)],
+            input=raw,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=timeout,
+            check=False,
+        )
+        return proc, time.monotonic() - t0
+
+    def test_long_initials_31_records_fast(self) -> None:
+        long_init = "BCDFG." * 2730
+        self.assertEqual(len(long_init), 16380)
+        records = [
+            {
+                "id": f"r{i:02d}",
+                "section": "unsw_book",
+                "creators": [{"kind": "person", "surname": f"Author{30 - i:02d}", "initials": long_init}],
+                "date": {"status": "published", "date": {"year": 2020}},
+                "title": [{"kind": "plainWord", "text": f"Book{i:02d}"}],
+                "publisher": "Harbour Press",
+                "publisherPlace": "Sydney",
+            }
+            for i in range(31)
+        ]
+        proc, elapsed = self._run_cli(
+            {"schemaVersion": 1, "style": "harvard_au", "records": records, "clusters": []},
+            timeout=4.0,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        plan = json.loads(proc.stdout)
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(len(plan.get("bibliography", [])), 31)
+        self.assertLess(elapsed, 2.0, f"31 long-initials records took {elapsed:.3f}s (expected < 2.0s)")
+
+    def test_1024_same_record_id_distinct_prefix_fast(self) -> None:
+        items = [
+            {
+                "recordId": "bk1",
+                "prefixText": ("x" * 280) + f" {i:04d}",
+            }
+            for i in range(1024)
+        ]
+        payload = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [
+                {
+                    "id": "bk1",
+                    "section": "unsw_book",
+                    "creators": [{"kind": "person", "surname": "Harbour", "initials": "G."}],
+                    "date": {"status": "published", "date": {"year": 2021}},
+                    "title": [{"kind": "plainWord", "text": "Coast"}],
+                    "publisher": "Bayside Press",
+                    "publisherPlace": "Melbourne",
+                }
+            ],
+            "clusters": [{"id": "c_big", "mode": "parenthetical", "items": items}],
+        }
+        proc, elapsed = self._run_cli(payload, timeout=4.0)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        plan = json.loads(proc.stdout)
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(len(plan.get("renderedClusters", [])), 1)
+        self.assertLess(elapsed, 2.0, f"1024 same-id items took {elapsed:.3f}s (expected < 2.0s)")
+
+    def test_500_digit_edition_literal_fallback_fast(self) -> None:
+        big_ed = "9" * 500
+        payload = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [
+                {
+                    "id": "ed500",
+                    "section": "unsw_book",
+                    "creators": [{"kind": "person", "surname": "Harbour", "initials": "G."}],
+                    "date": {"status": "published", "date": {"year": 2021}},
+                    "title": [{"kind": "plainWord", "text": "Coast"}],
+                    "edition": big_ed,
+                    "publisher": "Bayside Press",
+                    "publisherPlace": "Melbourne",
+                }
+            ],
+            "clusters": [],
+        }
+        proc, elapsed = self._run_cli(payload, timeout=4.0)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        plan = json.loads(proc.stdout)
+        self.assertEqual(plan.get("verdict"), "ready")
+        bib_plain = plan["bibliography"][0]["plain"]
+        self.assertIn(big_ed, bib_plain)
+        self.assertNotIn("edn", bib_plain)
+        self.assertLess(elapsed, 2.0, f"500-digit edition took {elapsed:.3f}s (expected < 2.0s)")
+
+    def test_harvard_au_large_fields_rejected_output_too_large(self) -> None:
+        short_title_payload = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [
+                {
+                    "id": "st1",
+                    "section": "unsw_book",
+                    "date": {"status": "published", "date": {"year": 2021}},
+                    "title": [{"kind": "plainWord", "text": "Coast"}],
+                    "shortTitle": [{"kind": "plainWord", "text": "S" * 4000}],
+                    "publisher": "Bayside Press",
+                    "publisherPlace": "Melbourne",
+                }
+            ],
+            "clusters": [
+                {"id": f"c{i}", "mode": "parenthetical", "items": [{"recordId": "st1"}]}
+                for i in range(140)
+            ],
+        }
+        season_payload = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [
+                {
+                    "id": f"s{i:02d}",
+                    "section": "unsw_book",
+                    "creators": [{"kind": "person", "surname": "Harbour", "initials": "G."}],
+                    "date": {"status": "published", "date": {"year": 2021, "season": "a-" * 8000}},
+                    "title": [{"kind": "plainWord", "text": "Coast"}],
+                    "publisher": "Bayside Press",
+                    "publisherPlace": "Melbourne",
+                }
+                for i in range(25)
+            ],
+            "clusters": [],
+        }
+        for label, payload in (("shortTitle", short_title_payload), ("season", season_payload)):
+            with self.subTest(case=label):
+                proc, _ = self._run_cli(payload, timeout=4.0)
+                self.assertEqual(proc.returncode, 2, f"{label}: expected rc=2, got {proc.returncode}")
+                err = json.loads(proc.stderr)
+                self.assertEqual(err.get("error"), "OUTPUT_TOO_LARGE")
+
+
+if __name__ == "__main__":
+    unittest.main()

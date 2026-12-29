@@ -216,28 +216,82 @@ private def hasNoAffixes (item : CitationItem) : Bool :=
   (match item.prefixText with | some p => CleanText.isBlank p | none => true) &&
   (match item.suffixText with | some s => CleanText.isBlank s | none => true)
 
-private def sameClusterItem (a b : CitationItem) : Bool :=
-  a.recordId == b.recordId && a.secondaryOf == b.secondaryOf &&
-  a.locator == b.locator && a.primaryLocator == b.primaryLocator &&
-  a.suppressAuthor == b.suppressAuthor &&
-  Core.FormatNormalize.optTrimNonBlank a.prefixText ==
-    Core.FormatNormalize.optTrimNonBlank b.prefixText &&
-  Core.FormatNormalize.optTrimNonBlank a.suffixText ==
-    Core.FormatNormalize.optTrimNonBlank b.suffixText
+private def cmpBoolLocal (a b : Bool) : Ordering :=
+  match a, b with
+  | false, true => .lt
+  | true, false => .gt
+  | _, _ => .eq
 
-private def dedupSortedClusterItems : List CitationItem → List CitationItem
-  | [] => []
-  | x :: xs =>
-    let rec go (run : List CitationItem) : List CitationItem → List CitationItem
-      | [] => run.reverse
-      | y :: ys =>
-        match run with
-        | head :: _ =>
-          if head.recordId == y.recordId then
-            if run.any (sameClusterItem y) then go run ys else go (y :: run) ys
-          else run.reverse ++ go [y] ys
-        | [] => go [y] ys
-    go [x] xs
+private def cmpOptCharList : Option (List Char) → Option (List Char) → Ordering
+  | none, none => .eq
+  | none, some _ => .lt
+  | some _, none => .gt
+  | some a, some b => cmpCharList a b
+
+private def locatorTag : Locator → Nat
+  | .single _ => 0 | .numericRange _ _ => 1 | .alphaRange _ _ => 2
+  | .roman _ => 3 | .list _ => 4 | .articleNumber _ => 5
+  | .para _ _ => 6 | .statute _ => 7 | .timestamp _ => 8
+  | .actSceneLine _ _ _ => 9 | .custom _ => 10
+
+private def cmpLocator (a b : Locator) : Ordering :=
+  match a, b with
+  | .single p1, .single p2 => cmpNat p1 p2
+  | .numericRange s1 f1, .numericRange s2 f2 => lexOrd (cmpNat s1 s2) (cmpNat f1 f2)
+  | .alphaRange s1 f1, .alphaRange s2 f2 => lexOrd (cmpCharList s1.chars s2.chars) (cmpCharList f1.chars f2.chars)
+  | .roman v1, .roman v2 => cmpCharList v1.chars v2.chars
+  | .list ps1, .list ps2 => cmpCharListList (ps1.map CleanText.chars) (ps2.map CleanText.chars)
+  | .articleNumber n1, .articleNumber n2 => cmpCharList n1.chars n2.chars
+  | .para s1 f1, .para s2 f2 => lexOrd (cmpNat s1 s2) (cmpOptNat f1 f2)
+  | .statute p1, .statute p2 => cmpCharList p1.chars p2.chars
+  | .timestamp t1, .timestamp t2 => cmpCharList t1.chars t2.chars
+  | .actSceneLine a1 s1 l1, .actSceneLine a2 s2 l2 =>
+    lexOrd (cmpCharList a1.chars a2.chars)
+      (lexOrd (cmpCharList s1.chars s2.chars) (cmpCharList l1.chars l2.chars))
+  | .custom t1, .custom t2 => cmpCharList t1.chars t2.chars
+  | x, y => cmpNat (locatorTag x) (locatorTag y)
+
+private def cmpOptLocator : Option Locator → Option Locator → Ordering
+  | none, none => .eq
+  | none, some _ => .lt
+  | some _, none => .gt
+  | some a, some b => cmpLocator a b
+
+private structure NormItemKey where
+  recordId : List Char
+  secondaryOf : Option (List Char)
+  suppressAuthor : Bool
+  locator : Option Locator
+  primaryLocator : Option Locator
+  prefixNorm : Option (List Char)
+  suffixNorm : Option (List Char)
+
+private def makeNormItemKey (it : CitationItem) : NormItemKey :=
+  { recordId := it.recordId.chars
+    secondaryOf := it.secondaryOf.map CleanText.chars
+    suppressAuthor := it.suppressAuthor
+    locator := it.locator
+    primaryLocator := it.primaryLocator
+    prefixNorm := (Core.FormatNormalize.optTrimNonBlank it.prefixText).map CleanText.chars
+    suffixNorm := (Core.FormatNormalize.optTrimNonBlank it.suffixText).map CleanText.chars }
+
+private def cmpNormItemKey (a b : NormItemKey) : Ordering :=
+  lexOrd (cmpCharList a.recordId b.recordId)
+    (lexOrd (cmpOptCharList a.secondaryOf b.secondaryOf)
+      (lexOrd (cmpBoolLocal a.suppressAuthor b.suppressAuthor)
+        (lexOrd (cmpOptLocator a.locator b.locator)
+          (lexOrd (cmpOptLocator a.primaryLocator b.primaryLocator)
+            (lexOrd (cmpOptCharList a.prefixNorm b.prefixNorm)
+              (cmpOptCharList a.suffixNorm b.suffixNorm))))))
+
+private def dedupSortedClusterItems (items : List CitationItem) : List CitationItem :=
+  let rec go (seen : KeySet NormItemKey) : List CitationItem → List CitationItem
+    | [] => []
+    | it :: rest =>
+      let k := makeNormItemKey it
+      if seen.contains cmpNormItemKey k then go seen rest
+      else it :: go (seen.insert cmpNormItemKey k) rest
+  go .empty items
 
 private def canCollapseSameAuthor (idx : HarvardAUDocIndex) (prev curr : CitationItem) : Bool :=
   if !hasNoAffixes prev || !hasNoAffixes curr || prev.locator.isSome then false

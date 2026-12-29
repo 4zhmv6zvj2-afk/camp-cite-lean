@@ -15,6 +15,13 @@ inductive HarvardAUBasis where
   | unsupported
   deriving DecidableEq, Repr
 
+def HarvardAUBasis.code : HarvardAUBasis → String
+  | .unswOfficial => "unsw_official"
+  | .agps6 => "agps6"
+  | .apaAdaptation => "apa_adaptation"
+  | .aglcAdaptation => "aglc_adaptation"
+  | .unsupported => "unsupported"
+
 inductive HarvardAUSection where
   | unsw_journal
   | unsw_book
@@ -116,7 +123,6 @@ def isUnsupported : HarvardAUSection → Bool
   | .explicitlyUnsupported _ => true
   | _ => false
 
-/-- Sections implemented in the A1 vertical slice (remaining 22 arrive in PR A2). -/
 def isImplemented : HarvardAUSection → Bool
   | .unsw_journal | .unsw_book | .unsw_book_chapter => true
   | _ => false

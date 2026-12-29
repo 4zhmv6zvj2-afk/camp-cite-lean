@@ -54,7 +54,6 @@ def appendSpaceSegs (segs piece : List UNSWSegment) : List UNSWSegment :=
     | some c => if isUnicodeWhitespace c then s ++ p else s ++ [.plain (ct " ")] ++ p
     | none => s ++ p
 
-/-- Comma-guarded append: never doubles commas; inserts `, ` unless already ending with `,`. -/
 def appendCommaSegs (segs piece : List UNSWSegment) : List UNSWSegment :=
   let s := nonEmptySegs segs
   let p := nonEmptySegs piece
@@ -212,11 +211,15 @@ def primaryCreators (r : HarvardAURecord) : List Contributor × Option CleanText
         (eds, some (if eds.length == 1 then ct "ed." else ct "eds"))
       else ([], none)
 
+private def maxEditionDigits : Nat := 18
+
 private def parseAsciiNat? : List Char → Option Nat
   | [] => none
   | cs =>
-    cs.foldlM (fun acc c =>
-      if isAsciiDigit c then some (acc * 10 + (c.toNat - '0'.toNat)) else none) 0
+    if cs.length > maxEditionDigits then none
+    else
+      cs.foldlM (fun acc c =>
+        if isAsciiDigit c then some (acc * 10 + (c.toNat - '0'.toNat)) else none) 0
 
 private def ordinalSuffix (n : Nat) : CleanText :=
   let rem100 := n % 100

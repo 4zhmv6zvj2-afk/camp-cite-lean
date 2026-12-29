@@ -55,55 +55,6 @@ def formatDateWithSuffix (ds : DateStatus) (suffix : Option Char) : CleanText :=
 def formatAccessedDateAU (d : PartialDate) : CleanText :=
   PartialDate.formatAccessed d
 
-/-- US retrieval date format for UNSW Feb 2025 AI template (`February 27, 2025`). -/
-def formatAccessedDateUS (d : PartialDate) : CleanText :=
-  let yr := CleanText.ofNat d.year
-  match d.month, d.day with
-  | some m, some day =>
-    let mn := PartialDate.monthNameClean m
-    if mn.isEmpty then yr
-    else CleanText.concat [mn, ct " ", CleanText.ofNat day, ct ", ", yr]
-  | some m, none =>
-    let mn := PartialDate.monthNameClean m
-    if mn.isEmpty then yr
-    else CleanText.concat [mn, ct " ", yr]
-  | none, _ => yr
-
-/-- UNSW `Day Month` or `Day-Day Month` with ASCII hyphen. -/
-def formatDayMonthAU (d : PartialDate) : CleanText :=
-  match d.month with
-  | none => CleanText.empty
-  | some m =>
-    let mn := PartialDate.monthNameClean m
-    if mn.isEmpty then CleanText.empty
-    else
-      match d.day with
-      | none =>
-        match d.endMonth with
-        | some em =>
-          if em != m then
-            let emn := PartialDate.monthNameClean em
-            if emn.isEmpty then mn else CleanText.concat [mn, ct "-", emn]
-          else mn
-        | none => mn
-      | some day =>
-        match d.endMonth, d.endDay with
-        | some em, some ed =>
-          if em != m then
-            let emn := PartialDate.monthNameClean em
-            if emn.isEmpty then CleanText.concat [CleanText.ofNat day, ct " ", mn]
-            else CleanText.concat
-              [CleanText.ofNat day, ct " ", mn, ct "-", CleanText.ofNat ed, ct " ", emn]
-          else
-            CleanText.concat [CleanText.ofNat day, ct "-", CleanText.ofNat ed, ct " ", mn]
-        | none, some ed =>
-          if ed != day then
-            CleanText.concat [CleanText.ofNat day, ct "-", CleanText.ofNat ed, ct " ", mn]
-          else
-            CleanText.concat [CleanText.ofNat day, ct " ", mn]
-        | _, none =>
-          CleanText.concat [CleanText.ofNat day, ct " ", mn]
-
 /-- Format a `Locator` per UNSW Harvard using ASCII hyphens (`pp. 23-38`, `paras. 2-4`). -/
 def formatLocatorUNSW : Locator → CleanText
   | .single p => CleanText.append (ct "p. ") (CleanText.ofNat p)
