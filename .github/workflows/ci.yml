@@ -25,10 +25,10 @@ env:
   LEAN_WINDOWS_SHA256: 9d68c16e1b2c98cc7ffd6540ffaa1c4bc58cb0690263a7d7c892fe9d329df463
 
 jobs:
-  gates:
-    name: Gates (ubuntu-24.04)
+  changes:
+    name: Detect changed paths
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 5
     outputs:
       docs_only: ${{ steps.changes.outputs.docs_only }}
     steps:
@@ -36,10 +36,6 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.13"
 
       - name: Detect changed paths
         id: changes
@@ -165,16 +161,30 @@ jobs:
 
           emit false "$(printf 'Changes: docs_only=false (first non-docs entry: %q)' "$first_non_docs")"
 
+  gates:
+    name: Gates (ubuntu-24.04)
+    needs: changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
       - name: Cache Lean toolchain
         id: cache-elan
-        if: steps.changes.outputs.docs_only != 'true'
+        if: needs.changes.outputs.docs_only != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.elan
           key: ${{ runner.os }}-elan-${{ hashFiles('lean-toolchain') }}-${{ env.ELAN_VERSION }}-${{ env.ELAN_LINUX_SHA256 }}-${{ env.LEAN_VERSION }}-${{ env.LEAN_LINUX_SHA256 }}
 
       - name: Install hash-pinned elan and Lean toolchain
-        if: steps.changes.outputs.docs_only != 'true' && steps.cache-elan.outputs.cache-hit != 'true'
+        if: needs.changes.outputs.docs_only != 'true' && steps.cache-elan.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           tmpdir=$(mktemp -d)
@@ -195,7 +205,7 @@ jobs:
           "$HOME/.elan/bin/elan" default "leanprover/lean4:${LEAN_VERSION}"
 
       - name: Verify Lean toolchain on PATH
-        if: steps.changes.outputs.docs_only != 'true'
+        if: needs.changes.outputs.docs_only != 'true'
         run: |
           set -euo pipefail
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
@@ -204,7 +214,7 @@ jobs:
           "$HOME/.elan/bin/lake" --version
 
       - name: Cache Lake build
-        if: steps.changes.outputs.docs_only != 'true'
+        if: needs.changes.outputs.docs_only != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .lake/build
@@ -213,11 +223,11 @@ jobs:
             ${{ runner.os }}-lake-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-
 
       - name: Run gates
-        if: steps.changes.outputs.docs_only != 'true'
+        if: needs.changes.outputs.docs_only != 'true'
         run: python3 scripts/run_gates.py
 
       - name: Run docs-only gates
-        if: steps.changes.outputs.docs_only == 'true'
+        if: needs.changes.outputs.docs_only == 'true'
         run: |
           set -euo pipefail
           python3 scripts/check_file_sizes.py
@@ -226,9 +236,9 @@ jobs:
 
   smoke-macos:
     name: CLI smoke (macOS arm64)
-    needs: gates
-    if: needs.gates.outputs.docs_only != 'true'
-    runs-on: macos-15
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: macos-latest
     permissions:
       contents: read
     timeout-minutes: 15
@@ -303,8 +313,8 @@ jobs:
 
   smoke-windows:
     name: CLI smoke (Windows x64)
-    needs: gates
-    if: needs.gates.outputs.docs_only != 'true'
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: windows-latest
     permissions:
       contents: read

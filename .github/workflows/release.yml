@@ -185,7 +185,7 @@ jobs:
   build-macos:
     name: Build macOS Apple Silicon (arm64)
     needs: resolve-tag
-    runs-on: macos-15
+    runs-on: macos-latest
     permissions:
       contents: read
     timeout-minutes: 30
