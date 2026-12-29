@@ -63,13 +63,66 @@ private def formatLeaflet (listAll : Bool) (r : CTRRecord) (suffix : Option Char
     | none => r.accessedDate.map PartialDate.formatAccessed
   head ++ [.plain (CleanText.concat [ct " [", tag, ct "]."])] ++ optPlainClause obtained
 
+private def formatAdvertisement (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
+    List RefSegment :=
+  let baseTag := match firstNonEmptyOpt r.formatTag r.medium with
+    | some t => t
+    | none => ct "Advertisement"
+  let tag := match nonEmpty r.venue with
+    | some v => CleanText.concat [baseTag, ct " at ", v]
+    | none => baseTag
+  let title := r.title.renderSentenceCase
+  let yr := yearParen r.date suffix
+  let dateOpt := firstNonEmptyOpt r.eventDate (dateStatusDayMonth r.date)
+  let locOpt := match r.locator with
+    | some l => if l.isValid then some l.renderInRef else none
+    | none => none
+  let tailParts := commaParts [dateOpt, locOpt]
+  let tailSeg : List RefSegment :=
+    if tailParts.isEmpty then []
+    else
+      let body := CleanText.intercalate (ct ", ") tailParts
+      [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])]
+  let head : List RefSegment :=
+    if r.creators.isEmpty then
+      match nonEmptyContainer r.containerTitle with
+      | some c =>
+        let titleBit :=
+          if title.isEmpty then CleanText.concat [ct " ", yr, ct " [", tag, ct "]."]
+          else CleanText.concat [ct " ", yr, ct " '", title, ct "' [", tag, ct "]."]
+        [.italic c.render, .plain titleBit]
+      | none =>
+        italicWorkHead listAll r suffix title ++ [.plain (CleanText.concat [ct " [", tag, ct "]."])]
+    else
+      italicWorkHead listAll r suffix title ++ [.plain (CleanText.concat [ct " [", tag, ct "]."])]
+  head ++ tailSeg ++ availabilitySegments r.doi r.url r.accessedDate false
+
+-- CTR 13th G25.5: display boards use plain "Display board at Venue, City, Date observed." (no brackets).
+private def formatDisplayBoard (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
+    List RefSegment :=
+  let title := r.title.renderSentenceCase
+  let head := italicWorkHead listAll r suffix title
+  let leadDot : List RefSegment :=
+    if r.creators.isEmpty then [] else [.plain (periodOrEmpty title)]
+  let label := match firstNonEmptyOpt r.formatTag r.medium with
+    | some t => t
+    | none => ct "Display board"
+  let boardLoc := match nonEmpty r.venue with
+    | some v => CleanText.concat [label, ct " at ", v]
+    | none => label
+  let obsDate := firstNonEmptyOpt r.eventDate (r.accessedDate.map PartialDate.formatAccessed)
+  let body := CleanText.intercalate (ct ", ") (commaParts [some boardLoc, obsDate])
+  head ++ leadDot ++ [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])] ++
+  availabilitySegments r.doi r.url r.accessedDate false
+
 def format (listAll : Bool) (sub : G25Sub) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
   match sub with
   | .g25_1 => formatDiscussionMessage listAll r suffix
   | .g25_2 => formatWholeDiscussionGroup r suffix
   | .g25_3 => formatLeaflet listAll r suffix
-  | .g25_4 | .g25_5 => []
+  | .g25_4 => formatAdvertisement listAll r suffix
+  | .g25_5 => formatDisplayBoard listAll r suffix
 
 def requireAccessedForDoi : G25Sub → Bool
   | .g25_2 => true
@@ -112,7 +165,26 @@ def diagnose (sub : G25Sub) (r : CTRRecord) : List Diagnostic :=
     if r.title.isEmpty then
       [missingDiag "MISSING_TITLE" "Required leaflet title is missing." r.id]
     else []
-  | .g25_4 | .g25_5 => []
+  | .g25_4 =>
+    if r.title.isEmpty && isMissingContainer r.containerTitle && r.creators.isEmpty then
+      [missingDiag "MISSING_TITLE" "Advertisement (G25.4) requires an advertiser, title, or publication." r.id]
+    else []
+  | .g25_5 =>
+    let missTitle :=
+      if r.title.isEmpty then
+        [missingDiag "MISSING_TITLE" "Required display board title is missing." r.id]
+      else []
+    let missVenue :=
+      if isMissingText r.venue then
+        [missingDiag "MISSING_VENUE"
+          "Display board (G25.5) should specify a venue and city." r.id .warning]
+      else []
+    let missObs :=
+      if isMissingText r.eventDate && r.accessedDate.isNone then
+        [missingDiag "MISSING_OBSERVED_DATE"
+          "Display board (G25.5) should include an observed date." r.id .warning]
+      else []
+    missTitle ++ missVenue ++ missObs
 
 end G25
 

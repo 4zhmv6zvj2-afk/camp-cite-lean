@@ -16,7 +16,7 @@
   ],
   "copyrightNotice": "Structural TOC and rule metadata only; zero verbatim handbook prose or worked examples.",
   "stage2Notes": {
-    "openDecision2": "FINALIZED & FROZEN: All 24 explicitly_unsupported entries (G15, G19.13a, G19.13b, G19.14, G19.15, G19.16, G19.16a, G19.17, G19.18, G19.19, G19.22, G19.23, G19.24, G19.25, G20.5, G25.4, G25.5, G27, G27.1-G27.5, G28.4) are named constructors in CTRSection marked isUnsupported = true (proved refused diagnostic in Totality.lean).",
+    "openDecision2": "13 remaining explicitly_unsupported entries (G19.13a, G19.13b, G19.14, G19.15, G19.16, G19.16a, G19.17, G19.18, G19.19, G19.22, G19.23, G19.24, G19.25) are named constructors in CTRSection marked isUnsupported = true (proved refused diagnostic in Totality.lean).",
     "approvedPolicies": [
       "G1.12: included in References with non-italic title in References and in-text (PDF p. 76).",
       "G32 & G33.1: confirmed includeInBibliography = true in Totality.lean (PDF pp. 147-148).",
@@ -28,7 +28,7 @@
     "frozenInterfaces": [
       "CampCite/CTR13/SectionGroups.lean, SectionCode.lean, SectionParse.lean, Section.lean (200 nested CTRSection constructors + frozen 32-field CTRRecord)",
       "CampCite/CTR13/FormatCommon.lean (shared CTR 13th primitives ready for conflict-free Stage 3 parallelism)",
-      "contracts/ctr13-traceability.json (1-to-1 parity with all 200 frozen CTRSection constructors and 24 isUnsupported flags)"
+      "contracts/ctr13-traceability.json (1-to-1 parity with all 200 frozen CTRSection constructors and 13 isUnsupported flags)"
     ],
     "remainingWireProof": "COMPLETE: full decodeDocumentJson b (encodeDocumentJson d) = .ok d round-trip proof completed in CampCite/Export/JsonLeafProofs.lean, JsonProofs.lean, WireCoreProofs.lean, and WireProofs.lean.",
     "sectionFindings": [
@@ -5281,20 +5281,35 @@
       "handbookPages": [
         82
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g15",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G15_USLegal.lean",
       "proofModule": null,
       "proofNames": [],
-      "citationOrderSlots": [],
-      "variants": [],
+      "citationOrderSlots": [
+        "case_or_statute_title",
+        "legal_citation",
+        "court_and_year",
+        "optional_online"
+      ],
+      "variants": [
+        "us_case",
+        "us_statute",
+        "us_constitution",
+        "us_regulation"
+      ],
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "CTR 13th provides no Harvard template and delegates externally to The Bluebook / Cornell LII. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "CTR 13th p. 109 delegates US legal material to The Bluebook (21st ed.) / Cornell LII.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g15_us_case_reference",
+        "g15_us_statute_and_constitution_reference"
+      ]
     },
     {
       "id": "G16",
@@ -7199,9 +7214,9 @@
       "handbookPages": [
         99
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g20 .g20_5",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G20_Performances.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -7216,12 +7231,16 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [
         "G22"
       ],
-      "notes": "Out-of-scope format exclusion. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g20_5_circus_performance_reference"
+      ]
     },
     {
       "id": "G21",
@@ -8793,9 +8812,9 @@
         112,
         113
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g25 .g25_4",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G25_Public_Comms.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -8804,14 +8823,23 @@
         "title_or_medium_tag",
         "date_or_venue_or_url_accessed"
       ],
-      "variants": [],
+      "variants": [
+        "television",
+        "internet",
+        "billboard",
+        "newspaper_magazine"
+      ],
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "mixed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Multi-medium ephemeral ads (TV/web/billboard/newspaper). Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g25_4_advertisement_variants_reference"
+      ]
     },
     {
       "id": "G25.5",
@@ -8825,9 +8853,9 @@
       "handbookPages": [
         113
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g25 .g25_5",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G25_Public_Comms.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -8840,10 +8868,14 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "viewed_date",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical display board. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g25_5_display_board_reference"
+      ]
     },
     {
       "id": "G26",
@@ -8957,7 +8989,7 @@
       "id": "G27",
       "section": "G",
       "group": "G27",
-      "kind": "group",
+      "kind": "leaf",
       "title": "Genealogical sources",
       "pdfPages": [
         141
@@ -8965,20 +8997,30 @@
       "handbookPages": [
         114
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g27 .g27_root",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G27_Genealogy.lean",
       "proofModule": null,
       "proofNames": [],
-      "citationOrderSlots": [],
+      "citationOrderSlots": [
+        "subject_or_title",
+        "year",
+        "source_italic",
+        "repository_ref",
+        "optional_online"
+      ],
       "variants": [],
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Specialist UK archival records group. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g27_genealogy_general_reference"
+      ]
     },
     {
       "id": "G27.1",
@@ -8992,9 +9034,9 @@
       "handbookPages": [
         115
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g27 .g27_1",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G27_Genealogy.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -9005,14 +9047,21 @@
         "register_office",
         "optional_online"
       ],
-      "variants": [],
+      "variants": [
+        "print",
+        "online"
+      ],
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g27_1_certificate_print_and_online_reference"
+      ]
     },
     {
       "id": "G27.2",
@@ -9026,9 +9075,9 @@
       "handbookPages": [
         115
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g27 .g27_2",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G27_Genealogy.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -9038,14 +9087,21 @@
         "catalogue_ref",
         "optional_online"
       ],
-      "variants": [],
+      "variants": [
+        "print",
+        "online"
+      ],
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g27_2_will_print_and_online_reference"
+      ]
     },
     {
       "id": "G27.3",
@@ -9061,9 +9117,9 @@
         115,
         116
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g27 .g27_3",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G27_Genealogy.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -9073,14 +9129,21 @@
         "pro_piece_folio_page",
         "optional_online"
       ],
-      "variants": [],
+      "variants": [
+        "print",
+        "online"
+      ],
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g27_3_census_print_and_online_reference"
+      ]
     },
     {
       "id": "G27.4",
@@ -9094,9 +9157,9 @@
       "handbookPages": [
         116
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g27 .g27_4",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G27_Genealogy.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -9106,14 +9169,21 @@
         "register_italic",
         "optional_online"
       ],
-      "variants": [],
+      "variants": [
+        "print",
+        "online"
+      ],
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g27_4_parish_register_print_and_online_reference"
+      ]
     },
     {
       "id": "G27.5",
@@ -9127,9 +9197,9 @@
       "handbookPages": [
         116
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g27 .g27_5",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G27_Genealogy.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -9139,14 +9209,21 @@
         "details",
         "optional_online"
       ],
-      "variants": [],
+      "variants": [
+        "print",
+        "online"
+      ],
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Specialist genealogical record. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g27_5_military_record_print_and_online_reference"
+      ]
     },
     {
       "id": "G28",
@@ -9300,9 +9377,9 @@
       "handbookPages": [
         118
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g28 .g28_4",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G28_Archives.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -9316,10 +9393,14 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "none",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche microform. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g28_4_microform_reference"
+      ]
     },
     {
       "id": "G29",

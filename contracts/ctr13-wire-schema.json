@@ -8,8 +8,8 @@
     "maxStringLen": 16384,
     "maxElements": 1024
   },
-  "implementedSectionCount": 176,
-  "explicitlyUnsupportedSectionCount": 24,
+  "implementedSectionCount": 187,
+  "explicitlyUnsupportedSectionCount": 13,
   "inputTopLevelFields": [
     "schemaVersion",
     "style",

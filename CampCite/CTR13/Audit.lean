@@ -17,6 +17,7 @@ import CampCite.CTR13.Sections.G11_EU_Legal
 import CampCite.CTR13.Sections.G12_UN_Resolutions
 import CampCite.CTR13.Sections.G13_Treaties
 import CampCite.CTR13.Sections.G14_ICJ_Cases
+import CampCite.CTR13.Sections.G15_USLegal
 import CampCite.CTR13.Sections.G16_Protocols_Guidelines
 import CampCite.CTR13.Sections.G17_Scientific_Technical
 import CampCite.CTR13.Sections.G18_Maps
@@ -30,6 +31,7 @@ import CampCite.CTR13.Sections.G23_Software_Games
 import CampCite.CTR13.Sections.G24_Websites_Blogs_Wikis
 import CampCite.CTR13.Sections.G25_Public_Comms
 import CampCite.CTR13.Sections.G26_Social_Media
+import CampCite.CTR13.Sections.G27_Genealogy
 import CampCite.CTR13.Sections.G28_Archives
 import CampCite.CTR13.Sections.G29_Unpublished
 import CampCite.CTR13.Sections.G30_Student_Assignments
@@ -63,8 +65,9 @@ private def usesRecordLocator : CTRSection → Bool
   | .g01 .g1_6 | .g01 .g1_7b
   | .g02 _ | .g03 _ | .g05 _ | .g06
   | .g07 .g7_7 | .g07 .g7_8
-  | .g08 _ | .g10 _ | .g11 _ | .g13
-  | .g17 .g17_5 | .g17 .g17_6 | .g19 .g19_5 => true
+  | .g08 _ | .g10 _ | .g11 _ | .g13 | .g15
+  | .g17 .g17_5 | .g17 .g17_6 | .g19 .g19_5
+  | .g25 .g25_4 | .g27 .g27_3 => true
   | _ => false
 
 private abbrev dateAccessedDiags (strictAccessed : Bool) (requireAccessedForDoi : Bool)
@@ -151,7 +154,7 @@ def diagnoseRecord (strictAccessed : Bool) (r : CTRRecord)
     | .g12 => run Sections.G12.requireAccessedForDoi (Sections.G12.diagnose nr)
     | .g13 => run Sections.G13.requireAccessedForDoi (Sections.G13.diagnose nr)
     | .g14 => run Sections.G14.requireAccessedForDoi (Sections.G14.diagnose nr)
-    | .g15 => [unsupportedDiagnostic nr]
+    | .g15 => run Sections.G15.requireAccessedForDoi (Sections.G15.diagnose nr)
     | .g16 => run Sections.G16.requireAccessedForDoi (Sections.G16.diagnose nr)
     | .g17 sub => run (Sections.G17.requireAccessedForDoi sub) (Sections.G17.diagnose sub nr)
     | .g18 sub => run (Sections.G18.requireAccessedForDoi sub) (Sections.G18.diagnose sub nr)
@@ -173,7 +176,7 @@ def diagnoseRecord (strictAccessed : Bool) (r : CTRRecord)
     | .g24 sub => run (Sections.G24.requireAccessedForDoi sub) (Sections.G24.diagnose sub nr)
     | .g25 sub => run (Sections.G25.requireAccessedForDoi sub) (Sections.G25.diagnose sub nr)
     | .g26 sub => run (Sections.G26.requireAccessedForDoi sub) (Sections.G26.diagnose sub nr)
-    | .g27 _ => [unsupportedDiagnostic nr]
+    | .g27 sub => run (Sections.G27.requireAccessedForDoi sub) (Sections.G27.diagnose sub nr)
     | .g28 sub => run (Sections.G28.requireAccessedForDoi sub) (Sections.G28.diagnose sub nr)
     | .g29 => run Sections.G29.requireAccessedForDoi (Sections.G29.diagnose nr)
     | .g30 => run Sections.G30.requireAccessedForDoi (Sections.G30.diagnose nr)

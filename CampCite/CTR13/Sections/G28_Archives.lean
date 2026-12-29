@@ -10,6 +10,13 @@ open CampCite.CTR13.FormatCommon
 
 namespace G28
 
+private def archiveLocationClause (r : CTRRecord) : List RefSegment :=
+  let collParts := commaParts [r.collectionName, r.identifier, r.venue]
+  if collParts.isEmpty then []
+  else
+    let body := CleanText.intercalate (ct ", ") collParts
+    [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])]
+
 private def formatIndividualManuscript (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
   let head := italicWorkHead listAll r suffix r.title.renderSentenceCase
@@ -23,13 +30,7 @@ private def formatIndividualManuscript (listAll : Bool) (r : CTRRecord) (suffix 
       match dm with
       | some d => [.plain (CleanText.concat [ct ", ", d, ct "."])]
       | none => [.plain (periodOrEmpty r.title.renderSentenceCase)]
-  let collParts := commaParts [r.collectionName, r.identifier, r.venue]
-  let collSeg : List RefSegment :=
-    if collParts.isEmpty then []
-    else
-      let body := CleanText.intercalate (ct ", ") collParts
-      [.plain (CleanText.concat [ct " ", body, periodOrEmpty body])]
-  head ++ leadDateSeg ++ collSeg
+  head ++ leadDateSeg ++ archiveLocationClause r
 
 -- CTR 13th G28.2: whole manuscript collections omit the date entirely.
 private def formatManuscriptCollection (r : CTRRecord) : List RefSegment :=
@@ -64,13 +65,22 @@ private def formatDigitalManuscript (listAll : Bool) (r : CTRRecord) (suffix : O
     | _, _ => availabilitySegments r.doi r.url r.accessedDate true
   head ++ leadDateSeg ++ collInfo ++ descInfo ++ idInfo ++ availSeg
 
+private def formatMicroform (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
+    List RefSegment :=
+  let head := italicWorkHead listAll r suffix r.title.renderSentenceCase
+  let tag := match firstNonEmptyOpt r.medium r.formatTag with
+    | some t => t
+    | none => ct "Microform"
+  head ++ [.plain (CleanText.concat [ct " [", tag, ct "]."])] ++
+  optPlainClause r.publisher ++ archiveLocationClause r
+
 def format (listAll : Bool) (sub : G28Sub) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
   match sub with
   | .g28_1 => formatIndividualManuscript listAll r suffix
   | .g28_2 => formatManuscriptCollection r
   | .g28_3 => formatDigitalManuscript listAll r suffix
-  | .g28_4 => []
+  | .g28_4 => formatMicroform listAll r suffix
 
 def requireAccessedForDoi : G28Sub → Bool
   | .g28_3 => true
@@ -110,7 +120,17 @@ def diagnose (sub : G28Sub) (r : CTRRecord) : List Diagnostic :=
           "Digital manuscript (G28.3) should specify a digital collection or URL." r.id .warning]
       else []
     missTitle ++ missSvc
-  | .g28_4 => []
+  | .g28_4 =>
+    let missTitle :=
+      if r.title.isEmpty then
+        [missingDiag "MISSING_TITLE" "Required microform title is missing." r.id]
+      else []
+    let missPub :=
+      if isMissingText r.publisher && isMissingText r.venue then
+        [missingDiag "MISSING_PUBLISHER"
+          "Microform manuscript (G28.4) should specify a publisher or repository." r.id .warning]
+      else []
+    missTitle ++ missPub
 
 end G28
 
