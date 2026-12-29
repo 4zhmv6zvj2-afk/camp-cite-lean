@@ -190,18 +190,18 @@ def check_contained_rel_path(
     return cand_resolved, None
 
 
-def entry_has_verification(entry: dict[str, object]) -> bool:
-    pnames = entry.get("proofNames")
+def entry_has_golden_vectors(entry: dict[str, object]) -> bool:
+    gfile = entry.get("goldenFile")
     gvecs = entry.get("goldenVectors")
-    has_proofs = isinstance(pnames, list) and any(isinstance(n, str) and n.strip() for n in pnames)
-    has_golden = isinstance(gvecs, list) and any(isinstance(v, str) and v.strip() for v in gvecs)
-    return has_proofs or has_golden
+    has_file = isinstance(gfile, str) and bool(gfile.strip())
+    has_vecs = isinstance(gvecs, list) and any(isinstance(v, str) and v.strip() for v in gvecs)
+    return has_file and has_vecs
 
 
 def check_entry_proofs(
     root: Path,
     entry: dict[str, object],
-    require_proof_module: bool,
+    require_golden: bool,
     leaf_label: str,
     file_cache: dict[str, str],
     errors: list[str],
@@ -215,7 +215,6 @@ def check_entry_proofs(
     status = entry.get("status")
     module = entry.get("module")
     proof_module = entry.get("proofModule")
-    golden_file = entry.get("goldenFile")
     raw_names = entry.get("proofNames")
     proof_names = [n for n in raw_names if isinstance(n, str) and n.strip()] if isinstance(raw_names, list) else []
     if isinstance(module, str) and module:
@@ -225,7 +224,6 @@ def check_entry_proofs(
         elif status == "implemented" and (mod_path is None or not mod_path.is_file()):
             errors.append(f"{eid}: implemented module '{module}' does not exist")
     has_proof_module = isinstance(proof_module, str) and bool(proof_module.strip())
-    has_golden_file = isinstance(golden_file, str) and bool(golden_file.strip())
     check_entry_golden_vectors(
         root,
         entry,
@@ -235,9 +233,11 @@ def check_entry_proofs(
         allowed_golden_files=allowed_golden_files,
         expected_style=expected_style,
     )
-    if require_proof_module and not has_proof_module and not has_golden_file:
-        errors.append(f"{eid}: implemented {leaf_label} must specify 'proofModule' or 'goldenFile'")
-        return
+    if require_golden and not entry_has_golden_vectors(entry):
+        errors.append(
+            f"{eid}: implemented {leaf_label} must bind allowlisted JSON golden CLI vector(s) "
+            "via 'goldenFile' and 'goldenVectors' (reserve Lean Proofs/ for universal invariants)"
+        )
     if not proof_names and not has_proof_module:
         return
     if not has_proof_module:

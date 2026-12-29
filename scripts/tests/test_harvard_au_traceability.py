@@ -12,8 +12,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCRIPTS = ROOT / "scripts"
-sys.path.insert(0, str(SCRIPTS))
+TESTS_DIR = Path(__file__).resolve().parent
+for p in (str(SCRIPTS), str(TESTS_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
+from _golden_fixture import write_golden_file  # noqa: E402
 import check_harvard_au_traceability  # noqa: E402
 
 
@@ -66,6 +70,8 @@ def _entry(
     module: str | None = None,
     proof_module: str | None = None,
     proof_names: list[str] | None = None,
+    golden_file: str | None = None,
+    golden_vectors: list[str] | None = None,
     source_type: str | None = None,
     cross_refs: list[str] | None = None,
 ) -> dict[str, object]:
@@ -79,6 +85,8 @@ def _entry(
         "module": module,
         "proofModule": proof_module,
         "proofNames": proof_names if proof_names is not None else [],
+        "goldenFile": golden_file,
+        "goldenVectors": golden_vectors if golden_vectors is not None else [],
         "sourceType": source_type,
         "crossRefs": cross_refs if cross_refs is not None else [],
         "notes": "",
@@ -86,54 +94,27 @@ def _entry(
 
 
 def _full_valid_entries() -> list[dict[str, object]]:
-    return [
-        _entry("unsw_rule_in_text", basis="unsw_official", kind="rule", status="implemented"),
-        _entry(
-            "unsw_journal",
-            basis="unsw_official",
-            kind="leaf",
-            status="implemented",
-            ctor=".unsw_journal",
-            module="CampCite/HarvardAU/UNSW_Journals.lean",
-            proof_module="CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
-            proof_names=["unsw_journal_ok"],
-            source_type="journal_article",
-        ),
-        _entry(
-            "agps6_dataset",
-            basis="agps6",
-            kind="leaf",
-            status="implemented",
-            ctor=".agps6_dataset",
-            module="CampCite/HarvardAU/Fallback_AGPS6_Datasets.lean",
-            proof_module="CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-            proof_names=["agps6_dataset_ok"],
-            source_type="dataset",
-        ),
-        _entry(
-            "apa_preprint",
-            basis="apa_adaptation",
-            kind="leaf",
-            status="implemented",
-            ctor=".apa_preprint",
-            module="CampCite/HarvardAU/Fallback_APA_Ch10_Preprints.lean",
-            proof_module="CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-            proof_names=["apa_preprint_ok"],
-            source_type="preprint",
-        ),
-        _entry(
-            "aglc_case",
-            basis="aglc_adaptation",
-            kind="leaf",
-            status="implemented",
-            ctor=".aglc_case",
-            module="CampCite/HarvardAU/Fallback_AGLC_Ch02_Cases.lean",
-            proof_module="CampCite/HarvardAU/Proofs/Fallback_Examples.lean",
-            proof_names=["aglc_case_ok"],
-            source_type="case_law",
-            cross_refs=["unsw_journal"],
-        ),
-    ]
+    leaves = (
+        ("unsw_journal", "unsw_official", "CampCite/HarvardAU/UNSW_Journals.lean",
+         "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean", ["unsw_journal_ok"], "journal_article", []),
+        ("agps6_dataset", "agps6", "CampCite/HarvardAU/Fallback_AGPS6_Datasets.lean",
+         "CampCite/HarvardAU/Proofs/Fallback_Examples.lean", ["agps6_dataset_ok"], "dataset", []),
+        ("apa_preprint", "apa_adaptation", "CampCite/HarvardAU/Fallback_APA_Ch10_Preprints.lean",
+         "CampCite/HarvardAU/Proofs/Fallback_Examples.lean", ["apa_preprint_ok"], "preprint", []),
+        ("aglc_case", "aglc_adaptation", "CampCite/HarvardAU/Fallback_AGLC_Ch02_Cases.lean",
+         "CampCite/HarvardAU/Proofs/Fallback_Examples.lean", ["aglc_case_ok"], "case_law", ["unsw_journal"]),
+    )
+    entries = [_entry("unsw_rule_in_text", basis="unsw_official", kind="rule", status="implemented")]
+    for eid, basis, mod, pmod, pnames, stype, crefs in leaves:
+        entries.append(
+            _entry(
+                eid, basis=basis, kind="leaf", status="implemented", ctor=f".{eid}",
+                module=mod, proof_module=pmod, proof_names=pnames,
+                golden_file="Tests/HarvardAUGoldenVectors.json", golden_vectors=[f"vec_{eid}"],
+                source_type=stype, cross_refs=crefs,
+            )
+        )
+    return entries
 
 
 def _write_fixture(
@@ -141,6 +122,7 @@ def _write_fixture(
     entries: list[dict[str, object]],
     section_lean: str | None = None,
     bases_covered: list[str] | None = None,
+    write_golden: bool = True,
 ) -> None:
     (root / "contracts").mkdir(parents=True, exist_ok=True)
     ledger = {
@@ -177,6 +159,13 @@ def _write_fixture(
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
+    if write_golden:
+        write_golden_file(
+            root,
+            "Tests/HarvardAUGoldenVectors.json",
+            [(f"vec_{sec}", [sec]) for sec in ("unsw_journal", "agps6_dataset", "apa_preprint", "aglc_case")],
+            style="harvard_au",
+        )
 
 
 class TestHarvardAuTraceabilityGate(unittest.TestCase):
@@ -251,19 +240,22 @@ class TestHarvardAuTraceabilityGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             entries = _full_valid_entries()
-            entries[1]["proofNames"] = []
             entries[4]["status"] = "planned"
             _write_fixture(root, entries)
-            non_strict, _ = check_harvard_au_traceability.validate_traceability(
-                root, strict_freeze=False
-            )
+            non_strict, _ = check_harvard_au_traceability.validate_traceability(root, strict_freeze=False)
             self.assertEqual(non_strict, [])
-            strict, _ = check_harvard_au_traceability.validate_traceability(
-                root, strict_freeze=True
-            )
-            joined = "\n".join(strict)
-            self.assertIn("planned", joined)
-            self.assertIn("unsw_journal", joined)
+            strict, _ = check_harvard_au_traceability.validate_traceability(root, strict_freeze=True)
+            self.assertTrue(any("planned" in e for e in strict), strict)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries = _full_valid_entries()
+            entries[1]["goldenVectors"] = []
+            _write_fixture(root, entries)
+            non_strict, _ = check_harvard_au_traceability.validate_traceability(root, strict_freeze=False)
+            self.assertTrue(any("unsw_journal" in e for e in non_strict), non_strict)
+            strict, _ = check_harvard_au_traceability.validate_traceability(root, strict_freeze=True)
+            self.assertTrue(any("unsw_journal" in e for e in strict), strict)
 
     def test_rejects_missing_bases_covered(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -352,7 +344,7 @@ class TestHarvardAuTraceabilityGate(unittest.TestCase):
             entries[1]["proofNames"] = []
             entries[1]["goldenFile"] = "Tests/HarvardAUGoldenVectors.json"
             entries[1]["goldenVectors"] = ["vec_1"]
-            _write_fixture(root, entries)
+            _write_fixture(root, entries, write_golden=False)
             errors, _ = check_harvard_au_traceability.validate_traceability(root, strict_freeze=True)
             self.assertTrue(any("does not exist" in e for e in errors), errors)
 

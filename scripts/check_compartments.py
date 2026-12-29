@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the compartment DAG (Core, CTR13/APA7/HarvardAU siblings, Export, CLI), zero Lean.* imports, allowlisted Std, zero orphans, and zero external deps."""
+"""Enforce the compartment DAG (Core, CTR13/APA7/HarvardAU siblings, Export, CLI), zero Lean.* imports, allowlisted Std, zero orphans, zero external deps, and no *_Examples*.lean modules."""
 
 from __future__ import annotations
 
@@ -123,13 +123,20 @@ def check_repo(root: Path) -> tuple[list[str], int]:
 
     graph: dict[str, list[str]] = {}
     for path in lean_files:
+        rel = path.relative_to(root).as_posix()
         mod = module_name_for(path, root)
+        if path != camp_root and "_examples" in path.stem.lower():
+            errors.append(
+                f"{rel}: worked-example Lean module '{mod}' is forbidden; add synthetic end-to-end "
+                "JSON golden CLI vectors under Tests/ and bind them in contracts/*-traceability.json "
+                "instead (reserve CampCite/*/Proofs/ for universal invariants)."
+            )
         imports = parse_imports(path)
         graph[mod] = imports
         comp = compartment_of(mod)
         if comp is None:
             errors.append(
-                f"{path.relative_to(root).as_posix()}: module '{mod}' is outside the "
+                f"{rel}: module '{mod}' is outside the "
                 "compartment layout (Core, CTR13, APA7, HarvardAU, Export, CLI)."
             )
             continue
@@ -192,7 +199,8 @@ def main(argv: list[str] | None = None) -> int:
         print(
             "Fix: keep imports strictly one-way (CLI -> Export -> {CTR13, APA7, HarvardAU} -> Core, "
             "zero cross-imports between CTR13, APA7, and HarvardAU), "
-            "avoid Lean.* and unapproved Std.* imports, and import every CampCite/ file from CampCite.lean."
+            "avoid Lean.* and unapproved Std.* imports, avoid *_Examples*.lean modules under CampCite/, "
+            "and import every CampCite/ file from CampCite.lean."
         )
         return 1
     print(

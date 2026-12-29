@@ -8,7 +8,7 @@
 | :--- | :--- | :--- |
 | **Responsibility** | Pure deterministic document-level referencing kernel (`CitationDocument` -> `DocumentPlan`) and structural CTR 13th lints. | PDF/DOI/API extraction, raw-text parsing, NLP casing helpers, **Unicode NFC normalization**, `.docx` OpenXML I/O, MCP tools, and packaging. |
 | **Inputs** | Clean, NFC-normalized typed records (`CleanText`, `TitleToken`, `Contributor`, `PartialDate`, `Locator`, `CitationCluster`). | Unstructured text, PDFs, `.docx` files, API JSON, user forms. |
-| **Verification** | Machine-checked Lean 4 proofs, internal Section E/F/G traceability ledger, synthetic kernel-checked examples, and local maintainer verbatim oracle. | Empirical unit, property, integration, and fuzz tests. |
+| **Verification** | Machine-checked Lean 4 proofs, internal Section E/F/G traceability ledger, synthetic end-to-end JSON golden CLI vectors, and local maintainer verbatim oracle. | Empirical unit, property, integration, and fuzz tests. |
 
 ## Compartment DAG (3 Isolated Style Siblings)
 

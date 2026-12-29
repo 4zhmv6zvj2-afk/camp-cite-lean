@@ -5,7 +5,7 @@ These are review-time judgement bars only. Mechanical checks, banned constructs,
 ## 1. Proof clarity over golfing
 
 - Write explicit type signatures and readable proof steps. Never compress proofs, inline unrelated lemmas, or drop readability to stay under a file-size cap; split modules by section group (`G01`, `G02`, ...) instead.
-- Prefer pure algebraic AST operations over `@[extern]` string functions inside specifications and example theorems so `rfl` and `decide` stay kernel-reducible.
+- Reserve `CampCite/*/Proofs/` for universal mathematical invariants using pure algebraic AST operations over `@[extern]` string functions so `rfl` and `decide` stay kernel-reducible. Concrete per-source-type worked examples belong in allowlisted `Tests/*.json` golden CLI vectors bound in `contracts/*-traceability.json`.
 
 ## 2. Minimal, purposeful comments
 
@@ -16,7 +16,7 @@ These are review-time judgement bars only. Mechanical checks, banned constructs,
 ## 3. Section-aligned organization
 
 - Keep one topic per small module with a matching proof/test file: extract shared checks first, split oversized groups by natural topic before adding rules, and never create catch-all files.
-- Group rules, codecs, and synthetic example proofs by handbook section (`G01`, `G02`, ...), never by chronological PR or fix batches.
+- Group rules, codecs, and universal invariant proofs by handbook section (`G01`, `G02`, ...), never by chronological PR or fix batches; keep concrete per-source-type worked examples in allowlisted `Tests/*.json` golden CLI vectors rather than `*_Examples*.lean` modules.
 - Keep `CampCite/` free of throwaway fixtures; negative gate self-tests belong in `scripts/tests/`.
 
 ## 4. Single-owner consolidation
