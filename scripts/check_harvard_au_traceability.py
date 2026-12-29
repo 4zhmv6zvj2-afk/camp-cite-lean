@@ -11,6 +11,7 @@ from pathlib import Path
 
 from traceability_common import (
     DEF_BOUNDARY_RE,
+    GoldenCache,
     check_common_entry_fields,
     check_cross_refs,
     check_ctor_and_unsup_parity,
@@ -24,6 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 LEDGER_REL = Path("contracts") / "harvard-au-traceability.json"
 HARVARD_AU_DIR = Path("CampCite") / "HarvardAU"
 SECTION_FILES = ("Section.lean",)
+ALLOWED_GOLDEN_FILES = ("Tests/HarvardAUGoldenVectors.json",)
+EXPECTED_STYLE = "harvard_au"
 
 VALID_BASES = {"unsw_official", "agps6", "apa_adaptation", "aglc_adaptation"}
 VALID_KINDS = {"rule", "leaf"}
@@ -145,7 +148,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
     seen_ctors: dict[str, str] = {}
     bases_present: set[str] = set()
     proof_cache: dict[str, str] = {}
-    golden_cache: dict[str, tuple[dict[str, set[str]] | None, str | None]] = {}
+    golden_cache: GoldenCache = {}
     for idx, entry in enumerate(entries):
         if not isinstance(entry, dict):
             errors.append(f"entry[{idx}]: must be a JSON object")
@@ -173,6 +176,8 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
             proof_prefix="CampCite/HarvardAU/Proofs",
             module_prefix="CampCite/HarvardAU",
             golden_cache=golden_cache,
+            allowed_golden_files=ALLOWED_GOLDEN_FILES,
+            expected_style=EXPECTED_STYLE,
         )
 
     code_map, _parse_map, unsup_set, sec_errors = parse_section_files(

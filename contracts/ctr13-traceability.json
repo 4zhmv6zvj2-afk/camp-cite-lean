@@ -1365,7 +1365,8 @@
         "sort_order_diacritics_and_surname_particle",
         "validation_duplicate_and_unknown_record_id",
         "person_generational_suffix_jr_and_iii",
-        "g1_1_suppress_date_quote_and_non_collapse"
+        "g1_1_suppress_date_quote_and_non_collapse",
+        "g1_1_corp_doi_reference"
       ]
     },
     {
@@ -2120,7 +2121,8 @@
       "notes": "Lines within plays with act.scene: line locator (PDF p. 77).",
       "goldenFile": "Tests/CoreGoldenVectors.json",
       "goldenVectors": [
-        "person_generational_suffix_jr_and_iii"
+        "person_generational_suffix_jr_and_iii",
+        "g1_14b_play_lines_reference_and_intext"
       ]
     },
     {
@@ -2197,7 +2199,9 @@
         "g2_1_journal_url_only_with_accessed",
         "g2_1_force_accessed_with_doi_present_and_g2_2_no_duplicate",
         "g2_1_force_accessed_with_doi_missing_warning",
-        "g2_1_force_accessed_with_doi_missing_strict_error"
+        "g2_1_force_accessed_with_doi_missing_strict_error",
+        "g2_1_four_reference_all",
+        "g2_1_four_reference_etal"
       ]
     },
     {
@@ -2243,7 +2247,8 @@
         "g2_2_journal_in_press_with_doi_and_accessed",
         "g2_2_preprint_with_url_and_accessed",
         "g2_2_strict_accessed_date_needs_input",
-        "g2_1_force_accessed_with_doi_present_and_g2_2_no_duplicate"
+        "g2_1_force_accessed_with_doi_present_and_g2_2_no_duplicate",
+        "g2_2_preproof_reference"
       ]
     },
     {
@@ -2445,7 +2450,9 @@
       "notes": "No-author uses italic newspaper title as creator.",
       "goldenFile": "Tests/CoreGoldenVectors.json",
       "goldenVectors": [
-        "g2_7_newspaper_article_online"
+        "g2_7_newspaper_article_online",
+        "g2_7_no_author_reference",
+        "g2_7_translated_reference"
       ]
     },
     {
@@ -2835,7 +2842,8 @@
       "notes": "",
       "goldenFile": "Tests/CoreGoldenVectors.json",
       "goldenVectors": [
-        "g4_thesis_phd_and_roman_locator"
+        "g4_thesis_phd_and_roman_locator",
+        "g4_print_reference"
       ]
     },
     {
@@ -3827,7 +3835,8 @@
       "notes": "Add (Country) when multi-country and not in name.",
       "goldenFile": "Tests/CoreGoldenVectors.json",
       "goldenVectors": [
-        "g9_government_and_research_reports"
+        "g9_government_and_research_reports",
+        "g9_1_gov_report_with_country"
       ]
     },
     {
@@ -5143,7 +5152,8 @@
       "notes": "",
       "goldenFile": "Tests/CoreGoldenVectors.json",
       "goldenVectors": [
-        "g11_eu_regulation_and_case_law"
+        "g11_eu_regulation_and_case_law",
+        "g11_3_ecj_judgement"
       ]
     },
     {
@@ -5324,7 +5334,8 @@
       "notes": "",
       "goldenFile": "Tests/CoreGoldenVectors.json",
       "goldenVectors": [
-        "g16_corporate_author_with_short_name"
+        "g16_corporate_author_with_short_name",
+        "g16_protocol_plain"
       ]
     },
     {
@@ -7701,7 +7712,8 @@
       "notes": "",
       "goldenFile": "Tests/CoreGoldenVectors.json",
       "goldenVectors": [
-        "g22_film_cinema_and_tv_episode"
+        "g22_film_cinema_and_tv_episode",
+        "g22_1b_whole_series_reference"
       ]
     },
     {
@@ -8937,7 +8949,8 @@
       "notes": "",
       "goldenFile": "Tests/CoreGoldenVectors.json",
       "goldenVectors": [
-        "g26_2_social_media_post"
+        "g26_2_social_media_post",
+        "g26_2_gated_channel_reference"
       ]
     },
     {

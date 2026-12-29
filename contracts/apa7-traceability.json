@@ -442,7 +442,8 @@
       "goldenFile": "Tests/APAGoldenVectors.json",
       "goldenVectors": [
         "apa_10_2_reference_work_entry_dynamic_retrieved",
-        "apa_reg_ch10a_abstract_illus_refwork_and_report_variants"
+        "apa_reg_ch10a_abstract_illus_refwork_and_report_variants",
+        "apa_10_2_reference_work_full_date_example"
       ]
     },
     {
@@ -993,7 +994,8 @@
         "apa_reg_has_et_al_bibliography",
         "apa_reg_sort_social_handle_sigils",
         "apa_10_15_social_truncation_preserves_opening_quotes",
-        "apa_reg_ch10b_empty_arxiv_and_em_dash_case_and_truncation"
+        "apa_reg_ch10b_empty_arxiv_and_em_dash_case_and_truncation",
+        "apa_10_15_social_em_dash_boundary_cut"
       ]
     },
     {

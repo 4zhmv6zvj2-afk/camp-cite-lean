@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from traceability_common import (
+    GoldenCache,
     check_common_entry_fields,
     check_cross_refs,
     check_ctor_and_unsup_parity,
@@ -22,6 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 LEDGER_REL = Path("contracts") / "ctr13-traceability.json"
 CTR13_DIR = Path("CampCite") / "CTR13"
 SECTION_FILES = ("SectionGroups.lean", "SectionCode.lean", "SectionParse.lean", "Section.lean")
+ALLOWED_GOLDEN_FILES = ("Tests/CoreGoldenVectors.json", "Tests/CTR13LeafVectors.json")
+EXPECTED_STYLE = "harvard_ctr"
 
 VALID_SECTIONS = {"E", "F", "G"}
 VALID_KINDS = {"group", "subheading", "leaf", "rule"}
@@ -94,7 +97,7 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
     seen_ctors: dict[str, str] = {}
     groups_present: set[str] = set()
     proof_cache: dict[str, str] = {}
-    golden_cache: dict[str, tuple[dict[str, set[str]] | None, str | None]] = {}
+    golden_cache: GoldenCache = {}
     for idx, entry in enumerate(entries):
         if not isinstance(entry, dict):
             errors.append(f"entry[{idx}]: must be a JSON object")
@@ -112,7 +115,17 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
             continue
         req_pm = entry.get("status") == "implemented" and entry.get("section") == "G" and entry.get("kind") == "leaf"
-        check_entry_proofs(root, entry, req_pm, "Section G leaf", proof_cache, errors, golden_cache=golden_cache)
+        check_entry_proofs(
+            root,
+            entry,
+            req_pm,
+            "Section G leaf",
+            proof_cache,
+            errors,
+            golden_cache=golden_cache,
+            allowed_golden_files=ALLOWED_GOLDEN_FILES,
+            expected_style=EXPECTED_STYLE,
+        )
 
     code_map, _parse_map, unsup_set, sec_errors = parse_section_files(root, CTR13_DIR, SECTION_FILES, "CTRSection")
     errors.extend(sec_errors)

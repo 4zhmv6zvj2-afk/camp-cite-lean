@@ -350,7 +350,7 @@ class TestHarvardAuTraceabilityGate(unittest.TestCase):
             entries = _full_valid_entries()
             entries[1]["proofModule"] = None
             entries[1]["proofNames"] = []
-            entries[1]["goldenFile"] = "Tests/MissingVectors.json"
+            entries[1]["goldenFile"] = "Tests/HarvardAUGoldenVectors.json"
             entries[1]["goldenVectors"] = ["vec_1"]
             _write_fixture(root, entries)
             errors, _ = check_harvard_au_traceability.validate_traceability(root, strict_freeze=True)
