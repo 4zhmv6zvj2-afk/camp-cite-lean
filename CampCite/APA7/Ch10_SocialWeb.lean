@@ -221,8 +221,16 @@ def diagnoseSocial (r : APARecord) : List Diagnostic :=
   dTitle ++ dUrl
 
 def diagnoseWebOrOther (r : APARecord) : List Diagnostic :=
-  if r.title.isEmpty then
-    [missingDiag "MISSING_TITLE" "Required work title is missing." r.id]
-  else []
+  let dTitle :=
+    if r.title.isEmpty then
+      [missingDiag "MISSING_TITLE" "Required work title is missing." r.id]
+    else []
+  let dFallback :=
+    if r.apaSection == .ch09_other then
+      [missingDiag "GENERIC_FALLBACK_USED"
+        "Formatted using the generic APA 7th fallback because no specific source template matched; verify against the style guide."
+        r.id .warning]
+    else []
+  dTitle ++ dFallback
 
 end CampCite.APA7.Ch10_SocialWeb

@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - Honored `suppressDate` across `CampCite.APA7` (`Ch08_InText`), `CampCite.CTR13` (`InText`), and `CampCite.HarvardAU` (`UNSW_InText`, `UNSW_Disambiguate`), omitting the primary date in parenthetical, narrative, and secondary citations (avoiding leading commas before `cited in` / `as cited in`) and preventing date-suppressed items from deduplicating or collapsing with dated items.
 - **APA 7th §10.13 music recording section (`10.13_music`):**
   - Added `APASection.ch10_13_music` (`"10.13_music"`) and `Ch10_Audiovisual.formatMusic` for standalone albums (`*Album* [Album]`) and songs on albums (`Song [Song]. On *Album*.`) using release year only, authorless italic-album vs quoted-song in-text styling, stacked `[Recorded by ...]` descriptors, and `(Original work recorded YYYY)` via parameterized `originalWorkSegments`.
+- **Non-blocking generic fallback warning (`GENERIC_FALLBACK_USED`):**
+  - Emitted a `.warning` diagnostic (`GENERIC_FALLBACK_USED`) on APA 7th `other` (`ch09_other`, never `10.16` webpages) and Harvard AU `agps6_other` records so generic fallback references remain `ready` while clearly flagging that no specific source template matched.
 
 ### Fixed
 

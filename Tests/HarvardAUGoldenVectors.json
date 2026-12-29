@@ -3333,7 +3333,9 @@
           ]
         }
       ],
-      "expectedDiagnosticCodes": []
+      "expectedDiagnosticCodes": [
+        "GENERIC_FALLBACK_USED"
+      ]
     },
     {
       "name": "agps6_other_contained_quoted_and_intext_authorless",
@@ -3403,7 +3405,9 @@
           ]
         }
       ],
-      "expectedDiagnosticCodes": []
+      "expectedDiagnosticCodes": [
+        "GENERIC_FALLBACK_USED"
+      ]
     },
     {
       "name": "apa_preprint_arxiv_modern_url_fallback",

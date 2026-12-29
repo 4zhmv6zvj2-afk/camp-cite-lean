@@ -1196,7 +1196,7 @@
           "expectedItalics": ["Field calibration sheet"]
         }
       ],
-      "expectedDiagnosticCodes": []
+      "expectedDiagnosticCodes": ["GENERIC_FALLBACK_USED"]
     },
     {
       "name": "apa_11_4_case_us_bluebook_roman_ref_italic_intext",
