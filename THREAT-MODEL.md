@@ -15,7 +15,7 @@ This document defines the security boundaries, trust assumptions, and mitigation
 ## 2. Assets
 
 1. **Formal proof integrity:** Lean 4 kernel proofs restricted to `{propext, Quot.sound, Classical.choice}`, with zero escape hatches (`sorry`, `native_decide`, `partial`, `opaque`, `unsafe`, `@[extern]`, `@[implemented_by]`, `@[csimp]`, `panic!`) in `CampCite/` and proof modules.
-2. **Traceability & wire contracts:** `contracts/ctr13-traceability.json` (200 frozen `CTRSection` constructors: 176 implemented Section G leaves + 24 `explicitlyUnsupported` constructors), `contracts/apa7-traceability.json` (36 frozen `APASection` constructors: 32 implemented Ch. 10–11 leaves + 4 named `explicitlyUnsupported` constructors), `contracts/ctr13-wire-schema.json`, and `contracts/apa7-wire-schema.json`.
+2. **Traceability & wire contracts:** `contracts/ctr13-traceability.json` (200 frozen `CTRSection` constructors: 176 implemented Section G leaves + 24 `explicitlyUnsupported` constructors), `contracts/apa7-traceability.json` (36 frozen `APASection` constructors: 32 implemented Ch. 10–11 leaves + 4 named `explicitlyUnsupported` constructors), `contracts/ctr13-wire-schema.json`, `contracts/apa7-wire-schema.json`, and `contracts/harvard-au-wire-schema.json`.
 3. **Copyright and IP hygiene:** Clean git history free of *Cite Them Right* (13th ed.) PDFs, verbatim handbook prose/examples, secrets, real user/volume paths, and non-RFC personal data.
 4. **Release integrity:** Annotated `vX.Y.Z` tags on `main`, 3-platform binaries (`macos-arm64`, `linux-x64`, `windows-x64`), `SHA256SUMS.txt`, `release-manifest.json`, and GitHub Release immutability.
 5. **Host safety on user workstations:** Bounded memory, CPU, and I/O when `camp-cite-cli` processes untrusted JSON on `stdin`.
@@ -23,14 +23,14 @@ This document defines the security boundaries, trust assumptions, and mitigation
 ## 3. Trust boundaries
 
 1. **Problem 1 vs. Problem 2 boundary:** `camp-cite-lean` owns only pure, deterministic, NFC-preconditioned document planning (`CitationDocument -> DocumentPlan`). Parsing PDFs, calling external APIs, and Unicode NFC normalization remain outside the Lean kernel in Problem 2.
-2. **Five-compartment DAG:** Dependencies flow strictly downward (`CampCite.CLI -> CampCite.Export -> {CampCite.CTR13, CampCite.APA7} -> CampCite.Core`), with zero cross-imports between `CampCite.CTR13` and `CampCite.APA7`. Only `CampCite.CLI` may use `IO`; zero `Lean.*` imports are permitted anywhere under `CampCite/`; `Tools.AuditAxioms` is offline dev/CI tooling never linked into shipping binaries.
-3. **Untrusted JSON wire boundary (`CampCite.CLI` / `CampCite.Export`):** All bytes entering `stdin` are untrusted until validated by `readBoundedStdin` and `decodeStyleRequestJson` (dispatching omitted/`"harvard_ctr"` to CTR 13th and `"apa7"` to APA 7th, rejecting unknown styles).
+2. **Compartment DAG (3 style siblings):** Dependencies flow strictly downward (`CampCite.CLI -> CampCite.Export -> {CampCite.CTR13, CampCite.APA7, CampCite.HarvardAU} -> CampCite.Core`), with zero cross-imports among `CTR13`, `APA7`, and `HarvardAU`. Only `CampCite.CLI` may use `IO`; zero `Lean.*` imports are permitted anywhere under `CampCite/`; `Tools.AuditAxioms` is offline dev/CI tooling never linked into shipping binaries.
+3. **Untrusted JSON wire boundary (`CampCite.CLI` / `CampCite.Export`):** All bytes entering `stdin` are untrusted until validated by `readBoundedStdin` and `decodeStyleRequestJson` (dispatching omitted/`"harvard_ctr"` to CTR 13th, `"apa7"` to APA 7th, and `"harvard_au"` to UNSW Australian Harvard, rejecting unknown styles).
 4. **Local oracle vs. git/CI boundary:** Copyrighted reference PDFs and verbatim oracle tests live strictly in gitignored `local-references/` and `local-oracle/`. `scripts/run_local_oracle.py` refuses CI environments and emits only redacted attestation metadata.
 5. **CI validate/build vs. release publish boundary:** `validate` and `build-*` jobs run read-only (`permissions: contents: read`) with zero release write privileges; only `publish-draft-release` (gated behind `environment: release`) receives `permissions: contents: write` and creates or updates draft releases only.
 
 ## 4. Untrusted JSON wire surface & bounded CLI limits
 
-`CampCite/CLI/Main.lean` and `CampCite/Export/Json.lean` enforce explicit, machine-tested resource and parsing bounds matching `contracts/ctr13-wire-schema.json` and `contracts/apa7-wire-schema.json`:
+`CampCite/CLI/Main.lean` and `CampCite/Export/Json.lean` enforce explicit, machine-tested resource and parsing bounds matching `contracts/ctr13-wire-schema.json`, `contracts/apa7-wire-schema.json`, and `contracts/harvard-au-wire-schema.json`:
 
 | Bound | Limit | Enforcement point |
 | :--- | :--- | :--- |
@@ -43,7 +43,7 @@ Additional wire-surface mitigations:
 
 - **Zero `Lean.Data.Json`:** Avoids `partial` parsers, `IO`/`unsafe` compiler libraries, and ~110 MB `libLean.a` linkage.
 - **Strict schema decoding:** Rejects duplicate object keys (`duplicateKey`), unknown fields (`unknownField`), invalid UTF-8, and malformed `\uXXXX` escapes (`invalidEscape`).
-- **Post-unescape text & URL hygiene:** Every decoded string passes `CleanText` (`noControlOrBiDi`, blocking C0 `U+0000`-`U+001F`, DEL/C1 `U+007F`-`U+009F`, and Unicode BiDi controls `U+202A`-`U+202E`, `U+2066`-`U+2069`, `U+200E`-`U+200F`, `U+061C`) and `NormalizedUrl` validation before entering `CampCite.CTR13` or `CampCite.APA7`.
+- **Post-unescape text & URL hygiene:** Every decoded string passes `CleanText` (`noControlOrBiDi`, blocking C0 `U+0000`-`U+001F`, DEL/C1 `U+007F`-`U+009F`, and Unicode BiDi controls `U+202A`-`U+202E`, `U+2066`-`U+2069`, `U+200E`-`U+200F`, `U+061C`) and `NormalizedUrl` validation before entering `CampCite.CTR13`, `CampCite.APA7`, or `CampCite.HarvardAU`.
 - **Bounded structured errors:** Malformed inputs and unexpected CLI flags exit with status `2` and emit a typed JSON `WireError` on `stderr`, never partial bibliography output on `stdout`.
 - **Proved wire invariants:** Bounded round-trip soundness (`decodeDocumentJson` / `decodeAPADocumentJson` / `decodeStyleRequestJson`), publisher-place non-interference (`WireNonInterference.lean`, `WireAPA7Proofs.lean`), and static `accessedDate` non-interference (`isDynamicWeb = false` in `WireAPA7Proofs.lean`) are kernel-checked and verified against golden valid and rejection vectors in Gate 8 (`scripts/check_wire_contract.py`).
 

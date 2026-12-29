@@ -120,20 +120,21 @@ class TestCompartmentsGate(unittest.TestCase):
             errors, _ = check_compartments.check_repo(root)
             self.assertTrue(any("external dependency" in e for e in errors), errors)
 
-    def test_rejects_ctr13_apa7_cross_imports_and_allows_sibling_dag(self) -> None:
+    def test_rejects_sibling_cross_imports_and_allows_three_sibling_dag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_min_repo(root)
             (root / "CampCite.lean").write_text(
                 "import CampCite.Core\nimport CampCite.CTR13\nimport CampCite.APA7\n"
-                "import CampCite.Export\nimport CampCite.CLI.Main\n",
+                "import CampCite.HarvardAU\nimport CampCite.Export\nimport CampCite.CLI.Main\n",
                 encoding="utf-8",
             )
             for rel, body in (
-                ("CampCite/CTR13.lean", "import CampCite.Core\nimport CampCite.APA7\n"),
-                ("CampCite/APA7.lean", "import CampCite.Core\nimport CampCite.CTR13\n"),
-                ("CampCite/Export.lean", "import CampCite.Core\nimport CampCite.CTR13\nimport CampCite.APA7\n"),
-                ("CampCite/CLI/Main.lean", "import CampCite.Core\nimport CampCite.APA7\nimport CampCite.Export\n"),
+                ("CampCite/CTR13.lean", "import CampCite.Core\nimport CampCite.APA7\nimport CampCite.HarvardAU\n"),
+                ("CampCite/APA7.lean", "import CampCite.Core\nimport CampCite.CTR13\nimport CampCite.HarvardAU\n"),
+                ("CampCite/HarvardAU.lean", "import CampCite.Core\nimport CampCite.CTR13\nimport CampCite.APA7\n"),
+                ("CampCite/Export.lean", "import CampCite.Core\nimport CampCite.CTR13\nimport CampCite.APA7\nimport CampCite.HarvardAU\n"),
+                ("CampCite/CLI/Main.lean", "import CampCite.Core\nimport CampCite.APA7\nimport CampCite.HarvardAU\nimport CampCite.Export\n"),
             ):
                 p = root / rel
                 p.parent.mkdir(parents=True, exist_ok=True)
@@ -141,12 +142,15 @@ class TestCompartmentsGate(unittest.TestCase):
             errors, _ = check_compartments.check_repo(root)
             joined = "\n".join(errors)
             self.assertIn("CampCite.CTR13 (CTR13): forbidden upward/cross-compartment import 'CampCite.APA7'", joined)
+            self.assertIn("CampCite.CTR13 (CTR13): forbidden upward/cross-compartment import 'CampCite.HarvardAU'", joined)
             self.assertIn("CampCite.APA7 (APA7): forbidden upward/cross-compartment import 'CampCite.CTR13'", joined)
+            self.assertIn("CampCite.APA7 (APA7): forbidden upward/cross-compartment import 'CampCite.HarvardAU'", joined)
+            self.assertIn("CampCite.HarvardAU (HarvardAU): forbidden upward/cross-compartment import 'CampCite.CTR13'", joined)
+            self.assertIn("CampCite.HarvardAU (HarvardAU): forbidden upward/cross-compartment import 'CampCite.APA7'", joined)
             self.assertNotIn("CampCite.Export", joined)
             self.assertNotIn("CampCite.CLI.Main", joined)
-
-            (root / "CampCite/CTR13.lean").write_text("import CampCite.Core\n", encoding="utf-8")
-            (root / "CampCite/APA7.lean").write_text("import CampCite.Core\n", encoding="utf-8")
+            for rel in ("CampCite/CTR13.lean", "CampCite/APA7.lean", "CampCite/HarvardAU.lean"):
+                (root / rel).write_text("import CampCite.Core\n", encoding="utf-8")
             errors_ok, _ = check_compartments.check_repo(root)
             self.assertEqual(errors_ok, [], errors_ok)
 
@@ -368,6 +372,7 @@ class TestStage1Gates(unittest.TestCase):
             joined = "\n".join(errors)
             self.assertIn("contracts/ctr13-wire-schema.json is missing", joined)
             self.assertIn("contracts/apa7-wire-schema.json is missing", joined)
+            self.assertIn("contracts/harvard-au-wire-schema.json is missing", joined)
 
 
 if __name__ == "__main__":

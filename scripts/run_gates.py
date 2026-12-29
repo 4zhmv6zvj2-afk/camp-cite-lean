@@ -191,7 +191,7 @@ def main() -> int:
         (
             "Gate 4: Compartment DAG, deps & orphan check",
             [py, "scripts/check_compartments.py"],
-            "Restore one-way imports (CLI -> Export -> {CTR13, APA7} -> Core, zero CTR13<->APA7 cross-imports), remove Lean.*/unapproved Std.* imports, and avoid orphans.",
+            "Restore one-way imports (CLI -> Export -> {CTR13, APA7, HarvardAU} -> Core, zero CTR13/APA7/HarvardAU cross-imports), remove Lean.*/unapproved Std.* imports, and avoid orphans.",
         ),
         (
             "Gate 5: File sizes & LOC ceiling",

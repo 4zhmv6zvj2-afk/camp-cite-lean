@@ -365,9 +365,9 @@ theorem optContributorsField_of_ite (kvs : List (String × JsonVal)) (k : String
     exact decodeList_map_ok k encodeContributor decodeContributor
       decodeContributor_encodeContributor (c :: rest)
 
-theorem optLocatorField_of_map (kvs : List (String × JsonVal)) (loc : Option Locator)
-    (h : objField? kvs "locator" = loc.map encodeLocator) :
-    optLocatorField kvs "locator" = .ok loc := by
+theorem optLocatorField_of_map_key (kvs : List (String × JsonVal)) (k : String) (loc : Option Locator)
+    (h : objField? kvs k = loc.map encodeLocator) :
+    optLocatorField kvs k = .ok loc := by
   unfold optLocatorField
   rw [h]
   cases loc with
@@ -377,6 +377,11 @@ theorem optLocatorField_of_map (kvs : List (String × JsonVal)) (loc : Option Lo
     simp only [Option.map_some, hObj]
     rw [← hObj, decodeLocator_encodeLocator l]
     rfl
+
+theorem optLocatorField_of_map (kvs : List (String × JsonVal)) (loc : Option Locator)
+    (h : objField? kvs "locator" = loc.map encodeLocator) :
+    optLocatorField kvs "locator" = .ok loc :=
+  optLocatorField_of_map_key kvs "locator" loc h
 
 theorem optPartialDateField_of_map (kvs : List (String × JsonVal)) (k : String)
     (d : Option PartialDate)
@@ -410,31 +415,5 @@ theorem optWorkTitleField_of_some (kvs : List (String × JsonVal)) (wt : WorkTit
   unfold optWorkTitleField
   rw [h]
   exact decodeWorkTitle_encodeWorkTitle wt hLen
-
-theorem decodeCitationItem_encodeCitationItem (item : CitationItem) :
-    decodeCitationItem (encodeCitationItem item) = .ok item := by
-  rcases item with ⟨rid, pre, suf, loc, sup, sec⟩
-  cases loc with
-  | none =>
-    cases pre <;> cases suf <;> cases sup <;> cases sec <;>
-      simp [encodeCitationItem, decodeCitationItem, optFields, reqObj, reqCleanField,
-        optCleanField, optBoolField, objField?, checkAllowedKeys, reqClean_of_clean, bind_ok, map_ok]
-  | some l =>
-    have hDec := decodeLocator_encodeLocator l
-    rcases encodeLocator_is_obj l with ⟨kvs, hObj⟩
-    cases pre <;> cases suf <;> cases sup <;> cases sec <;>
-      (simp [encodeCitationItem, decodeCitationItem, optFields, reqObj, reqCleanField,
-        optCleanField, optBoolField, objField?, checkAllowedKeys, reqClean_of_clean,
-        hObj, bind_ok, map_ok];
-       rw [← hObj, hDec]; rfl)
-
-theorem decodeCluster_encodeCluster (c : CitationCluster) :
-    decodeCluster (encodeCluster c) = .ok c := by
-  rcases c with ⟨cid, mode, items⟩
-  have hItems :=
-    decodeList_map_ok "items" encodeCitationItem decodeCitationItem
-      decodeCitationItem_encodeCitationItem items
-  simp [encodeCluster, decodeCluster, reqObj, reqCleanField, objField?,
-    checkAllowedKeys, reqClean_of_clean, decodeClusterMode_encodeClusterMode, hItems, bind_ok]
 
 end CampCite.Export.Proofs

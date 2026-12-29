@@ -9,7 +9,7 @@ from pathlib import Path
 
 LEAN_FILE_CAP = 400
 PY_FILE_CAP = 350
-TOTAL_LOC_CEILING = 35000
+TOTAL_LOC_CEILING = 45000
 AGENTS_MD_MAX_BYTES = 2048
 
 IGNORED_DIRS = {".lake", ".git", "__pycache__", "local-references", "local-oracle", "plans", "build"}

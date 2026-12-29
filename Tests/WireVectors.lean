@@ -1,6 +1,7 @@
 import CampCite.Core
 import CampCite.CTR13
 import CampCite.APA7
+import CampCite.HarvardAU
 import CampCite.Export
 import Tests.HardeningWire
 import Tests.HardeningSections
@@ -156,7 +157,45 @@ def runChecks : IO Unit := do
   match decodeStyleRequestJson defaultBounds rawOverTitle with
   | .error .stringTooLong => pure ()
   | _ => throw <| IO.userError "WireVectors: APA7 expected stringTooLong on overlong title"
-  IO.println "Tests.WireVectors: PASS (7 kernel theorems + 12 runtime checks)"
+  let auDoc : CampCite.HarvardAU.HarvardAUDocument :=
+    { records :=
+        [ { id := c "au_bk1"
+            harvardSection := .unsw_book
+            creators := [.person { surname := c "Harbour", initials := c "G." }]
+            date := .published { year := 2021 }
+            title := { tokens := [.plainWord (c "The"), .plainWord (c "Coast"), .punct (c ":"),
+                                  .plainWord (c "Life"), .plainWord (c "in"), .properNoun (c "Sydney")] }
+            edition := some (c "2nd ed.")
+            publisher := some (c "Bayside Press")
+            publisherPlace := some (c "Melbourne") },
+          { id := c "au_prim"
+            harvardSection := .unsw_book
+            creators := [.person { surname := c "Gibbs", initials := c "G." }]
+            date := .published { year := 1981 }
+            title := { tokens := [.plainWord (c "Learning")] }
+            secondaryOnly := true } ]
+      clusters :=
+        [ { id := c "au_cl1"
+            mode := .parenthetical
+            items := [{ recordId := c "au_prim",
+                        primaryLocator := some (.single 39),
+                        secondaryOf := some (c "au_bk1"),
+                        locator := some (.single 12) }] } ] }
+  match decodeStyleRequestJson defaultBounds (encodeHarvardAUDocumentJson auDoc) with
+  | .ok (.harvardAU decoded) =>
+    if decoded != auDoc then
+      throw <| IO.userError "WireVectors: HarvardAU JSON round-trip mismatch"
+  | _ => throw <| IO.userError "WireVectors: HarvardAU JSON round-trip failed"
+  let auPlan := CampCite.HarvardAU.planDocument auDoc
+  if auPlan.verdict != .ready then
+    throw <| IO.userError "WireVectors: HarvardAU expected ready verdict"
+  let auCl := (auPlan.renderedClusters.head?.map (fun rc => rc.content.plainText)).getD ""
+  if auCl != "(Gibbs 1981, p. 39, cited in Harbour 2021, p. 12)" then
+    throw <| IO.userError s!"WireVectors: HarvardAU secondary cluster mismatch: {auCl}"
+  let auBib := (auPlan.bibliography.head?.map (fun e => e.content.plainText)).getD ""
+  if auBib != "Harbour, G 2021, The coast: life in Sydney, 2nd edn, Bayside Press, Melbourne." then
+    throw <| IO.userError s!"WireVectors: HarvardAU book bibliography mismatch: {auBib}"
+  IO.println "Tests.WireVectors: PASS (7 kernel theorems + 16 runtime checks)"
   Tests.HardeningWire.runChecks
   Tests.HardeningSections.runChecks
   Tests.HardeningInText.runChecks

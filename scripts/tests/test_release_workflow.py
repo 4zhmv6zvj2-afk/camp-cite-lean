@@ -13,6 +13,7 @@ CAMP_CITE_ROOT = ROOT / "CampCite.lean"
 CLI_MAIN = ROOT / "CampCite" / "CLI" / "Main.lean"
 WIRE_CODEC = ROOT / "CampCite" / "Export" / "WireCodec.lean"
 WIRE_CODEC_APA7 = ROOT / "CampCite" / "Export" / "WireCodecAPA7.lean"
+WIRE_CODEC_HARVARD_AU = ROOT / "CampCite" / "Export" / "WireCodecHarvardAU.lean"
 WIRE_DISPATCH = ROOT / "CampCite" / "Export" / "WireDispatch.lean"
 
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.'`]+)", re.MULTILINE)
@@ -26,8 +27,10 @@ FORBIDDEN_CLI_MODULES = (
     "CampCite.Export.JsonLeafProofs",
     "CampCite.Export.JsonProofs",
     "CampCite.Export.WireCoreProofs",
+    "CampCite.Export.WireCoreItemProofs",
     "CampCite.Export.WireProofs",
     "CampCite.Export.WireAPA7Proofs",
+    "CampCite.Export.WireHarvardAUProofs",
     "CampCite.Export.WireNonInterference",
 )
 
@@ -200,12 +203,21 @@ class TestCliProofDecoupling(unittest.TestCase):
         wire_apa7_imports = _lean_imports(WIRE_CODEC_APA7)
         self.assertNotIn("CampCite.APA7", wire_apa7_imports)
         self.assertNotIn("CampCite.CTR13", wire_apa7_imports)
+        self.assertNotIn("CampCite.HarvardAU", wire_apa7_imports)
         for imp in wire_apa7_imports:
+            self.assertNotIn(".Proofs", imp)
+
+        wire_au_imports = _lean_imports(WIRE_CODEC_HARVARD_AU)
+        self.assertNotIn("CampCite.HarvardAU", wire_au_imports)
+        self.assertNotIn("CampCite.CTR13", wire_au_imports)
+        self.assertNotIn("CampCite.APA7", wire_au_imports)
+        for imp in wire_au_imports:
             self.assertNotIn(".Proofs", imp)
 
         wire_dispatch_imports = _lean_imports(WIRE_DISPATCH)
         self.assertNotIn("CampCite.CTR13", wire_dispatch_imports)
         self.assertNotIn("CampCite.APA7", wire_dispatch_imports)
+        self.assertNotIn("CampCite.HarvardAU", wire_dispatch_imports)
         for imp in wire_dispatch_imports:
             self.assertNotIn(".Proofs", imp)
 
@@ -213,6 +225,7 @@ class TestCliProofDecoupling(unittest.TestCase):
         self.assertNotIn("CampCite.Export", cli_imports)
         self.assertNotIn("CampCite.CTR13", cli_imports)
         self.assertNotIn("CampCite.APA7", cli_imports)
+        self.assertNotIn("CampCite.HarvardAU", cli_imports)
 
         closure = _transitive_closure("CampCite.CLI.Main", ROOT)
         for mod in sorted(closure):
@@ -224,7 +237,14 @@ class TestCliProofDecoupling(unittest.TestCase):
         root_imports = _lean_imports(CAMP_CITE_ROOT)
         self.assertEqual(
             root_imports,
-            ["CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.Export", "CampCite.CLI.Main"],
+            [
+                "CampCite.Core",
+                "CampCite.CTR13",
+                "CampCite.APA7",
+                "CampCite.HarvardAU",
+                "CampCite.Export",
+                "CampCite.CLI.Main",
+            ],
         )
 
 

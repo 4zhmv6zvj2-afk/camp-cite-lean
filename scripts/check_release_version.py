@@ -23,6 +23,7 @@ CHANGELOG_RELEASE_RE = re.compile(r"^##\s+(\d+\.\d+\.\d+)\s+-\s+(\d{4}-\d{2}-\d{
 CONTRACT_FILES = (
     "contracts/ctr13-wire-schema.json",
     "contracts/apa7-wire-schema.json",
+    "contracts/harvard-au-wire-schema.json",
     "contracts/ctr13-traceability.json",
     "contracts/apa7-traceability.json",
 )

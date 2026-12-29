@@ -1,0 +1,513 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UNSW Australian Harvard Kernel Wire Contract",
+  "schemaVersion": 1,
+  "style": "harvard_au",
+  "bounds": {
+    "maxBytes": 1048576,
+    "maxDepth": 32,
+    "maxStringLen": 16384,
+    "maxElements": 1024
+  },
+  "inputTopLevelFields": [
+    "schemaVersion",
+    "style",
+    "records",
+    "clusters"
+  ],
+  "outputTopLevelFields": [
+    "verdict",
+    "renderedClusters",
+    "bibliography",
+    "diagnostics"
+  ],
+  "goldenValidVectors": [
+    {
+      "name": "unsw_book_chapter_journal_and_in_text_2_3_4_authors",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "bk1",
+            "section": "unsw_book",
+            "creators": [
+              {"kind": "person", "surname": "Harbour", "initials": "G."}
+            ],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [
+              {"kind": "plainWord", "text": "The"},
+              {"kind": "plainWord", "text": "Coast"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "Life"},
+              {"kind": "plainWord", "text": "in"},
+              {"kind": "properNoun", "text": "Sydney"}
+            ],
+            "edition": "2nd ed.",
+            "publisher": "Bayside Press",
+            "publisherPlace": "Melbourne"
+          },
+          {
+            "id": "ch1",
+            "section": "unsw_book_chapter",
+            "creators": [
+              {"kind": "person", "surname": "Alvarez", "initials": "M. R."},
+              {"kind": "person", "surname": "Basset", "initials": "R."}
+            ],
+            "editors": [
+              {"kind": "person", "surname": "Hudson", "initials": "W."},
+              {"kind": "person", "surname": "Bolton", "initials": "G."}
+            ],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [
+              {"kind": "plainWord", "text": "Tidal"},
+              {"kind": "plainWord", "text": "Patterns"}
+            ],
+            "containerTitle": "Coastal Studies: A Reader",
+            "publisher": "Harbour House",
+            "publisherPlace": "Sydney",
+            "locator": {"kind": "numericRange", "start": 23, "finish": 38}
+          },
+          {
+            "id": "jn3",
+            "section": "unsw_journal",
+            "creators": [
+              {"kind": "person", "surname": "Larsen", "initials": "K."},
+              {"kind": "person", "surname": "Green", "initials": "M."},
+              {"kind": "person", "surname": "Withers", "initials": "P."}
+            ],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [
+              {"kind": "plainWord", "text": "Reef"},
+              {"kind": "plainWord", "text": "Surveys"}
+            ],
+            "containerTitle": "oceanographic bulletin",
+            "volume": "7",
+            "issue": "1",
+            "locator": {"kind": "numericRange", "start": 10, "finish": 22},
+            "url": "https://example.org/articles/reef",
+            "accessedDate": {"year": 2024, "month": 4, "day": 15}
+          },
+          {
+            "id": "jn4",
+            "section": "unsw_journal",
+            "creators": [
+              {"kind": "person", "surname": "Leeder", "initials": "S. R."},
+              {"kind": "person", "surname": "Patel", "initials": "A."},
+              {"kind": "person", "surname": "Chen", "initials": "L."},
+              {"kind": "person", "surname": "Nolan", "initials": "E."}
+            ],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [
+              {"kind": "plainWord", "text": "Estuary"},
+              {"kind": "plainWord", "text": "Health"}
+            ],
+            "containerTitle": "journal of marine ecology",
+            "volume": "14",
+            "issue": "2",
+            "locator": {"kind": "numericRange", "start": 253, "finish": 265},
+            "doi": "https://doi.org/10.5555/example.jme.2023",
+            "accessedDate": {"year": 2025, "month": 4, "day": 15}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_bk",
+            "mode": "parenthetical",
+            "items": [{"recordId": "bk1", "locator": {"kind": "single", "page": 19}}]
+          },
+          {
+            "id": "c_2_par",
+            "mode": "parenthetical",
+            "items": [{"recordId": "ch1", "locator": {"kind": "numericRange", "start": 24, "finish": 26}}]
+          },
+          {
+            "id": "c_3_par",
+            "mode": "parenthetical",
+            "items": [{"recordId": "jn3"}]
+          },
+          {
+            "id": "c_3_nar",
+            "mode": "narrative",
+            "items": [{"recordId": "jn3"}]
+          },
+          {
+            "id": "c_4_par",
+            "mode": "parenthetical",
+            "items": [{"recordId": "jn4", "locator": {"kind": "single", "page": 255}}]
+          },
+          {
+            "id": "c_4_nar",
+            "mode": "narrative",
+            "items": [{"recordId": "jn4"}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_bk": "(Harbour 2021, p. 19)",
+        "c_2_par": "(Alvarez & Basset 2022, pp. 24-26)",
+        "c_3_par": "(Larsen, Green & Withers 2021)",
+        "c_3_nar": "Larsen, Green and Withers (2021)",
+        "c_4_par": "(Leeder et al. 2023, p. 255)",
+        "c_4_nar": "Leeder et al. (2023)"
+      },
+      "expectedBibliography": {
+        "ch1": "Alvarez, MR & Basset, R 2022, 'Tidal patterns', in W Hudson & G Bolton (eds), Coastal studies: a reader, Harbour House, Sydney, pp. 23-38.",
+        "bk1": "Harbour, G 2021, The coast: life in Sydney, 2nd edn, Bayside Press, Melbourne.",
+        "jn3": "Larsen, K, Green, M & Withers, P 2021, 'Reef surveys', Oceanographic Bulletin, vol. 7, no. 1, pp. 10-22, accessed 15 April 2024, <https://example.org/articles/reef>.",
+        "jn4": "Leeder, SR, Patel, A, Chen, L & Nolan, E 2023, 'Estuary health', Journal of Marine Ecology, vol. 14, no. 2, pp. 253-265, DOI:10.5555/example.jme.2023."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_same_surname_initials_and_org_abbreviations",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "sm_ja",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J. A."}],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "winds"}],
+            "publisher": "Fjord Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "sm_ak",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "A. K."}],
+            "date": {"status": "published", "date": {"year": 2019}},
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "currents"}],
+            "publisher": "Fjord Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "org_ami",
+            "section": "unsw_book",
+            "creators": [
+              {"kind": "organisation", "name": "Australian Marine Institute", "shortName": "AMI"}
+            ],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "survey"}],
+            "publisher": "Australian Marine Institute",
+            "publisherPlace": "Canberra"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_init_par",
+            "mode": "parenthetical",
+            "items": [{"recordId": "sm_ja"}, {"recordId": "sm_ak"}]
+          },
+          {
+            "id": "c_init_nar",
+            "mode": "narrative",
+            "items": [{"recordId": "sm_ja"}, {"recordId": "sm_ak"}]
+          },
+          {
+            "id": "c_org_1",
+            "mode": "parenthetical",
+            "items": [{"recordId": "org_ami"}]
+          },
+          {
+            "id": "c_org_2",
+            "mode": "parenthetical",
+            "items": [{"recordId": "org_ami"}]
+          },
+          {
+            "id": "c_org_3",
+            "mode": "narrative",
+            "items": [{"recordId": "org_ami"}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_init_par": "(Smith, A K 2019; Smith, J A 2021)",
+        "c_init_nar": "A K Smith (2019) and J A Smith (2021)",
+        "c_org_1": "(Australian Marine Institute 2022)",
+        "c_org_2": "(AMI 2022)",
+        "c_org_3": "AMI (2022)"
+      },
+      "expectedBibliography": {
+        "org_ami": "Australian Marine Institute 2022, Annual survey, Australian Marine Institute, Canberra.",
+        "sm_ak": "Smith, AK 2019, Coastal currents, Fjord Press, Sydney.",
+        "sm_ja": "Smith, JA 2021, Harbour winds, Fjord Press, Sydney."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_year_suffixes_and_same_author_collapsing",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "d_ip",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Dawkins", "initials": "R."}],
+            "date": {"status": "in_press"},
+            "title": [{"kind": "plainWord", "text": "Zonal"}, {"kind": "plainWord", "text": "models"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "d_ndb",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Dawkins", "initials": "R."}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Second"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "d_nda",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Dawkins", "initials": "R."}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "First"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "d_20",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Dawkins", "initials": "R."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Wave"}, {"kind": "plainWord", "text": "atlas"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "d_18b",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Dawkins", "initials": "R."}],
+            "date": {"status": "published", "date": {"year": 2018}},
+            "title": [{"kind": "plainWord", "text": "Beta"}, {"kind": "plainWord", "text": "channels"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "d_18a",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Dawkins", "initials": "R."}],
+            "date": {"status": "published", "date": {"year": 2018}},
+            "title": [{"kind": "plainWord", "text": "Alpha"}, {"kind": "plainWord", "text": "channels"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "al_22",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Allen", "initials": "T."}],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Bay"}, {"kind": "plainWord", "text": "charts"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Brisbane"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_multi",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "d_ip"},
+              {"recordId": "d_ndb"},
+              {"recordId": "al_22"},
+              {"recordId": "d_20"},
+              {"recordId": "d_18b"},
+              {"recordId": "d_nda"},
+              {"recordId": "d_18a"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_multi": "(Allen 2022; Dawkins 2018a, 2018b, 2020, n.d.a, n.d.b, in press)"
+      },
+      "expectedBibliography": {
+        "al_22": "Allen, T 2022, Bay charts, Harbour Press, Brisbane.",
+        "d_18a": "Dawkins, R 2018a, Alpha channels, Harbour Press, Sydney.",
+        "d_18b": "Dawkins, R 2018b, Beta channels, Harbour Press, Sydney.",
+        "d_20": "Dawkins, R 2020, Wave atlas, Harbour Press, Sydney.",
+        "d_nda": "Dawkins, R n.d.a, First notes, Harbour Press, Sydney.",
+        "d_ndb": "Dawkins, R n.d.b, Second notes, Harbour Press, Sydney.",
+        "d_ip": "Dawkins, R in press, Zonal models, Harbour Press, Sydney."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_secondary_citation_with_primary_and_secondary_locators",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "prim",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Gibbs", "initials": "G."}],
+            "date": {"status": "published", "date": {"year": 1981}},
+            "title": [{"kind": "plainWord", "text": "Teaching"}, {"kind": "plainWord", "text": "students"}],
+            "secondaryOnly": true
+          },
+          {
+            "id": "sec",
+            "section": "unsw_book",
+            "creators": [
+              {"kind": "person", "surname": "Bowden", "initials": "J."},
+              {"kind": "person", "surname": "Marton", "initials": "F."}
+            ],
+            "date": {"status": "published", "date": {"year": 1998}},
+            "title": [{"kind": "plainWord", "text": "The"}, {"kind": "plainWord", "text": "university"}, {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "learning"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_sec_par",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "prim",
+                "primaryLocator": {"kind": "single", "page": 39},
+                "secondaryOf": "sec",
+                "locator": {"kind": "single", "page": 35}
+              }
+            ]
+          },
+          {
+            "id": "c_sec_nar",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "prim",
+                "primaryLocator": {"kind": "single", "page": 39},
+                "secondaryOf": "sec",
+                "locator": {"kind": "single", "page": 35}
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_sec_par": "(Gibbs 1981, p. 39, cited in Bowden & Marton 1998, p. 35)",
+        "c_sec_nar": "Gibbs (1981, p. 39, cited in Bowden & Marton 1998, p. 35)"
+      },
+      "expectedBibliography": {
+        "sec": "Bowden, J & Marton, F 1998, The university of learning, Harbour Press, Sydney."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_audit_warnings_missing_place_and_accessed_date",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "bk_noplace",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Kerr", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "guide"}],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "jn_noacc",
+            "section": "unsw_journal",
+            "creators": [{"kind": "person", "surname": "Nolan", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Tide"}, {"kind": "plainWord", "text": "notes"}],
+            "containerTitle": "Marine Review",
+            "volume": "4",
+            "url": "https://example.org/marine/4"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {},
+      "expectedBibliography": {
+        "bk_noplace": "Kerr, M 2020, Coastal guide, Harbour Press.",
+        "jn_noacc": "Nolan, E 2023, 'Tide notes', Marine Review, vol. 4, <https://example.org/marine/4>."
+      },
+      "expectedDiagnosticCodes": ["MISSING_PUBLISHER_PLACE", "MISSING_ACCESSED_DATE"]
+    },
+    {
+      "name": "unsw_unimplemented_and_unsupported_sections_refused",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "rep1",
+            "section": "unsw_report",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Synthetic"}, {"kind": "plainWord", "text": "report"}]
+          },
+          {
+            "id": "unsup1",
+            "section": "unsupported_custom",
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Synthetic"}]
+          }
+        ],
+        "clusters": [
+          {"id": "cl_u", "mode": "parenthetical", "items": [{"recordId": "rep1"}]}
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": {},
+      "expectedBibliography": {},
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECTION", "UNSUPPORTED_SECTION"]
+    }
+  ],
+  "goldenRejectionVectors": [
+    {
+      "name": "reject_harvard_au_unknown_top_field",
+      "rawInput": "{\"style\":\"harvard_au\",\"records\":[],\"bogus\":1}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_harvard_au_unknown_record_field",
+      "rawInput": "{\"style\":\"harvard_au\",\"records\":[{\"id\":\"r1\",\"section\":\"unsw_book\",\"bogus\":1}]}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_harvard_au_duplicate_keys",
+      "rawInput": "{\"style\":\"harvard_au\",\"records\":[],\"records\":[]}",
+      "expectedError": "DUPLICATE_KEY"
+    },
+    {
+      "name": "reject_harvard_au_bidi_escape",
+      "rawInput": "{\"style\":\"harvard_au\",\"records\":[{\"id\":\"r\\u202e1\",\"section\":\"unsw_book\"}]}",
+      "expectedError": "INVALID_CLEAN_TEXT"
+    },
+    {
+      "name": "reject_harvard_au_trailing_dot_url",
+      "rawInput": "{\"style\":\"harvard_au\",\"records\":[{\"id\":\"r1\",\"section\":\"unsw_journal\",\"url\":\"https://example.org/a.\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_harvard_au_non_doi_url_in_doi",
+      "rawInput": "{\"style\":\"harvard_au\",\"records\":[{\"id\":\"r1\",\"section\":\"unsw_journal\",\"doi\":\"https://example.org/not-a-doi\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_harvard_au_invalid_ctr_section",
+      "rawInput": "{\"style\":\"harvard_au\",\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\"}]}",
+      "expectedError": "INVALID_VALUE"
+    },
+    {
+      "name": "reject_harvard_au_invalid_apa_section",
+      "rawInput": "{\"style\":\"harvard_au\",\"records\":[{\"id\":\"r1\",\"section\":\"10.1\"}]}",
+      "expectedError": "INVALID_VALUE"
+    }
+  ]
+}

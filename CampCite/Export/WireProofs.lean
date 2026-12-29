@@ -1,5 +1,6 @@
 import CampCite.Export.JsonProofs
 import CampCite.Export.WireCoreProofs
+import CampCite.Export.WireCoreItemProofs
 import CampCite.Export.WireSecurityProofs
 
 namespace CampCite.Export.Proofs

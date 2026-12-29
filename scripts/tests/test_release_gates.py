@@ -61,6 +61,7 @@ def _init_release_repo(
     contracts.mkdir()
     (contracts / "ctr13-wire-schema.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     (contracts / "apa7-wire-schema.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
+    (contracts / "harvard-au-wire-schema.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     (contracts / "ctr13-traceability.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     (contracts / "apa7-traceability.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     _git(repo, "add", ".")
@@ -153,13 +154,18 @@ class TestCheckReleaseVersion(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo, _ = _init_release_repo(Path(tmp))
             (repo / "contracts" / "ctr13-wire-schema.json").write_text("{bad json", encoding="utf-8")
+            (repo / "contracts" / "harvard-au-wire-schema.json").write_text("{bad json", encoding="utf-8")
             (repo / "contracts" / "ctr13-traceability.json").write_text(
                 '{"schemaVersion": true}\n', encoding="utf-8"
             )
             errors, _ = crv.check_release(repo)
             joined = "\n".join(errors)
-            self.assertIn("not valid JSON", joined)
+            self.assertIn("ctr13-wire-schema.json is not valid JSON", joined)
+            self.assertIn("harvard-au-wire-schema.json is not valid JSON", joined)
             self.assertIn("positive integer 'schemaVersion'", joined)
+            (repo / "contracts" / "harvard-au-wire-schema.json").unlink()
+            errors_missing, _ = crv.check_release(repo)
+            self.assertIn("contracts/harvard-au-wire-schema.json is missing.", errors_missing)
 
     def test_rejects_lightweight_tag_and_non_main_tag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

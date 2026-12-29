@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate 8: Validate contracts/ctr13-wire-schema.json and contracts/apa7-wire-schema.json and run golden CLI vectors."""
+"""Gate 8: Validate contracts/*-wire-schema.json (CTR13, APA7, HarvardAU) and run golden CLI vectors."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_FILES: tuple[tuple[str, str], ...] = (
     ("ctr13", "contracts/ctr13-wire-schema.json"),
     ("apa7", "contracts/apa7-wire-schema.json"),
+    ("harvard_au", "contracts/harvard-au-wire-schema.json"),
 )
 
 

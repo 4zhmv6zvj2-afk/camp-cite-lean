@@ -296,28 +296,35 @@ def decodeLocator (v : JsonVal) : Except WireError Locator := do
     .custom <$> reqCleanField kvs "text"
   | _ => .error (.invalidValue "locator.kind" kind.val)
 
-def encodeCitationItem (item : CitationItem) : JsonVal :=
-  .jobj (optFields [
-    ("recordId", some (.jstr item.recordId.val)),
+def optLocatorField (kvs : List (String × JsonVal)) (k : String) :
+    Except WireError (Option Locator) :=
+  match objField? kvs k with
+  | none | some .jnull => .ok none
+  | some lv => some <$> decodeLocator lv
+
+def encodeCitationItemFields (item : CitationItem) : List (String × Option JsonVal) :=
+  [ ("recordId", some (.jstr item.recordId.val)),
     ("prefixText", item.prefixText.map (fun t => .jstr t.val)),
     ("suffixText", item.suffixText.map (fun t => .jstr t.val)),
     ("locator", item.locator.map encodeLocator),
+    ("primaryLocator", item.primaryLocator.map encodeLocator),
     ("suppressAuthor", if item.suppressAuthor then some (.jbool true) else none),
-    ("secondaryOf", item.secondaryOf.map (fun t => .jstr t.val))
-  ])
+    ("secondaryOf", item.secondaryOf.map (fun t => .jstr t.val)) ]
+
+def encodeCitationItem (item : CitationItem) : JsonVal :=
+  .jobj (optFields (encodeCitationItemFields item))
 
 def decodeCitationItem (v : JsonVal) : Except WireError CitationItem := do
   let kvs ← reqObj "citationItem" v
-  checkAllowedKeys ["recordId", "prefixText", "suffixText", "locator", "suppressAuthor", "secondaryOf"] kvs
+  checkAllowedKeys ["recordId", "prefixText", "suffixText", "locator", "primaryLocator", "suppressAuthor", "secondaryOf"] kvs
   let recordId ← reqCleanField kvs "recordId"
   let prefixText ← optCleanField kvs "prefixText"
   let suffixText ← optCleanField kvs "suffixText"
-  let locator ← match objField? kvs "locator" with
-    | none | some .jnull => .ok none
-    | some lv => some <$> decodeLocator lv
+  let locator ← optLocatorField kvs "locator"
+  let primaryLocator ← optLocatorField kvs "primaryLocator"
   let suppressAuthor ← optBoolField kvs "suppressAuthor" false
   let secondaryOf ← optCleanField kvs "secondaryOf"
-  .ok { recordId, prefixText, suffixText, locator, suppressAuthor, secondaryOf }
+  .ok { recordId, prefixText, suffixText, locator, primaryLocator, suppressAuthor, secondaryOf }
 
 def encodeClusterMode : ClusterMode → JsonVal
   | .parenthetical => .jstr "parenthetical"
@@ -406,12 +413,6 @@ def optWorkTitleField (kvs : List (String × JsonVal)) (k : String) : Except Wir
   match objField? kvs k with
   | none | some .jnull => .ok { tokens := [] }
   | some tv => decodeWorkTitle tv
-
-def optLocatorField (kvs : List (String × JsonVal)) (k : String) :
-    Except WireError (Option Locator) :=
-  match objField? kvs k with
-  | none | some .jnull => .ok none
-  | some lv => some <$> decodeLocator lv
 
 def optPartialDateField (kvs : List (String × JsonVal)) (k : String) :
     Except WireError (Option PartialDate) :=

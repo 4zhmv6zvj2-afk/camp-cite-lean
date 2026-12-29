@@ -1,6 +1,7 @@
 import CampCite.CTR13.Plan
 import CampCite.APA7.Plan
 import CampCite.APA7.Ch10_SocialWeb
+import CampCite.HarvardAU.Plan
 import CampCite.Export.WireDispatch
 
 namespace CampCite.CLI
@@ -9,7 +10,7 @@ open CampCite.Core
 open CampCite.Export
 
 def cliVersion : String :=
-  "camp-cite-lean 0.3.2 (CTR 13th + APA 7th kernel)"
+  "camp-cite-lean 0.3.2 (CTR 13th + APA 7th + Harvard AU kernel)"
 
 private def estJsonCharBytes (c : Char) : Nat :=
   let n := c.toNat
@@ -25,12 +26,17 @@ private def estJsonTextBytes (t : CleanText) : Nat :=
 private def estOptTextBytes (ot : Option CleanText) : Nat :=
   (ot.map estJsonTextBytes).getD 0
 
+private def estPartialDateSeasonBytes (d : PartialDate) : Nat :=
+  match d.season with
+  | none => 0
+  | some s =>
+    s.chars.foldl (fun acc c => acc + if c == '-' then 3 else estJsonCharBytes c) 0
+
+private def estOptPartialDateSeasonBytes (od : Option PartialDate) : Nat :=
+  (od.map estPartialDateSeasonBytes).getD 0
+
 private def estSeasonJsonBytes : DateStatus → Nat
-  | .published d | .advanceOnline d =>
-    match d.season with
-    | none => 0
-    | some s =>
-      s.chars.foldl (fun acc c => acc + if c == '-' then 3 else estJsonCharBytes c) 0
+  | .published d | .advanceOnline d => estPartialDateSeasonBytes d
   | _ => 0
 
 private def estCustomRolesJsonBytes (cs : List Contributor) : Nat :=
@@ -139,11 +145,62 @@ private def apaRecordBibJsonBytes (r : CampCite.APA7.APARecord) : Nat :=
     | _ => 0
   2 * body + emojiOverhead + 192
 
+private def harvardAURecordInTextJsonBytes (r : CampCite.HarvardAU.HarvardAURecord) : Nat :=
+  let creatorLen := contributorsJsonBytes r.creators + estCustomRolesJsonBytes r.creators
+  let editorLen := contributorsJsonBytes r.editors + estCustomRolesJsonBytes r.editors
+  let transLen := contributorsJsonBytes r.translators + estCustomRolesJsonBytes r.translators
+  let otherLen := contributorsJsonBytes r.otherContributors + estCustomRolesJsonBytes r.otherContributors
+  let handleLen := estOptTextBytes r.handle
+  let legalLen := estOptTextBytes r.legalCitation
+  let titleLen := estWorkTitleJsonBytes r.title
+  let shortLen := (r.shortTitle.map estWorkTitleJsonBytes).getD 0
+  let contLen := (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0
+  let genreLen := estOptTextBytes r.genre
+  let seasonLen := estSeasonJsonBytes r.date + estOptPartialDateSeasonBytes r.conferenceDate
+  let urlLen := (r.url.map (fun u => 3 * estJsonTextBytes u.raw)).getD 0
+  let doiLen := (r.doi.map (fun d => estJsonTextBytes d.raw)).getD 0
+  let authMax := max (max creatorLen editorLen) (max (max transLen otherLen) handleLen)
+  let workMax := max (max titleLen shortLen) (max (max contLen legalLen) (max urlLen doiLen))
+  2 * (max authMax workMax + genreLen + seasonLen) + 128
+
+private def harvardAURecordBibJsonBytes (r : CampCite.HarvardAU.HarvardAURecord) : Nat :=
+  let descLen := r.descriptors.foldl (fun acc t => acc + estJsonTextBytes t + 2) 0
+  let urlLen := (r.url.map (fun u => 3 * estJsonTextBytes u.raw)).getD 0
+  let doiLen := (r.doi.map (fun d => estJsonTextBytes d.raw)).getD 0
+  let body :=
+    estJsonTextBytes r.id +
+    contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
+    contributorsJsonBytes r.translators + contributorsJsonBytes r.otherContributors +
+    estCustomRolesJsonBytes r.creators + estCustomRolesJsonBytes r.editors +
+    estCustomRolesJsonBytes r.translators + estCustomRolesJsonBytes r.otherContributors +
+    estSeasonJsonBytes r.date +
+    estOptPartialDateSeasonBytes r.conferenceDate +
+    estOptPartialDateSeasonBytes r.accessedDate +
+    estWorkTitleJsonBytes r.title +
+    (r.shortTitle.map estWorkTitleJsonBytes).getD 0 +
+    estOptTextBytes r.translatedTitle +
+    (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0 +
+    estOptTextBytes r.edition + estOptTextBytes r.volume +
+    estOptTextBytes r.issue + estOptTextBytes r.supplement +
+    estOptTextBytes r.articleNumber + estOptTextBytes r.partLabel +
+    estOptTextBytes r.publisher + estOptTextBytes r.publisherPlace +
+    estOptTextBytes r.institution + estOptTextBytes r.archive +
+    estOptTextBytes r.archiveId + estOptTextBytes r.reportNumber +
+    estOptTextBytes r.version + estOptTextBytes r.genre + descLen +
+    estOptTextBytes r.handle + estOptTextBytes r.conferenceName +
+    estOptTextBytes r.conferenceLocation + estOptTextBytes r.jurisdiction +
+    estOptTextBytes r.legalCitation + estOptTextBytes r.court +
+    estOptTextBytes r.arxivId +
+    (r.locator.map (fun l => estJsonTextBytes l.renderInText)).getD 0 +
+    urlLen + doiLen
+  2 * body + 256
+
 private def itemExtraJsonBytes (it : CitationItem) : Nat :=
   let body :=
     estOptTextBytes it.prefixText +
     estOptTextBytes it.suffixText +
-    (it.locator.map (fun l => estJsonTextBytes l.renderInText)).getD 0
+    (it.locator.map (fun l => estJsonTextBytes l.renderInText)).getD 0 +
+    (it.primaryLocator.map (fun l => estJsonTextBytes l.renderInText)).getD 0
   2 * body + 96
 
 private def unknownIdJsonBytes (rid : RecordId) : Nat :=
@@ -183,6 +240,10 @@ private def exceedsEstimatedOutput (req : StyleRequest) (maxEstBytes : Nat) : Bo
     let bibBytes := doc.records.foldl (fun acc r => acc + apaRecordBibJsonBytes r) 0
     exceedsEstimatedOutputPairs (doc.records.map fun r => (r.id, apaRecordInTextJsonBytes r))
       bibBytes doc.clusters maxEstBytes
+  | .harvardAU doc =>
+    let bibBytes := doc.records.foldl (fun acc r => acc + harvardAURecordBibJsonBytes r) 0
+    exceedsEstimatedOutputPairs (doc.records.map fun r => (r.id, harvardAURecordInTextJsonBytes r))
+      bibBytes doc.clusters maxEstBytes
 
 private def readBoundedStdin (maxBytes : Nat) : IO (Except WireError String) := do
   let stdin ← IO.getStdin
@@ -212,7 +273,7 @@ def runCli (args : List String) : IO UInt32 := do
     return 0
   | ["--help"] | ["-h"] =>
     IO.println "Usage: camp-cite-cli [--version | --help]"
-    IO.println "Reads a bounded CitationDocument/APADocument JSON object from stdin and prints DocumentPlan JSON."
+    IO.println "Reads a bounded CitationDocument/APADocument/HarvardAUDocument JSON object from stdin and prints DocumentPlan JSON."
     return 0
   | [] =>
     match ← readBoundedStdin defaultBounds.maxBytes with
@@ -232,6 +293,7 @@ def runCli (args : List String) : IO UInt32 := do
           let plan := match req with
             | .ctr13 doc => CampCite.CTR13.planDocument doc
             | .apa7 doc => CampCite.APA7.planDocument doc
+            | .harvardAU doc => CampCite.HarvardAU.planDocument doc
           let out := encodePlanJson plan
           if out.utf8ByteSize > 4 * defaultBounds.maxBytes then
             IO.eprintln (encodeWireErrorJson .outputTooLarge)
