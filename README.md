@@ -11,8 +11,8 @@ It is free and open source under Apache-2.0. No account, sign-in, subscription, 
 
 The formatting rules for each style are written in Lean 4, a programming language that also checks mathematical proofs. Accuracy rests on two checks:
 
-1. Lean 4 mathematically proves core structural guarantees for valid inputs, such as alphabetical reference-list sorting, safe JSON encoding and decoding, refusing unsupported source types instead of guessing, and checked formatting examples compiled directly into the engine. It does not prove every style-book rule across all possible inputs.
-2. Each style's rules are written against its published guide (*Cite Them Right* 13th ed., the APA 7th edition guidelines, and the UNSW Harvard guide), reviewed, and tested against reference examples (kept off GitHub when copyrighted).
+1. Lean 4 mathematically proves core structural guarantees for valid inputs, such as the sorting algorithm and ordering rules, safe JSON encoding and decoding, refusing unsupported source types instead of guessing, and formatting examples checked at build time. It does not prove every style-book rule across all possible inputs.
+2. Each style's rules are written against its published guide (*Cite Them Right* 13th ed., APA 7th ed., and the UNSW Harvard guide) and reviewed. UK Harvard is also tested locally against examples from *Cite Them Right* (kept off GitHub for copyright reasons), and dedicated reference-example checks for APA 7th and UNSW are in progress.
 
 Always check your final reference list against your university's own guidelines before submitting.
 
