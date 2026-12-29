@@ -1604,17 +1604,14 @@
       "expectedDiagnosticCodes": []
     },
     {
-      "name": "apa_unsupported_named_and_dynamic_refusals",
+      "name": "apa_unsupported_dynamic_refusals",
       "category": "unsupported",
       "input": {
         "schemaVersion": 1,
         "style": "apa7",
         "records": [
-          {"id": "u1", "section": "10.11_test", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Scale"}]},
-          {"id": "u2", "section": "11.6", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Constitution"}]},
-          {"id": "u3", "section": "11.7", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Regulation"}]},
-          {"id": "u4", "section": "11.8", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Hearing"}]},
-          {"id": "u5", "section": "10.99", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Unknown"}]}
+          {"id": "u1", "section": "10.99", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Unknown"}]},
+          {"id": "u2", "section": "11.99", "date": {"status": "no_date"}, "title": [{"kind": "plainWord", "text": "Unknown"}]}
         ],
         "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "u1"}]}]
       },
@@ -1622,9 +1619,6 @@
       "expectedClusters": [],
       "expectedBibliography": [],
       "expectedDiagnosticCodes": [
-        "UNSUPPORTED_SECTION",
-        "UNSUPPORTED_SECTION",
-        "UNSUPPORTED_SECTION",
         "UNSUPPORTED_SECTION",
         "UNSUPPORTED_SECTION"
       ]
@@ -4396,6 +4390,354 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_11_test_scale_instrument_and_database_record",
+      "category": "datasets",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "ts1",
+            "section": "10.11_test",
+            "creators": [
+              {"kind": "person", "surname": "Keller", "initials": "M. R."},
+              {"kind": "person", "surname": "Sato", "initials": "H."}
+            ],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "Stress"},
+              {"kind": "plainWord", "text": "Inventory"}
+            ],
+            "archiveId": "CSI-40",
+            "version": "2.0",
+            "publisher": "Northbridge Assessment Press",
+            "doi": "https://doi.org/10.5555/example.csi.2022"
+          },
+          {
+            "id": "ts2",
+            "section": "10.11_test",
+            "creators": [
+              {"kind": "person", "surname": "Diaz", "initials": "R."}
+            ],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "Attention"},
+              {"kind": "plainWord", "text": "Scale"},
+              {"kind": "punct", "text": "("},
+              {"kind": "acronym", "text": "HAS-2"},
+              {"kind": "punct", "text": ")"}
+            ],
+            "titlePreserveCase": true,
+            "genre": "Database record",
+            "archive": "Synthetic Test Archive",
+            "doi": "https://doi.org/10.5555/example.has2.2021"
+          }
+        ],
+        "clusters": [
+          {"id": "c_ts1_p", "mode": "parenthetical", "items": [{"recordId": "ts1"}]},
+          {"id": "c_ts1_n", "mode": "narrative", "items": [{"recordId": "ts1"}]},
+          {"id": "c_ts2_p", "mode": "parenthetical", "items": [{"recordId": "ts2"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_ts1_p", "plain": "(Keller & Sato, 2022)", "expectedItalics": []},
+        {"id": "c_ts1_n", "plain": "Keller and Sato (2022)", "expectedItalics": []},
+        {"id": "c_ts2_p", "plain": "(Diaz, 2021)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ts2",
+          "plain": "Diaz, R. (2021). Harbour Attention Scale (HAS-2) [Database record]. Synthetic Test Archive. https://doi.org/10.5555/example.has2.2021",
+          "expectedItalics": ["Harbour Attention Scale (HAS-2)"]
+        },
+        {
+          "recordId": "ts1",
+          "plain": "Keller, M. R., & Sato, H. (2022). Coastal stress inventory (CSI-40; Version 2.0) [Measurement instrument]. Northbridge Assessment Press. https://doi.org/10.5555/example.csi.2022",
+          "expectedItalics": ["Coastal stress inventory"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_11_6_constitution_federal_state_and_repealed",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "co1",
+            "section": "11.6",
+            "title": [
+              {"kind": "properNoun", "text": "U.S."},
+              {"kind": "properNoun", "text": "Const."}
+            ],
+            "legalCitation": "art. I, § 3",
+            "date": {"status": "no_date"}
+          },
+          {
+            "id": "co2",
+            "section": "11.6",
+            "title": [
+              {"kind": "properNoun", "text": "U.S."},
+              {"kind": "properNoun", "text": "Const."}
+            ],
+            "legalCitation": "amend. XVIII",
+            "genre": "repealed 1933",
+            "date": {"status": "no_date"}
+          },
+          {
+            "id": "co3",
+            "section": "11.6",
+            "title": [
+              {"kind": "properNoun", "text": "N.B."},
+              {"kind": "properNoun", "text": "Const."}
+            ],
+            "legalCitation": "art. IV,",
+            "locator": {"kind": "statute", "pinpoint": "§ 2"},
+            "date": {"status": "no_date"},
+            "url": "https://example.org/const/nb-art4"
+          }
+        ],
+        "clusters": [
+          {"id": "c_co1_p", "mode": "parenthetical", "items": [{"recordId": "co1"}]},
+          {"id": "c_co1_n", "mode": "narrative", "items": [{"recordId": "co1"}]},
+          {"id": "c_co2_p", "mode": "parenthetical", "items": [{"recordId": "co2"}]},
+          {"id": "c_co3_p", "mode": "parenthetical", "items": [{"recordId": "co3"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_co1_p", "plain": "(U.S. Const. art. I, § 3)", "expectedItalics": []},
+        {"id": "c_co1_n", "plain": "U.S. Const. art. I, § 3", "expectedItalics": []},
+        {"id": "c_co2_p", "plain": "(U.S. Const. amend. XVIII)", "expectedItalics": []},
+        {"id": "c_co3_p", "plain": "(N.B. Const. art. IV, § 2)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "co3",
+          "plain": "N.B. Const. art. IV, § 2. https://example.org/const/nb-art4",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "co2",
+          "plain": "U.S. Const. amend. XVIII (repealed 1933).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "co1",
+          "plain": "U.S. Const. art. I, § 3.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_11_7_admin_reg_cfr_exec_order_and_fed_reg",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "reg1",
+            "section": "11.7",
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "Safety"},
+              {"kind": "plainWord", "text": "Standards"}
+            ],
+            "legalCitation": "45 C.F.R. § 82",
+            "date": {"status": "published", "date": {"year": 2009}},
+            "url": "https://example.org/cfr/45-82"
+          },
+          {
+            "id": "reg2",
+            "section": "11.7",
+            "title": [
+              {"kind": "properNoun", "text": "Exec."},
+              {"kind": "properNoun", "text": "Order"},
+              {"kind": "properNoun", "text": "No."},
+              {"kind": "plainWord", "text": "14,012"}
+            ],
+            "legalCitation": "3 C.F.R. 412",
+            "date": {"status": "published", "date": {"year": 2014}},
+            "url": "https://example.org/eo/14012"
+          },
+          {
+            "id": "reg3",
+            "section": "11.7",
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "Sensor"},
+              {"kind": "plainWord", "text": "Rule"}
+            ],
+            "legalCitation": "80 Fed. Reg. 1234",
+            "date": {"status": "published", "date": {"year": 2015, "month": 3, "day": 4}},
+            "genre": "to be codified at 29 C.F.R. pt. 620",
+            "url": "https://example.org/fedreg/80-1234"
+          }
+        ],
+        "clusters": [
+          {"id": "c_r1_p", "mode": "parenthetical", "items": [{"recordId": "reg1"}]},
+          {"id": "c_r1_n", "mode": "narrative", "items": [{"recordId": "reg1"}]},
+          {"id": "c_r2_p", "mode": "parenthetical", "items": [{"recordId": "reg2"}]},
+          {"id": "c_r3_p", "mode": "parenthetical", "items": [{"recordId": "reg3"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_r1_p", "plain": "(Harbour Safety Standards, 2009)", "expectedItalics": []},
+        {"id": "c_r1_n", "plain": "Harbour Safety Standards (2009)", "expectedItalics": []},
+        {"id": "c_r2_p", "plain": "(Exec. Order No. 14,012, 2014)", "expectedItalics": []},
+        {"id": "c_r3_p", "plain": "(Coastal Sensor Rule, 2015)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "reg3",
+          "plain": "Coastal Sensor Rule, 80 Fed. Reg. 1234 (March 4, 2015) (to be codified at 29 C.F.R. pt. 620). https://example.org/fedreg/80-1234",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "reg2",
+          "plain": "Exec. Order No. 14,012, 3 C.F.R. 412 (2014). https://example.org/eo/14012",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "reg1",
+          "plain": "Harbour Safety Standards, 45 C.F.R. § 82 (2009). https://example.org/cfr/45-82",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_11_8_leg_history_hearing_testimony_and_unenacted_bill",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "lh1",
+            "section": "11.8",
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "Safety"},
+              {"kind": "plainWord", "text": "Reform"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "Modernizing"},
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "Inspections"}
+            ],
+            "shortTitle": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "Safety"},
+              {"kind": "plainWord", "text": "Reform"}
+            ],
+            "containerTitle": "Committee on Maritime Affairs",
+            "legalCitation": "114th Cong.",
+            "date": {"status": "published", "date": {"year": 2016}},
+            "creators": [
+              {"kind": "person", "surname": "Ellis", "initials": "Jordan"}
+            ],
+            "url": "https://example.org/hearings/114"
+          },
+          {
+            "id": "lh2",
+            "section": "11.8",
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "Telemetry"},
+              {"kind": "plainWord", "text": "Improvement"},
+              {"kind": "plainWord", "text": "Act"}
+            ],
+            "legalCitation": "H.R. 2400, 118th Cong.",
+            "date": {"status": "published", "date": {"year": 2023}},
+            "url": "https://example.org/bills/hr2400"
+          },
+          {
+            "id": "lh3",
+            "section": "11.8",
+            "title": [
+              {"kind": "plainWord", "text": "Tidal"},
+              {"kind": "plainWord", "text": "resilience"},
+              {"kind": "plainWord", "text": "overview"}
+            ],
+            "containerTitle": "Subcommittee on Coastal Planning",
+            "legalCitation": "117th Cong.",
+            "date": {"status": "published", "date": {"year": 2022}},
+            "genre": "statement of Avery Lin"
+          }
+        ],
+        "clusters": [
+          {"id": "c_lh1_p", "mode": "parenthetical", "items": [{"recordId": "lh1"}]},
+          {"id": "c_lh1_n", "mode": "narrative", "items": [{"recordId": "lh1"}]},
+          {"id": "c_lh2_p", "mode": "parenthetical", "items": [{"recordId": "lh2"}]},
+          {"id": "c_lh2_n", "mode": "narrative", "items": [{"recordId": "lh2"}]},
+          {"id": "c_lh3_p", "mode": "parenthetical", "items": [{"recordId": "lh3"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_lh1_p", "plain": "(Harbour Safety Reform, 2016)", "expectedItalics": ["Harbour Safety Reform"]},
+        {"id": "c_lh1_n", "plain": "Harbour Safety Reform (2016)", "expectedItalics": ["Harbour Safety Reform"]},
+        {"id": "c_lh2_p", "plain": "(Harbour Telemetry Improvement Act, 2023)", "expectedItalics": []},
+        {"id": "c_lh2_n", "plain": "Harbour Telemetry Improvement Act (2023)", "expectedItalics": []},
+        {"id": "c_lh3_p", "plain": "(Tidal Resilience Overview, 2022)", "expectedItalics": ["Tidal Resilience Overview"]}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "lh1",
+          "plain": "Harbour safety reform: Modernizing coastal inspections, Committee on Maritime Affairs, 114th Cong. (2016) (testimony of Jordan Ellis). https://example.org/hearings/114",
+          "expectedItalics": ["Harbour safety reform: Modernizing coastal inspections"]
+        },
+        {
+          "recordId": "lh2",
+          "plain": "Harbour Telemetry Improvement Act, H.R. 2400, 118th Cong. (2023). https://example.org/bills/hr2400",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "lh3",
+          "plain": "Tidal resilience overview, Subcommittee on Coastal Planning, 117th Cong. (2022) (statement of Avery Lin).",
+          "expectedItalics": ["Tidal resilience overview"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_goal4_missing_title_and_legal_citation_diags",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {"id": "d_ts", "section": "10.11_test", "date": {"status": "published", "date": {"year": 2022}}, "title": []},
+          {"id": "d_co", "section": "11.6", "date": {"status": "no_date"}, "title": []},
+          {"id": "d_rg", "section": "11.7", "date": {"status": "no_date"}, "title": []},
+          {"id": "d_lh", "section": "11.8", "date": {"status": "no_date"}, "title": []}
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {"recordId": "d_co", "plain": "", "expectedItalics": []},
+        {"recordId": "d_lh", "plain": "", "expectedItalics": []},
+        {"recordId": "d_rg", "plain": "", "expectedItalics": []},
+        {"recordId": "d_ts", "plain": "(2022).", "expectedItalics": []}
+      ],
+      "expectedDiagnosticCodes": [
+        "MISSING_TITLE",
+        "MISSING_CONSTITUTION_CITATION",
+        "MISSING_REGULATION_TITLE",
+        "MISSING_LEGISLATIVE_TITLE"
+      ]
     }
   ]
 }

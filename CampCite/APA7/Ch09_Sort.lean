@@ -102,11 +102,14 @@ def apaContributorSortKey : Contributor → ContributorSortKey
 
 def recordTitleSortChars (r : APARecord) : List Char :=
   if r.apaSection.isLegal then
-    let vt := Ch11_Legal.legalTitleVerbatim r
-    if !vt.isEmpty then foldTitleSortChars vt.chars
-    else match r.legalCitation with
-      | some lc => foldTitleSortChars lc.chars
-      | none => []
+    if r.apaSection == .ch11_6_constitutions then
+      foldTitleSortChars (Ch11_Legal.constitutionBaseText r).chars
+    else
+      let vt := Ch11_Legal.legalTitleVerbatim r
+      if !vt.isEmpty then foldTitleSortChars vt.chars
+      else match r.legalCitation with
+        | some lc => foldTitleSortChars lc.chars
+        | none => []
   else
     foldTitleSortChars (FormatCommon.renderTitleSentence r.titlePreserveCase r.title).chars
 

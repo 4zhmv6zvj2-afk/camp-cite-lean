@@ -359,6 +359,7 @@ def jurisdictionIsObvious (jur combined : List Char) : Bool :=
 private def trailingAbbrevWords : List (List Char) :=
   ["corp", "inc", "co", "ltd", "llc", "llp", "plc", "bros", "assn", "no", "nos",
    "dept", "dist", "govt", "intl", "natl", "univ", "seq", "jr", "sr", "pty", "st",
+   "const", "amend", "art", "cl", "cong", "sess", "reg", "c.f.r", "u.s.c",
    "u.s", "u.k", "p.c", "n.a", "s.a", "b.v", "a.g", "g.m.b.h"].map (fun s => s.toList.reverse)
 
 def stripNonAbbrevTrailingDot (t : CleanText) : CleanText :=

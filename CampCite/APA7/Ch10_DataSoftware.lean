@@ -10,12 +10,10 @@ open CampCite.Core
 open CampCite.APA7.FormatCommon
 open CampCite.APA7.FormatMeta
 
-/-- APA 7th §10.9 data set: `*Title* (ICPSR 36966; Version V1) [Data set]. Repository. DOI/URL` -/
-def formatDataset (r : APARecord) (suffix : Option Char) : List APASegment :=
+private def formatBracketedInstrument (r : APARecord) (suffix : Option Char)
+    (parenParts : List CleanText) (defaultBracket : Option CleanText)
+    (sourceOpt : Option CleanText) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
-  let idPart := (match r.archiveId with | some a => some a | none => r.reportNumber).bind nonEmptyField?
-  let verPart := r.version.bind formatVersionAPA?
-  let parenParts := [idPart, verPart].filterMap id
   let titleSegs : List APASegment :=
     if titleTxt.isEmpty then []
     else
@@ -24,16 +22,22 @@ def formatDataset (r : APARecord) (suffix : Option Char) : List APASegment :=
       let parenSeg : List APASegment :=
         if parenParts.isEmpty then []
         else [.plain (CleanText.concat [ct " (", CleanText.intercalate (ct "; ") parenParts, ct ")"])]
-      let brackets := stackedBracketsText r.descriptors r.genre (some (ct "Data set"))
+      let brackets := stackedBracketsText r.descriptors r.genre defaultBracket
       let brSeg : List APASegment := if brackets.isEmpty then [] else [.plain brackets]
       titleWithSuffixSegs [.italic titleTxt] (transSeg ++ parenSeg ++ brSeg)
   let head := formatAuthorDateHead r suffix titleSegs
+  let sourcePart := publisherSegs r sourceOpt
+  let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+  head ++ sourcePart ++ avail
+
+/-- APA 7th §10.9 data set: `*Title* (ICPSR 36966; Version V1) [Data set]. Repository. DOI/URL` -/
+def formatDataset (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let idPart := (match r.archiveId with | some a => some a | none => r.reportNumber).bind nonEmptyField?
+  let verPart := r.version.bind formatVersionAPA?
   let repoOpt := match r.publisher with
     | some p => some p
     | none => match r.archive with | some a => some a | none => r.institution
-  let repoPart := publisherSegs r repoOpt
-  let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
-  head ++ repoPart ++ avail
+  formatBracketedInstrument r suffix ([idPart, verPart].filterMap id) (some (ct "Data set")) repoOpt
 
 private inductive SoftwareKind where
   | standard
@@ -96,9 +100,25 @@ def formatAiChat (r : APARecord) (suffix : Option Char) : List APASegment :=
 def formatAiTool (r : APARecord) (suffix : Option Char) : List APASegment :=
   formatSoftwareCommon r suffix true (ct "Large language model") .aiTool
 
+/-- APA 7th §10.11 tests, scales, and inventories. -/
+def formatTestScale (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let idPart := (match r.archiveId with | some a => some a | none => r.reportNumber).bind nonEmptyField?
+  let verPart := r.version.bind formatVersionAPA?
+  let edPart := r.edition.bind formatEditionAPA?
+  let hasDesc := r.descriptors.any (fun d => (cleanGenre? d).isSome)
+  let defaultBr := if hasDesc then none else some (ct "Measurement instrument")
+  let sourceOpt := match r.publisher with
+    | some p => some p
+    | none => match r.archive with
+      | some a => some a
+      | none => match r.institution with
+        | some inst => some inst
+        | none => r.containerTitle.map ContainerTitle.text
+  formatBracketedInstrument r suffix ([idPart, verPart, edPart].filterMap id) defaultBr sourceOpt
+
 def diagnose (r : APARecord) : List Diagnostic :=
   if r.title.isEmpty then
-    [missingDiag "MISSING_TITLE" "Required dataset, software, app, or AI tool title is missing." r.id]
+    [missingDiag "MISSING_TITLE" "Required dataset, software, app, test, or AI tool title is missing." r.id]
   else []
 
 end CampCite.APA7.Ch10_DataSoftware

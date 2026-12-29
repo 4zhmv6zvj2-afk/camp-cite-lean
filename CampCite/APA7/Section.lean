@@ -131,15 +131,12 @@ def parse : String → Option APASection
   | _ => none
 
 def isUnsupported : APASection → Bool
-  | .ch10_11_test_scale => true
-  | .ch11_6_constitutions => true
-  | .ch11_7_admin_reg => true
-  | .ch11_8_leg_history => true
   | .explicitlyUnsupported _ => true
   | _ => false
 
 def isLegal : APASection → Bool
-  | .ch11_4_case | .ch11_5_legislation => true
+  | .ch11_4_case | .ch11_5_legislation
+  | .ch11_6_constitutions | .ch11_7_admin_reg | .ch11_8_leg_history => true
   | _ => false
 
 def isAudiovisual : APASection → Bool
@@ -151,7 +148,8 @@ def isStandaloneWork : APASection → Bool
   | .ch10_1_journal | .ch10_1_magazine | .ch10_1_newspaper | .ch10_1_blog
   | .ch10_3_chapter | .ch10_5_proceedings | .ch10_7_review
   | .ch10_12_tv_episode | .ch10_13_podcast_episode
-  | .ch11_4_case | .ch11_5_legislation => false
+  | .ch11_4_case | .ch11_5_legislation
+  | .ch11_6_constitutions | .ch11_7_admin_reg | .ch11_8_leg_history => false
   | _ => true
 
 def usesFullDate : APASection → Bool

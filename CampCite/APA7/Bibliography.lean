@@ -57,8 +57,10 @@ def formatReferenceSegments (r : APARecord) (suffix : Option Char) : List APASeg
     | .ch09_other => Ch10_SocialWeb.formatOther nr suffix
     | .ch11_4_case => Ch11_Legal.formatCase nr suffix
     | .ch11_5_legislation => Ch11_Legal.formatLegislation nr suffix
-    | .ch10_11_test_scale | .ch11_6_constitutions
-    | .ch11_7_admin_reg | .ch11_8_leg_history
+    | .ch10_11_test_scale => Ch10_DataSoftware.formatTestScale nr suffix
+    | .ch11_6_constitutions => Ch11_Legal.formatConstitution nr suffix
+    | .ch11_7_admin_reg => Ch11_Legal.formatAdminReg nr suffix
+    | .ch11_8_leg_history => Ch11_Legal.formatLegHistory nr suffix
     | .explicitlyUnsupported _ => []
 
 def renderReference (r : APARecord) (suffix : Option Char) : StyledText :=
