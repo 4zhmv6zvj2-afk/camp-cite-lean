@@ -36,7 +36,7 @@ private def hasDiag (plan : DocumentPlan) (code : String) : Bool :=
 
 private def checkSec01 : IO Unit := do
   -- SEC-01: unsupported section suppresses both clusters and bibliography
-  let raw := "{\"records\":[{\"id\":\"u1\",\"section\":\"G19.18\",\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Coin\"}]},{\"id\":\"ok1\",\"section\":\"G1.1\",\"creators\":[{\"kind\":\"person\",\"surname\":\"Kowalski\",\"initials\":\"M.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Harbour\"}],\"publisher\":\"Fjord Press\"}],\"clusters\":[{\"id\":\"c1\",\"mode\":\"parenthetical\",\"items\":[{\"recordId\":\"ok1\"}]},{\"id\":\"c2\",\"mode\":\"parenthetical\",\"items\":[{\"recordId\":\"u1\"}]}]}"
+  let raw := "{\"records\":[{\"id\":\"u1\",\"section\":\"G99.1\",\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Coin\"}]},{\"id\":\"ok1\",\"section\":\"G1.1\",\"creators\":[{\"kind\":\"person\",\"surname\":\"Kowalski\",\"initials\":\"M.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Harbour\"}],\"publisher\":\"Fjord Press\"}],\"clusters\":[{\"id\":\"c1\",\"mode\":\"parenthetical\",\"items\":[{\"recordId\":\"ok1\"}]},{\"id\":\"c2\",\"mode\":\"parenthetical\",\"items\":[{\"recordId\":\"u1\"}]}]}"
   let p ← planFromJson "SEC-01" raw
   assertTrue "SEC-01 refused verdict" (p.verdict == .refused)
   assertTrue "SEC-01 empty renderedClusters" p.renderedClusters.isEmpty

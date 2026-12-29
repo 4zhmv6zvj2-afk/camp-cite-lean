@@ -8570,6 +8570,1637 @@
       "expectedDiagnosticCodes": []
     },
     {
+      "name": "g19_13a_monument_inscription_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_13a_mon",
+            "section": "G19.13a",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1842
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Arthur"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Pendelton"
+              }
+            ],
+            "venue": "St Jude Churchyard (10m east of tower), Durham",
+            "accessedDate": {
+              "year": 2025,
+              "month": 8,
+              "day": 14
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_13a_mon"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "('Arthur Pendelton', 1842)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_13a_mon",
+          "plain": "'Arthur Pendelton' (1842) [Monument inscription]. St Jude Churchyard (10m east of tower), Durham (Viewed: 14 August 2025).",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_13b_structure_inscription_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_13b_str",
+            "section": "G19.13b",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Owen",
+                "initials": "T.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2008
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "In"
+              },
+              {
+                "kind": "plainWord",
+                "text": "granite"
+              },
+              {
+                "kind": "plainWord",
+                "text": "and"
+              },
+              {
+                "kind": "plainWord",
+                "text": "tide"
+              },
+              {
+                "kind": "plainWord",
+                "text": "the"
+              },
+              {
+                "kind": "plainWord",
+                "text": "harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "keeps"
+              },
+              {
+                "kind": "plainWord",
+                "text": "watch"
+              }
+            ],
+            "venue": "Harbour Arts Hall, Swansea, Wales",
+            "accessedDate": {
+              "year": 2025,
+              "month": 8,
+              "day": 8
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "g19_13b_str"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "Owen (2008)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_13b_str",
+          "plain": "Owen, T. (2008) In granite and tide the harbour keeps watch [Inscription]. Harbour Arts Hall, Swansea, Wales (Viewed: 8 August 2025).",
+          "expectedItalics": [
+            "In granite and tide the harbour keeps watch"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_13b_structure_inscription_truncated_20w_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_13b_long",
+            "section": "G19.13b",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Price",
+                "initials": "H.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2011
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "One"
+              },
+              {
+                "kind": "plainWord",
+                "text": "two"
+              },
+              {
+                "kind": "plainWord",
+                "text": "three"
+              },
+              {
+                "kind": "plainWord",
+                "text": "four"
+              },
+              {
+                "kind": "plainWord",
+                "text": "five"
+              },
+              {
+                "kind": "plainWord",
+                "text": "six"
+              },
+              {
+                "kind": "plainWord",
+                "text": "seven"
+              },
+              {
+                "kind": "plainWord",
+                "text": "eight"
+              },
+              {
+                "kind": "plainWord",
+                "text": "nine"
+              },
+              {
+                "kind": "plainWord",
+                "text": "ten"
+              },
+              {
+                "kind": "plainWord",
+                "text": "eleven"
+              },
+              {
+                "kind": "plainWord",
+                "text": "twelve"
+              },
+              {
+                "kind": "plainWord",
+                "text": "thirteen"
+              },
+              {
+                "kind": "plainWord",
+                "text": "fourteen"
+              },
+              {
+                "kind": "plainWord",
+                "text": "fifteen"
+              },
+              {
+                "kind": "plainWord",
+                "text": "sixteen"
+              },
+              {
+                "kind": "plainWord",
+                "text": "seventeen"
+              },
+              {
+                "kind": "plainWord",
+                "text": "eighteen"
+              },
+              {
+                "kind": "plainWord",
+                "text": "nineteen"
+              },
+              {
+                "kind": "plainWord",
+                "text": "twenty"
+              },
+              {
+                "kind": "plainWord",
+                "text": "twentyone"
+              },
+              {
+                "kind": "plainWord",
+                "text": "twentytwo"
+              }
+            ],
+            "venue": "Civic Plaza, Bristol",
+            "accessedDate": {
+              "year": 2025,
+              "month": 9,
+              "day": 1
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_13b_long"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Price, 2011)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_13b_long",
+          "plain": "Price, H. (2011) One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty… [Inscription]. Civic Plaza, Bristol (Viewed: 1 September 2025).",
+          "expectedItalics": [
+            "One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty…"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_14_graffiti_viewed_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_14_view",
+            "section": "G19.14",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kestrel",
+                "initials": "",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Blue"
+              },
+              {
+                "kind": "plainWord",
+                "text": "heron"
+              },
+              {
+                "kind": "plainWord",
+                "text": "mural"
+              }
+            ],
+            "venue": "Canal Street, Manchester, United Kingdom",
+            "accessedDate": {
+              "year": 2025,
+              "month": 3,
+              "day": 20
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_14_view"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Kestrel, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_14_view",
+          "plain": "Kestrel (2024) Blue heron mural [Graffiti]. Canal Street, Manchester, United Kingdom. (Viewed: 20 March 2025).",
+          "expectedItalics": [
+            "Blue heron mural"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_14_graffiti_online_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_14_web",
+            "section": "G19.14",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Silver"
+              },
+              {
+                "kind": "plainWord",
+                "text": "fox"
+              },
+              {
+                "kind": "plainWord",
+                "text": "stencil"
+              }
+            ],
+            "venue": "Dockyard Wall, Hull",
+            "url": "https://example.org/street-art/fox",
+            "accessedDate": {
+              "year": 2025,
+              "month": 4,
+              "day": 10
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_14_web"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Silver fox stencil, 2023)",
+          "expectedItalics": [
+            "Silver fox stencil"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_14_web",
+          "plain": "Silver fox stencil (2023) [Graffiti]. Dockyard Wall, Hull. Available at: https://example.org/street-art/fox (Accessed: 10 April 2025).",
+          "expectedItalics": [
+            "Silver fox stencil"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_15_silhouette_online_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_15_sil",
+            "section": "G19.15",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Carter",
+                "initials": "M.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1928
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Eleanor"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Shaw"
+              }
+            ],
+            "venue": "Civic Portrait Gallery, York",
+            "identifier": "CPG D1042",
+            "url": "https://example.org/gallery/cpg-d1042",
+            "accessedDate": {
+              "year": 2025,
+              "month": 6,
+              "day": 14
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_15_sil"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Carter, 1928)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_15_sil",
+          "plain": "Carter, M. (1928) Eleanor Shaw [Silhouette]. Civic Portrait Gallery, York. CPG D1042. Available at: https://example.org/gallery/cpg-d1042 (Accessed: 14 June 2025).",
+          "expectedItalics": [
+            "Eleanor Shaw"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_16_collage_online_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_16_web",
+            "section": "G19.16",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Vogel",
+                "initials": "E.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1944
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Paper"
+              },
+              {
+                "kind": "plainWord",
+                "text": "harbour"
+              }
+            ],
+            "url": "https://example.org/art/paper-harbour",
+            "accessedDate": {
+              "year": 2025,
+              "month": 6,
+              "day": 12
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_16_web"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Vogel, 1944)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_16_web",
+          "plain": "Vogel, E. (1944) Paper harbour [Collage]. Available at: https://example.org/art/paper-harbour (Accessed: 12 June 2025).",
+          "expectedItalics": [
+            "Paper harbour"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_16_collage_exhibited_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_16_exh",
+            "section": "G19.16",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Vogel",
+                "initials": "E.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1948
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Autumn"
+              },
+              {
+                "kind": "plainWord",
+                "text": "montage"
+              }
+            ],
+            "venue": "Northern Design Museum, Leeds"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_16_exh"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Vogel, 1948)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_16_exh",
+          "plain": "Vogel, E. (1948) Autumn montage [Collage]. Exhibited at Northern Design Museum, Leeds.",
+          "expectedItalics": [
+            "Autumn montage"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_16a_digital_collage_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_16a_dig",
+            "section": "G19.16a",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Rowan",
+                "initials": "",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Winter"
+              },
+              {
+                "kind": "plainWord",
+                "text": "skyline"
+              }
+            ],
+            "url": "https://example.org/digital/winter-skyline",
+            "accessedDate": {
+              "year": 2025,
+              "month": 8,
+              "day": 21
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_16a_dig"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Rowan, no date)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_16a_dig",
+          "plain": "Rowan (no date) Winter skyline [Digital collage]. Available at: https://example.org/digital/winter-skyline (Accessed: 21 August 2025).",
+          "expectedItalics": [
+            "Winter skyline"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_17_cinemagraph_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_17_cin",
+            "section": "G19.17",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "northwindstudio",
+                "initials": "",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2019
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Evening"
+              },
+              {
+                "kind": "plainWord",
+                "text": "tide"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Devon"
+              }
+            ],
+            "url": "https://example.org/cinemagraph/tide-devon",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 21
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "g19_17_cin"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "northwindstudio (2019)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_17_cin",
+          "plain": "northwindstudio (2019) Evening tide in Devon [Cinemagraph]. Available at: https://example.org/cinemagraph/tide-devon (Accessed: 21 May 2025).",
+          "expectedItalics": [
+            "Evening tide in Devon"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_18_body_art_book_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_18_bk",
+            "section": "G19.18",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Nakamura",
+                "initials": "S.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2007
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Body"
+              },
+              {
+                "kind": "plainWord",
+                "text": "ink"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "plainWord",
+                "text": "a"
+              },
+              {
+                "kind": "plainWord",
+                "text": "cultural"
+              },
+              {
+                "kind": "plainWord",
+                "text": "study"
+              }
+            ],
+            "publisher": "Harbour Academic"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_18_bk",
+                "locator": {
+                  "kind": "single",
+                  "page": 84
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Nakamura, 2007, p. 84)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_18_bk",
+          "plain": "Nakamura, S. (2007) Body ink: a cultural study. Harbour Academic.",
+          "expectedItalics": [
+            "Body ink: a cultural study"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_18_body_art_online_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_18_web",
+            "section": "G19.18",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Lotus Henna Studio"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Floral"
+              },
+              {
+                "kind": "plainWord",
+                "text": "wrist"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Mehndi"
+              },
+              {
+                "kind": "plainWord",
+                "text": "motif"
+              }
+            ],
+            "medium": "Pinterest",
+            "url": "https://example.org/pins/mehndi-42",
+            "accessedDate": {
+              "year": 2025,
+              "month": 6,
+              "day": 27
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_18_web"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Lotus Henna Studio, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_18_web",
+          "plain": "Lotus Henna Studio (2024) Floral wrist Mehndi motif [Pinterest]. Available at: https://example.org/pins/mehndi-42 (Accessed: 27 June 2025).",
+          "expectedItalics": [
+            "Floral wrist Mehndi motif"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_18_body_art_on_person_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_18_per",
+            "section": "G19.18",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Okafor",
+                "initials": "D.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2018
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Compass"
+              },
+              {
+                "kind": "plainWord",
+                "text": "rose"
+              }
+            ],
+            "medium": "Tattoo",
+            "recipient": "Nadia Brooks",
+            "accessedDate": {
+              "year": 2025,
+              "month": 7,
+              "day": 28
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_18_per"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Okafor, 2018)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_18_per",
+          "plain": "Okafor, D. (2018) Compass rose [Tattoo]. On Nadia Brooks (Viewed: 28 July 2025).",
+          "expectedItalics": [
+            "Compass rose"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_19_packaging_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_19_pkg",
+            "section": "G19.19",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Northsea Confectionery"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Harbour"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Mint"
+              }
+            ],
+            "medium": "Packaging"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_19_pkg"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Northsea Confectionery, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_19_pkg",
+          "plain": "Northsea Confectionery (2024) Harbour Mint [Packaging].",
+          "expectedItalics": [
+            "Harbour Mint"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_22_mood_board_online_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_22_web",
+            "section": "G19.22",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Lind",
+                "initials": "H.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "palette"
+              }
+            ],
+            "url": "https://example.org/boards/coastal-palette",
+            "accessedDate": {
+              "year": 2025,
+              "month": 6,
+              "day": 12
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_22_web"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Lind, 2020)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_22_web",
+          "plain": "Lind, H. (2020) Coastal palette [Mood board]. Available at: https://example.org/boards/coastal-palette (Accessed: 12 June 2025).",
+          "expectedItalics": [
+            "Coastal palette"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_22_mood_board_presented_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_22_pres",
+            "section": "G19.22",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Lind",
+                "initials": "H.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Timber"
+              },
+              {
+                "kind": "plainWord",
+                "text": "textures"
+              }
+            ],
+            "venue": "Northern Design Show, Glasgow",
+            "eventDate": "14 May 2021"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_22_pres"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Lind, 2021)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_22_pres",
+          "plain": "Lind, H. (2021) Timber textures [Mood board]. Presented at Northern Design Show, Glasgow. 14 May 2021.",
+          "expectedItalics": [
+            "Timber textures"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_23_postcard_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_23_card",
+            "section": "G19.23",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "MacLeod",
+                "initials": "F.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Oban"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Bay"
+              },
+              {
+                "kind": "punct",
+                "text": ","
+              },
+              {
+                "kind": "properNoun",
+                "text": "Argyll"
+              }
+            ],
+            "publisher": "Highland Print House"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_23_card"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(MacLeod, no date)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_23_card",
+          "plain": "MacLeod, F. (no date) Oban Bay, Argyll [Postcard]. Highland Print House.",
+          "expectedItalics": [
+            "Oban Bay, Argyll"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_24_logo_online_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_24_web",
+            "section": "G19.24",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "A.G.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1924
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Silver"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Anchor"
+              }
+            ],
+            "url": "https://example.org/heritage/silver-anchor",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 23
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "g19_24_web"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "Mercer (1924)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_24_web",
+          "plain": "Mercer, A.G. (1924) Silver Anchor [Logo]. Available at: https://example.org/heritage/silver-anchor (Accessed: 23 May 2025).",
+          "expectedItalics": [
+            "Silver Anchor"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_24_logo_print_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_24_prt",
+            "section": "G19.24",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Estuary Rail"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Estuary"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Rail"
+              },
+              {
+                "kind": "plainWord",
+                "text": "emblem"
+              }
+            ]
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_24_prt"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Estuary Rail, 2022)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_24_prt",
+          "plain": "Estuary Rail (2022) Estuary Rail emblem [Logo].",
+          "expectedItalics": [
+            "Estuary Rail emblem"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_25_pattern_print_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_25_prt",
+            "section": "G19.25",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Northern Wool Guild"
+              }
+            ],
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Ribbed"
+              },
+              {
+                "kind": "plainWord",
+                "text": "sweater"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "plainWord",
+                "text": "cardigan"
+              },
+              {
+                "kind": "plainWord",
+                "text": "and"
+              },
+              {
+                "kind": "plainWord",
+                "text": "scarf"
+              }
+            ],
+            "identifier": "NWG 204",
+            "medium": "Knitting pattern",
+            "publisher": "Northern Wool Guild"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_25_prt"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Northern Wool Guild, no date)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_25_prt",
+          "plain": "Northern Wool Guild (no date) Ribbed sweater: cardigan and scarf (NWG 204) [Knitting pattern]. Northern Wool Guild.",
+          "expectedItalics": [
+            "Ribbed sweater: cardigan and scarf"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g19_25_pattern_online_reference",
+      "category": "g19",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g19_25_web",
+            "section": "G19.25",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Harbour Patterns"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Linen"
+              },
+              {
+                "kind": "plainWord",
+                "text": "wrap"
+              },
+              {
+                "kind": "plainWord",
+                "text": "coat"
+              }
+            ],
+            "identifier": "HP412",
+            "medium": "Sewing pattern",
+            "url": "https://example.org/patterns/hp412",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 22
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g19_25_web"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Harbour Patterns, 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g19_25_web",
+          "plain": "Harbour Patterns (2024) Linen wrap coat (HP412) [Sewing pattern]. Available at: https://example.org/patterns/hp412 (Accessed: 22 May 2025).",
+          "expectedItalics": [
+            "Linen wrap coat"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
       "name": "g20_1_concert_bare_reference",
       "category": "g20",
       "input": {
