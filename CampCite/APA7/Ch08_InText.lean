@@ -159,7 +159,7 @@ private def renderCreatorsTracked (idx : APADocIndex) (seenOrgs : OrgSet)
 private def recordDateTextOpt (idx : APADocIndex) (r : APARecord) : Option CleanText :=
   if isPersonalComm r then some (FormatDates.personalCommDateText r.genre r.date)
   else if r.apaSection.isLegal then Ch11_Legal.legalInTextDate r (idx.suffixFor r.id)
-  else some (FormatDates.inTextDate r.date r.originalDate (idx.suffixFor r.id))
+  else some (FormatDates.inTextDate r.date r.originalDate (idx.suffixFor r.id) r.isOngoing)
 
 private def dateWithLocatorOpt (dateOpt : Option CleanText) (loc : Option Locator) : Option CleanText :=
   let locTxt : Option CleanText := match loc with

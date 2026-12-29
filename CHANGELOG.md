@@ -6,6 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.3.2 - 2026-12-29
+
+### Added
+
+- **APA 7th ongoing date ranges (`isOngoing`):**
+  - Added optional `isOngoing : Bool := false` on `APARecord` and the `schemaVersion: 1` APA wire contract (`WireAPARecord`, `WireCodecAPA7`, `WireAPA7Proofs`) so open-ended ongoing series (e.g., podcasts) render `YYYY–present` with hyphenated disambiguation suffixes (`2015–present-a`), while closed `endYear` ranges continue to take precedence and `CampCite.Core`/`CampCite.CTR13` remain untouched.
+
+### Fixed
+
+- **APA 7th TV episode executive producers (`Ch10_Audiovisual`):**
+  - Removed the deduplication filter in `formatAvEpisode` when non-EP creators lead so a contributor who is both writer/director and executive producer appears in both the lead creator slot and the `In X. Name (Executive Producer), Series.` clause per APA 7th §10.13, while suppressing the duplicate `In` clause when executive producers are the sole lead creators.
+- **APA 7th dropping particles in disambiguated citations (`Ch08_Disambiguate`):**
+  - Updated `personInTextNameAPA` to retain dropping particles when lead-author initials are emitted for disambiguation (e.g., `C. de Gaulle`) while leaving `withInit = false` and `CampCite.Core.personInTextName` (`CTR13`) unchanged.
+- **APA 7th general AI tool version formatting (`Ch10_DataSoftware`, `FormatFields`):**
+  - Added shared `cleanVersionBody?` and emitted the cleaned raw version parenthetical for `10.10_ai_tool` (e.g., `(8B-Instruct)`, `(June 2 version)`) without prepending `Version `, matching September 2025 APA guidance while keeping `software`, `app`, and `dataset` on `formatVersionAPA?`.
+- **APA 7th bare ordinal editions (`FormatFields`):**
+  - Updated `formatEditionAPA?` to normalize non-zero bare ordinal strings (`1st`, `2nd`, `3rd`, `5th`, case-insensitive) to `<n><suffix> ed.` without duplicating `ed.` on already-suffixed editions.
+- **APA 7th multi-word and `r/` audiovisual/social handles (`FormatFields`):**
+  - Preserved whitespace-containing bare handles in `normalizeHandleAPA?` without prepending `@` (e.g., `[Word Guide].`), preserved `r/`/`R/` handles alongside `u/`/`U/` without prepending `@`, and kept single-token bare handles (e.g., `coastallab` -> `@coastallab`) and `@handle` forms unchanged.
+- **APA 7th untitled anonymous audiovisual works (`Ch10_Audiovisual`):**
+  - Added shared `stripLeadingSpaceClean` in `FormatFields` (reused across `Ch10_Audiovisual`, `Ch08_Disambiguate`, `Ch10_SocialWeb`, and `Ch10_Preprints`) and emitted the bracketed descriptor (plus `partLabel` for untitled episodes) terminated with a period when `title` is empty while continuing to report `MISSING_TITLE`.
+- **APA 7th social handle sort keys (`Ch09_Sort`, `FormatFields`):**
+  - Moved `stripHandleSigilChars` to `FormatFields` and stripped leading social handle sigils (`@`, `u/`, `U/`, `r/`, `R/`) before `foldSortChars` on mononym/handle authors in `apaContributorSortKey` so handles sort alphabetically by name (e.g., `u/climate_data` under `c`, `@alpha_lab` under `a`).
+- **Release contract assets and CLI metadata:**
+  - Added `contracts/apa7-wire-schema.json` and `contracts/apa7-traceability.json` to `.github/workflows/release.yml` asset uploads.
+  - Updated `camp-cite-cli --version` to `0.3.2`.
+
 ## 0.3.1 - 2026-12-29
 
 ### Fixed

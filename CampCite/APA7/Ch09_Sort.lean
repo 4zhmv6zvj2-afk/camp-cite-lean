@@ -29,7 +29,8 @@ private def seasonToRank (sOpt : Option CleanText) : Nat :=
     | ['w', 'i', 'n', 't', 'e', 'r'] => 4
     | _ => 5
 
-def apaDateSortKeyFor (fullDate : Bool) (legalYr : Option Nat) : DateStatus → APADateSortKey
+def apaDateSortKeyFor (fullDate : Bool) (legalYr : Option Nat) (isOngoing : Bool := false) :
+    DateStatus → APADateSortKey
   | .noDate =>
     match legalYr with
     | some y => { group := 1, year := y, month := 0, seasonRank := 0, day := 0, endYear := 0 }
@@ -41,7 +42,7 @@ def apaDateSortKeyFor (fullDate : Bool) (legalYr : Option Nat) : DateStatus → 
       month := if fullDate then (if d.month.isNone && sr > 0 then 13 else d.month.getD 0) else 0
       seasonRank := sr
       day := if fullDate then d.day.getD 0 else 0
-      endYear := d.endYear.getD 0 }
+      endYear := d.endYear.getD (if isOngoing then 99999 else 0) }
   | .inPress => { group := 2, year := 0, month := 0, seasonRank := 0, day := 0, endYear := 0 }
   | .forthcoming => { group := 2, year := 1, month := 0, seasonRank := 0, day := 0, endYear := 0 }
 
@@ -91,7 +92,7 @@ def apaContributorSortKey : Contributor → ContributorSortKey
   | .person p =>
     let p' := Core.FormatNormalize.normalizePerson p
     if p'.isMononym then
-      { primary := foldSortChars p'.surname.chars, secondary := [], tertiary := [] }
+      { primary := foldSortChars (FormatMeta.stripHandleSigilChars p'.surname.chars), secondary := [], tertiary := [] }
     else if p'.isStaticOrder then
       { primary := foldSortChars (FormatCommon.personRefNameAPA p').chars, secondary := [], tertiary := [] }
     else
@@ -135,7 +136,7 @@ def makeAPASortKey (r : APARecord) : APASortKey :=
     else normCreators.map apaContributorSortKey
   let legalYr := if r.apaSection.isLegal then Ch11_Legal.legalSortYear r else none
   { creatorKeys := creators
-    dateKey := apaDateSortKeyFor r.apaSection.usesFullDate legalYr r.date
+    dateKey := apaDateSortKeyFor r.apaSection.usesFullDate legalYr r.isOngoing r.date
     titleKey := recordTitleSortChars r
     volumeKey := makeVolumeSortKey r.volume }
 

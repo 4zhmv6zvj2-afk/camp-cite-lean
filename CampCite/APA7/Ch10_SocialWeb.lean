@@ -122,21 +122,14 @@ def truncateWordsClean (maxWords : Nat) (t : CleanText) : CleanText :=
 
 /-- APA 7th §10.15 social media post. -/
 def formatSocial (r : APARecord) (suffix : Option Char) : List APASegment :=
-  let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix, ct ")."]
+  let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix r.isOngoing, ct ")."]
   let rawPost := stripTrailingDotClean (collapseTerminalPunctClean (truncateWordsClean 20 (renderTitleSentence true r.title)))
   let postSegs : List APASegment :=
     let textSegs := if rawPost.isEmpty then [] else italicPreservingEmojis rawPost
     let tb := CleanText.concat
       [translatedTitleText r, stackedBracketsText r.descriptors r.genre (some (ct "Post"))]
     let tbClean : CleanText :=
-      if textSegs.isEmpty then
-        match h : tb.chars with
-        | ' ' :: rest =>
-          ⟨rest, by
-            have hc := tb.clean; rw [h] at hc
-            simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at hc; exact hc.2⟩
-        | _ => tb
-      else tb
+      if textSegs.isEmpty then stripLeadingSpaceClean tb else tb
     let tbSeg : List APASegment := if tbClean.isEmpty then [] else [.plain tbClean]
     if textSegs.isEmpty && tbSeg.isEmpty then []
     else titleWithSuffixSegs textSegs tbSeg

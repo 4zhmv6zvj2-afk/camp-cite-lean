@@ -44,7 +44,10 @@ private inductive SoftwareKind where
 private def formatSoftwareCommon (r : APARecord) (suffix : Option Char)
     (preserveTitle : Bool) (defaultBracket : CleanText) (kind : SoftwareKind) : List APASegment :=
   let titleTxt := renderTitleSentence (preserveTitle || r.titlePreserveCase) r.title
-  let verPart := r.version.bind formatVersionAPA?
+  let verPart :=
+    match kind with
+    | .aiTool => r.version.bind cleanVersionBody?
+    | .standard | .aiChat => r.version.bind formatVersionAPA?
   let titleSegs : List APASegment :=
     if titleTxt.isEmpty then []
     else

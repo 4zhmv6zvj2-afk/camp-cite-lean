@@ -128,7 +128,7 @@ def formatAvCreators (cs : List Contributor) (hasEtAl : Bool := false) : CleanTe
 
 private def formatAvHead (r : APARecord) (suffix : Option Char)
     (titleSegs : List APASegment) : List APASegment :=
-  let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix, ct ")."]
+  let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix r.isOngoing, ct ")."]
   let avCs := avPrimaryCreators r
   let handleOpt := r.handle.bind normalizeHandleAPA?
   let creatorText : CleanText :=
@@ -155,11 +155,24 @@ private def formatAvHead (r : APARecord) (suffix : Option Char)
     else
       [.plain (CleanText.concat [creatorText, ct " ", dateParen, ct " "])] ++ titleSegs
 
+private def bracketOnlyTitleSegs (r : APARecord) (defaultBracket : CleanText)
+    (partOpt : Option CleanText := none) : List APASegment :=
+  let br := stripLeadingSpaceClean (stackedBracketsText r.descriptors r.genre (some defaultBracket))
+  let segs : List APASegment :=
+    match partOpt.bind nonEmptyField? with
+    | some pl =>
+      let plSeg := CleanText.concat [ct "(", pl, ct ")"]
+      if br.isEmpty then [.plain plSeg]
+      else [.plain (CleanText.concat [plSeg, ct " ", br])]
+    | none =>
+      if br.isEmpty then [] else [.plain br]
+  if segs.isEmpty then [] else titleWithSuffixSegs [] segs
+
 private def formatAvStandalone (r : APARecord) (suffix : Option Char)
     (defaultBracket : CleanText) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   let titleSegs : List APASegment :=
-    if titleTxt.isEmpty then []
+    if titleTxt.isEmpty then bracketOnlyTitleSegs r defaultBracket
     else
       let tb := CleanText.concat
         [translatedTitleText r, stackedBracketsText r.descriptors r.genre (some defaultBracket)]
@@ -182,7 +195,7 @@ private def formatAvEpisode (r : APARecord) (suffix : Option Char)
     (defaultBracket : CleanText) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   let titleSegs : List APASegment :=
-    if titleTxt.isEmpty then []
+    if titleTxt.isEmpty then bracketOnlyTitleSegs r defaultBracket r.partLabel
     else
       let trans := translatedTitleText r
       let transSeg : List APASegment := if trans.isEmpty then [] else [.plain trans]
@@ -193,11 +206,9 @@ private def formatAvEpisode (r : APARecord) (suffix : Option Char)
       let brSeg : List APASegment := if brackets.isEmpty then [] else [.plain brackets]
       titleWithSuffixSegs [.plain titleTxt] (transSeg ++ partSeg ++ brSeg)
   let head := formatAvHead r suffix titleSegs
-  let avKeySet : KeySet ContributorSortKey :=
-    (avPrimaryCreators r).foldl
-      (fun s c => s.insert cmpContributorSortKey (contributorSortKey c)) .empty
-  let execProds := r.otherContributors.filter fun c =>
-    isExecProducer c && !avKeySet.contains cmpContributorSortKey (contributorSortKey c)
+  let avCs := avPrimaryCreators r
+  let leadIsExecOnly := !avCs.isEmpty && avCs.all isExecProducer
+  let execProds := if leadIsExecOnly then [] else r.otherContributors.filter isExecProducer
   let seriesPart : List APASegment := match r.containerTitle with
     | none => []
     | some c =>

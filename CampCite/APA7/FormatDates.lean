@@ -8,28 +8,31 @@ open CampCite.Core
 
 namespace FormatDates
 
-def formatPartialYear (d : PartialDate) : CleanText :=
+def formatPartialYear (d : PartialDate) (isOngoing : Bool := false) : CleanText :=
   let startTxt := CleanText.ofNat d.year
   let base := match d.endYear with
-    | none => startTxt
+    | none =>
+      if isOngoing then CleanText.concat [startTxt, enDashClean, ct "present"]
+      else startTxt
     | some ey =>
       if ey == d.year then startTxt
       else CleanText.append startTxt (CleanText.append enDashClean (CleanText.ofNat ey))
   if d.circa then CleanText.append (ct "ca. ") base else base
 
-def dateBaseText : DateStatus → CleanText
-  | .published d => formatPartialYear d
-  | .advanceOnline d => formatPartialYear d
+def dateBaseText (ds : DateStatus) (isOngoing : Bool := false) : CleanText :=
+  match ds with
+  | .published d | .advanceOnline d => formatPartialYear d isOngoing
   | .inPress => ct "in press"
   | .forthcoming => ct "forthcoming"
   | .noDate => ct "n.d."
 
-def needsHyphenSuffix : DateStatus → Bool
+def needsHyphenSuffix (ds : DateStatus) (isOngoing : Bool := false) : Bool :=
+  match ds with
   | .noDate | .inPress | .forthcoming => true
   | .published d | .advanceOnline d =>
     match d.endYear with
     | some ey => ey != d.year
-    | none => false
+    | none => isOngoing
 
 def attachSuffix (base : CleanText) (useHyphen : Bool) (suffix : Option Char) : CleanText :=
   match suffix with
@@ -45,8 +48,8 @@ def attachSuffix (base : CleanText) (useHyphen : Bool) (suffix : Option Char) : 
       else base
 
 /-- APA 7th §9.47: hyphen before suffix for `n.d.-a`, `in press-a`, and ranges; bare `2020a` for single years. -/
-def dateWithSuffix (ds : DateStatus) (suffix : Option Char) : CleanText :=
-  attachSuffix (dateBaseText ds) (needsHyphenSuffix ds) suffix
+def dateWithSuffix (ds : DateStatus) (suffix : Option Char) (isOngoing : Bool := false) : CleanText :=
+  attachSuffix (dateBaseText ds isOngoing) (needsHyphenSuffix ds isOngoing) suffix
 
 def formatMonthDayYear (d : PartialDate) : CleanText :=
   let yr := CleanText.ofNat d.year
@@ -121,8 +124,8 @@ private def formatMonthDaySpan (d : PartialDate) : Option CleanText :=
     (Core.FormatNormalize.optTrimNonBlank d.season).bind normalizeSeasonClean
 
 /-- APA 7th §9.13: `(2020)`, `(2020, May 14)`, `(2024, July 14–18)`, `(2024, June 30–July 2)`, `(2020, Spring)`. -/
-def fullDateRef (ds : DateStatus) (suffix : Option Char) : CleanText :=
-  let yr := dateWithSuffix ds suffix
+def fullDateRef (ds : DateStatus) (suffix : Option Char) (isOngoing : Bool := false) : CleanText :=
+  let yr := dateWithSuffix ds suffix isOngoing
   match ds with
   | .published d | .advanceOnline d =>
     match d.endYear with
@@ -145,17 +148,21 @@ def fullDateRef (ds : DateStatus) (suffix : Option Char) : CleanText :=
         | some span => CleanText.concat [yr, ct ", ", span]
         | none => yr
     | none =>
-      match formatMonthDaySpan d with
-      | some span => CleanText.concat [yr, ct ", ", span]
-      | none => yr
+      if isOngoing then yr
+      else
+        match formatMonthDaySpan d with
+        | some span => CleanText.concat [yr, ct ", ", span]
+        | none => yr
   | .inPress | .forthcoming | .noDate => yr
 
-def formatRefDate (sec : APASection) (ds : DateStatus) (suffix : Option Char) : CleanText :=
-  if sec.usesFullDate then fullDateRef ds suffix else dateWithSuffix ds suffix
+def formatRefDate (sec : APASection) (ds : DateStatus) (suffix : Option Char)
+    (isOngoing : Bool := false) : CleanText :=
+  if sec.usesFullDate then fullDateRef ds suffix isOngoing else dateWithSuffix ds suffix isOngoing
 
 /-- APA 7th §8.25: in-text date with optional original publication year (`1920/2020`). -/
-def inTextDate (ds : DateStatus) (origDate : Option PartialDate) (suffix : Option Char) : CleanText :=
-  let cur := dateWithSuffix ds suffix
+def inTextDate (ds : DateStatus) (origDate : Option PartialDate) (suffix : Option Char)
+    (isOngoing : Bool := false) : CleanText :=
+  let cur := dateWithSuffix ds suffix isOngoing
   match origDate with
   | none => cur
   | some od => CleanText.concat [formatPartialYear od, ct "/", cur]
