@@ -24,10 +24,10 @@ Verification is split into three distinct layers matching the two-problem bounda
 `scripts/run_cross_style_bank.py` runs `camp-cite-cli` (via `--cli`, `CAMP_CITE_CLI_PATH`, or `.lake/build/bin/camp-cite-cli`) across `harvard_ctr`, `apa7`, and `harvard_au` while keeping provenance and copyright strictly separated:
 
 - **Bucket 1 (`public synthetic cross-style bank`):** Tracked in `Tests/CrossStyleSyntheticBank.json` with invented authors, titles, publishers, and RFC-reserved `example.org` URLs only; safe in CI and locally.
-- **Bucket 2 (`official guide`):** Optional gitignored `local-oracle/cross-style/{ctr13,apa7,unsw}/` for private verbatim handbook/guide answers; refused in CI and rejected on symlink or `..` traversal paths.
+- **Bucket 2 (`official guide`):** Optional gitignored `local-oracle/cross-style/{ctr13,apa7,unsw}/` for private verbatim handbook/guide answers; refused in CI (along with `--bank` paths targeting `local-oracle/` or `local-references/`).
 - **Bucket 3 (`human-verified (not from official guide)`):** Optional gitignored `local-oracle/cross-style/cross-style-human/` for private human-agreed cross-style answers, reported separately so they are never conflated with official guide matches.
 
-Summaries and optional `--write-attestation` output (`local-oracle/cross-style-attestation.json`, mode `0600`) contain redacted IDs, counts, reason codes, and digest only—never verbatim private text.
+Path handling rejects `..` traversal and symlinks across ancestor components (allowing only root-owned OS `/var`, `/tmp`, and `/etc` symlinks), leaf paths, and all entries inside private subdirs (including non-`.json` files), reading files via `O_NOFOLLOW | O_NONBLOCK` regular-file descriptors. Summaries and optional `--write-attestation` output (`local-oracle/cross-style-attestation.json`, tightened with pre-write `fchmod` to mode `0600`) contain entry IDs, counts, fixed redacted reason codes, and digest only—never verbatim private text.
 
 ## 4. Negative gate self-tests & contract checks
 

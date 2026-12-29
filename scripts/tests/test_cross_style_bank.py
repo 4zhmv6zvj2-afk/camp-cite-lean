@@ -21,27 +21,20 @@ sys.path.insert(0, str(SCRIPTS))
 import run_cross_style_bank as csb  # noqa: E402
 
 
-def _make_stub_cli(path: Path) -> Path:
+def _make_stub_cli(path: Path, body: str | None = None) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        "#!/usr/bin/env python3\n"
-        "import json, sys\n"
+    default_body = (
         "req = json.loads(sys.stdin.read())\n"
         "style = req.get('style', 'harvard_ctr')\n"
-        "recs = req.get('records', [])\n"
-        "cls = req.get('clusters', [])\n"
         "bib = []\n"
-        "for r in recs:\n"
+        "for r in req.get('records', []):\n"
         "    title = ' '.join(t['text'] for t in r.get('title', []))\n"
-        "    txt = f\"[{style}] {title}\"\n"
+        "    txt = f'[{style}] {title}'\n"
         "    bib.append({'recordId': r['id'], 'plain': txt, 'runs': [{'style': 'italic', 'text': title}, {'style': 'plain', 'text': txt}]})\n"
-        "rendered = []\n"
-        "for c in cls:\n"
-        "    txt = f\"({style})\"\n"
-        "    rendered.append({'id': c['id'], 'plain': txt, 'runs': [{'style': 'plain', 'text': txt}]})\n"
-        "print(json.dumps({'verdict': 'ready', 'bibliography': bib, 'renderedClusters': rendered, 'diagnostics': []}))\n",
-        encoding="utf-8",
+        "cls = [{'id': c['id'], 'plain': f'({style})', 'runs': [{'style': 'plain', 'text': f'({style})'}]} for c in req.get('clusters', [])]\n"
+        "print(json.dumps({'verdict': 'ready', 'bibliography': bib, 'renderedClusters': cls, 'diagnostics': []}))\n"
     )
+    path.write_text(f"#!{sys.executable}\nimport json, sys\n{body or default_body}", encoding="utf-8")
     path.chmod(0o755)
     return path
 
@@ -63,24 +56,9 @@ def _write_card_bank(path: Path, card_id: str, title_word: str = "Synthetic") ->
                 },
                 "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": card_id}]}],
                 "styles": {
-                    "harvard_ctr": {
-                        "section": "G1.1",
-                        "expectedVerdict": "ready",
-                        "bibSubstrings": [title_word],
-                        "inTextSubstrings": ["harvard_ctr"],
-                        "expectedItalics": [title_word],
-                    },
-                    "apa7": {
-                        "section": "10.2",
-                        "expectedVerdict": "ready",
-                        "bibSubstrings": [title_word],
-                        "inTextSubstrings": ["apa7"],
-                        "expectedItalics": [title_word],
-                    },
-                    "harvard_au": {
-                        "unsupported": True,
-                        "reason": "synthetic unsupported test case",
-                    },
+                    "harvard_ctr": {"section": "G1.1", "expectedVerdict": "ready", "bibSubstrings": [title_word], "inTextSubstrings": ["harvard_ctr"], "expectedItalics": [title_word]},
+                    "apa7": {"section": "10.2", "expectedVerdict": "ready", "bibSubstrings": [title_word], "inTextSubstrings": ["apa7"], "expectedItalics": [title_word]},
+                    "harvard_au": {"unsupported": True, "reason": "synthetic unsupported test case"},
                 },
             }
         ],
@@ -88,229 +66,174 @@ def _write_card_bank(path: Path, card_id: str, title_word: str = "Synthetic") ->
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
+def _run_main(argv: list[str], env: dict[str, str]) -> tuple[int, str, str]:
+    out, err = io.StringIO(), io.StringIO()
+    with mock.patch.dict(os.environ, env, clear=True):
+        with redirect_stdout(out), redirect_stderr(err):
+            rc = csb.main(argv)
+    return rc, out.getvalue(), err.getvalue()
+
+
 class TestCrossStyleBankRunner(unittest.TestCase):
-    def test_refuses_local_dir_in_ci(self) -> None:
+    def test_ci_refusals_across_flags_env_values_and_bank_path(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             bank = root / "Tests" / "CrossStyleSyntheticBank.json"
             _write_card_bank(bank, "pub_1")
             local_dir = root / "local-oracle" / "cross-style"
-            local_dir.mkdir(parents=True)
+            (local_dir / "ctr13").mkdir(parents=True)
             cli = _make_stub_cli(root / "cli")
+            clean_root = root / "clean"
+            clean_bank = clean_root / "Tests" / "CrossStyleSyntheticBank.json"
+            _write_card_bank(clean_bank, "pub_2")
+            clean_local_bank = clean_root / "local-oracle" / "secret.json"
+            _write_card_bank(clean_local_bank, "sec_2", "SECRET_BANK")
+            base = ["--root", str(root), "--bank", str(bank), "--cli", str(cli)]
+            cases = [
+                ("explicit_local_ci", [*base, "--local-dir", str(local_dir)], {"CI": "true"}),
+                ("explicit_local_gha", [*base, "--local-dir", str(local_dir)], {"GITHUB_ACTIONS": "true"}),
+                ("default_local_gha", base, {"GITHUB_ACTIONS": "true"}),
+                ("default_local_ci_1", base, {"CI": "1"}),
+                ("default_local_ci_yes", base, {"CI": "yes"}),
+                ("bank_in_local_oracle", ["--root", str(clean_root), "--bank", str(clean_local_bank), "--cli", str(cli)], {"CI": "true"}),
+            ]
+            for label, argv, env in cases:
+                with self.subTest(case=label):
+                    rc, _, err = _run_main(argv, env)
+                    self.assertEqual(rc, 2, err)
+                    self.assertIn("REFUSED", err)
+            rc, _, err = _run_main(["--root", str(clean_root), "--bank", str(clean_bank), "--cli", str(cli), "--write-attestation"], {"CI": "true"})
+            self.assertEqual(rc, 2, err)
+            self.assertIn("REFUSED", err)
 
-            for env_key in ("CI", "GITHUB_ACTIONS"):
-                with self.subTest(env_key=env_key):
-                    err = io.StringIO()
-                    with mock.patch.dict(os.environ, {env_key: "true"}, clear=False):
-                        with redirect_stderr(err):
-                            rc = csb.main(
-                                [
-                                    "--root",
-                                    str(root),
-                                    "--bank",
-                                    str(bank),
-                                    "--local-dir",
-                                    str(local_dir),
-                                    "--cli",
-                                    str(cli),
-                                ]
-                            )
-                    self.assertEqual(rc, 2)
-                    self.assertIn("REFUSED", err.getvalue())
-
-    def test_refuses_default_local_dir_and_attestation_in_ci(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            bank = root / "Tests" / "CrossStyleSyntheticBank.json"
-            _write_card_bank(bank, "pub_1")
-            (root / "local-oracle" / "cross-style" / "ctr13").mkdir(parents=True)
-            cli = _make_stub_cli(root / "cli")
-            err = io.StringIO()
-            with mock.patch.dict(os.environ, {"CI": "true"}, clear=False):
-                with redirect_stderr(err):
-                    rc = csb.main(["--root", str(root), "--bank", str(bank), "--cli", str(cli)])
-            self.assertEqual(rc, 2)
-            self.assertIn("REFUSED", err.getvalue())
-
-    def test_rejects_traversal_and_symlinks(self) -> None:
+    def test_rejects_traversal_and_symlinks_everywhere(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             bank = root / "Tests" / "CrossStyleSyntheticBank.json"
             _write_card_bank(bank, "pub_1")
             cli = _make_stub_cli(root / "cli")
             outside = root / "outside"
-            outside.mkdir()
+            (outside / "nested").mkdir(parents=True)
             secret_file = outside / "secret.json"
-            _write_card_bank(secret_file, "sec_1", title_word="SECRET_HANDBOOK_SENTINEL")
+            _write_card_bank(secret_file, "sec_1", "SECRET_HANDBOOK_SENTINEL")
+            link_mid = root / "link-mid"
+            link_mid.symlink_to(outside)
+            link_bank = root / "link-bank.json"
+            link_bank.symlink_to(bank)
+            link_att = root / "link-att.json"
+            link_att.symlink_to(outside / "att.json")
+            local_dir = root / "local-oracle" / "cross-style"
+            (local_dir / "ctr13").mkdir(parents=True)
+            base = ["--root", str(root), "--bank", str(bank), "--cli", str(cli)]
+            cases = [
+                ("local_traversal", [*base, "--local-dir", str(root / "a" / ".." / "outside")], ".."),
+                ("local_leaf_symlink", [*base, "--local-dir", str(link_mid)], "symlink"),
+                ("local_ancestor_symlink", [*base, "--local-dir", str(link_mid / "nested")], "symlink"),
+                ("bank_traversal", ["--root", str(root), "--bank", str(root / "Tests" / ".." / "Tests" / "CrossStyleSyntheticBank.json"), "--cli", str(cli)], ".."),
+                ("bank_symlink", ["--root", str(root), "--bank", str(link_bank), "--cli", str(cli)], "symlink"),
+                ("att_traversal", [*base, "--write-attestation", "--attestation-out", str(root / "a" / ".." / "att.json")], ".."),
+                ("att_leaf_symlink", [*base, "--write-attestation", "--attestation-out", str(link_att)], "symlink"),
+                ("att_ancestor_symlink", [*base, "--write-attestation", "--attestation-out", str(link_mid / "att.json")], "symlink"),
+            ]
+            for label, argv, needle in cases:
+                with self.subTest(case=label):
+                    rc, _, err = _run_main(argv, {})
+                    self.assertEqual(rc, 2, err)
+                    self.assertIn(needle, err.lower())
+            non_json_link = local_dir / "ctr13" / "notes.txt"
+            non_json_link.symlink_to(secret_file)
+            rc, _, err = _run_main([*base, "--local-dir", str(local_dir)], {})
+            self.assertEqual(rc, 2)
+            self.assertIn("symlink", err.lower())
+            non_json_link.unlink()
+            json_link = local_dir / "ctr13" / "case.json"
+            json_link.symlink_to(secret_file)
+            rc, _, err = _run_main([*base, "--local-dir", str(local_dir)], {})
+            self.assertEqual(rc, 2)
+            self.assertIn("symlink", err.lower())
+            json_link.unlink()
+            (local_dir / "apa7").symlink_to(outside)
+            rc, _, err = _run_main([*base, "--local-dir", str(local_dir)], {})
+            self.assertEqual(rc, 2)
+            self.assertIn("symlink", err.lower())
 
-            with mock.patch.dict(os.environ, {}, clear=True):
-                err = io.StringIO()
-                with redirect_stderr(err):
-                    rc = csb.main(
-                        [
-                            "--root",
-                            str(root),
-                            "--bank",
-                            str(bank),
-                            "--local-dir",
-                            str(root / "a" / ".." / "outside"),
-                            "--cli",
-                            str(cli),
-                        ]
-                    )
-                self.assertEqual(rc, 2)
-                self.assertIn("..", err.getvalue())
-
-                link_dir = root / "link-local"
-                link_dir.symlink_to(outside)
-                err = io.StringIO()
-                with redirect_stderr(err):
-                    rc = csb.main(
-                        [
-                            "--root",
-                            str(root),
-                            "--bank",
-                            str(bank),
-                            "--local-dir",
-                            str(link_dir),
-                            "--cli",
-                            str(cli),
-                        ]
-                    )
-                self.assertEqual(rc, 2)
-                self.assertIn("symlink", err.getvalue().lower())
-
-                local_dir = root / "local-oracle" / "cross-style"
-                (local_dir / "ctr13").mkdir(parents=True)
-                (local_dir / "ctr13" / "case.json").symlink_to(secret_file)
-                err = io.StringIO()
-                with redirect_stderr(err):
-                    rc = csb.main(
-                        [
-                            "--root",
-                            str(root),
-                            "--bank",
-                            str(bank),
-                            "--local-dir",
-                            str(local_dir),
-                            "--cli",
-                            str(cli),
-                        ]
-                    )
-                self.assertEqual(rc, 2)
-                self.assertIn("symlink", err.getvalue().lower())
-
-                (local_dir / "ctr13" / "case.json").unlink()
-                (local_dir / "apa7").symlink_to(outside)
-                err = io.StringIO()
-                with redirect_stderr(err):
-                    rc = csb.main(
-                        [
-                            "--root",
-                            str(root),
-                            "--bank",
-                            str(bank),
-                            "--local-dir",
-                            str(local_dir),
-                            "--cli",
-                            str(cli),
-                        ]
-                    )
-                self.assertEqual(rc, 2)
-                self.assertIn("symlink", err.getvalue().lower())
-
-    def test_distinct_bucket_labels_redaction_and_attestation_mode(self) -> None:
+    def test_distinct_labels_redaction_and_attestation_mode_tightening(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             bank = root / "Tests" / "CrossStyleSyntheticBank.json"
-            _write_card_bank(bank, "pub_1", title_word="PublicTitle")
+            _write_card_bank(bank, "pub_1", "PublicTitle")
             local_dir = root / "local-oracle" / "cross-style"
-            sentinel_official = "OFFICIAL_SENTINEL_NEVER_ECHO"
-            sentinel_human = "HUMAN_SENTINEL_NEVER_ECHO"
+            s_off, s_hum = "OFFICIAL_SENTINEL_NEVER_ECHO", "HUMAN_SENTINEL_NEVER_ECHO"
             (local_dir / "ctr13").mkdir(parents=True)
             (local_dir / "ctr13" / "guide.json").write_text(
-                json.dumps(
-                    {
-                        "cases": [
-                            {
-                                "id": "off_1",
-                                "section": "G1.1",
-                                "input": {
-                                    "schemaVersion": 1,
-                                    "records": [
-                                        {
-                                            "id": "r1",
-                                            "section": "G1.1",
-                                            "title": [{"kind": "plainWord", "text": sentinel_official}],
-                                        }
-                                    ],
-                                    "clusters": [],
-                                },
-                                "expectedVerdict": "ready",
-                                "expectedBibliography": {"r1": "MISMATCH_" + sentinel_official},
-                            }
-                        ]
-                    }
-                ),
+                json.dumps({"cases": [{"id": "off_1", "section": "G1.1", "input": {"schemaVersion": 1, "records": [{"id": "r1", "section": "G1.1", "title": [{"kind": "plainWord", "text": s_off}]}], "clusters": []}, "expectedVerdict": "ready", "expectedBibliography": {"r1": "MISMATCH_" + s_off}}]}),
                 encoding="utf-8",
             )
-            _write_card_bank(
-                local_dir / "cross-style-human" / "agreed.json",
-                "hum_1",
-                title_word=sentinel_human,
-            )
-            cli = _make_stub_cli(root / "cli")
-            out = io.StringIO()
-            with mock.patch.dict(os.environ, {}, clear=True):
-                with redirect_stdout(out):
-                    rc = csb.main(
-                        [
-                            "--root",
-                            str(root),
-                            "--bank",
-                            str(bank),
-                            "--local-dir",
-                            str(local_dir),
-                            "--cli",
-                            str(cli),
-                            "--write-attestation",
-                        ]
-                    )
-            self.assertEqual(rc, 1)
-            text = out.getvalue()
-            self.assertIn("public synthetic cross-style bank", text)
-            self.assertIn("official guide", text)
-            self.assertIn("human-verified (not from official guide)", text)
-            self.assertNotIn(sentinel_official, text)
-            self.assertNotIn(sentinel_human, text)
-
+            _write_card_bank(local_dir / "cross-style-human" / "agreed.json", "hum_1", s_hum)
             att_path = root / "local-oracle" / "cross-style-attestation.json"
-            self.assertTrue(att_path.is_file())
-            mode = stat.S_IMODE(att_path.stat().st_mode)
-            self.assertEqual(mode, 0o600)
+            att_path.parent.mkdir(parents=True, exist_ok=True)
+            att_path.write_text("stale\n", encoding="utf-8")
+            att_path.chmod(0o644)
+            cli = _make_stub_cli(root / "cli")
+            rc, text, err = _run_main(["--root", str(root), "--bank", str(bank), "--local-dir", str(local_dir), "--cli", str(cli), "--write-attestation"], {})
+            self.assertEqual(rc, 1)
+            for label in ("public synthetic cross-style bank", "official guide", "human-verified (not from official guide)"):
+                self.assertIn(label, text)
+            self.assertNotIn(s_off, text + err)
+            self.assertNotIn(s_hum, text + err)
+            self.assertEqual(stat.S_IMODE(att_path.stat().st_mode), 0o600)
             att_raw = att_path.read_text(encoding="utf-8")
-            self.assertNotIn(sentinel_official, att_raw)
-            self.assertNotIn(sentinel_human, att_raw)
-            att = json.loads(att_raw)
-            labels = {b["label"] for b in att["buckets"].values()}
-            self.assertEqual(len(labels), 3)
-            self.assertIn("human-verified (not from official guide)", labels)
+            self.assertNotIn(s_off, att_raw)
+            self.assertNotIn(s_hum, att_raw)
+            labels = {b["label"] for b in json.loads(att_raw)["buckets"].values()}
+            self.assertEqual(labels, set(csb.BUCKET_LABELS.values()))
+
+    def test_verdict_and_malformed_json_redaction_and_cli_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bank = root / "Tests" / "CrossStyleSyntheticBank.json"
+            _write_card_bank(bank, "pub_1")
+            s_verdict, s_bad = "SECRET_VERDICT_LEAK", "SECRET_JSON_LEAK"
+            cli_v = _make_stub_cli(root / "cli_v", f"print(json.dumps({{'verdict': '{s_verdict}', 'bibliography': [], 'renderedClusters': [], 'diagnostics': []}}))\n")
+            rc, out, err = _run_main(["--root", str(root), "--bank", str(bank), "--cli", str(cli_v)], {})
+            self.assertEqual(rc, 1)
+            self.assertIn("verdict_mismatch", out)
+            self.assertNotIn(s_verdict, out + err)
+            bad_local = root / "local-oracle" / "cross-style"
+            (bad_local / "ctr13").mkdir(parents=True)
+            (bad_local / "ctr13" / "bad.json").write_text("{" + s_bad, encoding="utf-8")
+            cli = _make_stub_cli(root / "cli")
+            rc, out, err = _run_main(["--root", str(root), "--bank", str(bank), "--local-dir", str(bad_local), "--cli", str(cli)], {})
+            self.assertEqual(rc, 2)
+            self.assertNotIn(s_bad, out + err)
+            self.assertNotIn("bad.json", out + err)
+            (bad_local / "ctr13" / "bad.json").write_text(json.dumps({"cases": [{"id": "c1", "input": s_bad}]}), encoding="utf-8")
+            rc, out, err = _run_main(["--root", str(root), "--bank", str(bank), "--local-dir", str(bad_local), "--cli", str(cli)], {})
+            self.assertEqual(rc, 2)
+            self.assertNotIn(s_bad, out + err)
+            for bad_cli in (Path("camp-cite-cli"), root, root / "missing"):
+                with self.subTest(bad_cli=str(bad_cli)):
+                    with self.assertRaises(ValueError):
+                        csb.resolve_cli(root, bad_cli)
+            non_exec = root / "noexec"
+            non_exec.write_text("#!/bin/sh\n", encoding="utf-8")
+            non_exec.chmod(0o644)
+            with self.assertRaises(ValueError):
+                csb.resolve_cli(root, non_exec)
 
     def test_cli_env_override_and_real_synthetic_bank(self) -> None:
-        cli_bin = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
+        env_cli = os.environ.get("CAMP_CITE_CLI_PATH", "").strip()
+        cli_bin = Path(env_cli) if env_cli else (ROOT / ".lake" / "build" / "bin" / "camp-cite-cli")
         if not cli_bin.exists():
             self.skipTest("camp-cite-cli binary not built yet")
         bank = ROOT / "Tests" / "CrossStyleSyntheticBank.json"
         if not bank.exists():
             self.skipTest("CrossStyleSyntheticBank.json not created yet")
         with mock.patch.dict(os.environ, {"CAMP_CITE_CLI_PATH": str(cli_bin)}, clear=False):
-            self.assertEqual(csb.resolve_cli(ROOT, None), cli_bin)
-        out = io.StringIO()
-        with mock.patch.dict(os.environ, {"CI": "true"}, clear=False):
-            with redirect_stdout(out):
-                rc = csb.main(["--root", str(ROOT), "--bank", str(bank), "--cli", str(cli_bin)])
-        self.assertEqual(rc, 0, out.getvalue())
-        self.assertIn("public synthetic cross-style bank", out.getvalue())
+            self.assertEqual(csb.resolve_cli(ROOT, None), cli_bin.resolve())
+        rc, out, err = _run_main(["--root", str(ROOT), "--bank", str(bank), "--cli", str(cli_bin)], {"CI": "true"})
+        self.assertEqual(rc, 0, out + err)
+        self.assertIn("public synthetic cross-style bank", out)
 
 
 if __name__ == "__main__":

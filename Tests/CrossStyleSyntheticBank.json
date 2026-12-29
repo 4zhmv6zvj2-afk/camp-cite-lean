@@ -625,7 +625,7 @@
           {"kind": "plainWord", "text": "Saltmarsh"},
           {"kind": "plainWord", "text": "Lines"}
         ],
-        "publisher": "Beacon Pictures",
+        "publisher": "Alderbrook Cinema",
         "publisherPlace": "Melbourne"
       },
       "clusters": [
@@ -635,21 +635,21 @@
         "harvard_ctr": {
           "section": "G22.3a",
           "expectedVerdict": "ready",
-          "bibSubstrings": ["(2021) Directed by C. Moreau and Y. Sato. [Feature film]. Beacon Pictures."],
+          "bibSubstrings": ["(2021) Directed by C. Moreau and Y. Sato. [Feature film]. Alderbrook Cinema."],
           "inTextSubstrings": ["(Saltmarsh lines, 2021, 00:18:40)"],
           "expectedItalics": ["Saltmarsh lines"]
         },
         "apa7": {
           "section": "10.12_film",
           "expectedVerdict": "ready",
-          "bibSubstrings": ["Moreau, C., & Sato, Y. (Directors). (2021).", "[Film]. Beacon Pictures."],
+          "bibSubstrings": ["Moreau, C., & Sato, Y. (Directors). (2021).", "[Film]. Alderbrook Cinema."],
           "inTextSubstrings": ["(Moreau & Sato, 2021, 00:18:40)"],
           "expectedItalics": ["Saltmarsh lines"]
         },
         "harvard_au": {
           "section": "unsw_film",
           "expectedVerdict": "ready",
-          "bibSubstrings": ["2021, motion picture, Beacon Pictures, Melbourne."],
+          "bibSubstrings": ["2021, motion picture, Alderbrook Cinema, Melbourne."],
           "inTextSubstrings": ["(Saltmarsh Lines, 2021, 00:18:40)"],
           "expectedItalics": ["Saltmarsh Lines"]
         }
