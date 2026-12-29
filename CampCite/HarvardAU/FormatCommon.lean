@@ -181,17 +181,14 @@ def joinRefAuthorsUNSW (hasEtAl : Bool) (names : List CleanText) : CleanText :=
   | [a] => if hasEtAl then CleanText.append a (ct " et al.") else a
   | _ =>
     if hasEtAl then
-      CleanText.append (CleanText.intercalate (ct ", ") items) (ct " et al.")
+      concatCleanLinear [intercalateCleanLinear (ct ", ") items, ct " et al."]
     else
-      match items with
-      | [a, b] => CleanText.concat [a, ct " & ", b]
-      | a :: rest =>
-        let rec go : List CleanText → CleanText
-          | [] => CleanText.empty
-          | [last] => CleanText.append (ct " & ") last
-          | mid :: more => CleanText.concat [ct ", ", mid, go more]
-        CleanText.append a (go rest)
+      match items.reverse with
       | [] => CleanText.empty
+      | [a] => a
+      | last :: revInit =>
+        let init := revInit.reverse
+        concatCleanLinear [intercalateCleanLinear (ct ", ") init, ct " & ", last]
 
 def joinNaturalContributorsUNSW (cs : List Contributor) : Option CleanText :=
   let names := cs.map contributorNaturalNameUNSW |>.filter (fun n => !n.isEmpty)
@@ -204,12 +201,38 @@ def primaryCreators (r : HarvardAURecord) : List Contributor × Option CleanText
     let authors := r.creators.filterMap Core.FormatNormalize.normalizeContributor?
     if !authors.isEmpty then (authors, none)
     else
-      let eds := r.editors.filterMap Core.FormatNormalize.normalizeContributor?
-      let allowEds :=
-        r.harvardSection != .unsw_book_chapter && r.harvardSection != .agps6_conference_published
-      if allowEds && !eds.isEmpty then
-        (eds, some (if eds.length == 1 then ct "ed." else ct "eds"))
-      else ([], none)
+      let handleFallback : Option (List Contributor) :=
+        if r.harvardSection == .unsw_social_media || r.harvardSection.isAudiovisual then
+          (r.handle.bind normalizeHandleUNSW).map fun h =>
+            [.person { surname := h, initials := CleanText.empty, isMononym := true }]
+        else none
+      match handleFallback with
+      | some hc => (hc, none)
+      | none =>
+        let eds := r.editors.filterMap Core.FormatNormalize.normalizeContributor?
+        let allowEds :=
+          r.harvardSection != .unsw_book_chapter &&
+          !r.harvardSection.isConference &&
+          !r.harvardSection.isAudiovisual
+        if allowEds && !eds.isEmpty then
+          (eds, some (if eds.length == 1 then ct "ed." else ct "eds"))
+        else ([], none)
+
+def soleOrgAuthorName (r : HarvardAURecord) : Option CleanText :=
+  match (primaryCreators r).1 with
+  | [.organisation o] =>
+    let nm := (normalizeOrgUNSW o).name
+    if nm.isEmpty then none else some nm
+  | _ => none
+
+def renderTitleVerbatim (r : HarvardAURecord) : CleanText :=
+  stripStrayTrailingPeriod (renderTitleMinimal true r.title)
+
+def isRecordItalicTitleInText (r : HarvardAURecord) : Bool :=
+  if r.harvardSection == .agps6_other then
+    Core.FormatNormalize.isMissingContainer r.containerTitle
+  else
+    r.harvardSection.isItalicTitleInText
 
 private def maxEditionDigits : Nat := 18
 
@@ -300,8 +323,18 @@ def translatedTitleOpt (r : HarvardAURecord) : Option CleanText :=
     let t := Title.trimCollapseClean tt
     if t.isEmpty then none else some (CleanText.concat [ct "[", t, ct "]"])
 
+def resolveBracketDescriptor (r : HarvardAURecord) (defaultLabel : CleanText) : CleanText :=
+  let fromGenre := r.genre.bind fun g =>
+    let t := stripBracketsClean g
+    if t.isEmpty then none else some t
+  let fromDesc := r.descriptors.head?.bind fun d =>
+    let t := stripBracketsClean d
+    if t.isEmpty then none else some t
+  capitalizeFirstChar (fromGenre.orElse (fun _ => fromDesc) |>.getD defaultLabel)
+
 /-- UNSW author + unparenthesized `Year,` head. Returns `(segments, hasCreators)`. -/
-def authorYearHead (r : HarvardAURecord) (yearDisplay : CleanText) : List UNSWSegment × Bool :=
+def authorYearHead (r : HarvardAURecord) (yearDisplay : CleanText)
+    (periodAfterAuthor : Bool := false) : List UNSWSegment × Bool :=
   let (creators, roleOpt) := primaryCreators r
   if creators.isEmpty then ([], false)
   else
@@ -309,12 +342,16 @@ def authorYearHead (r : HarvardAURecord) (yearDisplay : CleanText) : List UNSWSe
     let authText := joinRefAuthorsUNSW r.hasEtAl names
     if authText.isEmpty then ([], false)
     else
-      let head := match roleOpt with
-        | some roleLbl =>
-          CleanText.concat [authText, ct " (", roleLbl, ct ") ", yearDisplay, ct ","]
-        | none =>
-          CleanText.concat [authText, ct " ", yearDisplay, ct ","]
-      ([.plain head], true)
+      match roleOpt with
+      | some roleLbl =>
+        let sep := if periodAfterAuthor then ct "). " else ct ") "
+        ([.plain (CleanText.concat [authText, ct " (", roleLbl, sep, yearDisplay, ct ","])], true)
+      | none =>
+        if periodAfterAuthor then
+          let withDot := ensureTerminalPeriod [.plain authText]
+          (withDot ++ [.plain (CleanText.concat [ct " ", yearDisplay, ct ","])], true)
+        else
+          ([.plain (CleanText.concat [authText, ct " ", yearDisplay, ct ","])], true)
 
 def appendTitleAndYear (head : List UNSWSegment) (r : HarvardAURecord)
     (title yearDisplay : CleanText) (hasCreators italic quoted : Bool) : List UNSWSegment :=

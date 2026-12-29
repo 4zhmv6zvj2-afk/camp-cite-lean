@@ -440,26 +440,26 @@
       "expectedDiagnosticCodes": ["MISSING_PUBLISHER_PLACE", "MISSING_ACCESSED_DATE"]
     },
     {
-      "name": "unsw_unimplemented_and_unsupported_sections_refused",
+      "name": "unsw_explicitly_unsupported_sections_refused",
       "input": {
         "schemaVersion": 1,
         "style": "harvard_au",
         "records": [
           {
-            "id": "rep1",
-            "section": "unsw_report",
+            "id": "unsup1",
+            "section": "unsw_unknown_custom",
             "date": {"status": "published", "date": {"year": 2024}},
-            "title": [{"kind": "plainWord", "text": "Synthetic"}, {"kind": "plainWord", "text": "report"}]
+            "title": [{"kind": "plainWord", "text": "Synthetic"}, {"kind": "plainWord", "text": "custom"}]
           },
           {
-            "id": "unsup1",
+            "id": "unsup2",
             "section": "unsupported_custom",
             "date": {"status": "no_date"},
             "title": [{"kind": "plainWord", "text": "Synthetic"}]
           }
         ],
         "clusters": [
-          {"id": "cl_u", "mode": "parenthetical", "items": [{"recordId": "rep1"}]}
+          {"id": "cl_u", "mode": "parenthetical", "items": [{"recordId": "unsup1"}]}
         ]
       },
       "expectedVerdict": "refused",

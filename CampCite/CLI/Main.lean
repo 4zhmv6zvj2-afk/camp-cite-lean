@@ -151,7 +151,7 @@ private def harvardAURecordInTextJsonBytes (r : CampCite.HarvardAU.HarvardAUReco
   let transLen := contributorsJsonBytes r.translators + estCustomRolesJsonBytes r.translators
   let otherLen := contributorsJsonBytes r.otherContributors + estCustomRolesJsonBytes r.otherContributors
   let handleLen := estOptTextBytes r.handle
-  let legalLen := estOptTextBytes r.legalCitation
+  let legalLen := estOptTextBytes r.legalCitation + estOptTextBytes r.jurisdiction
   let titleLen := estWorkTitleJsonBytes r.title
   let shortLen := (r.shortTitle.map estWorkTitleJsonBytes).getD 0
   let contLen := (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0

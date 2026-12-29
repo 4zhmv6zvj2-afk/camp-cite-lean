@@ -3,6 +3,7 @@ import CampCite.HarvardAU.Section
 import CampCite.HarvardAU.FormatText
 import CampCite.HarvardAU.FormatDates
 import CampCite.HarvardAU.FormatCommon
+import CampCite.HarvardAU.Fallback_AGLC_Jurisdiction
 import CampCite.HarvardAU.UNSW_Sort
 import CampCite.HarvardAU.UNSW_Disambiguate
 
@@ -12,6 +13,7 @@ open CampCite.Core
 open CampCite.HarvardAU.FormatText
 open CampCite.HarvardAU.FormatDates
 open CampCite.HarvardAU.FormatCommon
+open CampCite.HarvardAU.Fallback_AGLC_Jurisdiction
 
 namespace InText
 
@@ -79,7 +81,7 @@ private structure CreatorRender where
 private def renderNoAuthorHeading (r : HarvardAURecord) : CreatorRender :=
   let txt := renderNoAuthorTitleText r
   if txt.isEmpty then { segs := [] }
-  else if r.harvardSection.isItalicTitleInText then
+  else if isRecordItalicTitleInText r then
     { segs := [.italic txt], useCommaBeforeYear := r.harvardSection.isFilm }
   else
     { segs := [.plain (CleanText.concat [ct "'", txt, ct "'"])], useCommaBeforeYear := false }
@@ -87,34 +89,40 @@ private def renderNoAuthorHeading (r : HarvardAURecord) : CreatorRender :=
 /-- UNSW in-text creators: 1-3 named in full, 4+ use roman `et al.`, no comma before year except title-led films. -/
 private def renderCreatorsTracked (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)
     (parenthetical : Bool) (r : HarvardAURecord) : CreatorRender × OrgSet :=
-  let cs := normalizedCreators r
-  match cs with
-  | [] => (renderNoAuthorHeading r, seenOrgs)
-  | [.organisation o] =>
-    if r.hasEtAl then
-      let nm := (normalizeOrgUNSW o).name
-      if nm.isEmpty then ({ segs := [] }, seenOrgs)
-      else ({ segs := [.plain (CleanText.append nm (ct " et al."))] }, seenOrgs)
-    else
-      let (nm, seen') := soleOrgDisplay idx seenOrgs o
-      if nm.isEmpty then ({ segs := [] }, seen')
-      else ({ segs := [.plain nm] }, seen')
-  | c1 :: rest =>
-    let withInit := idx.needsLeadInitial r
-    if cs.length >= 4 || r.hasEtAl then
-      let lead := contributorInTextNameUNSW withInit parenthetical c1
-      if lead.isEmpty then ({ segs := [] }, seenOrgs)
-      else ({ segs := [.plain (CleanText.append lead (ct " et al."))] }, seenOrgs)
-    else
-      let lead := contributorInTextNameUNSW withInit parenthetical c1
-      let others := rest.map (contributorInTextNameUNSW false parenthetical)
-      let allNames := (lead :: others).filter (fun n => !n.isEmpty)
-      let joined := joinNamesInTextUNSW parenthetical allNames
-      if joined.isEmpty then ({ segs := [] }, seenOrgs)
-      else ({ segs := [.plain joined] }, seenOrgs)
+  if r.harvardSection.isLegal then
+    ({ segs := legalInTextRuns r, useCommaBeforeYear := false }, seenOrgs)
+  else
+    let cs := normalizedCreators r
+    match cs with
+    | [] => (renderNoAuthorHeading r, seenOrgs)
+    | [.organisation o] =>
+      if r.hasEtAl then
+        let nm := (normalizeOrgUNSW o).name
+        if nm.isEmpty then ({ segs := [] }, seenOrgs)
+        else ({ segs := [.plain (CleanText.append nm (ct " et al."))] }, seenOrgs)
+      else
+        let (nm, seen') := soleOrgDisplay idx seenOrgs o
+        if nm.isEmpty then ({ segs := [] }, seen')
+        else ({ segs := [.plain nm] }, seen')
+    | c1 :: rest =>
+      let withInit := idx.needsLeadInitial r
+      if cs.length >= 4 || r.hasEtAl then
+        let lead := contributorInTextNameUNSW withInit parenthetical c1
+        if lead.isEmpty then ({ segs := [] }, seenOrgs)
+        else ({ segs := [.plain (CleanText.append lead (ct " et al."))] }, seenOrgs)
+      else
+        let lead := contributorInTextNameUNSW withInit parenthetical c1
+        let others := rest.map (contributorInTextNameUNSW false parenthetical)
+        let allNames := (lead :: others).filter (fun n => !n.isEmpty)
+        let joined := joinNamesInTextUNSW parenthetical allNames
+        if joined.isEmpty then ({ segs := [] }, seenOrgs)
+        else ({ segs := [.plain joined] }, seenOrgs)
 
 private def recordDateText (idx : HarvardAUDocIndex) (r : HarvardAURecord) : CleanText :=
-  formatDateWithSuffix (effectiveBibDate r) (idx.suffixFor r.id)
+  if r.harvardSection.isLegal then
+    legalInTextDate r (idx.suffixFor r.id)
+  else
+    formatDateWithSuffix (effectiveBibDate r) (idx.suffixFor r.id)
 
 private def dateWithLocator (dateTxt : CleanText) (loc : Option Locator) : CleanText :=
   match formatOptLocatorUNSW loc with
@@ -123,12 +131,23 @@ private def dateWithLocator (dateTxt : CleanText) (loc : Option Locator) : Clean
     else CleanText.concat [dateTxt, ct ", ", l]
   | none => dateTxt
 
-private def combineCreatorAndTail (cr : CreatorRender) (tail : CleanText) : List UNSWSegment :=
-  if tail.isEmpty then cr.segs
-  else if cr.segs.isEmpty then [.plain tail]
+private def combineCreatorDateLocator (cr : CreatorRender) (dateTxt : CleanText)
+    (loc : Option Locator) : List UNSWSegment :=
+  let locOpt := formatOptLocatorUNSW loc
+  if dateTxt.isEmpty then
+    match locOpt with
+    | none => cr.segs
+    | some l =>
+      if cr.segs.isEmpty then [.plain l]
+      else cr.segs ++ [.plain (CleanText.append (ct ", ") l)]
   else
-    let sep := if cr.useCommaBeforeYear then ct ", " else ct " "
-    cr.segs ++ [.plain (CleanText.append sep tail)]
+    let tail := match locOpt with
+      | none => dateTxt
+      | some l => CleanText.concat [dateTxt, ct ", ", l]
+    if cr.segs.isEmpty then [.plain tail]
+    else
+      let sep := if cr.useCommaBeforeYear then ct ", " else ct " "
+      cr.segs ++ [.plain (CleanText.append sep tail)]
 
 /-- UNSW secondary citation tail: roman `, cited in <Secondary Author Year[, locator]>`. -/
 private def citedInTail (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)
@@ -139,8 +158,7 @@ private def citedInTail (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)
     if secRec.harvardSection.isRefused then ([], seenOrgs)
     else
       let (cr, seen') := renderCreatorsTracked idx seenOrgs true secRec
-      let yrLoc := dateWithLocator (recordDateText idx secRec) loc
-      ([.plain (ct ", cited in ")] ++ combineCreatorAndTail cr yrLoc, seen')
+      ([.plain (ct ", cited in ")] ++ combineCreatorDateLocator cr (recordDateText idx secRec) loc, seen')
 
 private def renderParentheticalItem (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)
     (item : CitationItem) : List UNSWSegment × OrgSet :=
@@ -158,11 +176,11 @@ private def renderParentheticalItem (idx : HarvardAUDocIndex) (seenOrgs : OrgSet
         let primDate := recordDateText idx rec
         match item.secondaryOf with
         | some secId =>
-          let lead := combineCreatorAndTail cr (dateWithLocator primDate item.primaryLocator)
+          let lead := combineCreatorDateLocator cr primDate item.primaryLocator
           let (tail, s2) := citedInTail idx s1 secId item.locator
           (lead ++ tail, s2)
         | none =>
-          (combineCreatorAndTail cr (dateWithLocator primDate item.locator), s1)
+          (combineCreatorDateLocator cr primDate item.locator, s1)
   if core.isEmpty then ([], seen')
   else (pre ++ core ++ suf, seen')
 
@@ -215,83 +233,6 @@ private def hasNoAffixes (item : CitationItem) : Bool :=
   item.secondaryOf.isNone &&
   (match item.prefixText with | some p => CleanText.isBlank p | none => true) &&
   (match item.suffixText with | some s => CleanText.isBlank s | none => true)
-
-private def cmpBoolLocal (a b : Bool) : Ordering :=
-  match a, b with
-  | false, true => .lt
-  | true, false => .gt
-  | _, _ => .eq
-
-private def cmpOptCharList : Option (List Char) → Option (List Char) → Ordering
-  | none, none => .eq
-  | none, some _ => .lt
-  | some _, none => .gt
-  | some a, some b => cmpCharList a b
-
-private def locatorTag : Locator → Nat
-  | .single _ => 0 | .numericRange _ _ => 1 | .alphaRange _ _ => 2
-  | .roman _ => 3 | .list _ => 4 | .articleNumber _ => 5
-  | .para _ _ => 6 | .statute _ => 7 | .timestamp _ => 8
-  | .actSceneLine _ _ _ => 9 | .custom _ => 10
-
-private def cmpLocator (a b : Locator) : Ordering :=
-  match a, b with
-  | .single p1, .single p2 => cmpNat p1 p2
-  | .numericRange s1 f1, .numericRange s2 f2 => lexOrd (cmpNat s1 s2) (cmpNat f1 f2)
-  | .alphaRange s1 f1, .alphaRange s2 f2 => lexOrd (cmpCharList s1.chars s2.chars) (cmpCharList f1.chars f2.chars)
-  | .roman v1, .roman v2 => cmpCharList v1.chars v2.chars
-  | .list ps1, .list ps2 => cmpCharListList (ps1.map CleanText.chars) (ps2.map CleanText.chars)
-  | .articleNumber n1, .articleNumber n2 => cmpCharList n1.chars n2.chars
-  | .para s1 f1, .para s2 f2 => lexOrd (cmpNat s1 s2) (cmpOptNat f1 f2)
-  | .statute p1, .statute p2 => cmpCharList p1.chars p2.chars
-  | .timestamp t1, .timestamp t2 => cmpCharList t1.chars t2.chars
-  | .actSceneLine a1 s1 l1, .actSceneLine a2 s2 l2 =>
-    lexOrd (cmpCharList a1.chars a2.chars)
-      (lexOrd (cmpCharList s1.chars s2.chars) (cmpCharList l1.chars l2.chars))
-  | .custom t1, .custom t2 => cmpCharList t1.chars t2.chars
-  | x, y => cmpNat (locatorTag x) (locatorTag y)
-
-private def cmpOptLocator : Option Locator → Option Locator → Ordering
-  | none, none => .eq
-  | none, some _ => .lt
-  | some _, none => .gt
-  | some a, some b => cmpLocator a b
-
-private structure NormItemKey where
-  recordId : List Char
-  secondaryOf : Option (List Char)
-  suppressAuthor : Bool
-  locator : Option Locator
-  primaryLocator : Option Locator
-  prefixNorm : Option (List Char)
-  suffixNorm : Option (List Char)
-
-private def makeNormItemKey (it : CitationItem) : NormItemKey :=
-  { recordId := it.recordId.chars
-    secondaryOf := it.secondaryOf.map CleanText.chars
-    suppressAuthor := it.suppressAuthor
-    locator := it.locator
-    primaryLocator := it.primaryLocator
-    prefixNorm := (Core.FormatNormalize.optTrimNonBlank it.prefixText).map CleanText.chars
-    suffixNorm := (Core.FormatNormalize.optTrimNonBlank it.suffixText).map CleanText.chars }
-
-private def cmpNormItemKey (a b : NormItemKey) : Ordering :=
-  lexOrd (cmpCharList a.recordId b.recordId)
-    (lexOrd (cmpOptCharList a.secondaryOf b.secondaryOf)
-      (lexOrd (cmpBoolLocal a.suppressAuthor b.suppressAuthor)
-        (lexOrd (cmpOptLocator a.locator b.locator)
-          (lexOrd (cmpOptLocator a.primaryLocator b.primaryLocator)
-            (lexOrd (cmpOptCharList a.prefixNorm b.prefixNorm)
-              (cmpOptCharList a.suffixNorm b.suffixNorm))))))
-
-private def dedupSortedClusterItems (items : List CitationItem) : List CitationItem :=
-  let rec go (seen : KeySet NormItemKey) : List CitationItem → List CitationItem
-    | [] => []
-    | it :: rest =>
-      let k := makeNormItemKey it
-      if seen.contains cmpNormItemKey k then go seen rest
-      else it :: go (seen.insert cmpNormItemKey k) rest
-  go .empty items
 
 private def canCollapseSameAuthor (idx : HarvardAUDocIndex) (prev curr : CitationItem) : Bool :=
   if !hasNoAffixes prev || !hasNoAffixes curr || prev.locator.isSome then false
@@ -408,7 +349,7 @@ def renderClusterWithIndex (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)
     else
       let orderedItems :=
         if supported.length <= 1 then supported
-        else dedupSortedClusterItems (sortClusterItemsWithIndex idx supported)
+        else dedupSortedClusterItemsAU (sortClusterItemsWithIndex idx supported)
       match cluster.mode with
       | .narrative => renderNarrativeItems idx seenOrgs orderedItems
       | .parenthetical | .quote =>

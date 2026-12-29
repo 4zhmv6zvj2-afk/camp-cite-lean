@@ -3,6 +3,7 @@ import CampCite.HarvardAU.Section
 import CampCite.HarvardAU.FormatText
 import CampCite.HarvardAU.FormatDates
 import CampCite.HarvardAU.FormatCommon
+import CampCite.HarvardAU.Fallback_AGLC_Jurisdiction
 import CampCite.HarvardAU.UNSW_Sort
 
 namespace CampCite.HarvardAU
@@ -11,6 +12,7 @@ open CampCite.Core
 open CampCite.HarvardAU.FormatText
 open CampCite.HarvardAU.FormatDates
 open CampCite.HarvardAU.FormatCommon
+open CampCite.HarvardAU.Fallback_AGLC_Jurisdiction
 
 def isExcludedFromIndex (r : HarvardAURecord) : Bool :=
   r.harvardSection.isRefused || r.inTextOnly || r.secondaryOnly
@@ -85,7 +87,7 @@ def renderNoAuthorTitleText (r : HarvardAURecord) : CleanText :=
   let wt := match r.shortTitle with
     | some st => if st.isEmpty then r.title else st
     | none => r.title
-  stripStrayTrailingPeriod (renderTitleMinimal r.titlePreserveCase wt)
+  stripStrayTrailingPeriod (renderTitleMinimal true wt)
 
 structure HarvardAUDocIndex where
   recordMap : BST (RecordId × HarvardAURecord)
@@ -194,25 +196,30 @@ private def cmpCreatorCollKey (a b : CreatorCollKey) : Ordering :=
 /-- UNSW Harvard uses `et al.` from 4+ authors, so 2-3 authors distinguish by full surname list; 4+ collide on lead author. -/
 private def inTextCreatorCollisionKey (leadTree : BST (List Char)) (r : HarvardAURecord) :
     CreatorCollKey :=
-  let cs := normalizedCreators r
-  match cs with
-  | [] =>
-    let t := renderNoAuthorTitleText r
-    if !t.isEmpty then .title r.harvardSection.isItalicTitleInText (foldSortChars t.chars)
-    else .empty r.id.chars
-  | [.organisation o] =>
-    if r.hasEtAl then
-      .authors [normalizeOrgKey (normalizeOrgUNSW o).name] true
-    else
-      .soleOrg (normalizeOrgKey (normalizeOrgUNSW o).name)
-  | c1 :: rest =>
-    let withInit := needsLeadInitInTree leadTree r
-    let leadKey := foldSortChars (contributorInTextNameUNSW withInit true c1).chars
-    if cs.length >= 4 || r.hasEtAl then
-      .authors [leadKey] true
-    else
-      let restKeys := rest.map (fun c => foldSortChars (contributorInTextNameUNSW false true c).chars)
-      .authors (leadKey :: restKeys) false
+  if r.harvardSection.isLegal then
+    let segTxt := concatCleanLinear (legalInTextRuns r |>.map fun s => match s with
+      | .plain t | .italic t => t)
+    .title true (foldSortChars segTxt.chars)
+  else
+    let cs := normalizedCreators r
+    match cs with
+    | [] =>
+      let t := renderNoAuthorTitleText r
+      if !t.isEmpty then .title (isRecordItalicTitleInText r) (foldSortChars t.chars)
+      else .empty r.id.chars
+    | [.organisation o] =>
+      if r.hasEtAl then
+        .authors [normalizeOrgKey (normalizeOrgUNSW o).name] true
+      else
+        .soleOrg (normalizeOrgKey (normalizeOrgUNSW o).name)
+    | c1 :: rest =>
+      let withInit := needsLeadInitInTree leadTree r
+      let leadKey := foldSortChars (contributorInTextNameUNSW withInit true c1).chars
+      if cs.length >= 4 || r.hasEtAl then
+        .authors [leadKey] true
+      else
+        let restKeys := rest.map (fun c => foldSortChars (contributorInTextNameUNSW false true c).chars)
+        .authors (leadKey :: restKeys) false
 
 private structure SuffixWorkItem where
   collKey : CreatorCollKey × List Char
@@ -271,10 +278,14 @@ def buildHarvardAUDocIndex (records : List HarvardAURecord) : HarvardAUDocIndex 
   let rankTree := buildSortRankMap dupTree keyedAll
   let items : List SuffixWorkItem := keyedAll.filterMap fun (sk, r) =>
     if !includeInBibliography r || isDupInTree dupTree r.id then none
-    else some
-      { collKey := (inTextCreatorCollisionKey leadTree r, (dateBaseText (effectiveBibDate r)).chars)
-        sortKey := sk
-        recordId := r.id }
+    else
+      let dateChars :=
+        if r.harvardSection.isLegal then (legalInTextDate r none).chars
+        else (dateBaseText (effectiveBibDate r)).chars
+      some
+        { collKey := (inTextCreatorCollisionKey leadTree r, dateChars)
+          sortKey := sk
+          recordId := r.id }
   let sortedItems := mergeSort cmpSuffixWorkItem items
   let (suffixPairs, overflowIds) := splitAndAssignGroups sortedItems
   let sortedSuffixes := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) suffixPairs
@@ -312,5 +323,72 @@ def sortRankFor (idx : HarvardAUDocIndex) (rid : RecordId) : Option Nat :=
     rid.chars idx.sortRankMap).map Prod.snd
 
 end HarvardAUDocIndex
+
+private def cmpOptCharListAU : Option (List Char) → Option (List Char) → Ordering
+  | none, none => .eq | none, some _ => .lt | some _, none => .gt
+  | some a, some b => cmpCharList a b
+
+private def locatorTagAU : Locator → Nat
+  | .single _ => 0 | .numericRange _ _ => 1 | .alphaRange _ _ => 2
+  | .roman _ => 3 | .list _ => 4 | .articleNumber _ => 5
+  | .para _ _ => 6 | .statute _ => 7 | .timestamp _ => 8
+  | .actSceneLine _ _ _ => 9 | .custom _ => 10
+
+private def cmpLocatorAU (a b : Locator) : Ordering :=
+  match a, b with
+  | .single p1, .single p2 => cmpNat p1 p2
+  | .numericRange s1 f1, .numericRange s2 f2 => lexOrd (cmpNat s1 s2) (cmpNat f1 f2)
+  | .alphaRange s1 f1, .alphaRange s2 f2 => lexOrd (cmpCharList s1.chars s2.chars) (cmpCharList f1.chars f2.chars)
+  | .roman v1, .roman v2 => cmpCharList v1.chars v2.chars
+  | .list ps1, .list ps2 => cmpCharListList (ps1.map CleanText.chars) (ps2.map CleanText.chars)
+  | .articleNumber n1, .articleNumber n2 => cmpCharList n1.chars n2.chars
+  | .para s1 f1, .para s2 f2 => lexOrd (cmpNat s1 s2) (cmpOptNat f1 f2)
+  | .statute p1, .statute p2 => cmpCharList p1.chars p2.chars
+  | .timestamp t1, .timestamp t2 => cmpCharList t1.chars t2.chars
+  | .actSceneLine a1 s1 l1, .actSceneLine a2 s2 l2 =>
+    lexOrd (cmpCharList a1.chars a2.chars)
+      (lexOrd (cmpCharList s1.chars s2.chars) (cmpCharList l1.chars l2.chars))
+  | .custom t1, .custom t2 => cmpCharList t1.chars t2.chars
+  | x, y => cmpNat (locatorTagAU x) (locatorTagAU y)
+
+private def cmpOptLocatorAU : Option Locator → Option Locator → Ordering
+  | none, none => .eq | none, some _ => .lt | some _, none => .gt
+  | some a, some b => cmpLocatorAU a b
+
+private structure NormItemKeyAU where
+  recordId : List Char
+  secondaryOf : Option (List Char)
+  suppressAuthor : Bool
+  locator : Option Locator
+  primaryLocator : Option Locator
+  prefixNorm : Option (List Char)
+  suffixNorm : Option (List Char)
+
+private def makeNormItemKeyAU (it : CitationItem) : NormItemKeyAU :=
+  { recordId := it.recordId.chars
+    secondaryOf := it.secondaryOf.map CleanText.chars
+    suppressAuthor := it.suppressAuthor
+    locator := it.locator
+    primaryLocator := it.primaryLocator
+    prefixNorm := (Core.FormatNormalize.optTrimNonBlank it.prefixText).map CleanText.chars
+    suffixNorm := (Core.FormatNormalize.optTrimNonBlank it.suffixText).map CleanText.chars }
+
+private def cmpNormItemKeyAU (a b : NormItemKeyAU) : Ordering :=
+  lexOrd (cmpCharList a.recordId b.recordId)
+    (lexOrd (cmpOptCharListAU a.secondaryOf b.secondaryOf)
+      (lexOrd (cmpBool a.suppressAuthor b.suppressAuthor)
+        (lexOrd (cmpOptLocatorAU a.locator b.locator)
+          (lexOrd (cmpOptLocatorAU a.primaryLocator b.primaryLocator)
+            (lexOrd (cmpOptCharListAU a.prefixNorm b.prefixNorm)
+              (cmpOptCharListAU a.suffixNorm b.suffixNorm))))))
+
+def dedupSortedClusterItemsAU (items : List CitationItem) : List CitationItem :=
+  let rec go (seen : KeySet NormItemKeyAU) : List CitationItem → List CitationItem
+    | [] => []
+    | it :: rest =>
+      let k := makeNormItemKeyAU it
+      if seen.contains cmpNormItemKeyAU k then go seen rest
+      else it :: go (seen.insert cmpNormItemKeyAU k) rest
+  go .empty items
 
 end CampCite.HarvardAU

@@ -5,6 +5,22 @@ import CampCite.HarvardAU.UNSW_Sort
 import CampCite.HarvardAU.UNSW_Disambiguate
 import CampCite.HarvardAU.UNSW_Books
 import CampCite.HarvardAU.UNSW_Journals
+import CampCite.HarvardAU.UNSW_Reports
+import CampCite.HarvardAU.UNSW_Theses
+import CampCite.HarvardAU.UNSW_News
+import CampCite.HarvardAU.UNSW_Web
+import CampCite.HarvardAU.UNSW_SocialMedia
+import CampCite.HarvardAU.UNSW_Audiovisual
+import CampCite.HarvardAU.UNSW_Conferences
+import CampCite.HarvardAU.UNSW_AI
+import CampCite.HarvardAU.Fallback_AGPS6_Conferences
+import CampCite.HarvardAU.Fallback_AGPS6_Datasets
+import CampCite.HarvardAU.Fallback_AGPS6_Standards
+import CampCite.HarvardAU.Fallback_AGPS6_Other
+import CampCite.HarvardAU.Fallback_APA_Ch10_Preprints
+import CampCite.HarvardAU.Fallback_APA_Ch10_Software
+import CampCite.HarvardAU.Fallback_AGLC_Ch02_Cases
+import CampCite.HarvardAU.Fallback_AGLC_Ch03_Legislation
 
 namespace CampCite.HarvardAU
 
@@ -76,7 +92,24 @@ def diagnoseSection (nr : HarvardAURecord) : List Diagnostic :=
   | .unsw_journal => UNSW_Journals.diagnoseJournal nr
   | .unsw_book => UNSW_Books.diagnoseBook nr
   | .unsw_book_chapter => UNSW_Books.diagnoseBookChapter nr
-  | _ => [unsupportedDiagnostic nr]
+  | .unsw_report => UNSW_Reports.diagnoseReport nr
+  | .unsw_thesis => UNSW_Theses.diagnoseThesis nr
+  | .unsw_newspaper => UNSW_News.diagnoseNewspaper nr
+  | .unsw_webpage => UNSW_Web.diagnoseWebpage nr
+  | .unsw_social_media => UNSW_SocialMedia.diagnoseSocialMedia nr
+  | .unsw_film | .unsw_tv_program | .unsw_tv_episode
+  | .unsw_online_video | .unsw_podcast => UNSW_Audiovisual.diagnoseAudiovisual nr
+  | .unsw_conference_unpublished => UNSW_Conferences.diagnoseConferenceUnpublished nr
+  | .unsw_ai_tool | .unsw_ai_chat => UNSW_AI.diagnoseAi nr
+  | .agps6_conference_published => Fallback_AGPS6_Conferences.diagnoseConferencePublished nr
+  | .agps6_dataset => Fallback_AGPS6_Datasets.diagnoseDataset nr
+  | .agps6_standard => Fallback_AGPS6_Standards.diagnoseStandard nr
+  | .agps6_other => Fallback_AGPS6_Other.diagnoseOther nr
+  | .apa_preprint => Fallback_APA_Ch10_Preprints.diagnosePreprint nr
+  | .apa_software | .apa_mobile_app => Fallback_APA_Ch10_Software.diagnoseSoftware nr
+  | .aglc_case => Fallback_AGLC_Ch02_Cases.diagnoseCase nr
+  | .aglc_legislation => Fallback_AGLC_Ch03_Legislation.diagnoseLegislation nr
+  | .explicitlyUnsupported _ => [unsupportedDiagnostic nr]
 
 def diagnoseRecord (r : HarvardAURecord) : List Diagnostic :=
   if r.harvardSection.isRefused then

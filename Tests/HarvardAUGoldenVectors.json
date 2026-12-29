@@ -1,0 +1,5591 @@
+{
+  "schemaVersion": 1,
+  "vectors": [
+    {
+      "name": "unsw_journal_doi_omits_accessed",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "j1",
+            "section": "unsw_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R. K."
+              },
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "L."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Sediment"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Transport"
+              }
+            ],
+            "containerTitle": "journal of coastal science",
+            "volume": "18",
+            "issue": "3",
+            "locator": {
+              "kind": "numericRange",
+              "start": 112,
+              "finish": 128
+            },
+            "doi": "https://doi.org/10.5555/example.jcs.2024",
+            "accessedDate": {
+              "year": 2025,
+              "month": 4,
+              "day": 15
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j1",
+                "locator": {
+                  "kind": "single",
+                  "page": 115
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "j1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Patel & Chen 2024, p. 115)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "Patel and Chen (2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j1",
+          "plain": "Patel, RK & Chen, L 2024, 'Coastal sediment transport', Journal of Coastal Science, vol. 18, no. 3, pp. 112-128, DOI:10.5555/example.jcs.2024.",
+          "expectedItalics": [
+            "Journal of Coastal Science"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_journal_dynamic_web_keeps_accessed_with_doi",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "j2",
+            "section": "unsw_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Nolan",
+                "initials": "E."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Tidal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Updates"
+              }
+            ],
+            "containerTitle": "ocean review",
+            "volume": "4",
+            "doi": "https://doi.org/10.5555/example.or.2023",
+            "accessedDate": {
+              "year": 2025,
+              "month": 4,
+              "day": 15
+            },
+            "isDynamicWeb": true
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "j2",
+          "plain": "Nolan, E 2023, 'Tidal updates', Ocean Review, vol. 4, accessed 15 April 2025, DOI:10.5555/example.or.2023.",
+          "expectedItalics": [
+            "Ocean Review"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_journal_article_number_and_supplement",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "j3",
+            "section": "unsw_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Ortiz",
+                "initials": "S."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Sensor"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Drift"
+              }
+            ],
+            "containerTitle": "Marine Telemetry",
+            "volume": "vol. 9",
+            "issue": "no. 1",
+            "supplement": "Suppl. 2",
+            "articleNumber": "Article e404",
+            "url": "https://example.org/telemetry/e404",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 10
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "j3",
+          "plain": "Ortiz, S 2024, 'Sensor drift', Marine Telemetry, vol. 9, no. 1, Suppl. 2, art. e404, accessed 10 February 2025, <https://example.org/telemetry/e404>.",
+          "expectedItalics": [
+            "Marine Telemetry"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_journal_four_authors_all_named_in_ref_et_al_in_text",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "j4",
+            "section": "unsw_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Leeder",
+                "initials": "S. R."
+              },
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "A."
+              },
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "L."
+              },
+              {
+                "kind": "person",
+                "surname": "Nolan",
+                "initials": "E."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Health"
+              }
+            ],
+            "containerTitle": "journal of marine ecology",
+            "volume": "14",
+            "issue": "2",
+            "locator": {
+              "kind": "numericRange",
+              "start": 253,
+              "finish": 265
+            },
+            "doi": "https://doi.org/10.5555/example.jme.2023"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j4",
+                "locator": {
+                  "kind": "single",
+                  "page": 255
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "j4"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Leeder et al. 2023, p. 255)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "Leeder et al. (2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j4",
+          "plain": "Leeder, SR, Patel, A, Chen, L & Nolan, E 2023, 'Estuary health', Journal of Marine Ecology, vol. 14, no. 2, pp. 253-265, DOI:10.5555/example.jme.2023.",
+          "expectedItalics": [
+            "Journal of Marine Ecology"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_book_minimal_colon_and_edition",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "b1",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Harbour",
+                "initials": "G."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "The"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Coast"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Life"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Sydney"
+              }
+            ],
+            "edition": "2nd ed.",
+            "publisher": "Bayside Press",
+            "publisherPlace": "Melbourne"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "b1",
+                "locator": {
+                  "kind": "single",
+                  "page": 23
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Harbour 2021, p. 23)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "b1",
+          "plain": "Harbour, G 2021, The coast: life in Sydney, 2nd edn, Bayside Press, Melbourne.",
+          "expectedItalics": [
+            "The coast: life in Sydney"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_book_first_edition_omitted_and_edited_collection",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "b2",
+            "section": "unsw_book",
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Hudson",
+                "initials": "W."
+              },
+              {
+                "kind": "person",
+                "surname": "Bolton",
+                "initials": "G."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1997
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Creating"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Australia"
+              }
+            ],
+            "edition": "1st ed.",
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "b2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Hudson & Bolton 1997)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "b2",
+          "plain": "Hudson, W & Bolton, G (eds) 1997, Creating Australia, Harbour Press, Sydney.",
+          "expectedItalics": [
+            "Creating Australia"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_book_volume_editor_translator_and_ebook_doi",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "b3",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Avery",
+                "initials": "M."
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Kerr",
+                "initials": "J."
+              }
+            ],
+            "translators": [
+              {
+                "kind": "person",
+                "surname": "Silva",
+                "initials": "T."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Marine"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Acoustics"
+              }
+            ],
+            "volume": "2",
+            "publisher": "Northbridge Press",
+            "publisherPlace": "Brisbane",
+            "doi": "https://doi.org/10.5555/example.book.2022"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "b3",
+          "plain": "Avery, M 2022, Marine acoustics, vol. 2, ed. J Kerr, trans. T Silva, Northbridge Press, Brisbane, DOI:10.5555/example.book.2022.",
+          "expectedItalics": [
+            "Marine acoustics"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_book_authorless_title_led",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "b4",
+            "section": "unsw_book",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Atlas"
+              }
+            ],
+            "publisher": "Harbour Maps",
+            "publisherPlace": "Perth"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "b4"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Coastal Atlas 2020)",
+          "expectedItalics": [
+            "Coastal Atlas"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "b4",
+          "plain": "Coastal atlas 2020, Harbour Maps, Perth.",
+          "expectedItalics": [
+            "Coastal atlas"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_chapter_plural_eds_and_pages",
+      "category": "book_chapters",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ch1",
+            "section": "unsw_book_chapter",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alvarez",
+                "initials": "M. R."
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Hudson",
+                "initials": "W."
+              },
+              {
+                "kind": "person",
+                "surname": "Bolton",
+                "initials": "G."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Tidal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Patterns"
+              }
+            ],
+            "containerTitle": "Coastal Studies: A Reader",
+            "publisher": "Harbour House",
+            "publisherPlace": "Sydney",
+            "locator": {
+              "kind": "numericRange",
+              "start": 23,
+              "finish": 38
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ch1",
+                "locator": {
+                  "kind": "numericRange",
+                  "start": 25,
+                  "finish": 29
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Alvarez 2022, pp. 25-29)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ch1",
+          "plain": "Alvarez, MR 2022, 'Tidal patterns', in W Hudson & G Bolton (eds), Coastal studies: a reader, Harbour House, Sydney, pp. 23-38.",
+          "expectedItalics": [
+            "Coastal studies: a reader"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_chapter_single_ed_and_edition",
+      "category": "book_chapters",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ch2",
+            "section": "unsw_book_chapter",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Silva",
+                "initials": "M."
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Hudson",
+                "initials": "W."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Mapping"
+              }
+            ],
+            "containerTitle": "Marine Field Methods",
+            "edition": "3rd edn",
+            "publisher": "Bayside Press",
+            "publisherPlace": "Melbourne",
+            "locator": {
+              "kind": "numericRange",
+              "start": 45,
+              "finish": 60
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ch2",
+          "plain": "Silva, M 2021, 'Estuary mapping', in W Hudson (ed.), Marine field methods, 3rd edn, Bayside Press, Melbourne, pp. 45-60.",
+          "expectedItalics": [
+            "Marine field methods"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_report_cat_no_preserved_verbatim",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "r1",
+            "section": "unsw_report",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Coastal Statistics Office",
+                "shortName": "CSO"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Annual"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Census"
+              }
+            ],
+            "reportNumber": "Cat. no. 4102.0",
+            "publisher": "Coastal Statistics Office",
+            "publisherPlace": "Canberra"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "r1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "r1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Coastal Statistics Office 2023)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(CSO 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "r1",
+          "plain": "Coastal Statistics Office 2023, Annual harbour census, Cat. no. 4102.0, Coastal Statistics Office, Canberra.",
+          "expectedItalics": [
+            "Annual harbour census"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_report_bare_number_auto_prefix",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "r2",
+            "section": "unsw_report",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Benson",
+                "initials": "T."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Storm"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Surge"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Review"
+              }
+            ],
+            "reportNumber": "42",
+            "institution": "Ocean Research Institute",
+            "publisherPlace": "Brisbane"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "r2",
+          "plain": "Benson, T 2022, Storm surge review, Report No. 42, Ocean Research Institute, Brisbane.",
+          "expectedItalics": [
+            "Storm surge review"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_report_genre_prefix_and_url",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "r3",
+            "section": "unsw_report",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Diaz",
+                "initials": "S."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Port"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Emissions"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Baseline"
+              }
+            ],
+            "genre": "Technical Note",
+            "reportNumber": "17",
+            "publisher": "Harbour Authority",
+            "publisherPlace": "Sydney",
+            "url": "https://example.org/reports/tn17",
+            "accessedDate": {
+              "year": 2025,
+              "month": 1,
+              "day": 9
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "r3",
+          "plain": "Diaz, S 2024, Port emissions baseline, Technical Note 17, Harbour Authority, Sydney, accessed 9 January 2025, <https://example.org/reports/tn17>.",
+          "expectedItalics": [
+            "Port emissions baseline"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_report_working_paper_preserved",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "r4",
+            "section": "unsw_report",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Park",
+                "initials": "J."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Zoning"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Policy"
+              }
+            ],
+            "reportNumber": "Working Paper 12",
+            "institution": "Bayside Policy Centre",
+            "publisherPlace": "Adelaide"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "r4",
+          "plain": "Park, J 2024, Coastal zoning policy, Working Paper 12, Bayside Policy Centre, Adelaide.",
+          "expectedItalics": [
+            "Coastal zoning policy"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_thesis_default_phd_and_database",
+      "category": "theses",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "th1",
+            "section": "unsw_thesis",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Nolan",
+                "initials": "E."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Seagrass"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Recovery"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Models"
+              }
+            ],
+            "institution": "University of Bayside",
+            "archive": "ProQuest Dissertations",
+            "accessedDate": {
+              "year": 2025,
+              "month": 3,
+              "day": 10
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "th1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Nolan 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "th1",
+          "plain": "Nolan, E 2023, 'Seagrass recovery models', PhD thesis, University of Bayside, accessed 10 March 2025 from ProQuest Dissertations.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_thesis_masters_with_place_and_url",
+      "category": "theses",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "th2",
+            "section": "unsw_thesis",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kowalski",
+                "initials": "A."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuarine"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Wave"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Damping"
+              }
+            ],
+            "genre": "Master's thesis",
+            "institution": "Coastal University",
+            "publisherPlace": "Hobart",
+            "url": "https://example.org/theses/wave-damping",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 18
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "th2",
+          "plain": "Kowalski, A 2024, 'Estuarine wave damping', Master's thesis, Coastal University, Hobart, accessed 18 February 2025, <https://example.org/theses/wave-damping>.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_thesis_archive_without_accessed_date",
+      "category": "theses",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "th3",
+            "section": "unsw_thesis",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "M."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Dune"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Dynamics"
+              }
+            ],
+            "institution": "Harbour University",
+            "archive": "Trove"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "th3",
+          "plain": "Chen, M 2021, 'Dune dynamics', PhD thesis, Harbour University, Trove.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_newspaper_print_author_day_month_page",
+      "category": "news",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "n1",
+            "section": "unsw_newspaper",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Grant",
+                "initials": "A."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 3,
+                "day": 7
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Port"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Expansion"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Approved"
+              }
+            ],
+            "containerTitle": "the sydney coastal herald",
+            "locator": {
+              "kind": "single",
+              "page": 21
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "n1",
+                "locator": {
+                  "kind": "single",
+                  "page": 21
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Grant 2024, p. 21)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "n1",
+          "plain": "Grant, A 2024, 'Port expansion approved', The Sydney Coastal Herald, 7 March, p. 21.",
+          "expectedItalics": [
+            "The Sydney Coastal Herald"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_newspaper_authorless_online",
+      "category": "news",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "n2",
+            "section": "unsw_newspaper",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 11,
+                "day": 18
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Ferry"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Upgrade"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Begins"
+              }
+            ],
+            "containerTitle": "bayside daily news",
+            "url": "https://example.org/news/ferry-upgrade",
+            "accessedDate": {
+              "year": 2025,
+              "month": 1,
+              "day": 5
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "n2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "('Harbour Ferry Upgrade Begins' 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "n2",
+          "plain": "'Harbour ferry upgrade begins' 2024, Bayside Daily News, 18 November, accessed 5 January 2025, <https://example.org/news/ferry-upgrade>.",
+          "expectedItalics": [
+            "Bayside Daily News"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_webpage_same_entity_omits_site",
+      "category": "webpages",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "w1",
+            "section": "unsw_webpage",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Marine Conservation Council"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Reef"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Protection"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Guidelines"
+              }
+            ],
+            "containerTitle": "Marine Conservation Council.",
+            "url": "https://example.org/reef-guidelines",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 14
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "w1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Marine Conservation Council 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "w1",
+          "plain": "Marine Conservation Council 2024, Reef protection guidelines, accessed 14 February 2025, <https://example.org/reef-guidelines>.",
+          "expectedItalics": [
+            "Reef protection guidelines"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_webpage_distinct_site_kept_and_nodate",
+      "category": "webpages",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "w2",
+            "section": "unsw_webpage",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "K."
+              }
+            ],
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Tide"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Table"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Guide"
+              }
+            ],
+            "containerTitle": "Ocean Portal",
+            "url": "https://example.org/guide?a=1&b=2",
+            "accessedDate": {
+              "year": 2025,
+              "month": 3,
+              "day": 2
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "w2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Mercer n.d.)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "w2",
+          "plain": "Mercer, K n.d., Tide table guide, Ocean Portal, accessed 2 March 2025, <https://example.org/guide?a=1&b=2>.",
+          "expectedItalics": [
+            "Tide table guide"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_webpage_authorless_title_led",
+      "category": "webpages",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "w3",
+            "section": "unsw_webpage",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Safety"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Notices"
+              }
+            ],
+            "publisher": "Maritime Services",
+            "url": "https://example.org/safety",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 1
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "w3"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Harbour Safety Notices 2024)",
+          "expectedItalics": [
+            "Harbour Safety Notices"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "w3",
+          "plain": "Harbour safety notices 2024, Maritime Services, accessed 1 February 2025, <https://example.org/safety>.",
+          "expectedItalics": [
+            "Harbour safety notices"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_social_media_real_name_and_platform_post",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "sm1",
+            "section": "unsw_social_media",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "J."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 3,
+                "day": 7
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "New"
+              },
+              {
+                "kind": "plainWord",
+                "text": "coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "monitoring"
+              },
+              {
+                "kind": "plainWord",
+                "text": "buoy"
+              },
+              {
+                "kind": "plainWord",
+                "text": "deployed"
+              }
+            ],
+            "containerTitle": "Twitter",
+            "url": "https://example.org/posts/101",
+            "accessedDate": {
+              "year": 2024,
+              "month": 4,
+              "day": 15
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "sm1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Mercer 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sm1",
+          "plain": "Mercer, J 2024, 'New coastal monitoring buoy deployed', Twitter post, 7 March, accessed 15 April 2024, <https://example.org/posts/101>.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_social_media_handle_fallback_no_double_at",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "sm2",
+            "section": "unsw_social_media",
+            "handle": "@@reefwatch_au",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 2
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Morning"
+              },
+              {
+                "kind": "plainWord",
+                "text": "tide"
+              },
+              {
+                "kind": "plainWord",
+                "text": "chart"
+              }
+            ],
+            "containerTitle": "Instagram",
+            "url": "https://example.org/reel/202",
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 3
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "sm2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(@reefwatch_au 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sm2",
+          "plain": "@reefwatch_au 2024, 'Morning tide chart', Instagram post, 2 May, accessed 3 May 2024, <https://example.org/reel/202>.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_social_media_reddit_handle_and_custom_genre",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "sm3",
+            "section": "unsw_social_media",
+            "handle": "u/coastal_observer",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 11
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "King"
+              },
+              {
+                "kind": "plainWord",
+                "text": "tide"
+              },
+              {
+                "kind": "plainWord",
+                "text": "photos"
+              },
+              {
+                "kind": "plainWord",
+                "text": "from"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Jetty"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Point"
+              }
+            ],
+            "containerTitle": "Reddit",
+            "genre": "thread",
+            "url": "https://example.org/r/ocean/303",
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 12
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "sm3"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(u/coastal_observer 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sm3",
+          "plain": "u/coastal_observer 2024, 'King tide photos from Jetty Point', Reddit thread, 11 June, accessed 12 June 2024, <https://example.org/r/ocean/303>.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_film_title_led_comma_in_text_and_ref",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "av1",
+            "section": "unsw_film",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Ignored",
+                "initials": "D."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1979
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Southern"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Horizon"
+              }
+            ],
+            "publisher": "Harbour Films",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av1",
+                "locator": {
+                  "kind": "timestamp",
+                  "value": "00:12:30"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Southern Horizon, 1979)",
+          "expectedItalics": [
+            "Southern Horizon"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "(Southern Horizon, 1979, 00:12:30)",
+          "expectedItalics": [
+            "Southern Horizon"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "av1",
+          "plain": "Southern Horizon, 1979, motion picture, Harbour Films, Sydney.",
+          "expectedItalics": [
+            "Southern Horizon"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_film_translated_title_and_lowercase_film_genre",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "av2",
+            "section": "unsw_film",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Mar"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Azul"
+              }
+            ],
+            "translatedTitle": "Blue Sea",
+            "genre": "Film",
+            "publisher": "Pacific Cinema",
+            "publisherPlace": "Melbourne"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "av2",
+          "plain": "Mar Azul [Blue Sea], 2020, film, Pacific Cinema, Melbourne.",
+          "expectedItalics": [
+            "Mar Azul"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_tv_program_no_comma_before_year",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "av3",
+            "section": "unsw_tv_program",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023,
+                "month": 8,
+                "day": 14
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Watch"
+              }
+            ],
+            "publisher": "ABC",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av3"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Coastal Watch 2023)",
+          "expectedItalics": [
+            "Coastal Watch"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "av3",
+          "plain": "Coastal Watch 2023, television program, ABC, Sydney, 14 August.",
+          "expectedItalics": [
+            "Coastal Watch"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_tv_episode_roman_quoted_in_text_and_ref",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "av4",
+            "section": "unsw_tv_episode",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023,
+                "month": 9,
+                "day": 4
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "High"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Water"
+              }
+            ],
+            "containerTitle": "Tidewater Stories",
+            "publisher": "SBS",
+            "publisherPlace": "Melbourne"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av4"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "('High Water' 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "av4",
+          "plain": "'High Water' 2023, Tidewater stories, television program, SBS, Melbourne, 4 September.",
+          "expectedItalics": [
+            "Tidewater stories"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_online_video_creator_led_and_day_month_before_platform",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "av5",
+            "section": "unsw_online_video",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Coastal Lab"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 12
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Wave"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Tank"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Demo"
+              }
+            ],
+            "containerTitle": "YouTube",
+            "url": "https://example.org/watch/wave-demo",
+            "accessedDate": {
+              "year": 2025,
+              "month": 1,
+              "day": 20
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av5"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Coastal Lab 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "av5",
+          "plain": "Coastal Lab 2024, Wave Tank Demo, online video, 12 June, YouTube, accessed 20 January 2025, <https://example.org/watch/wave-demo>.",
+          "expectedItalics": [
+            "Wave Tank Demo"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_online_video_handle_fallback",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "av6",
+            "section": "unsw_online_video",
+            "handle": "ocean_explainers",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 7,
+                "day": 19
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Rip"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Current"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Science"
+              }
+            ],
+            "containerTitle": "Vimeo",
+            "url": "https://example.org/vimeo/rip",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 2
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av6"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(@ocean_explainers 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "av6",
+          "plain": "@ocean_explainers 2024, Rip Current Science, online video, 19 July, Vimeo, accessed 2 February 2025, <https://example.org/vimeo/rip>.",
+          "expectedItalics": [
+            "Rip Current Science"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_podcast_title_led_default_descriptor",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "av7",
+            "section": "unsw_podcast",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 10,
+                "day": 3
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Ocean"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Voices"
+              }
+            ],
+            "publisher": "ABC Radio National",
+            "url": "https://example.org/podcasts/ocean-voices",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 5
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av7"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Ocean Voices 2024)",
+          "expectedItalics": [
+            "Ocean Voices"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "av7",
+          "plain": "Ocean Voices 2024, podcast radio programme, ABC Radio National, 3 October, accessed 5 February 2025, <https://example.org/podcasts/ocean-voices>.",
+          "expectedItalics": [
+            "Ocean Voices"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_podcast_creator_led",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "av8",
+            "section": "unsw_podcast",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Walsh",
+                "initials": "B."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 11,
+                "day": 8
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Histories"
+              }
+            ],
+            "genre": "podcast",
+            "publisher": "Bayside Radio",
+            "publisherPlace": "Sydney",
+            "url": "https://example.org/podcasts/harbour-histories",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 9
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av8"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Walsh 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "av8",
+          "plain": "Walsh, B 2024, Harbour Histories, podcast, Bayside Radio, Sydney, 8 November, accessed 9 February 2025, <https://example.org/podcasts/harbour-histories>.",
+          "expectedItalics": [
+            "Harbour Histories"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_conference_unpublished_same_month_span",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "cf1",
+            "section": "unsw_conference_unpublished",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Vargas",
+                "initials": "L."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "conferenceDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 12,
+              "endDay": 14
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Mangrove"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Carbon"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Flux"
+              }
+            ],
+            "conferenceName": "Australasian Coastal Symposium",
+            "institution": "University of Bayside",
+            "conferenceLocation": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "cf1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Vargas 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "cf1",
+          "plain": "Vargas, L 2024, 'Mangrove carbon flux', paper presented at Australasian Coastal Symposium, University of Bayside, Sydney, 12-14 May.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_conference_unpublished_cross_month_span_and_nodate_fallback",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "cf2",
+            "section": "unsw_conference_unpublished",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Nolan",
+                "initials": "E."
+              }
+            ],
+            "date": {
+              "status": "no_date"
+            },
+            "conferenceDate": {
+              "year": 2024,
+              "month": 4,
+              "day": 30,
+              "endMonth": 5,
+              "endDay": 2
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Kelp"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Forest"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Acoustics"
+              }
+            ],
+            "conferenceName": "Southern Marine Forum",
+            "institution": "Coastal Institute",
+            "conferenceLocation": "Hobart"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "cf2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Nolan 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "cf2",
+          "plain": "Nolan, E 2024, 'Kelp forest acoustics', paper presented at Southern Marine Forum, Coastal Institute, Hobart, 30 April-2 May.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_conference_published_single_editor",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "cf3",
+            "section": "agps6_conference_published",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Okafor",
+                "initials": "C."
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Tran",
+                "initials": "H."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Wave"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Energy"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Arrays"
+              }
+            ],
+            "containerTitle": "proceedings of the pacific engineering conference",
+            "publisher": "Engineers Press",
+            "publisherPlace": "Melbourne",
+            "locator": {
+              "kind": "numericRange",
+              "start": 12,
+              "finish": 20
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "cf3",
+                "locator": {
+                  "kind": "single",
+                  "page": 15
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Okafor 2024, p. 15)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "cf3",
+          "plain": "Okafor, C 2024, 'Wave energy arrays', in H Tran (ed.), Proceedings of the Pacific Engineering Conference, Engineers Press, Melbourne, pp. 12-20.",
+          "expectedItalics": [
+            "Proceedings of the Pacific Engineering Conference"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_conference_published_plural_editors_and_doi",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "cf4",
+            "section": "agps6_conference_published",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Sato",
+                "initials": "K."
+              },
+              {
+                "kind": "person",
+                "surname": "Kim",
+                "initials": "D."
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R."
+              },
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "L."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Sensor"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Meshes"
+              }
+            ],
+            "containerTitle": "international coastal computing proceedings",
+            "publisher": "Pacific Press",
+            "publisherPlace": "Sydney",
+            "locator": {
+              "kind": "numericRange",
+              "start": 88,
+              "finish": 96
+            },
+            "doi": "https://doi.org/10.5555/example.iccp.2023"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cf4",
+          "plain": "Sato, K & Kim, D 2023, 'Harbour sensor meshes', in R Patel & L Chen (eds), International Coastal Computing Proceedings, Pacific Press, Sydney, pp. 88-96, DOI:10.5555/example.iccp.2023.",
+          "expectedItalics": [
+            "International Coastal Computing Proceedings"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_ai_tool_feb_2025_exact_format",
+      "category": "generative_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ai1",
+            "section": "unsw_ai_tool",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "OpenAI"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "ChatGPT"
+              }
+            ],
+            "url": "https://example.org/chatgpt",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 27
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "ai1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(OpenAI 2025)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "OpenAI (2025)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ai1",
+          "plain": "OpenAI. 2025, ChatGPT [Large language model], Retrieved February 27, 2025, from https://example.org/chatgpt",
+          "expectedItalics": [
+            "ChatGPT"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_ai_tool_with_version_and_custom_descriptor",
+      "category": "generative_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ai2",
+            "section": "unsw_ai_tool",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Google DeepMind"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Gemini"
+              }
+            ],
+            "version": "2.5",
+            "descriptors": [
+              "multimodal AI model"
+            ],
+            "url": "https://example.org/gemini",
+            "accessedDate": {
+              "year": 2025,
+              "month": 3,
+              "day": 5
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ai2",
+          "plain": "Google DeepMind. 2025, Gemini (version 2.5) [Multimodal AI model], Retrieved March 5, 2025, from https://example.org/gemini",
+          "expectedItalics": [
+            "Gemini"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_ai_tool_without_url_gets_terminal_period",
+      "category": "generative_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ai3",
+            "section": "unsw_ai_tool",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "LocalAI Labs"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "HarbourLLM"
+              }
+            ]
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ai3",
+          "plain": "LocalAI Labs. 2025, HarbourLLM [Large language model].",
+          "expectedItalics": [
+            "HarbourLLM"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_ai_chat_feb_2025_with_model_version_and_date",
+      "category": "generative_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ai4",
+            "section": "unsw_ai_chat",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Anthropic"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025,
+                "month": 2,
+                "day": 20
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Summary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Tidal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Equations"
+              }
+            ],
+            "containerTitle": "Claude",
+            "version": "3.7",
+            "url": "https://example.org/claude/chat/99",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 27
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai4"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Anthropic 2025)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ai4",
+          "plain": "Anthropic. 2025, 'Summary of tidal equations' [Generative AI chat], Claude, version 3.7, 20 February, Retrieved February 27, 2025, from https://example.org/claude/chat/99",
+          "expectedItalics": [
+            "Claude"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_dataset_abs_cat_no_version_doi",
+      "category": "datasets",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ds1",
+            "section": "agps6_dataset",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Marine Data Bureau"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Sea"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Surface"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Temperatures"
+              }
+            ],
+            "version": "2.1",
+            "archiveId": "Cat. no. 5201.0",
+            "archive": "Ocean Data Portal",
+            "doi": "https://doi.org/10.5555/example.sst.2024"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ds1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Marine Data Bureau 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ds1",
+          "plain": "Marine Data Bureau 2024, Sea surface temperatures, version 2.1, Cat. no. 5201.0, dataset, Ocean Data Portal, DOI:10.5555/example.sst.2024.",
+          "expectedItalics": [
+            "Sea surface temperatures"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_dataset_url_tail_and_v_prefix",
+      "category": "datasets",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ds2",
+            "section": "agps6_dataset",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "L."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Buoy"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Wind"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Records"
+              }
+            ],
+            "version": "v1.4",
+            "publisher": "Harbour Repository",
+            "publisherPlace": "Sydney",
+            "url": "https://example.org/data/buoy-wind",
+            "accessedDate": {
+              "year": 2025,
+              "month": 1,
+              "day": 12
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ds2",
+          "plain": "Chen, L 2023, Buoy wind records, version 1.4, dataset, Harbour Repository, Sydney, accessed 12 January 2025, <https://example.org/data/buoy-wind>.",
+          "expectedItalics": [
+            "Buoy wind records"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_standard_as_nzs_with_place",
+      "category": "standards",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "st1",
+            "section": "agps6_standard",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Standards Australia"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Structures"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Design"
+              }
+            ],
+            "partLabel": "AS/NZS 4997:2020",
+            "publisher": "Standards Australia",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "st1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Standards Australia 2020)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "st1",
+          "plain": "Standards Australia 2020, Coastal structures design, AS/NZS 4997:2020, Standards Australia, Sydney.",
+          "expectedItalics": [
+            "Coastal structures design"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_standard_online_never_invents_place",
+      "category": "standards",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "st2",
+            "section": "agps6_standard",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "International Maritime Standards Body",
+                "shortName": "IMSB"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Port"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Telemetry"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Protocols"
+              }
+            ],
+            "reportNumber": "ISO 99999:2022",
+            "edition": "2nd",
+            "publisher": "IMSB",
+            "url": "https://example.org/standards/99999",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 4
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "st2",
+          "plain": "International Maritime Standards Body 2022, Port telemetry protocols, ISO 99999:2022, 2nd edn, IMSB, accessed 4 February 2025, <https://example.org/standards/99999>.",
+          "expectedItalics": [
+            "Port telemetry protocols"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_other_standalone_italic",
+      "category": "other",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ot1",
+            "section": "agps6_other",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Diaz",
+                "initials": "R."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Map"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Collection"
+              }
+            ],
+            "publisher": "State Cartographic Office",
+            "publisherPlace": "Adelaide"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ot1",
+          "plain": "Diaz, R 2023, Harbour map collection, State Cartographic Office, Adelaide.",
+          "expectedItalics": [
+            "Harbour map collection"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "agps6_other_contained_quoted_and_intext_authorless",
+      "category": "other",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ot2",
+            "section": "agps6_other",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Port"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Pilot"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Entry"
+              }
+            ],
+            "containerTitle": "maritime almanac",
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney",
+            "locator": {
+              "kind": "single",
+              "page": 14
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ot2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "('Port Pilot Entry' 2022)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ot2",
+          "plain": "'Port pilot entry' 2022, Maritime Almanac, Harbour Press, Sydney, p. 14.",
+          "expectedItalics": [
+            "Maritime Almanac"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_preprint_arxiv_modern_url_fallback",
+      "category": "preprints",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "pr1",
+            "section": "apa_preprint",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kim",
+                "initials": "D."
+              },
+              {
+                "kind": "person",
+                "surname": "Sato",
+                "initials": "K."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Shallow"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Water"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Solvers"
+              }
+            ],
+            "arxivId": "arXiv:2401.12345v2",
+            "accessedDate": {
+              "year": 2025,
+              "month": 3,
+              "day": 1
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "pr1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Kim & Sato 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "pr1",
+          "plain": "Kim, D & Sato, K 2024, 'Shallow water solvers', arXiv, preprint, accessed 1 March 2025, <https://arxiv.org/abs/2401.12345v2>.",
+          "expectedItalics": [
+            "arXiv"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_preprint_doi_and_named_archive",
+      "category": "preprints",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "pr2",
+            "section": "apa_preprint",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "R."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Estuary"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Salinity"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Forecasting"
+              }
+            ],
+            "archive": "EarthArXiv",
+            "doi": "https://doi.org/10.5555/example.eartharxiv.2024"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pr2",
+          "plain": "Patel, R 2024, 'Estuary salinity forecasting', EarthArXiv, preprint, DOI:10.5555/example.eartharxiv.2024.",
+          "expectedItalics": [
+            "EarthArXiv"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_preprint_arxiv_legacy_id_fallback",
+      "category": "preprints",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "pr3",
+            "section": "apa_preprint",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Lin",
+                "initials": "W."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2005
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Nonlinear"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Wave"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Breaking"
+              }
+            ],
+            "arxivId": "physics/0501234"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pr3",
+          "plain": "Lin, W 2005, 'Nonlinear wave breaking', arXiv, preprint, <https://arxiv.org/abs/physics/0501234>.",
+          "expectedItalics": [
+            "arXiv"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_software_version_and_place",
+      "category": "software",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "sw1",
+            "section": "apa_software",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "TideSim Project"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "TideSim"
+              }
+            ],
+            "version": "4.3.1",
+            "publisher": "TideSim Foundation",
+            "publisherPlace": "Hobart"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "sw1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(TideSim Project 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sw1",
+          "plain": "TideSim Project 2024, TideSim, version 4.3.1 [Computer software], TideSim Foundation, Hobart.",
+          "expectedItalics": [
+            "TideSim"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_software_no_version_no_comma_before_bracket",
+      "category": "software",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "sw2",
+            "section": "apa_software",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Ocean Tools Group"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "WavePlot"
+              }
+            ],
+            "url": "https://example.org/software/waveplot",
+            "accessedDate": {
+              "year": 2025,
+              "month": 1,
+              "day": 15
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "sw2",
+          "plain": "Ocean Tools Group 2023, WavePlot [Computer software], accessed 15 January 2025, <https://example.org/software/waveplot>.",
+          "expectedItalics": [
+            "WavePlot"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_mobile_app_with_version_and_url",
+      "category": "software",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "sw3",
+            "section": "apa_mobile_app",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Harbour Safety Labs"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "TideTrack"
+              }
+            ],
+            "version": "v2.0",
+            "url": "https://example.org/apps/tidetrack",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 10
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "sw3"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Harbour Safety Labs 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sw3",
+          "plain": "Harbour Safety Labs 2024, TideTrack, version 2.0 [Mobile app], accessed 10 February 2025, <https://example.org/apps/tidetrack>.",
+          "expectedItalics": [
+            "TideTrack"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "aglc_case_au_clr_court_encoded_omitted",
+      "category": "case_law",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "cs1",
+            "section": "aglc_case",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Bayside"
+              },
+              {
+                "kind": "plainWord",
+                "text": "(No 2)"
+              }
+            ],
+            "legalCitation": "(1992) 175 CLR 1",
+            "court": "High Court of Australia",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1992
+              }
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "cs1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "cs1",
+                "locator": {
+                  "kind": "single",
+                  "page": 45
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Harbour v Bayside (No 2) 1992)",
+          "expectedItalics": [
+            "Harbour v Bayside (No 2)"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "(Harbour v Bayside (No 2) 1992, p. 45)",
+          "expectedItalics": [
+            "Harbour v Bayside (No 2)"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "cs1",
+          "plain": "Harbour v Bayside (No 2) (1992) 175 CLR 1.",
+          "expectedItalics": [
+            "Harbour v Bayside (No 2)"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "aglc_case_au_hca_neutral_undated_embedded_year",
+      "category": "case_law",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "cs2",
+            "section": "aglc_case",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Bayside"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Commonwealth"
+              }
+            ],
+            "legalCitation": "[2020] HCA 1",
+            "date": {
+              "status": "no_date"
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "cs2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Bayside v Commonwealth 2020)",
+          "expectedItalics": [
+            "Bayside v Commonwealth"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "cs2",
+          "plain": "Bayside v Commonwealth [2020] HCA 1.",
+          "expectedItalics": [
+            "Bayside v Commonwealth"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "aglc_case_uk_hk_eu_us_international",
+      "category": "case_law",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "cs_uk",
+            "section": "aglc_case",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Northbridge"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Port Authority"
+              }
+            ],
+            "legalCitation": "[2021] UKSC 14",
+            "court": "Supreme Court",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            }
+          },
+          {
+            "id": "cs_us",
+            "section": "aglc_case",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Pacific Co."
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "properNoun",
+                "text": "Harbour Board"
+              }
+            ],
+            "legalCitation": "410 F.3d 120",
+            "court": "9th Cir.",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2005
+              }
+            }
+          },
+          {
+            "id": "cs_eu",
+            "section": "aglc_case",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Commission"
+              }
+            ],
+            "legalCitation": "Case C-123/20, ECLI:EU:C:2022:45",
+            "court": "CJEU",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "cs_us"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Pacific Co. v. Harbour Board 2005)",
+          "expectedItalics": [
+            "Pacific Co. v. Harbour Board"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "cs_eu",
+          "plain": "Coastal v Commission Case C-123/20, ECLI:EU:C:2022:45.",
+          "expectedItalics": [
+            "Coastal v Commission"
+          ]
+        },
+        {
+          "recordId": "cs_uk",
+          "plain": "Northbridge v Port Authority [2021] UKSC 14.",
+          "expectedItalics": [
+            "Northbridge v Port Authority"
+          ]
+        },
+        {
+          "recordId": "cs_us",
+          "plain": "Pacific Co. v. Harbour Board 410 F.3d 120 (9th Cir. 2005).",
+          "expectedItalics": [
+            "Pacific Co. v. Harbour Board"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "aglc_legislation_au_cth_with_statute_locator_and_year_dedup",
+      "category": "legislation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "lg1",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Coastal"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Protection"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              },
+              {
+                "kind": "plainWord",
+                "text": "1988"
+              }
+            ],
+            "jurisdiction": "AU",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1988
+              }
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "lg1",
+                "locator": {
+                  "kind": "statute",
+                  "pinpoint": "s. 13"
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "lg1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Coastal Protection Act 1988 (Cth), s. 13)",
+          "expectedItalics": [
+            "Coastal Protection Act 1988"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "(Coastal Protection Act 1988 (Cth))",
+          "expectedItalics": [
+            "Coastal Protection Act 1988"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "lg1",
+          "plain": "Coastal Protection Act 1988 (Cth).",
+          "expectedItalics": [
+            "Coastal Protection Act 1988"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "aglc_legislation_au_states_all_preserved",
+      "category": "legislation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "lg_nsw",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Marine"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Safety"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              }
+            ],
+            "jurisdiction": "New South Wales",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1998
+              }
+            }
+          },
+          {
+            "id": "lg_vic",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Coastal"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Management"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              }
+            ],
+            "jurisdiction": "Victoria",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2018
+              }
+            }
+          },
+          {
+            "id": "lg_qld",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Reef"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Protection"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              }
+            ],
+            "jurisdiction": "QLD",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2019
+              }
+            }
+          },
+          {
+            "id": "lg_wa",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Harbour"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Trust"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              }
+            ],
+            "jurisdiction": "WA",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2015
+              }
+            }
+          },
+          {
+            "id": "lg_sa",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Coast"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Protection"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              }
+            ],
+            "jurisdiction": "SA",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1972
+              }
+            }
+          },
+          {
+            "id": "lg_tas",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Marine"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Resources"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              }
+            ],
+            "jurisdiction": "Tasmania",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1995
+              }
+            }
+          },
+          {
+            "id": "lg_act",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Water"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Resources"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              }
+            ],
+            "jurisdiction": "ACT",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2007
+              }
+            }
+          },
+          {
+            "id": "lg_nt",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Ports"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Management"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              }
+            ],
+            "jurisdiction": "NT",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2015
+              }
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "lg_vic"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Coastal Management Act 2018 (Vic))",
+          "expectedItalics": [
+            "Coastal Management Act 2018"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "lg_sa",
+          "plain": "Coast Protection Act 1972 (SA).",
+          "expectedItalics": [
+            "Coast Protection Act 1972"
+          ]
+        },
+        {
+          "recordId": "lg_vic",
+          "plain": "Coastal Management Act 2018 (Vic).",
+          "expectedItalics": [
+            "Coastal Management Act 2018"
+          ]
+        },
+        {
+          "recordId": "lg_wa",
+          "plain": "Harbour Trust Act 2015 (WA).",
+          "expectedItalics": [
+            "Harbour Trust Act 2015"
+          ]
+        },
+        {
+          "recordId": "lg_tas",
+          "plain": "Marine Resources Act 1995 (Tas).",
+          "expectedItalics": [
+            "Marine Resources Act 1995"
+          ]
+        },
+        {
+          "recordId": "lg_nsw",
+          "plain": "Marine Safety Act 1998 (NSW).",
+          "expectedItalics": [
+            "Marine Safety Act 1998"
+          ]
+        },
+        {
+          "recordId": "lg_nt",
+          "plain": "Ports Management Act 2015 (NT).",
+          "expectedItalics": [
+            "Ports Management Act 2015"
+          ]
+        },
+        {
+          "recordId": "lg_qld",
+          "plain": "Reef Protection Act 2019 (Qld).",
+          "expectedItalics": [
+            "Reef Protection Act 2019"
+          ]
+        },
+        {
+          "recordId": "lg_act",
+          "plain": "Water Resources Act 2007 (ACT).",
+          "expectedItalics": [
+            "Water Resources Act 2007"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "aglc_legislation_uk_hk_us_eu_international",
+      "category": "legislation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "lg_uk",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Marine"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Access"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              },
+              {
+                "kind": "plainWord",
+                "text": "2009"
+              }
+            ],
+            "legalCitation": "(c. 23)",
+            "jurisdiction": "UK",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2009
+              }
+            }
+          },
+          {
+            "id": "lg_hk",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Harbour"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Protection"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Ordinance"
+              }
+            ],
+            "legalCitation": "(Cap. 531)",
+            "jurisdiction": "HK",
+            "date": {
+              "status": "no_date"
+            }
+          },
+          {
+            "id": "lg_us",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Clean"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Water"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              }
+            ],
+            "legalCitation": "33 U.S.C. 1251",
+            "jurisdiction": "US",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1972
+              }
+            }
+          },
+          {
+            "id": "lg_eu",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Marine"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Strategy"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Regulation"
+              }
+            ],
+            "legalCitation": "Regulation (EU) 2016/679",
+            "jurisdiction": "EU",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2016
+              }
+            }
+          },
+          {
+            "id": "lg_cn",
+            "section": "aglc_legislation",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "海洋环境保护法"
+              }
+            ],
+            "translatedTitle": "Marine Environment Protection Law",
+            "legalCitation": "Order No. 12",
+            "jurisdiction": "CN",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_hk",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "lg_hk"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c_hk",
+          "plain": "(Harbour Protection Ordinance)",
+          "expectedItalics": [
+            "Harbour Protection Ordinance"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "lg_us",
+          "plain": "Clean Water Act, 33 U.S.C. 1251 (1972).",
+          "expectedItalics": [
+            "Clean Water Act"
+          ]
+        },
+        {
+          "recordId": "lg_hk",
+          "plain": "Harbour Protection Ordinance (Cap. 531).",
+          "expectedItalics": [
+            "Harbour Protection Ordinance"
+          ]
+        },
+        {
+          "recordId": "lg_uk",
+          "plain": "Marine Access Act 2009 (c. 23).",
+          "expectedItalics": [
+            "Marine Access Act 2009"
+          ]
+        },
+        {
+          "recordId": "lg_eu",
+          "plain": "Marine Strategy Regulation, Regulation (EU) 2016/679.",
+          "expectedItalics": [
+            "Marine Strategy Regulation"
+          ]
+        },
+        {
+          "recordId": "lg_cn",
+          "plain": "海洋环境保护法 [Marine Environment Protection Law], Order No. 12 (2023).",
+          "expectedItalics": [
+            "海洋环境保护法"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_intext_same_surname_initials_and_colliding_org_abbr",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "s1",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "J. A."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Winds"
+              }
+            ],
+            "publisher": "Fjord Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "s2",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "A. K."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2019
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Currents"
+              }
+            ],
+            "publisher": "Fjord Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "o1",
+            "section": "unsw_report",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Australian Marine Institute",
+                "shortName": "AMI"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Reef"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Survey"
+              }
+            ],
+            "publisher": "AMI",
+            "publisherPlace": "Canberra"
+          },
+          {
+            "id": "o2",
+            "section": "unsw_report",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Association of Maritime Inspectors",
+                "shortName": "AMI"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Vessel"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Safety"
+              }
+            ],
+            "publisher": "AMI",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_init_p",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "s1"
+              },
+              {
+                "recordId": "s2"
+              }
+            ]
+          },
+          {
+            "id": "c_init_n",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "s1"
+              },
+              {
+                "recordId": "s2"
+              }
+            ]
+          },
+          {
+            "id": "c_org_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "o1"
+              }
+            ]
+          },
+          {
+            "id": "c_org_2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "o1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c_init_p",
+          "plain": "(Smith, A K 2019; Smith, J A 2021)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c_init_n",
+          "plain": "A K Smith (2019) and J A Smith (2021)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c_org_1",
+          "plain": "(Australian Marine Institute 2022)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c_org_2",
+          "plain": "(Australian Marine Institute 2022)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "o2",
+          "plain": "Association of Maritime Inspectors 2023, Vessel safety, AMI, Sydney.",
+          "expectedItalics": [
+            "Vessel safety"
+          ]
+        },
+        {
+          "recordId": "o1",
+          "plain": "Australian Marine Institute 2022, Reef survey, AMI, Canberra.",
+          "expectedItalics": [
+            "Reef survey"
+          ]
+        },
+        {
+          "recordId": "s2",
+          "plain": "Smith, AK 2019, Coastal currents, Fjord Press, Sydney.",
+          "expectedItalics": [
+            "Coastal currents"
+          ]
+        },
+        {
+          "recordId": "s1",
+          "plain": "Smith, JA 2021, Harbour winds, Fjord Press, Sydney.",
+          "expectedItalics": [
+            "Harbour winds"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_intext_same_author_collapsing_narrative_and_parenthetical",
+      "category": "collapsing",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "d1",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Dawkins",
+                "initials": "R."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2018
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Alpha"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Waves"
+              }
+            ],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "d2",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Dawkins",
+                "initials": "R."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2018
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Beta"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Waves"
+              }
+            ],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "d3",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Dawkins",
+                "initials": "R."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Wave"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Atlas"
+              }
+            ],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "d4",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Dawkins",
+                "initials": "R."
+              }
+            ],
+            "date": {
+              "status": "in_press"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Zonal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Models"
+              }
+            ],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cp",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "d4"
+              },
+              {
+                "recordId": "d2"
+              },
+              {
+                "recordId": "d3"
+              },
+              {
+                "recordId": "d1"
+              }
+            ]
+          },
+          {
+            "id": "cn",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "d2"
+              },
+              {
+                "recordId": "d1"
+              },
+              {
+                "recordId": "d3"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cp",
+          "plain": "(Dawkins 2018a, 2018b, 2020, in press)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cn",
+          "plain": "Dawkins (2018a, 2018b, 2020)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "d1",
+          "plain": "Dawkins, R 2018a, Alpha waves, Harbour Press, Sydney.",
+          "expectedItalics": [
+            "Alpha waves"
+          ]
+        },
+        {
+          "recordId": "d2",
+          "plain": "Dawkins, R 2018b, Beta waves, Harbour Press, Sydney.",
+          "expectedItalics": [
+            "Beta waves"
+          ]
+        },
+        {
+          "recordId": "d3",
+          "plain": "Dawkins, R 2020, Wave atlas, Harbour Press, Sydney.",
+          "expectedItalics": [
+            "Wave atlas"
+          ]
+        },
+        {
+          "recordId": "d4",
+          "plain": "Dawkins, R in press, Zonal models, Harbour Press, Sydney.",
+          "expectedItalics": [
+            "Zonal models"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_secondary_citation_and_in_text_only_exclusion",
+      "category": "secondary_and_exclusion",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "p1",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Gibbs",
+                "initials": "G."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1981
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Learning"
+              }
+            ],
+            "secondaryOnly": true
+          },
+          {
+            "id": "s1",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Bowden",
+                "initials": "J."
+              },
+              {
+                "kind": "person",
+                "surname": "Marton",
+                "initials": "F."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1998
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "University"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Learning"
+              }
+            ],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "pc1",
+            "section": "agps6_other",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Clarke",
+                "initials": "H."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Email"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Communication"
+              }
+            ],
+            "inTextOnly": true
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "p1",
+                "primaryLocator": {
+                  "kind": "single",
+                  "page": 39
+                },
+                "secondaryOf": "s1",
+                "locator": {
+                  "kind": "single",
+                  "page": 35
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "pc1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Gibbs 1981, p. 39, cited in Bowden & Marton 1998, p. 35)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(Clarke 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "s1",
+          "plain": "Bowden, J & Marton, F 1998, University learning, Harbour Press, Sydney.",
+          "expectedItalics": [
+            "University learning"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_intext_prefix_suffix_suppress_author_and_dedup",
+      "category": "in_text_modifiers",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "m1",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Karskens",
+                "initials": "G."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1997
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "History"
+              }
+            ],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "m1",
+                "prefixText": "see also",
+                "locator": {
+                  "kind": "single",
+                  "page": 14
+                },
+                "suffixText": "for context"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "m1",
+                "suppressAuthor": true,
+                "locator": {
+                  "kind": "single",
+                  "page": 14
+                }
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "m1"
+              },
+              {
+                "recordId": "m1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(see also Karskens 1997, p. 14 for context)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(1997, p. 14)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c3",
+          "plain": "(Karskens 1997)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "m1",
+          "plain": "Karskens, G 1997, Harbour history, Harbour Press, Sydney.",
+          "expectedItalics": [
+            "Harbour history"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_legal_sorting_embedded_year_vs_nodate",
+      "category": "sorting",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "l_nd",
+            "section": "aglc_case",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "properNoun",
+                "text": "State"
+              }
+            ],
+            "legalCitation": "Unreported Decision",
+            "date": {
+              "status": "no_date"
+            }
+          },
+          {
+            "id": "l_92",
+            "section": "aglc_case",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "properNoun",
+                "text": "State"
+              }
+            ],
+            "legalCitation": "(1992) 175 CLR 1",
+            "date": {
+              "status": "no_date"
+            }
+          },
+          {
+            "id": "l_20",
+            "section": "aglc_case",
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Harbour"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v"
+              },
+              {
+                "kind": "properNoun",
+                "text": "State"
+              }
+            ],
+            "legalCitation": "[2020] HCA 5",
+            "date": {
+              "status": "no_date"
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "l_92",
+          "plain": "Harbour v State (1992) 175 CLR 1.",
+          "expectedItalics": [
+            "Harbour v State"
+          ]
+        },
+        {
+          "recordId": "l_20",
+          "plain": "Harbour v State [2020] HCA 5.",
+          "expectedItalics": [
+            "Harbour v State"
+          ]
+        },
+        {
+          "recordId": "l_nd",
+          "plain": "Harbour v State Unreported Decision.",
+          "expectedItalics": [
+            "Harbour v State"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_audit_legal_missing_title_and_citation_needs_input",
+      "category": "audit",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "bad_case",
+            "section": "aglc_case",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            }
+          },
+          {
+            "id": "bad_leg",
+            "section": "aglc_legislation",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "bad_case",
+          "plain": "(2020).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "bad_leg",
+          "plain": "(2021).",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": [
+        "MISSING_CASE_NAME",
+        "MISSING_LEGISLATION_TITLE"
+      ]
+    },
+    {
+      "name": "unsw_audit_quote_missing_locator_warning",
+      "category": "audit",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "q1",
+            "section": "unsw_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Harbour",
+                "initials": "G."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Coastline"
+              }
+            ],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cq",
+            "mode": "quote",
+            "items": [
+              {
+                "recordId": "q1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cq",
+          "plain": "(Harbour 2021)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "q1",
+          "plain": "Harbour, G 2021, Coastline, Harbour Press, Sydney.",
+          "expectedItalics": [
+            "Coastline"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [
+        "QUOTE_MISSING_LOCATOR"
+      ]
+    },
+    {
+      "name": "unsw_explicitly_unsupported_section_refused",
+      "category": "refusal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "u1",
+            "section": "unsupported_future_type",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2025
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Unmapped"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Source"
+              }
+            ]
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cu",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "u1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": [],
+      "expectedBibliography": [],
+      "expectedDiagnosticCodes": [
+        "UNSUPPORTED_SECTION"
+      ]
+    }
+  ]
+}

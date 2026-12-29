@@ -64,6 +64,7 @@ def _init_release_repo(
     (contracts / "harvard-au-wire-schema.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     (contracts / "ctr13-traceability.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     (contracts / "apa7-traceability.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
+    (contracts / "harvard-au-traceability.json").write_text('{"schemaVersion": 1}\n', encoding="utf-8")
     _git(repo, "add", ".")
     _git(repo, "commit", "-m", "Initial release state")
 
@@ -164,8 +165,10 @@ class TestCheckReleaseVersion(unittest.TestCase):
             self.assertIn("harvard-au-wire-schema.json is not valid JSON", joined)
             self.assertIn("positive integer 'schemaVersion'", joined)
             (repo / "contracts" / "harvard-au-wire-schema.json").unlink()
+            (repo / "contracts" / "harvard-au-traceability.json").unlink()
             errors_missing, _ = crv.check_release(repo)
             self.assertIn("contracts/harvard-au-wire-schema.json is missing.", errors_missing)
+            self.assertIn("contracts/harvard-au-traceability.json is missing.", errors_missing)
 
     def test_rejects_lightweight_tag_and_non_main_tag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

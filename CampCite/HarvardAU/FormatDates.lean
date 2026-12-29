@@ -41,12 +41,19 @@ def attachYearSuffix (ds : DateStatus) (suffix : Option Char) : CleanText :=
       else base
 
 def effectiveBibDate (r : HarvardAURecord) : DateStatus :=
-  match r.date with
-  | .noDate =>
+  if r.harvardSection.isConference then
     match r.conferenceDate with
-    | some cd => .published cd
-    | none => .noDate
-  | other => other
+    | some cd =>
+      match r.date with
+      | .noDate => .published cd
+      | .published d | .advanceOnline d =>
+        if r.harvardSection == .unsw_conference_unpublished &&
+           d.month.isNone && cd.month.isSome then
+          .published cd
+        else r.date
+      | other => other
+    | none => r.date
+  else r.date
 
 def formatDateWithSuffix (ds : DateStatus) (suffix : Option Char) : CleanText :=
   attachYearSuffix ds suffix
@@ -54,6 +61,63 @@ def formatDateWithSuffix (ds : DateStatus) (suffix : Option Char) : CleanText :=
 /-- UNSW accessed date format: `Day Month Year` (`15 April 2016`), `Month Year`, or `Year`. -/
 def formatAccessedDateAU (d : PartialDate) : CleanText :=
   PartialDate.formatAccessed d
+
+/-- US retrieval date format for UNSW Feb 2025 AI template: `February 27, 2025`, `February 2025`, or `2025`. -/
+def formatAccessedDateUS (d : PartialDate) : CleanText :=
+  let yr := CleanText.ofNat d.year
+  match d.month, d.day with
+  | some m, some day =>
+    let mn := PartialDate.monthNameClean m
+    if mn.isEmpty then yr
+    else CleanText.concat [mn, ct " ", CleanText.ofNat day, ct ", ", yr]
+  | some m, none =>
+    let mn := PartialDate.monthNameClean m
+    if mn.isEmpty then yr
+    else CleanText.concat [mn, ct " ", yr]
+  | none, _ => yr
+
+/-- UNSW day-month span: `7 March`, `12-14 May`, `30 April-2 May`, or `May`. -/
+def formatDayMonthAU (d : PartialDate) : Option CleanText :=
+  match d.month with
+  | none => none
+  | some m =>
+    let mn := PartialDate.monthNameClean m
+    if mn.isEmpty then none
+    else
+      let endMnOpt := d.endMonth.bind fun em =>
+        if em != m then
+          let emn := PartialDate.monthNameClean em
+          if emn.isEmpty then none else some emn
+        else none
+      match d.day with
+      | some day =>
+        if 1 <= day && day <= 31 then
+          match endMnOpt with
+          | some emn =>
+            match d.endDay with
+            | some ed =>
+              if 1 <= ed && ed <= 31 then
+                some (CleanText.concat
+                  [CleanText.ofNat day, ct " ", mn, ct "-", CleanText.ofNat ed, ct " ", emn])
+              else some (CleanText.concat [CleanText.ofNat day, ct " ", mn, ct "-", emn])
+            | none => some (CleanText.concat [CleanText.ofNat day, ct " ", mn, ct "-", emn])
+          | none =>
+            match d.endDay with
+            | some ed =>
+              if 1 <= ed && ed <= 31 && ed != day then
+                some (CleanText.concat
+                  [CleanText.ofNat day, ct "-", CleanText.ofNat ed, ct " ", mn])
+              else some (CleanText.concat [CleanText.ofNat day, ct " ", mn])
+            | none => some (CleanText.concat [CleanText.ofNat day, ct " ", mn])
+        else some mn
+      | none =>
+        match endMnOpt with
+        | some emn => some (CleanText.concat [mn, ct "-", emn])
+        | none => some mn
+
+def formatDayMonthFromDateStatus : DateStatus → Option CleanText
+  | .published d | .advanceOnline d => if d.isValid then formatDayMonthAU d else none
+  | _ => none
 
 /-- Format a `Locator` per UNSW Harvard using ASCII hyphens (`pp. 23-38`, `paras. 2-4`). -/
 def formatLocatorUNSW : Locator → CleanText

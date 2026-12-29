@@ -158,6 +158,85 @@ class TestHarvardAuSecurityBounds(unittest.TestCase):
                 err = json.loads(proc.stderr)
                 self.assertEqual(err.get("error"), "OUTPUT_TOO_LARGE")
 
+    def test_harvard_au_long_legal_kmp_and_near_match_fast(self) -> None:
+        long_cit = ("a" * 12000) + "b"
+        near_court = ("a" * 4000) + "c"
+        records = []
+        for i in range(12):
+            if i % 2 == 0:
+                records.append(
+                    {
+                        "id": f"lc{i}",
+                        "section": "aglc_case",
+                        "title": [{"kind": "plainWord", "text": f"Case{i}"}],
+                        "legalCitation": long_cit,
+                        "court": near_court,
+                        "date": {"status": "published", "date": {"year": 2024}},
+                    }
+                )
+            else:
+                records.append(
+                    {
+                        "id": f"lg{i}",
+                        "section": "aglc_legislation",
+                        "title": [{"kind": "plainWord", "text": f"Act{i}"}],
+                        "legalCitation": long_cit,
+                        "jurisdiction": near_court,
+                        "date": {"status": "published", "date": {"year": 2024}},
+                    }
+                )
+        proc, elapsed = self._run_cli(
+            {"schemaVersion": 1, "style": "harvard_au", "records": records, "clusters": []},
+            timeout=4.0,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        plan = json.loads(proc.stdout)
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(len(plan.get("bibliography", [])), 12)
+        self.assertLess(elapsed, 2.0, f"Long HarvardAU legal KMP took {elapsed:.3f}s (expected < 2.0s)")
+
+    def test_harvard_au_large_legislation_jurisdiction_rejected_fast(self) -> None:
+        payload = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [
+                {
+                    "id": "lg_big",
+                    "section": "aglc_legislation",
+                    "title": [{"kind": "plainWord", "text": "Coastal Act"}],
+                    "jurisdiction": "J" * 16000,
+                    "date": {"status": "published", "date": {"year": 2024}},
+                }
+            ],
+            "clusters": [
+                {
+                    "id": f"c{i}",
+                    "mode": "parenthetical",
+                    "items": [{"recordId": "lg_big"} for _ in range(50)],
+                }
+                for i in range(50)
+            ],
+        }
+        proc, elapsed = self._run_cli(payload, timeout=5.0)
+        self.assertEqual(proc.returncode, 2, f"expected rc=2 OUTPUT_TOO_LARGE, got {proc.returncode}")
+        err = json.loads(proc.stderr)
+        self.assertEqual(err.get("error"), "OUTPUT_TOO_LARGE")
+        self.assertLess(elapsed, 2.0, f"Large jurisdiction guard took {elapsed:.3f}s (expected < 2.0s)")
+
+        small_payload = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": payload["records"],
+            "clusters": [
+                {"id": f"s{i}", "mode": "parenthetical", "items": [{"recordId": "lg_big"}]}
+                for i in range(15)
+            ],
+        }
+        proc2, elapsed2 = self._run_cli(small_payload, timeout=5.0)
+        self.assertEqual(proc2.returncode, 0, proc2.stderr)
+        self.assertEqual(json.loads(proc2.stdout).get("verdict"), "ready")
+        self.assertLess(elapsed2, 2.0, f"Short-circuit jurisdiction took {elapsed2:.3f}s (expected < 2.0s)")
+
 
 if __name__ == "__main__":
     unittest.main()
