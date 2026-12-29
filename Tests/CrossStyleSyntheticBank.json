@@ -1,0 +1,893 @@
+{
+  "schemaVersion": 1,
+  "bucket": "public_synthetic",
+  "description": "Public synthetic cross-style citation question bank covering 19 core source types across harvard_ctr, apa7, and harvard_au. Contains invented names, titles, publishers, and RFC-reserved example.org URLs only.",
+  "cards": [
+    {
+      "id": "journal_with_doi",
+      "category": "journals",
+      "label": "Journal article with DOI",
+      "source": {
+        "creators": [
+          {"kind": "person", "surname": "Bramwell", "initials": "N. R."},
+          {"kind": "person", "surname": "Lindholm", "initials": "S."}
+        ],
+        "date": {"status": "published", "date": {"year": 2024}},
+        "title": [
+          {"kind": "plainWord", "text": "Estuarine"},
+          {"kind": "plainWord", "text": "Salinity"},
+          {"kind": "plainWord", "text": "Gradients"},
+          {"kind": "punct", "text": ":"},
+          {"kind": "plainWord", "text": "A"},
+          {"kind": "plainWord", "text": "Field"},
+          {"kind": "plainWord", "text": "Synthesis"}
+        ],
+        "containerTitle": "Journal of Tidal Systems",
+        "volume": "19",
+        "issue": "2",
+        "locator": {"kind": "numericRange", "start": 101, "finish": 118},
+        "doi": "https://doi.org/10.5555/example.jts.2024.101"
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "journal_with_doi", "locator": {"kind": "single", "page": 105}}]},
+        {"id": "cl_nar", "mode": "narrative", "items": [{"recordId": "journal_with_doi"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G2.1",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Bramwell, N. R. and Lindholm, S. (2024)", "'Estuarine salinity gradients: a field synthesis'", "19(2), pp. 101\u2013118.", "Available at: https://doi.org/10.5555/example.jts.2024.101"],
+          "inTextSubstrings": ["(Bramwell and Lindholm, 2024, p. 105)", "Bramwell and Lindholm (2024)"],
+          "expectedItalics": ["Journal of Tidal Systems"]
+        },
+        "apa7": {
+          "section": "10.1",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Bramwell, N. R., & Lindholm, S. (2024).", "Estuarine salinity gradients: A field synthesis.", "19(2), 101\u2013118.", "https://doi.org/10.5555/example.jts.2024.101"],
+          "inTextSubstrings": ["(Bramwell & Lindholm, 2024, p. 105)", "Bramwell and Lindholm (2024)"],
+          "expectedItalics": ["Journal of Tidal Systems", "19"]
+        },
+        "harvard_au": {
+          "section": "unsw_journal",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Bramwell, NR & Lindholm, S 2024,", "'Estuarine salinity gradients: a field synthesis'", "vol. 19, no. 2, pp. 101-118,", "DOI:10.5555/example.jts.2024.101."],
+          "inTextSubstrings": ["(Bramwell & Lindholm 2024, p. 105)", "Bramwell and Lindholm (2024)"],
+          "expectedItalics": ["Journal of Tidal Systems"]
+        }
+      }
+    },
+    {
+      "id": "journal_without_doi",
+      "category": "journals",
+      "label": "Journal article without DOI (URL + accessed date)",
+      "source": {
+        "creators": [{"kind": "person", "surname": "Osei", "initials": "K."}],
+        "date": {"status": "published", "date": {"year": 2023}},
+        "title": [
+          {"kind": "plainWord", "text": "Timber"},
+          {"kind": "plainWord", "text": "Bridge"},
+          {"kind": "plainWord", "text": "Inspection"},
+          {"kind": "plainWord", "text": "Intervals"}
+        ],
+        "containerTitle": "Bulletin of Structural Maintenance",
+        "volume": "12",
+        "issue": "4",
+        "locator": {"kind": "numericRange", "start": 44, "finish": 59},
+        "url": "https://example.org/journals/bsm/12-4-44",
+        "accessedDate": {"year": 2025, "month": 2, "day": 11}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "journal_without_doi", "locator": {"kind": "single", "page": 49}}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G2.1",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Osei, K. (2023)", "'Timber bridge inspection intervals'", "12(4), pp. 44\u201359.", "(Accessed: 11 February 2025)."],
+          "inTextSubstrings": ["(Osei, 2023, p. 49)"],
+          "expectedItalics": ["Bulletin of Structural Maintenance"]
+        },
+        "apa7": {
+          "section": "10.1",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Osei, K. (2023).", "Timber bridge inspection intervals.", "12(4), 44\u201359.", "https://example.org/journals/bsm/12-4-44"],
+          "inTextSubstrings": ["(Osei, 2023, p. 49)"],
+          "expectedItalics": ["Bulletin of Structural Maintenance", "12"]
+        },
+        "harvard_au": {
+          "section": "unsw_journal",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Osei, K 2023,", "'Timber bridge inspection intervals'", "vol. 12, no. 4, pp. 44-59,", "accessed 11 February 2025, <https://example.org/journals/bsm/12-4-44>."],
+          "inTextSubstrings": ["(Osei 2023, p. 49)"],
+          "expectedItalics": ["Bulletin of Structural Maintenance"]
+        }
+      }
+    },
+    {
+      "id": "authored_book_edition",
+      "category": "books",
+      "label": "Authored book with edition and legacy place",
+      "source": {
+        "creators": [{"kind": "person", "surname": "Takahashi", "initials": "M."}],
+        "date": {"status": "published", "date": {"year": 2024}},
+        "title": [
+          {"kind": "plainWord", "text": "Urban"},
+          {"kind": "plainWord", "text": "Drainage"},
+          {"kind": "plainWord", "text": "Planning"},
+          {"kind": "punct", "text": ":"},
+          {"kind": "plainWord", "text": "Principles"},
+          {"kind": "plainWord", "text": "and"},
+          {"kind": "plainWord", "text": "Practice"}
+        ],
+        "edition": "4th edn.",
+        "publisher": "Northshore Academic Press",
+        "publisherPlace": "Edinburgh"
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "authored_book_edition", "locator": {"kind": "single", "page": 28}}]},
+        {"id": "cl_nar", "mode": "narrative", "items": [{"recordId": "authored_book_edition"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G1.1",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Takahashi, M. (2024)", "4th edn. Northshore Academic Press."],
+          "inTextSubstrings": ["(Takahashi, 2024, p. 28)", "Takahashi (2024)"],
+          "expectedItalics": ["Urban drainage planning: principles and practice"]
+        },
+        "apa7": {
+          "section": "10.2",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Takahashi, M. (2024).", "(4th ed.). Northshore Academic Press."],
+          "inTextSubstrings": ["(Takahashi, 2024, p. 28)", "Takahashi (2024)"],
+          "expectedItalics": ["Urban drainage planning: Principles and practice"]
+        },
+        "harvard_au": {
+          "section": "unsw_book",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Takahashi, M 2024,", "4th edn, Northshore Academic Press, Edinburgh."],
+          "inTextSubstrings": ["(Takahashi 2024, p. 28)", "Takahashi (2024)"],
+          "expectedItalics": ["Urban drainage planning: principles and practice"]
+        }
+      }
+    },
+    {
+      "id": "edited_book_chapter",
+      "category": "chapters",
+      "label": "Edited book chapter with plural editors and page range",
+      "source": {
+        "creators": [{"kind": "person", "surname": "Ferreira", "initials": "L."}],
+        "editors": [
+          {"kind": "person", "surname": "Halvorsen", "initials": "D. P.", "role": "editor"},
+          {"kind": "person", "surname": "Menon", "initials": "R.", "role": "editor"}
+        ],
+        "date": {"status": "published", "date": {"year": 2023}},
+        "title": [
+          {"kind": "plainWord", "text": "Sensor"},
+          {"kind": "plainWord", "text": "Placement"},
+          {"kind": "plainWord", "text": "in"},
+          {"kind": "plainWord", "text": "Mountain"},
+          {"kind": "plainWord", "text": "Catchments"}
+        ],
+        "containerTitle": "Hydrology for Engineers",
+        "locator": {"kind": "numericRange", "start": 73, "finish": 96},
+        "publisher": "Redcliff Press",
+        "publisherPlace": "Bristol"
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "edited_book_chapter", "locator": {"kind": "single", "page": 81}}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G1.6",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Ferreira, L. (2023)", "'Sensor placement in mountain catchments'", "in D. P. Halvorsen and R. Menon (eds)", "Redcliff Press, pp. 73\u201396."],
+          "inTextSubstrings": ["(Ferreira, 2023, p. 81)"],
+          "expectedItalics": ["Hydrology for Engineers"]
+        },
+        "apa7": {
+          "section": "10.3",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Ferreira, L. (2023).", "In D. P. Halvorsen & R. Menon (Eds.),", "(pp. 73\u201396). Redcliff Press."],
+          "inTextSubstrings": ["(Ferreira, 2023, p. 81)"],
+          "expectedItalics": ["Hydrology for engineers"]
+        },
+        "harvard_au": {
+          "section": "unsw_book_chapter",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Ferreira, L 2023,", "in DP Halvorsen & R Menon (eds),", "Redcliff Press, Bristol, pp. 73-96."],
+          "inTextSubstrings": ["(Ferreira 2023, p. 81)"],
+          "expectedItalics": ["Hydrology for engineers"]
+        }
+      }
+    },
+    {
+      "id": "institutional_report",
+      "category": "reports",
+      "label": "Institutional report with report number and URL",
+      "source": {
+        "creators": [{"kind": "organisation", "name": "Maritime Safety Council"}],
+        "date": {"status": "published", "date": {"year": 2024}},
+        "title": [
+          {"kind": "plainWord", "text": "Harbour"},
+          {"kind": "plainWord", "text": "Lighting"},
+          {"kind": "plainWord", "text": "Audit"}
+        ],
+        "genre": "Technical report",
+        "reportNumber": "MSC-2024-11",
+        "publisher": "Maritime Safety Council",
+        "publisherPlace": "Wellington",
+        "url": "https://example.org/reports/msc-2024-11",
+        "accessedDate": {"year": 2025, "month": 3, "day": 4}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "institutional_report"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G9.3",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Maritime Safety Council (2024)", "MSC-2024-11. Maritime Safety Council.", "(Accessed: 4 March 2025)."],
+          "inTextSubstrings": ["(Maritime Safety Council, 2024)"],
+          "expectedItalics": ["Harbour lighting audit"]
+        },
+        "apa7": {
+          "section": "10.4",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Maritime Safety Council. (2024).", "(Technical Report No. MSC-2024-11).", "https://example.org/reports/msc-2024-11"],
+          "inTextSubstrings": ["(Maritime Safety Council, 2024)"],
+          "expectedItalics": ["Harbour lighting audit"]
+        },
+        "harvard_au": {
+          "section": "unsw_report",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Maritime Safety Council 2024,", "Technical report MSC-2024-11, Maritime Safety Council, Wellington,", "accessed 4 March 2025, <https://example.org/reports/msc-2024-11>."],
+          "inTextSubstrings": ["(Maritime Safety Council 2024)"],
+          "expectedItalics": ["Harbour lighting audit"]
+        }
+      }
+    },
+    {
+      "id": "thesis_phd",
+      "category": "theses",
+      "label": "PhD thesis with institution and URL",
+      "source": {
+        "creators": [{"kind": "person", "surname": "Novak", "initials": "T."}],
+        "date": {"status": "published", "date": {"year": 2022}},
+        "title": [
+          {"kind": "plainWord", "text": "Peatland"},
+          {"kind": "plainWord", "text": "Carbon"},
+          {"kind": "plainWord", "text": "Flux"},
+          {"kind": "plainWord", "text": "Under"},
+          {"kind": "plainWord", "text": "Intermittent"},
+          {"kind": "plainWord", "text": "Drought"}
+        ],
+        "genre": "PhD thesis",
+        "institution": "University of Westfield",
+        "publisherPlace": "Glasgow",
+        "url": "https://example.org/theses/novak-2022",
+        "accessedDate": {"year": 2025, "month": 1, "day": 19}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "thesis_phd"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G4",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Novak, T. (2022)", "PhD thesis. University of Westfield.", "(Accessed: 19 January 2025)."],
+          "inTextSubstrings": ["(Novak, 2022)"],
+          "expectedItalics": ["Peatland carbon flux under intermittent drought"]
+        },
+        "apa7": {
+          "section": "10.6_unpublished",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Novak, T. (2022).", "[PhD thesis]. University of Westfield.", "https://example.org/theses/novak-2022"],
+          "inTextSubstrings": ["(Novak, 2022)"],
+          "expectedItalics": ["Peatland carbon flux under intermittent drought"]
+        },
+        "harvard_au": {
+          "section": "unsw_thesis",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Novak, T 2022,", "'Peatland carbon flux under intermittent drought', PhD thesis, University of Westfield, Glasgow,", "accessed 19 January 2025, <https://example.org/theses/novak-2022>."],
+          "inTextSubstrings": ["(Novak 2022)"],
+          "expectedItalics": []
+        }
+      }
+    },
+    {
+      "id": "static_webpage",
+      "category": "webpages",
+      "label": "Static webpage with individual author and publication date",
+      "source": {
+        "creators": [{"kind": "person", "surname": "Calder", "initials": "H."}],
+        "date": {"status": "published", "date": {"year": 2024, "month": 4, "day": 8}},
+        "title": [
+          {"kind": "plainWord", "text": "Guide"},
+          {"kind": "plainWord", "text": "to"},
+          {"kind": "plainWord", "text": "Native"},
+          {"kind": "plainWord", "text": "Hedgerow"},
+          {"kind": "plainWord", "text": "Planting"}
+        ],
+        "containerTitle": "Countryside Trust",
+        "url": "https://example.org/guides/hedgerow-planting",
+        "accessedDate": {"year": 2025, "month": 4, "day": 12},
+        "isDynamicWeb": false
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "static_webpage"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G24.1",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Calder, H. (2024)", "Available at: https://example.org/guides/hedgerow-planting (Accessed: 12 April 2025)."],
+          "inTextSubstrings": ["(Calder, 2024)"],
+          "expectedItalics": ["Guide to native hedgerow planting"]
+        },
+        "apa7": {
+          "section": "10.16",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Calder, H. (2024, April 8).", "Countryside Trust. https://example.org/guides/hedgerow-planting"],
+          "inTextSubstrings": ["(Calder, 2024)"],
+          "expectedItalics": ["Guide to native hedgerow planting"]
+        },
+        "harvard_au": {
+          "section": "unsw_webpage",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Calder, H 2024,", "Countryside Trust, accessed 12 April 2025, <https://example.org/guides/hedgerow-planting>."],
+          "inTextSubstrings": ["(Calder 2024)"],
+          "expectedItalics": ["Guide to native hedgerow planting"]
+        }
+      }
+    },
+    {
+      "id": "dynamic_webpage",
+      "category": "webpages",
+      "label": "Dynamic undated webpage with organisational author",
+      "source": {
+        "creators": [{"kind": "organisation", "name": "Harbour Transit Board"}],
+        "date": {"status": "no_date"},
+        "title": [
+          {"kind": "plainWord", "text": "Live"},
+          {"kind": "plainWord", "text": "Ferry"},
+          {"kind": "plainWord", "text": "Berth"},
+          {"kind": "plainWord", "text": "Status"}
+        ],
+        "containerTitle": "Harbour Transit Portal",
+        "url": "https://example.org/ferries/live-status",
+        "accessedDate": {"year": 2025, "month": 4, "day": 14},
+        "isDynamicWeb": true
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "dynamic_webpage"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G24.4",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Harbour Transit Board (no date)", "Available at: https://example.org/ferries/live-status (Accessed: 14 April 2025)."],
+          "inTextSubstrings": ["(Harbour Transit Board, no date)"],
+          "expectedItalics": ["Live ferry berth status"]
+        },
+        "apa7": {
+          "section": "10.16",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Harbour Transit Board. (n.d.).", "Harbour Transit Portal. Retrieved April 14, 2025, from https://example.org/ferries/live-status"],
+          "inTextSubstrings": ["(Harbour Transit Board, n.d.)"],
+          "expectedItalics": ["Live ferry berth status"]
+        },
+        "harvard_au": {
+          "section": "unsw_webpage",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Harbour Transit Board n.d.,", "Harbour Transit Portal, accessed 14 April 2025, <https://example.org/ferries/live-status>."],
+          "inTextSubstrings": ["(Harbour Transit Board n.d.)"],
+          "expectedItalics": ["Live ferry berth status"]
+        }
+      }
+    },
+    {
+      "id": "news_article",
+      "category": "news",
+      "label": "Online newspaper article with full date",
+      "source": {
+        "creators": [{"kind": "person", "surname": "Delgado", "initials": "A."}],
+        "date": {"status": "published", "date": {"year": 2024, "month": 9, "day": 17}},
+        "title": [
+          {"kind": "plainWord", "text": "Regional"},
+          {"kind": "plainWord", "text": "Library"},
+          {"kind": "plainWord", "text": "Extends"},
+          {"kind": "plainWord", "text": "Evening"},
+          {"kind": "plainWord", "text": "Hours"}
+        ],
+        "containerTitle": "The Westbridge Gazette",
+        "url": "https://example.org/news/library-hours",
+        "accessedDate": {"year": 2024, "month": 9, "day": 20}
+      },
+      "clusters": [
+        {"id": "cl_nar", "mode": "narrative", "items": [{"recordId": "news_article"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G2.7",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Delgado, A. (2024)", "'Regional library extends evening hours'", "17 September.", "(Accessed: 20 September 2024)."],
+          "inTextSubstrings": ["Delgado (2024)"],
+          "expectedItalics": ["The Westbridge Gazette"]
+        },
+        "apa7": {
+          "section": "10.1_newspaper",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Delgado, A. (2024, September 17).", "Regional library extends evening hours.", "https://example.org/news/library-hours"],
+          "inTextSubstrings": ["Delgado (2024)"],
+          "expectedItalics": ["The Westbridge Gazette"]
+        },
+        "harvard_au": {
+          "section": "unsw_newspaper",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Delgado, A 2024,", "'Regional library extends evening hours'", "17 September, accessed 20 September 2024, <https://example.org/news/library-hours>."],
+          "inTextSubstrings": ["Delgado (2024)"],
+          "expectedItalics": ["The Westbridge Gazette"]
+        }
+      }
+    },
+    {
+      "id": "preprint",
+      "category": "preprints",
+      "label": "Preprint with archive and DOI",
+      "source": {
+        "creators": [{"kind": "person", "surname": "Subramanian", "initials": "P."}],
+        "date": {"status": "published", "date": {"year": 2025}},
+        "title": [
+          {"kind": "plainWord", "text": "Lightweight"},
+          {"kind": "plainWord", "text": "Acoustic"},
+          {"kind": "plainWord", "text": "Anomaly"},
+          {"kind": "plainWord", "text": "Detection"}
+        ],
+        "containerTitle": "OpenRxiv",
+        "archive": "OpenRxiv",
+        "formatTag": "preprint",
+        "doi": "https://doi.org/10.5555/example.openrxiv.2025.09",
+        "accessedDate": {"year": 2025, "month": 2, "day": 2}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "preprint"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G2.2",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Subramanian, P. (2025)", "'Lightweight acoustic anomaly detection'", "(preprint).", "(Accessed: 2 February 2025)."],
+          "inTextSubstrings": ["(Subramanian, 2025)"],
+          "expectedItalics": ["OpenRxiv"]
+        },
+        "apa7": {
+          "section": "10.8_preprint",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Subramanian, P. (2025).", "OpenRxiv. https://doi.org/10.5555/example.openrxiv.2025.09"],
+          "inTextSubstrings": ["(Subramanian, 2025)"],
+          "expectedItalics": ["Lightweight acoustic anomaly detection"]
+        },
+        "harvard_au": {
+          "section": "apa_preprint",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Subramanian, P 2025,", "'Lightweight acoustic anomaly detection'", "preprint, DOI:10.5555/example.openrxiv.2025.09."],
+          "inTextSubstrings": ["(Subramanian 2025)"],
+          "expectedItalics": ["OpenRxiv"]
+        }
+      }
+    },
+    {
+      "id": "software_app",
+      "category": "software",
+      "label": "Computer software with version and URL",
+      "source": {
+        "creators": [{"kind": "organisation", "name": "Gridworks Collective"}],
+        "date": {"status": "published", "date": {"year": 2024}},
+        "title": [{"kind": "properNoun", "text": "CanalFlow"}],
+        "version": "3.2",
+        "publisher": "Gridworks Collective",
+        "publisherPlace": "Cardiff",
+        "url": "https://example.org/software/canalflow",
+        "accessedDate": {"year": 2025, "month": 1, "day": 28}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "software_app"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G23.2",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Gridworks Collective (2024)", "(Version 3.2) [Computer program]. Gridworks Collective.", "(Accessed: 28 January 2025)."],
+          "inTextSubstrings": ["(Gridworks Collective, 2024)"],
+          "expectedItalics": ["CanalFlow"]
+        },
+        "apa7": {
+          "section": "10.10_software",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Gridworks Collective. (2024).", "(Version 3.2) [Computer software]. https://example.org/software/canalflow"],
+          "inTextSubstrings": ["(Gridworks Collective, 2024)"],
+          "expectedItalics": ["CanalFlow"]
+        },
+        "harvard_au": {
+          "section": "apa_software",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Gridworks Collective 2024,", "version 3.2 [Computer software], Gridworks Collective, Cardiff,", "accessed 28 January 2025, <https://example.org/software/canalflow>."],
+          "inTextSubstrings": ["(Gridworks Collective 2024)"],
+          "expectedItalics": ["CanalFlow"]
+        }
+      }
+    },
+    {
+      "id": "generative_ai_chat",
+      "category": "generative_ai",
+      "label": "Shareable generative AI chat",
+      "source": {
+        "creators": [{"kind": "organisation", "name": "HelioLabs"}],
+        "date": {"status": "published", "date": {"year": 2025, "month": 2, "day": 18}},
+        "title": [
+          {"kind": "plainWord", "text": "Explain"},
+          {"kind": "plainWord", "text": "Culvert"},
+          {"kind": "plainWord", "text": "Sizing"},
+          {"kind": "plainWord", "text": "Assumptions"}
+        ],
+        "containerTitle": "HelioChat",
+        "version": "2.1",
+        "description": "HelioChat 2.1",
+        "url": "https://example.org/ai/share/culvert-42",
+        "accessedDate": {"year": 2025, "month": 2, "day": 20}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "generative_ai_chat"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G33.3a",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["HelioLabs (2025) AI-generated text by HelioChat 2.1 with prompt 'Explain culvert sizing assumptions', 18 February.", "(Accessed: 20 February 2025)."],
+          "inTextSubstrings": ["(HelioLabs, 2025)"],
+          "expectedItalics": []
+        },
+        "apa7": {
+          "section": "10.10_ai_chat",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["HelioLabs. (2025, February 18).", "(Version 2.1) [Generative AI chat]. HelioChat. https://example.org/ai/share/culvert-42"],
+          "inTextSubstrings": ["(HelioLabs, 2025)"],
+          "expectedItalics": ["Explain culvert sizing assumptions"]
+        },
+        "harvard_au": {
+          "section": "unsw_ai_chat",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["HelioLabs. 2025, 'Explain culvert sizing assumptions' [Generative AI chat],", "version 2.1, 18 February, Retrieved February 20, 2025, from https://example.org/ai/share/culvert-42"],
+          "inTextSubstrings": ["(HelioLabs 2025)"],
+          "expectedItalics": ["HelioChat"]
+        }
+      }
+    },
+    {
+      "id": "social_media_post",
+      "category": "social_media",
+      "label": "Social media post with handle and platform",
+      "source": {
+        "creators": [{"kind": "organisation", "name": "Civic Cycle Network"}],
+        "handle": "@CivicCycleNet",
+        "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 5}},
+        "title": [
+          {"kind": "plainWord", "text": "New"},
+          {"kind": "plainWord", "text": "Riverside"},
+          {"kind": "plainWord", "text": "Bike"},
+          {"kind": "plainWord", "text": "Counter"},
+          {"kind": "plainWord", "text": "Opened"}
+        ],
+        "medium": "X",
+        "genre": "Post",
+        "url": "https://example.org/civiccyclenet/status/88",
+        "accessedDate": {"year": 2024, "month": 6, "day": 7}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "social_media_post"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G26.2",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Civic Cycle Network (2024) 'New riverside bike counter opened' [X] 5 June.", "(Accessed: 7 June 2024)."],
+          "inTextSubstrings": ["(Civic Cycle Network, 2024)"],
+          "expectedItalics": []
+        },
+        "apa7": {
+          "section": "10.15",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Civic Cycle Network [@CivicCycleNet]. (2024, June 5).", "[Post]. X. https://example.org/civiccyclenet/status/88"],
+          "inTextSubstrings": ["(Civic Cycle Network, 2024)"],
+          "expectedItalics": ["New Riverside Bike Counter Opened"]
+        },
+        "harvard_au": {
+          "section": "unsw_social_media",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Civic Cycle Network 2024, 'New Riverside Bike Counter Opened', X Post, 5 June,", "accessed 7 June 2024, <https://example.org/civiccyclenet/status/88>."],
+          "inTextSubstrings": ["(Civic Cycle Network 2024)"],
+          "expectedItalics": []
+        }
+      }
+    },
+    {
+      "id": "film_audiovisual",
+      "category": "audiovisual",
+      "label": "Feature film with directors and studio",
+      "source": {
+        "otherContributors": [
+          {"kind": "person", "surname": "Moreau", "initials": "C.", "role": {"custom": "director"}},
+          {"kind": "person", "surname": "Sato", "initials": "Y.", "role": {"custom": "director"}}
+        ],
+        "date": {"status": "published", "date": {"year": 2021}},
+        "title": [
+          {"kind": "plainWord", "text": "Saltmarsh"},
+          {"kind": "plainWord", "text": "Lines"}
+        ],
+        "publisher": "Alderbrook Cinema",
+        "publisherPlace": "Melbourne"
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "film_audiovisual", "locator": {"kind": "timestamp", "value": "00:18:40"}}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G22.3a",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["(2021) Directed by C. Moreau and Y. Sato. [Feature film]. Alderbrook Cinema."],
+          "inTextSubstrings": ["(Saltmarsh lines, 2021, 00:18:40)"],
+          "expectedItalics": ["Saltmarsh lines"]
+        },
+        "apa7": {
+          "section": "10.12_film",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Moreau, C., & Sato, Y. (Directors). (2021).", "[Film]. Alderbrook Cinema."],
+          "inTextSubstrings": ["(Moreau & Sato, 2021, 00:18:40)"],
+          "expectedItalics": ["Saltmarsh lines"]
+        },
+        "harvard_au": {
+          "section": "unsw_film",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["2021, motion picture, Alderbrook Cinema, Melbourne."],
+          "inTextSubstrings": ["(Saltmarsh Lines, 2021, 00:18:40)"],
+          "expectedItalics": ["Saltmarsh Lines"]
+        }
+      }
+    },
+    {
+      "id": "conference_paper",
+      "category": "conferences",
+      "label": "Published conference proceedings paper",
+      "source": {
+        "creators": [{"kind": "person", "surname": "Al-Mansoor", "initials": "R."}],
+        "editors": [
+          {"kind": "person", "surname": "Lindqvist", "initials": "K.", "role": "editor"},
+          {"kind": "person", "surname": "O'Connor", "initials": "M.", "role": "editor"}
+        ],
+        "date": {"status": "published", "date": {"year": 2023}},
+        "title": [
+          {"kind": "plainWord", "text": "Passive"},
+          {"kind": "plainWord", "text": "Cooling"},
+          {"kind": "plainWord", "text": "for"},
+          {"kind": "plainWord", "text": "Timber"},
+          {"kind": "plainWord", "text": "Pavilions"}
+        ],
+        "containerTitle": "Proceedings of the Northern Architecture Symposium",
+        "venue": "Oslo",
+        "eventDate": "14\u201316 May",
+        "conferenceLocation": "Oslo",
+        "publisher": "Nordic Design Press",
+        "publisherPlace": "Oslo",
+        "locator": {"kind": "numericRange", "start": 210, "finish": 224},
+        "doi": "https://doi.org/10.5555/example.nas.2023.210"
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "conference_paper", "locator": {"kind": "single", "page": 215}}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G3.2",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Al-Mansoor, R. (2023) 'Passive cooling for timber pavilions',", "Oslo, 14\u201316 May. Nordic Design Press, pp. 210\u2013224.", "Available at: https://doi.org/10.5555/example.nas.2023.210"],
+          "inTextSubstrings": ["(Al-Mansoor, 2023, p. 215)"],
+          "expectedItalics": ["Proceedings of the Northern Architecture Symposium"]
+        },
+        "apa7": {
+          "section": "10.5_proceedings",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Al-Mansoor, R. (2023). Passive cooling for timber pavilions. In K. Lindqvist & M. O'Connor (Eds.),", "(pp. 210\u2013224). Nordic Design Press. https://doi.org/10.5555/example.nas.2023.210"],
+          "inTextSubstrings": ["(Al-Mansoor, 2023, p. 215)"],
+          "expectedItalics": ["Proceedings of the northern architecture symposium"]
+        },
+        "harvard_au": {
+          "section": "agps6_conference_published",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Al-Mansoor, R 2023, 'Passive cooling for timber pavilions', in K Lindqvist & M O'Connor (eds),", "Nordic Design Press, Oslo, pp. 210-224, DOI:10.5555/example.nas.2023.210."],
+          "inTextSubstrings": ["(Al-Mansoor 2023, p. 215)"],
+          "expectedItalics": ["Proceedings of the Northern Architecture Symposium"]
+        }
+      }
+    },
+    {
+      "id": "dataset",
+      "category": "datasets",
+      "label": "Research dataset with archive ID, version, and DOI",
+      "source": {
+        "creators": [{"kind": "organisation", "name": "Inland Waterways Bureau"}],
+        "date": {"status": "published", "date": {"year": 2023}},
+        "title": [
+          {"kind": "plainWord", "text": "River"},
+          {"kind": "plainWord", "text": "Gauge"},
+          {"kind": "plainWord", "text": "Records"},
+          {"kind": "plainWord", "text": "2015-2022"}
+        ],
+        "version": "1.4",
+        "archive": "National Hydro Archive",
+        "archiveId": "NHA-2023-07",
+        "publisher": "Inland Waterways Bureau",
+        "doi": "https://doi.org/10.5555/example.nha.2023.07",
+        "accessedDate": {"year": 2025, "month": 3, "day": 11}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "dataset"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G17.3",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Inland Waterways Bureau (2023) 'River gauge records 2015-2022'.", "Available at: https://doi.org/10.5555/example.nha.2023.07 (Accessed: 11 March 2025)."],
+          "inTextSubstrings": ["(Inland Waterways Bureau, 2023)"],
+          "expectedItalics": []
+        },
+        "apa7": {
+          "section": "10.9",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Inland Waterways Bureau. (2023).", "(NHA-2023-07; Version 1.4) [Data set]. https://doi.org/10.5555/example.nha.2023.07"],
+          "inTextSubstrings": ["(Inland Waterways Bureau, 2023)"],
+          "expectedItalics": ["River gauge records 2015-2022"]
+        },
+        "harvard_au": {
+          "section": "agps6_dataset",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Inland Waterways Bureau 2023,", "version 1.4, NHA-2023-07, dataset, National Hydro Archive, DOI:10.5555/example.nha.2023.07."],
+          "inTextSubstrings": ["(Inland Waterways Bureau 2023)"],
+          "expectedItalics": ["River gauge records 2015-2022"]
+        }
+      }
+    },
+    {
+      "id": "standard",
+      "category": "standards",
+      "label": "Technical standard with identifier and publisher place",
+      "source": {
+        "creators": [{"kind": "organisation", "name": "Technical Standards Association"}],
+        "date": {"status": "published", "date": {"year": 2022}},
+        "title": [
+          {"kind": "plainWord", "text": "Small"},
+          {"kind": "plainWord", "text": "Craft"},
+          {"kind": "plainWord", "text": "Mooring"},
+          {"kind": "plainWord", "text": "Fixtures"}
+        ],
+        "partLabel": "TSA 4102:2022",
+        "publisher": "Technical Standards Association",
+        "publisherPlace": "Canberra"
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "standard"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G17.1",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Technical Standards Association (2022)", "Technical Standards Association."],
+          "inTextSubstrings": ["(Technical Standards Association, 2022)"],
+          "expectedItalics": ["TSA 4102:2022: Small craft mooring fixtures"]
+        },
+        "apa7": {
+          "section": "10.4_standard",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Technical Standards Association. (2022).", "(TSA 4102:2022)."],
+          "inTextSubstrings": ["(Technical Standards Association, 2022)"],
+          "expectedItalics": ["Small craft mooring fixtures"]
+        },
+        "harvard_au": {
+          "section": "agps6_standard",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Technical Standards Association 2022,", "TSA 4102:2022, Technical Standards Association, Canberra."],
+          "inTextSubstrings": ["(Technical Standards Association 2022)"],
+          "expectedItalics": ["Small craft mooring fixtures"]
+        }
+      }
+    },
+    {
+      "id": "legislation",
+      "category": "legal",
+      "label": "UK statute / legislation with chapter citation",
+      "source": {
+        "title": [
+          {"kind": "properNoun", "text": "Coastal"},
+          {"kind": "properNoun", "text": "Footpaths"},
+          {"kind": "properNoun", "text": "Act"},
+          {"kind": "properNoun", "text": "2021"}
+        ],
+        "jurisdiction": "UK",
+        "legalCitation": "c. 19",
+        "date": {"status": "published", "date": {"year": 2021}},
+        "url": "https://example.org/acts/2021/19",
+        "accessedDate": {"year": 2025, "month": 4, "day": 2}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "legislation"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G10.5",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["(UK). Available at: https://example.org/acts/2021/19 (Accessed: 2 April 2025)."],
+          "inTextSubstrings": ["(Coastal Footpaths Act 2021)"],
+          "expectedItalics": ["Coastal Footpaths Act 2021, c. 19"]
+        },
+        "apa7": {
+          "section": "11.5",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Coastal Footpaths Act 2021, c. 19. https://example.org/acts/2021/19"],
+          "inTextSubstrings": ["(Coastal Footpaths Act 2021)"],
+          "expectedItalics": []
+        },
+        "harvard_au": {
+          "section": "aglc_legislation",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["c. 19, accessed 2 April 2025, <https://example.org/acts/2021/19>."],
+          "inTextSubstrings": ["(Coastal Footpaths Act 2021)"],
+          "expectedItalics": ["Coastal Footpaths Act 2021"]
+        }
+      }
+    },
+    {
+      "id": "case_law",
+      "category": "legal",
+      "label": "Court case with neutral citation and court",
+      "source": {
+        "title": [
+          {"kind": "properNoun", "text": "Alder"},
+          {"kind": "plainWord", "text": "v"},
+          {"kind": "properNoun", "text": "Maritime"},
+          {"kind": "properNoun", "text": "Regulator"}
+        ],
+        "legalCitation": "[2022] UKSC 31",
+        "court": "UK Supreme Court",
+        "archive": "Public Law Archive",
+        "date": {"status": "published", "date": {"year": 2022}},
+        "url": "https://example.org/cases/2022/31",
+        "accessedDate": {"year": 2025, "month": 4, "day": 3}
+      },
+      "clusters": [
+        {"id": "cl_par", "mode": "parenthetical", "items": [{"recordId": "case_law"}]}
+      ],
+      "styles": {
+        "harvard_ctr": {
+          "section": "G10.13b",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["'Alder v Maritime Regulator' (2022) [2022] UKSC 31.", "(Accessed: 3 April 2025)."],
+          "inTextSubstrings": ["('Alder v Maritime Regulator', 2022)"],
+          "expectedItalics": ["Public Law Archive"]
+        },
+        "apa7": {
+          "section": "11.4",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["Alder v Maritime Regulator, [2022] UKSC 31. https://example.org/cases/2022/31"],
+          "inTextSubstrings": ["(Alder v Maritime Regulator, 2022)"],
+          "expectedItalics": []
+        },
+        "harvard_au": {
+          "section": "aglc_case",
+          "expectedVerdict": "ready",
+          "bibSubstrings": ["[2022] UKSC 31, accessed 3 April 2025, <https://example.org/cases/2022/31>."],
+          "inTextSubstrings": ["(Alder v Maritime Regulator 2022)"],
+          "expectedItalics": ["Alder v Maritime Regulator"]
+        }
+      }
+    }
+  ]
+}
