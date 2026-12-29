@@ -7,13 +7,12 @@ open CampCite.Core
 open CampCite.APA7
 
 theorem suffixChar?_lt_26_isSome (i : Nat) (h : i < 26) :
-    (suffixChar? i).isSome = true := by
-  simp [suffixChar?, Core.suffixChar?, h]
+    (suffixChar? i).isSome = true :=
+  Core.suffixChar?_lt_26_isSome i h
 
 theorem suffixChar?_ge_26_isNone (i : Nat) (h : i ≥ 26) :
-    suffixChar? i = none := by
-  have hNot : ¬(i < 26) := by omega
-  simp [suffixChar?, Core.suffixChar?, hNot]
+    suffixChar? i = none :=
+  Core.suffixChar?_ge_26_isNone i h
 
 theorem suffixChar_injective (i j : Nat) (hi : i < 26) (hj : j < 26)
     (hEq : suffixChar i = suffixChar j) : i = j :=
@@ -33,104 +32,93 @@ theorem clampEtAlCount_le (n rawK : Nat) : clampEtAlCount n rawK ≤ n := by
   . simp [h]
   . simp only [h, ↓reduceIte]; omega
 
-private def c (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
-  CleanText.mkClean s h
-
-private def ch (parts : List String) : List Char := parts.flatMap String.toList
-
-private def p (sur init : String)
-    (hs : isCleanChars sur.toList = true := by decide)
-    (hi : isCleanChars init.toList = true := by decide) : Contributor :=
-  .person { surname := CleanText.mkClean sur hs, initials := CleanText.mkClean init hi }
-
 private def docLeadInitAcrossYears : APADocument :=
   { records :=
-      [ { id := c "s1", apaSection := .ch10_2_book, creators := [p "Smith" "J."],
+      [ { id := cleanLit "s1", apaSection := .ch10_2_book, creators := [mkPerson "Smith" "J."],
           date := .published { year := 2018 },
-          title := { tokens := [.plainWord (c "Tidal"), .plainWord (c "notes")] },
-          publisher := some (c "Fjord Press") },
-        { id := c "s2", apaSection := .ch10_2_book, creators := [p "Smith" "A."],
+          title := { tokens := [.plainWord (cleanLit "Tidal"), .plainWord (cleanLit "notes")] },
+          publisher := some (cleanLit "Fjord Press") },
+        { id := cleanLit "s2", apaSection := .ch10_2_book, creators := [mkPerson "Smith" "A."],
           date := .published { year := 2024 },
-          title := { tokens := [.plainWord (c "Reef"), .plainWord (c "notes")] },
-          publisher := some (c "Fjord Press") } ]
-    clusters := [{ id := c "cl", mode := .parenthetical, items := [{ recordId := c "s1" }, { recordId := c "s2" }] }] }
+          title := { tokens := [.plainWord (cleanLit "Reef"), .plainWord (cleanLit "notes")] },
+          publisher := some (cleanLit "Fjord Press") } ]
+    clusters := [{ id := cleanLit "cl", mode := .parenthetical, items := [{ recordId := cleanLit "s1" }, { recordId := cleanLit "s2" }] }] }
 
 theorem apa_lead_initials_across_years :
     ((planDocument docLeadInitAcrossYears).renderedClusters.head?.map (fun rc => rc.content.plainChars)) =
-    some (ch ["(A. Smith, 2024; J. Smith, 2018)"]) := by decide
+    some (joinChars ["(A. Smith, 2024; J. Smith, 2018)"]) := by decide
 
 private def docEtAlCollisions : APADocument :=
   { records :=
-      [ { id := c "e3a", apaSection := .ch10_1_journal,
-          creators := [p "Nolan" "E.", p "Silva" "T.", p "Brooks" "H."],
-          date := .published { year := 2024 }, title := { tokens := [.plainWord (c "Alpha")] },
-          containerTitle := some { text := c "Coastal Review" } },
-        { id := c "e3b", apaSection := .ch10_1_journal,
-          creators := [p "Nolan" "E.", p "Patel" "R.", p "Ortiz" "S."],
-          date := .published { year := 2024 }, title := { tokens := [.plainWord (c "Beta")] },
-          containerTitle := some { text := c "Coastal Review" } },
-        { id := c "e4a", apaSection := .ch10_1_journal,
-          creators := [p "Kim" "D.", p "Sato" "K.", p "Lee" "M.", p "Park" "J."],
-          date := .published { year := 2024 }, title := { tokens := [.plainWord (c "Delta")] },
-          containerTitle := some { text := c "Coastal Review" } },
-        { id := c "e4b", apaSection := .ch10_1_journal,
-          creators := [p "Kim" "D.", p "Chen" "L.", p "Wu" "P.", p "Zhao" "Q."],
-          date := .published { year := 2024 }, title := { tokens := [.plainWord (c "Gamma")] },
-          containerTitle := some { text := c "Coastal Review" } } ]
+      [ { id := cleanLit "e3a", apaSection := .ch10_1_journal,
+          creators := [mkPerson "Nolan" "E.", mkPerson "Silva" "T.", mkPerson "Brooks" "H."],
+          date := .published { year := 2024 }, title := { tokens := [.plainWord (cleanLit "Alpha")] },
+          containerTitle := some { text := cleanLit "Coastal Review" } },
+        { id := cleanLit "e3b", apaSection := .ch10_1_journal,
+          creators := [mkPerson "Nolan" "E.", mkPerson "Patel" "R.", mkPerson "Ortiz" "S."],
+          date := .published { year := 2024 }, title := { tokens := [.plainWord (cleanLit "Beta")] },
+          containerTitle := some { text := cleanLit "Coastal Review" } },
+        { id := cleanLit "e4a", apaSection := .ch10_1_journal,
+          creators := [mkPerson "Kim" "D.", mkPerson "Sato" "K.", mkPerson "Lee" "M.", mkPerson "Park" "J."],
+          date := .published { year := 2024 }, title := { tokens := [.plainWord (cleanLit "Delta")] },
+          containerTitle := some { text := cleanLit "Coastal Review" } },
+        { id := cleanLit "e4b", apaSection := .ch10_1_journal,
+          creators := [mkPerson "Kim" "D.", mkPerson "Chen" "L.", mkPerson "Wu" "P.", mkPerson "Zhao" "Q."],
+          date := .published { year := 2024 }, title := { tokens := [.plainWord (cleanLit "Gamma")] },
+          containerTitle := some { text := cleanLit "Coastal Review" } } ]
     clusters :=
-      [ { id := c "c3", mode := .parenthetical, items := [{ recordId := c "e3a" }] },
-        { id := c "c4", mode := .parenthetical, items := [{ recordId := c "e4a" }] } ] }
+      [ { id := cleanLit "c3", mode := .parenthetical, items := [{ recordId := cleanLit "e3a" }] },
+        { id := cleanLit "c4", mode := .parenthetical, items := [{ recordId := cleanLit "e4a" }] } ] }
 
 theorem apa_et_al_collision_expansion :
     ((planDocument docEtAlCollisions).renderedClusters.map (fun rc => rc.content.plainChars)) =
-    [ch ["(Nolan, Silva, & Brooks, 2024)"], ch ["(Kim, Sato, et al., 2024)"]] := by decide
+    [joinChars ["(Nolan, Silva, & Brooks, 2024)"], joinChars ["(Kim, Sato, et al., 2024)"]] := by decide
 
 private def docSuffixOrder : APADocument :=
   { records :=
-      [ { id := c "b", apaSection := .ch10_2_book, creators := [p "Smith" "J."],
+      [ { id := cleanLit "b", apaSection := .ch10_2_book, creators := [mkPerson "Smith" "J."],
           date := .published { year := 2020 },
-          title := { tokens := [.plainWord (c "Zonal"), .plainWord (c "drift")] },
-          publisher := some (c "North Press") },
-        { id := c "a", apaSection := .ch10_2_book, creators := [p "Smith" "J."],
+          title := { tokens := [.plainWord (cleanLit "Zonal"), .plainWord (cleanLit "drift")] },
+          publisher := some (cleanLit "North Press") },
+        { id := cleanLit "a", apaSection := .ch10_2_book, creators := [mkPerson "Smith" "J."],
           date := .published { year := 2020 },
-          title := { tokens := [.plainWord (c "Alpha"), .plainWord (c "drift")] },
-          publisher := some (c "North Press") } ]
-    clusters := [{ id := c "cl", mode := .parenthetical, items := [{ recordId := c "b" }, { recordId := c "a" }] }] }
+          title := { tokens := [.plainWord (cleanLit "Alpha"), .plainWord (cleanLit "drift")] },
+          publisher := some (cleanLit "North Press") } ]
+    clusters := [{ id := cleanLit "cl", mode := .parenthetical, items := [{ recordId := cleanLit "b" }, { recordId := cleanLit "a" }] }] }
 
 theorem apa_suffix_alphabetical_order :
     ((planDocument docSuffixOrder).renderedClusters.head?.map (fun rc => rc.content.plainChars)) =
-    some (ch ["(Smith, 2020a, 2020b)"]) := by decide
+    some (joinChars ["(Smith, 2020a, 2020b)"]) := by decide
 
 private def docGroupAbbrev : APADocument :=
   { records :=
-      [ { id := c "g1", apaSection := .ch10_2_book,
-          creators := [.organisation { name := c "World Health Organization", shortName := some (c "WHO") }],
+      [ { id := cleanLit "g1", apaSection := .ch10_2_book,
+          creators := [.organisation { name := cleanLit "World Health Organization", shortName := some (cleanLit "WHO") }],
           date := .published { year := 2024 },
-          title := { tokens := [.plainWord (c "Health"), .plainWord (c "report")] },
-          publisher := some (c "World Health Organization") } ]
+          title := { tokens := [.plainWord (cleanLit "Health"), .plainWord (cleanLit "report")] },
+          publisher := some (cleanLit "World Health Organization") } ]
     clusters :=
-      [ { id := c "n1", mode := .narrative, items := [{ recordId := c "g1" }] },
-        { id := c "n2", mode := .narrative, items := [{ recordId := c "g1" }] } ] }
+      [ { id := cleanLit "n1", mode := .narrative, items := [{ recordId := cleanLit "g1" }] },
+        { id := cleanLit "n2", mode := .narrative, items := [{ recordId := cleanLit "g1" }] } ] }
 
 theorem apa_group_abbrev_narrative_intro_and_subsequent :
     ((planDocument docGroupAbbrev).renderedClusters.map (fun rc => rc.content.plainChars)) =
-    [ch ["World Health Organization (WHO, 2024)"], ch ["WHO (2024)"]] := by decide
+    [joinChars ["World Health Organization (WHO, 2024)"], joinChars ["WHO (2024)"]] := by decide
 
 private def docNoAuthorShorten : APADocument :=
   { records :=
-      [ { id := c "na1", apaSection := .ch10_1_journal, date := .published { year := 2024 },
+      [ { id := cleanLit "na1", apaSection := .ch10_1_journal, date := .published { year := 2024 },
           title := { tokens :=
-            [.plainWord (c "Long"), .plainWord (c "study"), .plainWord (c "of"),
-             .plainWord (c "ocean"), .plainWord (c "wave"), .plainWord (c "dynamics"),
-             .punct (c ":"), .plainWord (c "A"), .plainWord (c "survey")] },
-          containerTitle := some { text := c "Ocean Review" } } ]
-    clusters := [{ id := c "cl", mode := .parenthetical, items := [{ recordId := c "na1" }] }] }
+            [.plainWord (cleanLit "Long"), .plainWord (cleanLit "study"), .plainWord (cleanLit "of"),
+             .plainWord (cleanLit "ocean"), .plainWord (cleanLit "wave"), .plainWord (cleanLit "dynamics"),
+             .punct (cleanLit ":"), .plainWord (cleanLit "A"), .plainWord (cleanLit "survey")] },
+          containerTitle := some { text := cleanLit "Ocean Review" } } ]
+    clusters := [{ id := cleanLit "cl", mode := .parenthetical, items := [{ recordId := cleanLit "na1" }] }] }
 
 theorem apa_no_author_title_shortening :
     ((planDocument docNoAuthorShorten).renderedClusters.head?.map (fun rc => rc.content.plainChars)) =
-    some (ch ["(\"Long Study of Ocean,\" 2024)"]) := by decide
+    some (joinChars ["(\"Long Study of Ocean,\" 2024)"]) := by decide
 
--- Running-index (`APADocIndex`) BST and suffix correctness proofs
 private theorem cmpBool_eq_iff (a b : Bool) : cmpBool a b = .eq ↔ a = b := by
   cases a <;> cases b <;> simp [cmpBool]
 
@@ -148,67 +136,46 @@ private theorem cmpCreatorCollKey_eq_iff (a b : CreatorCollKey) :
 
 private theorem cmpCreatorCollKey_asymm (a b : CreatorCollKey) :
     cmpCreatorCollKey a b = .lt ↔ cmpCreatorCollKey b a = .gt := by
-  cases a <;> cases b <;>
-    simp only [cmpCreatorCollKey, cmpCharList_asymm, lexOrd_lt_iff, lexOrd_gt_iff,
-      cmpCharListList_asymm, cmpCharListList_eq_iff, cmpBool_asymm, cmpNat_lt_iff, cmpNat_gt_iff]
-  all_goals try omega
-  . exact ⟨fun h => h.elim Or.inl (fun ⟨e, t⟩ => Or.inr ⟨e.symm, t⟩),
-           fun h => h.elim Or.inl (fun ⟨e, t⟩ => Or.inr ⟨e.symm, t⟩)⟩
+  cases a <;> cases b <;> simp only [cmpCreatorCollKey, cmpNat_lt_iff, cmpNat_gt_iff]
+  all_goals first
+    | omega
+    | exact cmpCharList_asymm _ _
+    | exact lexOrd_cmp_asymm cmpCharListList cmpCharListList_eq_iff cmpCharListList_asymm (cmpBool_asymm _ _)
 
 private theorem cmpCreatorCollKey_trans (a b c : CreatorCollKey) :
     cmpCreatorCollKey a b = .lt → cmpCreatorCollKey b c = .lt → cmpCreatorCollKey a c = .lt := by
-  cases a <;> cases b <;> cases c <;>
-    simp only [cmpCreatorCollKey, lexOrd_lt_iff, cmpCharListList_eq_iff, cmpNat_lt_iff]
+  cases a <;> cases b <;> cases c <;> simp only [cmpCreatorCollKey, cmpNat_lt_iff]
   all_goals first
     | (intro h1 h2; omega)
     | exact cmpCharList_trans _ _ _
-    | (rintro (h1 | ⟨rfl, h1⟩) (h2 | ⟨rfl, h2⟩)
-       . exact Or.inl (cmpCharListList_trans _ _ _ h1 h2)
-       . exact Or.inl h1
-       . exact Or.inl h2
-       . exact Or.inr ⟨rfl, cmpBool_trans _ _ _ h1 h2⟩)
+    | exact lexOrd_cmp_trans cmpCharListList cmpCharListList_eq_iff cmpCharListList_trans (cmpBool_trans _ _ _)
 
 private theorem cmpCollKeyPair_eq_iff (a b : CreatorCollKey × List Char) :
     lexOrd (cmpCreatorCollKey a.1 b.1) (cmpCharList a.2 b.2) = .eq ↔ a = b := by
   rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩
-  simp [lexOrd_eq_iff, cmpCreatorCollKey_eq_iff, cmpCharList_eq_iff]
+  simpa [Prod.mk.injEq] using
+    lexOrd_cmp_eq_iff cmpCreatorCollKey cmpCreatorCollKey_eq_iff (cmpCharList_eq_iff a2 b2)
 
 private theorem cmpCollKeyPair_asymm (a b : CreatorCollKey × List Char) :
     lexOrd (cmpCreatorCollKey a.1 b.1) (cmpCharList a.2 b.2) = .lt ↔
-    lexOrd (cmpCreatorCollKey b.1 a.1) (cmpCharList b.2 a.2) = .gt := by
-  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩
-  simp only [lexOrd_lt_iff, lexOrd_gt_iff,
-    cmpCreatorCollKey_asymm a1 b1, cmpCreatorCollKey_eq_iff, cmpCharList_asymm a2 b2]
-  exact ⟨fun h => h.elim Or.inl (fun ⟨e, t⟩ => Or.inr ⟨e.symm, t⟩),
-         fun h => h.elim Or.inl (fun ⟨e, t⟩ => Or.inr ⟨e.symm, t⟩)⟩
+    lexOrd (cmpCreatorCollKey b.1 a.1) (cmpCharList b.2 a.2) = .gt :=
+  lexOrd_cmp_asymm cmpCreatorCollKey cmpCreatorCollKey_eq_iff cmpCreatorCollKey_asymm
+    (cmpCharList_asymm a.2 b.2)
 
 private theorem cmpCollKeyPair_trans (a b c : CreatorCollKey × List Char) :
     lexOrd (cmpCreatorCollKey a.1 b.1) (cmpCharList a.2 b.2) = .lt →
     lexOrd (cmpCreatorCollKey b.1 c.1) (cmpCharList b.2 c.2) = .lt →
-    lexOrd (cmpCreatorCollKey a.1 c.1) (cmpCharList a.2 c.2) = .lt := by
-  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩; rcases c with ⟨c1, c2⟩
-  simp only [lexOrd_lt_iff, cmpCreatorCollKey_eq_iff]
-  rintro (h1 | ⟨rfl, h1⟩) (h2 | ⟨rfl, h2⟩)
-  . exact Or.inl (cmpCreatorCollKey_trans _ _ _ h1 h2)
-  . exact Or.inl h1
-  . exact Or.inl h2
-  . exact Or.inr ⟨rfl, cmpCharList_trans _ _ _ h1 h2⟩
+    lexOrd (cmpCreatorCollKey a.1 c.1) (cmpCharList a.2 c.2) = .lt :=
+  lexOrd_cmp_trans cmpCreatorCollKey cmpCreatorCollKey_eq_iff cmpCreatorCollKey_trans
+    (cmpCharList_trans a.2 b.2 c.2)
 
 private theorem cmpSuffixWorkItem_asymm (a b : SuffixWorkItem) :
-    cmpSuffixWorkItem a b = .lt ↔ cmpSuffixWorkItem b a = .gt := by
-  simp only [cmpSuffixWorkItem, lexOrd_lt_iff, lexOrd_gt_iff,
-    cmpCollKeyPair_asymm a.collKey b.collKey, cmpCollKeyPair_eq_iff,
-    apaCompareKey_asymm a.sortKey b.sortKey, apaCompareKey_eq_iff,
-    cmpCharList_asymm a.recordId.chars b.recordId.chars]
-  constructor
-  . rintro (h | ⟨h1, h | ⟨h2, h⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨h1.symm, Or.inl h⟩
-    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, h⟩⟩
-  . rintro (h | ⟨h1, h | ⟨h2, h⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨h1.symm, Or.inl h⟩
-    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, h⟩⟩
+    cmpSuffixWorkItem a b = .lt ↔ cmpSuffixWorkItem b a = .gt :=
+  lexOrd_cmp_asymm (fun x y : CreatorCollKey × List Char =>
+      lexOrd (cmpCreatorCollKey x.1 y.1) (cmpCharList x.2 y.2))
+    cmpCollKeyPair_eq_iff cmpCollKeyPair_asymm
+    (lexOrd_cmp_asymm apaCompareKey apaCompareKey_eq_iff apaCompareKey_asymm
+      (cmpCharList_asymm a.recordId.chars b.recordId.chars))
 
 theorem apaDocIndex_isDupInTree_false_of_nodup (records : List APARecord)
     (hNd : (records.map APARecord.id).Nodup) (rid : RecordId) :
@@ -224,28 +191,15 @@ theorem apaDocIndex_lookupRecord_sound (records : List APARecord)
     r ∈ records ∧ r.id = rid := by
   unfold APADocIndex.lookupRecord buildAPADocIndex buildRecordMap at hFound
   dsimp only at hFound
-  let pairs := records.filterMap fun r =>
-    if isDupInTree (buildDuplicateIds records) r.id then none else some (r.id, r)
-  cases hBst : bstFind (fun k (e : RecordId × APARecord) => cmpCharList k e.1.chars) rid.chars
-      (bstOfSorted (dedupFirstByKey (fun p => p.1.chars)
-        (mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs))) with
-  | none =>
-    change (bstFind _ _ _).map Prod.snd = some r at hFound
-    rw [hBst] at hFound; cases hFound
-  | some p =>
-    change (bstFind _ _ _).map Prod.snd = some r at hFound
-    rw [hBst] at hFound; simp only [Option.map_some, Option.some.injEq] at hFound
-    have ⟨hMem, hCmp⟩ := bstFind_ofSorted_sound _ _ _ _ hBst
-    have hInPairs := (mem_mergeSort _ _ _).mp
-      (mem_dedupFirstByKey_imp (fun p : RecordId × APARecord => p.1.chars) _ hMem)
-    obtain ⟨r0, hr0, hfm⟩ := List.mem_filterMap.mp hInPairs
-    split at hfm
-    . cases hfm
-    . injection hfm with hEqPair
-      rw [← hEqPair] at hFound hCmp
-      dsimp only at hFound hCmp
-      subst hFound
-      exact ⟨hr0, (cleanText_eq_of_chars ((cmpCharList_eq_iff _ _).mp hCmp)).symm⟩
+  change (bstFind _ _ _).map Prod.snd = some r at hFound
+  have hMem := recordMap_lookup_sound _ rid r hFound
+  obtain ⟨r0, hr0, hfm⟩ := List.mem_filterMap.mp hMem
+  split at hfm
+  . cases hfm
+  . injection hfm with hEq
+    injection hEq with hId hRec
+    subst hRec
+    exact ⟨hr0, hId⟩
 
 theorem apaDocIndex_lookupRecord_complete (records : List APARecord)
     (hNd : (records.map APARecord.id).Nodup) (r : APARecord) (hr : r ∈ records) :

@@ -12,81 +12,39 @@ theorem ctrCompareKey_eq_iff (k1 k2 : SortKey) : ctrCompareKey k1 k2 = .eq ↔ k
   simp [ctrCompareKey, lexOrd_eq_iff, cmpContributorSortKeyList_eq_iff, cmpNatTriple_eq_iff, cmpCharList_eq_iff]
 
 theorem ctrCompareKey_asymm (k1 k2 : SortKey) :
-    ctrCompareKey k1 k2 = .lt ↔ ctrCompareKey k2 k1 = .gt := by
-  rcases k1 with ⟨c1, d1, t1⟩; rcases k2 with ⟨c2, d2, t2⟩
-  simp only [ctrCompareKey, lexOrd_lt_iff, lexOrd_gt_iff, cmpContributorSortKeyList_asymm c1 c2,
-    cmpContributorSortKeyList_eq_iff, cmpNatTriple_asymm d1 d2, cmpNatTriple_eq_iff, cmpCharList_asymm t1 t2]
-  constructor
-  . rintro (h | ⟨rfl, h | ⟨rfl, h⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨rfl, Or.inl h⟩
-    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, h⟩⟩
-  . rintro (h | ⟨rfl, h | ⟨rfl, h⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨rfl, Or.inl h⟩
-    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, h⟩⟩
+    ctrCompareKey k1 k2 = .lt ↔ ctrCompareKey k2 k1 = .gt :=
+  lexOrd_cmp_asymm cmpContributorSortKeyList cmpContributorSortKeyList_eq_iff cmpContributorSortKeyList_asymm
+    (lexOrd_cmp_asymm cmpNatTriple cmpNatTriple_eq_iff cmpNatTriple_asymm
+      (cmpCharList_asymm k1.titleKey k2.titleKey))
 
-theorem ctrCompareKey_lt_irrefl (k : SortKey) : ctrCompareKey k k ≠ .lt := by
-  have hEq : ctrCompareKey k k = .eq := (ctrCompareKey_eq_iff k k).mpr rfl
-  rw [hEq]
-  intro h; cases h
+theorem ctrCompareKey_lt_irrefl (k : SortKey) : ctrCompareKey k k ≠ .lt :=
+  strict_lt_irrefl_of_eq_iff ctrCompareKey ctrCompareKey_eq_iff k
 
 theorem ctrCompareKey_lt_trans (k1 k2 k3 : SortKey) :
-    ctrCompareKey k1 k2 = .lt → ctrCompareKey k2 k3 = .lt → ctrCompareKey k1 k3 = .lt := by
-  rcases k1 with ⟨c1, d1, t1⟩; rcases k2 with ⟨c2, d2, t2⟩; rcases k3 with ⟨c3, d3, t3⟩
-  simp only [ctrCompareKey, lexOrd_lt_iff, cmpContributorSortKeyList_eq_iff, cmpNatTriple_eq_iff]
-  rintro (h1 | ⟨rfl, h1 | ⟨rfl, h1⟩⟩) (h2 | ⟨rfl, h2 | ⟨rfl, h2⟩⟩)
-  . exact Or.inl (cmpContributorSortKeyList_trans c1 c2 c3 h1 h2)
-  . exact Or.inl h1
-  . exact Or.inl h1
-  . exact Or.inl h2
-  . exact Or.inr ⟨rfl, Or.inl (cmpNatTriple_trans d1 d2 d3 h1 h2)⟩
-  . exact Or.inr ⟨rfl, Or.inl h1⟩
-  . exact Or.inl h2
-  . exact Or.inr ⟨rfl, Or.inl h2⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, cmpCharList_trans t1 t2 t3 h1 h2⟩⟩
+    ctrCompareKey k1 k2 = .lt → ctrCompareKey k2 k3 = .lt → ctrCompareKey k1 k3 = .lt :=
+  lexOrd_cmp_trans cmpContributorSortKeyList cmpContributorSortKeyList_eq_iff cmpContributorSortKeyList_trans
+    (lexOrd_cmp_trans cmpNatTriple cmpNatTriple_eq_iff cmpNatTriple_trans
+      (cmpCharList_trans k1.titleKey k2.titleKey k3.titleKey))
 
 theorem ctrCompareRecord_eq_iff (r1 r2 : CTRRecord) :
-    ctrCompareRecord r1 r2 = .eq ↔ makeSortKey r1 = makeSortKey r2 ∧ r1.id = r2.id := by
-  simp only [ctrCompareRecord, lexOrd_eq_iff, ctrCompareKey_eq_iff, cmpCharList_eq_iff]
-  exact ⟨fun ⟨h1, h2⟩ => ⟨h1, cleanText_eq_of_chars h2⟩, fun ⟨h1, h2⟩ => ⟨h1, congrArg CleanText.chars h2⟩⟩
+    ctrCompareRecord r1 r2 = .eq ↔ makeSortKey r1 = makeSortKey r2 ∧ r1.id = r2.id :=
+  recordCmp_eq_iff ctrCompareKey ctrCompareKey_eq_iff makeSortKey CTRRecord.id r1 r2
 
 theorem ctrCompareRecord_asymm (r1 r2 : CTRRecord) :
-    ctrCompareRecord r1 r2 = .lt ↔ ctrCompareRecord r2 r1 = .gt := by
-  simp only [ctrCompareRecord, lexOrd_lt_iff, lexOrd_gt_iff,
-    ctrCompareKey_asymm (makeSortKey r1) (makeSortKey r2),
-    ctrCompareKey_eq_iff, cmpCharList_asymm r1.id.chars r2.id.chars]
-  constructor
-  . rintro (h | ⟨hEq, h⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨hEq.symm, h⟩
-  . rintro (h | ⟨hEq, h⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨hEq.symm, h⟩
+    ctrCompareRecord r1 r2 = .lt ↔ ctrCompareRecord r2 r1 = .gt :=
+  recordCmp_asymm ctrCompareKey ctrCompareKey_eq_iff ctrCompareKey_asymm makeSortKey CTRRecord.id r1 r2
 
-theorem ctrCompareRecord_lt_irrefl (r : CTRRecord) : ctrCompareRecord r r ≠ .lt := by
-  have hEq : ctrCompareRecord r r = .eq := (ctrCompareRecord_eq_iff r r).mpr ⟨rfl, rfl⟩
-  rw [hEq]
-  intro h; cases h
+theorem ctrCompareRecord_lt_irrefl (r : CTRRecord) : ctrCompareRecord r r ≠ .lt :=
+  recordCmp_lt_irrefl ctrCompareKey ctrCompareKey_eq_iff makeSortKey CTRRecord.id r
 
 theorem ctrCompareRecord_lt_trans (r1 r2 r3 : CTRRecord) :
-    ctrCompareRecord r1 r2 = .lt → ctrCompareRecord r2 r3 = .lt → ctrCompareRecord r1 r3 = .lt := by
-  simp only [ctrCompareRecord, lexOrd_lt_iff, ctrCompareKey_eq_iff]
-  rintro (h1 | ⟨hEq1, h1⟩) (h2 | ⟨hEq2, h2⟩)
-  . exact Or.inl (ctrCompareKey_lt_trans _ _ _ h1 h2)
-  . rw [← hEq2]; exact Or.inl h1
-  . rw [hEq1]; exact Or.inl h2
-  . exact Or.inr ⟨hEq1.trans hEq2, cmpCharList_trans _ _ _ h1 h2⟩
+    ctrCompareRecord r1 r2 = .lt → ctrCompareRecord r2 r3 = .lt → ctrCompareRecord r1 r3 = .lt :=
+  recordCmp_lt_trans ctrCompareKey ctrCompareKey_eq_iff ctrCompareKey_lt_trans makeSortKey CTRRecord.id r1 r2 r3
 
 /-- Distinct-ID records are strictly totally ordered by `ctrCompareRecord`. -/
 theorem ctrCompareRecord_trichotomy (r1 r2 : CTRRecord) (hNe : r1.id ≠ r2.id) :
-    ctrCompareRecord r1 r2 = .lt ∨ ctrCompareRecord r1 r2 = .gt := by
-  cases h : ctrCompareRecord r1 r2 with
-  | lt => exact Or.inl rfl
-  | gt => exact Or.inr rfl
-  | eq =>
-    have ⟨_, hId⟩ := (ctrCompareRecord_eq_iff r1 r2).mp h
-    exact False.elim (hNe hId)
+    ctrCompareRecord r1 r2 = .lt ∨ ctrCompareRecord r1 r2 = .gt :=
+  recordCmp_trichotomy ctrCompareKey ctrCompareKey_eq_iff makeSortKey CTRRecord.id r1 r2 hNe
 
 theorem sortRecords_sorted (rs : List CTRRecord) :
     isSortedBy ctrCompareRecord (sortRecords rs) = true :=
@@ -100,68 +58,23 @@ theorem cmpBibSortKey_eq_iff (k1 k2 : BibSortKey) :
     cmpNatTriple_eq_iff, cmpOptChar_eq_iff, ctrCompareKey_eq_iff, cmpCharList_eq_iff]
 
 theorem cmpBibSortKey_asymm (k1 k2 : BibSortKey) :
-    cmpBibSortKey k1 k2 = .lt ↔ cmpBibSortKey k2 k1 = .gt := by
-  rcases k1 with ⟨g1, d1, s1, f1, i1⟩
-  rcases k2 with ⟨g2, d2, s2, f2, i2⟩
-  simp only [cmpBibSortKey, lexOrd_lt_iff, lexOrd_gt_iff,
-    cmpContributorSortKeyList_asymm g1 g2, cmpContributorSortKeyList_eq_iff,
-    cmpNatTriple_asymm d1 d2, cmpNatTriple_eq_iff,
-    cmpOptChar_asymm s1 s2, cmpOptChar_eq_iff,
-    ctrCompareKey_asymm f1 f2, ctrCompareKey_eq_iff,
-    cmpCharList_asymm i1 i2]
-  constructor
-  . rintro (h | ⟨rfl, h | ⟨rfl, h | ⟨rfl, h | ⟨rfl, h⟩⟩⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨rfl, Or.inl h⟩
-    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h⟩⟩
-    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h⟩⟩⟩
-    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, h⟩⟩⟩⟩
-  . rintro (h | ⟨rfl, h | ⟨rfl, h | ⟨rfl, h | ⟨rfl, h⟩⟩⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨rfl, Or.inl h⟩
-    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h⟩⟩
-    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h⟩⟩⟩
-    . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, h⟩⟩⟩⟩
+    cmpBibSortKey k1 k2 = .lt ↔ cmpBibSortKey k2 k1 = .gt :=
+  lexOrd_cmp_asymm cmpContributorSortKeyList cmpContributorSortKeyList_eq_iff cmpContributorSortKeyList_asymm
+    (lexOrd_cmp_asymm cmpNatTriple cmpNatTriple_eq_iff cmpNatTriple_asymm
+      (lexOrd_cmp_asymm cmpOptChar cmpOptChar_eq_iff cmpOptChar_asymm
+        (lexOrd_cmp_asymm ctrCompareKey ctrCompareKey_eq_iff ctrCompareKey_asymm
+          (cmpCharList_asymm k1.recordIdChars k2.recordIdChars))))
 
-theorem cmpBibSortKey_lt_irrefl (k : BibSortKey) : cmpBibSortKey k k ≠ .lt := by
-  have hEq : cmpBibSortKey k k = .eq := (cmpBibSortKey_eq_iff k k).mpr rfl
-  rw [hEq]
-  intro h; cases h
+theorem cmpBibSortKey_lt_irrefl (k : BibSortKey) : cmpBibSortKey k k ≠ .lt :=
+  strict_lt_irrefl_of_eq_iff cmpBibSortKey cmpBibSortKey_eq_iff k
 
 theorem cmpBibSortKey_lt_trans (k1 k2 k3 : BibSortKey) :
-    cmpBibSortKey k1 k2 = .lt → cmpBibSortKey k2 k3 = .lt → cmpBibSortKey k1 k3 = .lt := by
-  rcases k1 with ⟨g1, d1, s1, f1, i1⟩
-  rcases k2 with ⟨g2, d2, s2, f2, i2⟩
-  rcases k3 with ⟨g3, d3, s3, f3, i3⟩
-  simp only [cmpBibSortKey, lexOrd_lt_iff, cmpContributorSortKeyList_eq_iff,
-    cmpNatTriple_eq_iff, cmpOptChar_eq_iff, ctrCompareKey_eq_iff]
-  rintro (h1 | ⟨rfl, h1 | ⟨rfl, h1 | ⟨rfl, h1 | ⟨rfl, h1⟩⟩⟩⟩)
-    (h2 | ⟨rfl, h2 | ⟨rfl, h2 | ⟨rfl, h2 | ⟨rfl, h2⟩⟩⟩⟩)
-  . exact Or.inl (cmpContributorSortKeyList_trans g1 g2 g3 h1 h2)
-  . exact Or.inl h1
-  . exact Or.inl h1
-  . exact Or.inl h1
-  . exact Or.inl h1
-  . exact Or.inl h2
-  . exact Or.inr ⟨rfl, Or.inl (cmpNatTriple_trans d1 d2 d3 h1 h2)⟩
-  . exact Or.inr ⟨rfl, Or.inl h1⟩
-  . exact Or.inr ⟨rfl, Or.inl h1⟩
-  . exact Or.inr ⟨rfl, Or.inl h1⟩
-  . exact Or.inl h2
-  . exact Or.inr ⟨rfl, Or.inl h2⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl (cmpOptChar_trans s1 s2 s3 h1 h2)⟩⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h1⟩⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h1⟩⟩
-  . exact Or.inl h2
-  . exact Or.inr ⟨rfl, Or.inl h2⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h2⟩⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl (ctrCompareKey_lt_trans f1 f2 f3 h1 h2)⟩⟩⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h1⟩⟩⟩
-  . exact Or.inl h2
-  . exact Or.inr ⟨rfl, Or.inl h2⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h2⟩⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inl h2⟩⟩⟩
-  . exact Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, Or.inr ⟨rfl, cmpCharList_trans i1 i2 i3 h1 h2⟩⟩⟩⟩
+    cmpBibSortKey k1 k2 = .lt → cmpBibSortKey k2 k3 = .lt → cmpBibSortKey k1 k3 = .lt :=
+  lexOrd_cmp_trans cmpContributorSortKeyList cmpContributorSortKeyList_eq_iff cmpContributorSortKeyList_trans
+    (lexOrd_cmp_trans cmpNatTriple cmpNatTriple_eq_iff cmpNatTriple_trans
+      (lexOrd_cmp_trans cmpOptChar cmpOptChar_eq_iff cmpOptChar_trans
+        (lexOrd_cmp_trans ctrCompareKey ctrCompareKey_eq_iff ctrCompareKey_lt_trans
+          (cmpCharList_trans k1.recordIdChars k2.recordIdChars k3.recordIdChars))))
 
 theorem renderBibliographyFast_ordered_sorted
     (keyed : List (BibSortKey × Option Char × CTRRecord)) :

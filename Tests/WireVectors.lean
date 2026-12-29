@@ -14,34 +14,31 @@ open CampCite.Core
 open CampCite.CTR13
 open CampCite.Export
 
-private def c (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
-  CleanText.mkClean s h
-
 private def emptyDoc : CitationDocument :=
   { records := [], clusters := [] }
 
 private def sampleDoc : CitationDocument :=
   { records :=
-      [ { id := c "b1"
+      [ { id := cleanLit "b1"
           ctrSection := .g01 .g1_1
-          creators := [.person { surname := c "Patel", initials := c "R." }]
+          creators := [mkPerson "Patel" "R."]
           date := .published { year := 2024 }
-          title := { tokens := [.plainWord (c "Coastal"), .plainWord (c "design")] }
-          publisher := some (c "Harbour Press") },
-        { id := c "j1"
+          title := { tokens := [.plainWord (cleanLit "Coastal"), .plainWord (cleanLit "design")] }
+          publisher := some (cleanLit "Harbour Press") },
+        { id := cleanLit "j1"
           ctrSection := .g02 .g2_1
-          creators := [.person { surname := c "Chen", initials := c "L." }]
+          creators := [mkPerson "Chen" "L."]
           date := .published { year := 2024 }
-          title := { tokens := [.plainWord (c "Wave"), .plainWord (c "models")] }
-          containerTitle := some { text := c "Marine Review" }
-          volume := some (c "9")
-          issue := some (c "1")
+          title := { tokens := [.plainWord (cleanLit "Wave"), .plainWord (cleanLit "models")] }
+          containerTitle := some { text := cleanLit "Marine Review" }
+          volume := some (cleanLit "9")
+          issue := some (cleanLit "1")
           locator := some (.numericRange 10 22)
           doi := some (NormalizedUrl.mkUrl "https://doi.org/10.5555/example.wave.2024") } ]
     clusters :=
-      [ { id := c "cl1"
+      [ { id := cleanLit "cl1"
           mode := .parenthetical
-          items := [{ recordId := c "b1", locator := some (.single 12) }] } ] }
+          items := [{ recordId := cleanLit "b1", locator := some (.single 12) }] } ] }
 
 theorem wire_val_roundtrip_sampleDoc :
     decodeDocumentVal (encodeDocument sampleDoc) = .ok sampleDoc := rfl
@@ -70,7 +67,7 @@ theorem wire_rejects_trailing_dot_doi :
 
 theorem wire_ignores_publisher_place_val :
     decodeRecord (.jobj [("id", .jstr "r"), ("section", .jstr "G1.1"), ("publisherPlace", .jstr "London")]) =
-      .ok { id := c "r", ctrSection := .g01 .g1_1 } := rfl
+      .ok { id := cleanLit "r", ctrSection := .g01 .g1_1 } := rfl
 
 def runChecks : IO Unit := do
   -- Full JSON string round-trip on multi-record document
@@ -116,23 +113,23 @@ def runChecks : IO Unit := do
     throw <| IO.userError "WireVectors: harvard_ctr dispatch failed"
   let apaDoc : CampCite.APA7.APADocument :=
     { records :=
-        [ { id := c "aj1"
+        [ { id := cleanLit "aj1"
             apaSection := .ch10_1_journal
             creators :=
-              [.person { surname := c "Rivera", initials := c "A." },
-               .person { surname := c "Lopez", initials := c "B." },
-               .person { surname := c "Diaz", initials := c "C." }]
+              [mkPerson "Rivera" "A.",
+               mkPerson "Lopez" "B.",
+               mkPerson "Diaz" "C."]
             date := .published { year := 2024, month := some 7, day := some 14, endDay := some 18 }
-            title := { tokens := [.plainWord (c "Wave"), .plainWord (c "dynamics")] }
-            containerTitle := some { text := c "Journal of Ocean Studies" }
-            volume := some (c "12")
-            issue := some (c "3")
+            title := { tokens := [.plainWord (cleanLit "Wave"), .plainWord (cleanLit "dynamics")] }
+            containerTitle := some { text := cleanLit "Journal of Ocean Studies" }
+            volume := some (cleanLit "12")
+            issue := some (cleanLit "3")
             locator := some (.numericRange 10 20)
             doi := some (NormalizedUrl.mkUrl "https://doi.org/10.5555/example.jos.2024") } ]
       clusters :=
-        [ { id := c "acl1"
+        [ { id := cleanLit "acl1"
             mode := .parenthetical
-            items := [{ recordId := c "aj1", locator := some (.custom (c "Section 3")) }] } ] }
+            items := [{ recordId := cleanLit "aj1", locator := some (.custom (cleanLit "Section 3")) }] } ] }
   match decodeStyleRequestJson defaultBounds (encodeAPADocumentJson apaDoc) with
   | .ok (.apa7 decoded) =>
     if decoded != apaDoc then
@@ -142,11 +139,11 @@ def runChecks : IO Unit := do
   if apaPlan.verdict != .ready then
     throw <| IO.userError "WireVectors: APA7 expected ready verdict"
   let clRuns := (apaPlan.renderedClusters.head?.map (fun rc => rc.content)).getD []
-  if clRuns != [StyledText.plainRun (c "(Rivera et al., 2024, Section 3)")] then
+  if clRuns != [StyledText.plainRun (cleanLit "(Rivera et al., 2024, Section 3)")] then
     throw <| IO.userError "WireVectors: APA7 et al. must be upright plain run"
   let bibRuns := (apaPlan.bibliography.head?.map (fun e => e.content)).getD []
-  if !bibRuns.any (fun r => r.style == .italic && r.text == c "Journal of Ocean Studies") ||
-     !bibRuns.any (fun r => r.style == .italic && r.text == c "12") ||
+  if !bibRuns.any (fun r => r.style == .italic && r.text == cleanLit "Journal of Ocean Studies") ||
+     !bibRuns.any (fun r => r.style == .italic && r.text == cleanLit "12") ||
      !bibRuns.any (fun r => r.style == .plain && r.text.val == "(3), 10–20. https://doi.org/10.5555/example.jos.2024") then
     throw <| IO.userError "WireVectors: APA7 journal italic/plain run check failed"
   if ({ year := 2024, month := some 6, day := some 30, endMonth := some 7, endDay := some 2 } : PartialDate).isValid != true ||
@@ -160,27 +157,27 @@ def runChecks : IO Unit := do
   | _ => throw <| IO.userError "WireVectors: APA7 expected stringTooLong on overlong title"
   let auDoc : CampCite.HarvardAU.HarvardAUDocument :=
     { records :=
-        [ { id := c "au_bk1"
+        [ { id := cleanLit "au_bk1"
             harvardSection := .unsw_book
-            creators := [.person { surname := c "Harbour", initials := c "G." }]
+            creators := [mkPerson "Harbour" "G."]
             date := .published { year := 2021 }
-            title := { tokens := [.plainWord (c "The"), .plainWord (c "Coast"), .punct (c ":"),
-                                  .plainWord (c "Life"), .plainWord (c "in"), .properNoun (c "Sydney")] }
-            edition := some (c "2nd ed.")
-            publisher := some (c "Bayside Press")
-            publisherPlace := some (c "Melbourne") },
-          { id := c "au_prim"
+            title := { tokens := [.plainWord (cleanLit "The"), .plainWord (cleanLit "Coast"), .punct (cleanLit ":"),
+                                  .plainWord (cleanLit "Life"), .plainWord (cleanLit "in"), .properNoun (cleanLit "Sydney")] }
+            edition := some (cleanLit "2nd ed.")
+            publisher := some (cleanLit "Bayside Press")
+            publisherPlace := some (cleanLit "Melbourne") },
+          { id := cleanLit "au_prim"
             harvardSection := .unsw_book
-            creators := [.person { surname := c "Gibbs", initials := c "G." }]
+            creators := [mkPerson "Gibbs" "G."]
             date := .published { year := 1981 }
-            title := { tokens := [.plainWord (c "Learning")] }
+            title := { tokens := [.plainWord (cleanLit "Learning")] }
             secondaryOnly := true } ]
       clusters :=
-        [ { id := c "au_cl1"
+        [ { id := cleanLit "au_cl1"
             mode := .parenthetical
-            items := [{ recordId := c "au_prim",
+            items := [{ recordId := cleanLit "au_prim",
                         primaryLocator := some (.single 39),
-                        secondaryOf := some (c "au_bk1"),
+                        secondaryOf := some (cleanLit "au_bk1"),
                         locator := some (.single 12) }] } ] }
   match decodeStyleRequestJson defaultBounds (encodeHarvardAUDocumentJson auDoc) with
   | .ok (.harvardAU decoded) =>

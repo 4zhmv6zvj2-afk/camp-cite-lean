@@ -25,27 +25,9 @@ theorem assignYearSuffix_singleton_none (records : List CTRRecord) (clusters : L
   . have hFalse : includeInBibliography r = false := Bool.eq_false_iff.mpr hInc
     simp [hFalse]
 
-private def suffixCharIdx (c : Char) : Nat :=
-  match c with
-  | 'a' => 0 | 'b' => 1 | 'c' => 2 | 'd' => 3 | 'e' => 4 | 'f' => 5
-  | 'g' => 6 | 'h' => 7 | 'i' => 8 | 'j' => 9 | 'k' => 10 | 'l' => 11
-  | 'm' => 12 | 'n' => 13 | 'o' => 14 | 'p' => 15 | 'q' => 16 | 'r' => 17
-  | 's' => 18 | 't' => 19 | 'u' => 20 | 'v' => 21 | 'w' => 22 | 'x' => 23
-  | 'y' => 24 | 'z' => 25 | _ => 26
-
-private theorem suffixCharIdx_suffixChar (k : Nat) (hk : k < 26) :
-    suffixCharIdx (suffixChar k) = k := by
-  match k with
-  | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
-  | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 => rfl
-  | k' + 26 => omega
-
 theorem suffixChar_injective (i j : Nat) (hi : i < 26) (hj : j < 26)
-    (hEq : suffixChar i = suffixChar j) : i = j := by
-  have h1 := suffixCharIdx_suffixChar i hi
-  have h2 := suffixCharIdx_suffixChar j hj
-  rw [hEq] at h1
-  exact h1.symm.trans h2
+    (hEq : suffixChar i = suffixChar j) : i = j :=
+  coreSuffixChar_injective i j hi hj hEq
 
 theorem indexOfRecordId_neq_of_ne_id (id1 id2 : RecordId) (rs : List CTRRecord)
     (hNe : id1 ≠ id2) (i j : Nat)
@@ -158,28 +140,12 @@ theorem distinct_initials_trigger_needsLeadInitial (records : List CTRRecord)
   simp only [hNotUnsup, hLead2, hSameSur, hSameDate, beq_self_eq_true, Bool.true_and]
   exact bne_iff_ne.mpr hDiffInit
 
--- ---------------------------------------------------------------------------
--- Running-index (`DocIndex`) BST and suffix correctness proofs
--- ---------------------------------------------------------------------------
-
 private theorem cmpSuffixWorkItem_asymm (a b : SuffixWorkItem) :
-    cmpSuffixWorkItem a b = .lt ↔ cmpSuffixWorkItem b a = .gt := by
-  simp only [cmpSuffixWorkItem, lexOrd_lt_iff, lexOrd_gt_iff,
-    cmpCharListPair_asymm a.collKey b.collKey, cmpCharListPair_eq_iff,
-    cmpOptNat_asymm a.firstIdx b.firstIdx, cmpOptNat_eq_iff,
-    ctrCompareKey_asymm a.sortKey b.sortKey, ctrCompareKey_eq_iff,
-    cmpCharList_asymm a.recordId.chars b.recordId.chars]
-  constructor
-  . rintro (h | ⟨h1, h | ⟨h2, h | ⟨h3, h⟩⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨h1.symm, Or.inl h⟩
-    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, Or.inl h⟩⟩
-    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, Or.inr ⟨h3.symm, h⟩⟩⟩
-  . rintro (h | ⟨h1, h | ⟨h2, h | ⟨h3, h⟩⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨h1.symm, Or.inl h⟩
-    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, Or.inl h⟩⟩
-    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, Or.inr ⟨h3.symm, h⟩⟩⟩
+    cmpSuffixWorkItem a b = .lt ↔ cmpSuffixWorkItem b a = .gt :=
+  lexOrd_cmp_asymm cmpCharListPair cmpCharListPair_eq_iff cmpCharListPair_asymm
+    (lexOrd_cmp_asymm cmpOptNat cmpOptNat_eq_iff cmpOptNat_asymm
+      (lexOrd_cmp_asymm ctrCompareKey ctrCompareKey_eq_iff ctrCompareKey_asymm
+        (cmpCharList_asymm a.recordId.chars b.recordId.chars)))
 
 private theorem buildSuffixWorkItems_nodup (leadTree : BST (List Char × List Char))
     (citedTree : BST (RecordId × Nat)) (records : List CTRRecord)
@@ -195,24 +161,12 @@ theorem docIndex_lookupRecord_sound (records : List CTRRecord) (clusters : List 
     r ∈ records ∧ r.id = rid := by
   unfold DocIndex.lookupRecord buildDocIndex buildRecordMap at hFound
   dsimp only at hFound
-  let pairs := records.map fun r => (r.id, r)
-  cases hBst : bstFind (fun k (e : RecordId × CTRRecord) => cmpCharList k e.1.chars) rid.chars
-      (bstOfSorted (dedupFirstByKey (fun p => p.1.chars)
-        (mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs))) with
-  | none =>
-    change (bstFind _ _ _).map Prod.snd = some r at hFound
-    rw [hBst] at hFound; cases hFound
-  | some p =>
-    change (bstFind _ _ _).map Prod.snd = some r at hFound
-    rw [hBst] at hFound; simp only [Option.map_some, Option.some.injEq] at hFound
-    have ⟨hMem, hCmp⟩ := bstFind_ofSorted_sound _ _ _ _ hBst
-    have hInPairs := (mem_mergeSort _ _ _).mp
-      (mem_dedupFirstByKey_imp (fun p : RecordId × CTRRecord => p.1.chars) _ hMem)
-    obtain ⟨r0, hr0, hEqPair⟩ := List.mem_map.mp hInPairs
-    rw [← hEqPair] at hFound hCmp
-    dsimp only at hFound hCmp
-    subst hFound
-    exact ⟨hr0, (cleanText_eq_of_chars ((cmpCharList_eq_iff _ _).mp hCmp)).symm⟩
+  change (bstFind _ _ _).map Prod.snd = some r at hFound
+  have hMem := recordMap_lookup_sound (records.map fun x => (x.id, x)) rid r hFound
+  obtain ⟨r0, hr0, hEq⟩ := List.mem_map.mp hMem
+  injection hEq with hId hRec
+  subst hRec
+  exact ⟨hr0, hId⟩
 
 theorem docIndex_lookupRecord_complete (records : List CTRRecord) (clusters : List CitationCluster)
     (hNd : (records.map CTRRecord.id).Nodup) (r : CTRRecord) (hr : r ∈ records) :

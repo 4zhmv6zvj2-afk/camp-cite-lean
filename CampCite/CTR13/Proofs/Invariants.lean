@@ -382,9 +382,6 @@ private def synthDoi : NormalizedUrl :=
     validScheme := rfl
     noTrailingDot := rfl }
 
-private def ch (parts : List String) : List Char :=
-  parts.flatMap String.toList
-
 private def runsSpec (st : StyledText) : List (TextStyle × List Char) :=
   st.map (fun r => (r.style, r.text.chars))
 
@@ -402,9 +399,9 @@ private def synthG2_1WithDoiAcc : CTRRecord :=
 
 theorem g2_1_forceAccessedWithDoi_true_renders_accessed :
     runsSpec (renderReference true synthG2_1WithDoiAcc none true) =
-      [ (.plain, ch ["King, M.L., Jr. (2024) 'Coastal models', "]),
-        (.italic, ch ["Marine Review"]),
-        (.plain, ch [", 8, pp. 12–24. ", "Available at: https://doi.org/10.5555/example.force.2024 ",
+      [ (.plain, joinChars ["King, M.L., Jr. (2024) 'Coastal models', "]),
+        (.italic, joinChars ["Marine Review"]),
+        (.plain, joinChars [", 8, pp. 12–24. ", "Available at: https://doi.org/10.5555/example.force.2024 ",
           "(Accessed: 12 May 2025)."]) ] := rfl
 
 private def synthG2_2InPressWithDoiAcc : CTRRecord :=
@@ -419,9 +416,9 @@ private def synthG2_2InPressWithDoiAcc : CTRRecord :=
 
 theorem g2_2_forceAccessedWithDoi_true_no_duplicate_accessed :
     runsSpec (renderReference true synthG2_2InPressWithDoiAcc none true) =
-      [ (.plain, ch ["Chen, L. (in press) 'Autonomous routing', "]),
-        (.italic, ch ["Ocean Robotics Review"]),
-        (.plain, ch [" (in press). ", "Available at: https://doi.org/10.5555/example.force.2024 ",
+      [ (.plain, joinChars ["Chen, L. (in press) 'Autonomous routing', "]),
+        (.italic, joinChars ["Ocean Robotics Review"]),
+        (.plain, joinChars [" (in press). ", "Available at: https://doi.org/10.5555/example.force.2024 ",
           "(Accessed: 12 May 2025)."]) ] := rfl
 
 end CampCite.CTR13.Proofs

@@ -305,4 +305,30 @@ theorem suffixMap_missing_none {α κ : Type} [BEq κ]
       exact hMiss a ha (hIdEq.trans (cleanText_eq_of_chars hch))
   rw [hNone]
 
+theorem suffixChar?_lt_26_isSome (i : Nat) (h : i < 26) :
+    (suffixChar? i).isSome = true := by
+  simp [suffixChar?, h]
+
+theorem suffixChar?_ge_26_isNone (i : Nat) (h : i ≥ 26) :
+    suffixChar? i = none := by
+  have hNot : ¬(i < 26) := by omega
+  simp [suffixChar?, hNot]
+
+theorem recordMap_lookup_sound {α : Type} (pairs : List (RecordId × α))
+    (rid : RecordId) (v : α)
+    (hFound : (bstFind (fun k (e : RecordId × α) => cmpCharList k e.1.chars) rid.chars
+      (bstOfSorted (dedupFirstByKey (fun p => p.1.chars)
+        (mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs)))).map Prod.snd = some v) :
+    (rid, v) ∈ pairs := by
+  rw [Option.map_eq_some_iff] at hFound
+  obtain ⟨⟨rid', v'⟩, hBst, hEqV⟩ := hFound
+  dsimp only at hEqV
+  subst hEqV
+  have ⟨hMem, hCmp⟩ := bstFind_ofSorted_sound _ _ _ _ hBst
+  have hInPairs := (mem_mergeSort _ _ _).mp
+    (mem_dedupFirstByKey_imp (fun p : RecordId × α => p.1.chars) _ hMem)
+  have hEqId : rid' = rid := (cleanText_eq_of_chars ((cmpCharList_eq_iff _ _).mp hCmp)).symm
+  subst hEqId
+  exact hInPairs
+
 end CampCite.Core
