@@ -46,9 +46,7 @@ private def formatSoftwareCommon (r : APARecord) (suffix : Option Char)
   let titleTxt := renderTitleSentence (preserveTitle || r.titlePreserveCase) r.title
   let verPart :=
     match kind with
-    | .aiTool =>
-      r.version.bind (fun v =>
-        nonEmptyField? (stripTrailingCommasAndDotsClean (Title.trimCollapseClean v)))
+    | .aiTool => r.version.bind cleanVersionBody?
     | .standard | .aiChat => r.version.bind formatVersionAPA?
   let titleSegs : List APASegment :=
     if titleTxt.isEmpty then []

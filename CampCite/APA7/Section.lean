@@ -208,6 +208,7 @@ structure APARecord where
   arxivId : Option CleanText := none
   accessedDate : Option PartialDate := none
   isDynamicWeb : Bool := false
+  isOngoing : Bool := false
   inTextOnly : Bool := false
   secondaryOnly : Bool := false
   deriving DecidableEq, Repr

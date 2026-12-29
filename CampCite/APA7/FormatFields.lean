@@ -13,6 +13,24 @@ def sameEntity (a b : CleanText) : Bool :=
   let nb := stripTrailingCommasAndDotsClean (Title.trimCollapseClean b)
   !na.isEmpty && !nb.isEmpty && foldSortChars na.chars == foldSortChars nb.chars
 
+def stripLeadingSpaceClean (t : CleanText) : CleanText :=
+  match h : t.chars with
+  | ' ' :: rest =>
+    ⟨rest, by
+      have hc := t.clean; rw [h] at hc
+      simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at hc; exact hc.2⟩
+  | _ => t
+
+def stripHandleSigilChars (cs : List Char) : List Char :=
+  match cs with
+  | '@' :: rest =>
+    let body := rest.dropWhile isBlankChar
+    if body.isEmpty then cs else body
+  | 'u' :: '/' :: rest | 'U' :: '/' :: rest
+  | 'r' :: '/' :: rest | 'R' :: '/' :: rest =>
+    if rest.isEmpty then cs else rest
+  | _ => cs
+
 def normalizeHandleAPA? (h : CleanText) : Option CleanText :=
   let t := Title.trimCollapseClean h
   match t.chars with
@@ -21,7 +39,8 @@ def normalizeHandleAPA? (h : CleanText) : Option CleanText :=
     let body := rest.dropWhile isBlankChar
     if body.isEmpty then none
     else CleanText.ofChars? ('@' :: body)
-  | 'u' :: '/' :: rest | 'U' :: '/' :: rest =>
+  | 'u' :: '/' :: rest | 'U' :: '/' :: rest
+  | 'r' :: '/' :: rest | 'R' :: '/' :: rest =>
     if rest.isEmpty then none else some t
   | _ =>
     if t.chars.any isUnicodeWhitespace then some t
@@ -153,6 +172,16 @@ private def normalizeUkEdnClean (t : CleanText) : CleanText :=
     | some pre => CleanText.append pre (ct "ed.")
     | none => t
 
+private def parseBareOrdinalNat? (cs : List Char) : Option Nat :=
+  let digits := cs.takeWhile (fun c => '0' <= c && c <= '9')
+  let suf := (cs.drop digits.length).map Title.asciiToLower
+  match parseAsciiNat? digits with
+  | some n =>
+    if n > 0 && (suf == "st".toList || suf == "nd".toList || suf == "rd".toList || suf == "th".toList) then
+      some n
+    else none
+  | none => none
+
 def formatEditionAPA? (e : CleanText) : Option CleanText :=
   let t := stripTrailingCommasClean (Title.trimCollapseClean e)
   if t.isEmpty || isEmptyDelimOnly t then none
@@ -161,12 +190,18 @@ def formatEditionAPA? (e : CleanText) : Option CleanText :=
     | some n =>
       if n == 0 then none
       else some (CleanText.append (CleanText.ofNat n) (ordinalSuffixEd n))
-    | none => some (normalizeUkEdnClean t)
+    | none =>
+      match parseBareOrdinalNat? t.chars with
+      | some n => some (CleanText.append (CleanText.ofNat n) (ordinalSuffixEd n))
+      | none => some (normalizeUkEdnClean t)
+
+def cleanVersionBody? (v : CleanText) : Option CleanText :=
+  nonEmptyField? (stripTrailingCommasAndDotsClean (Title.trimCollapseClean v))
 
 def formatVersionAPA? (v : CleanText) : Option CleanText :=
-  let t := stripTrailingCommasAndDotsClean (Title.trimCollapseClean v)
-  if t.isEmpty || isEmptyDelimOnly t then none
-  else
+  match cleanVersionBody? v with
+  | none => none
+  | some t =>
     let low := t.chars.map Title.asciiToLower
     let bareTokens := ["version", "ver.", "ver", "v.", "v"].map String.toList
     if bareTokens.contains low then none

@@ -64,13 +64,7 @@ def formatReview (r : APARecord) (suffix : Option Char) : List APASegment :=
       let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
       titleWithSuffixSegs [.plain titleTxt] tbSeg
     else if !brackets.isEmpty then
-      let stripped := match h : brackets.chars with
-        | ' ' :: rest =>
-          ⟨rest, by
-            have hc := brackets.clean; rw [h] at hc
-            simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at hc; exact hc.2⟩
-        | _ => brackets
-      appendTerminalPeriodSegs [.plain stripped]
+      appendTerminalPeriodSegs [.plain (stripLeadingSpaceClean brackets)]
     else []
   let head := formatAuthorDateHead r suffix titleSegs
   let src := journalSourceBlock r

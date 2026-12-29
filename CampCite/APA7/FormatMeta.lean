@@ -193,7 +193,7 @@ def bookChapterSourceBlock (r : APARecord) : List APASegment :=
 
 def formatAuthorDateHead (r : APARecord) (suffix : Option Char)
     (titleSegs : List APASegment) : List APASegment :=
-  let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix, ct ")."]
+  let dateParen := CleanText.concat [ct "(", FormatDates.formatRefDate r.apaSection r.date suffix r.isOngoing, ct ")."]
   let (cs, explicitRole) := effectiveCreators r
   let names := cs.map contributorRefNameAPA |>.filter (fun n => !n.isEmpty)
   let base := joinRefAuthorsWithEtAl r.hasEtAl names

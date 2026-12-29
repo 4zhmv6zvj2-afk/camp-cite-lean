@@ -2430,7 +2430,7 @@
             "creators": [{"kind": "organisation", "name": "ExampleAI"}],
             "date": {"status": "published", "date": {"year": 2024}},
             "title": [{"kind": "plainWord", "text": "ExampleGPT"}],
-            "version": "Mar 14 version",
+            "version": "June 2 version",
             "publisher": "ExampleAI",
             "url": "https://example.org/gpt"
           },
@@ -2452,7 +2452,7 @@
       "expectedBibliography": [
         {
           "recordId": "ait_mar",
-          "plain": "ExampleAI. (2024). ExampleGPT (Mar 14 version) [Large language model]. https://example.org/gpt",
+          "plain": "ExampleAI. (2024). ExampleGPT (June 2 version) [Large language model]. https://example.org/gpt",
           "expectedItalics": ["ExampleGPT"]
         },
         {
@@ -2539,9 +2539,9 @@
             "section": "11.4",
             "title": [
               {"kind": "plainWord", "text": "R"},
-              {"kind": "plainWord", "text": "(Miller)"},
+              {"kind": "plainWord", "text": "(North)"},
               {"kind": "plainWord", "text": "v"},
-              {"kind": "plainWord", "text": "Prime"},
+              {"kind": "plainWord", "text": "Harbour"},
               {"kind": "plainWord", "text": "Minister"}
             ],
             "legalCitation": "[2019] UKSC 41",
@@ -2551,10 +2551,19 @@
           {
             "id": "mono_r",
             "section": "10.16",
-            "creators": [{"kind": "person", "surname": "r/science_notes", "initials": "", "isMononym": true}],
+            "creators": [{"kind": "person", "surname": "r/marine_notes", "initials": "", "isMononym": true}],
             "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 1}},
             "title": [{"kind": "plainWord", "text": "Lab"}, {"kind": "plainWord", "text": "guide"}],
-            "url": "https://example.org/science"
+            "url": "https://example.org/marine"
+          },
+          {
+            "id": "soc_r",
+            "section": "10.15",
+            "handle": "r/science_notes",
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 2}},
+            "title": [{"kind": "plainWord", "text": "Reef"}, {"kind": "plainWord", "text": "thread"}],
+            "containerTitle": "Reddit",
+            "url": "https://example.org/r/science/2"
           },
           {
             "id": "soc_u",
@@ -2590,6 +2599,7 @@
             "items": [
               {"recordId": "case_r"},
               {"recordId": "mono_r"},
+              {"recordId": "soc_r"},
               {"recordId": "soc_u"},
               {"recordId": "soc_at"},
               {"recordId": "aa_lab"}
@@ -2601,8 +2611,8 @@
       "expectedClusters": [
         {
           "id": "c1",
-          "plain": "(AA Lab, 2024; @alpha_lab, 2024; u/climate_data, 2024; R (Miller) v Prime Minister, 2019; r/science_notes, 2024)",
-          "expectedItalics": ["R (Miller) v Prime Minister"]
+          "plain": "(AA Lab, 2024; @alpha_lab, 2024; u/climate_data, 2024; r/marine_notes, 2024; R (North) v Harbour Minister, 2019; r/science_notes, 2024)",
+          "expectedItalics": ["R (North) v Harbour Minister"]
         }
       ],
       "expectedBibliography": [
@@ -2622,14 +2632,218 @@
           "expectedItalics": ["Buoy log"]
         },
         {
+          "recordId": "mono_r",
+          "plain": "r/marine_notes. (2024, June 1). Lab guide. https://example.org/marine",
+          "expectedItalics": ["Lab guide"]
+        },
+        {
           "recordId": "case_r",
-          "plain": "R (Miller) v Prime Minister, [2019] UKSC 41.",
+          "plain": "R (North) v Harbour Minister, [2019] UKSC 41.",
           "expectedItalics": []
         },
         {
-          "recordId": "mono_r",
-          "plain": "r/science_notes. (2024, June 1). Lab guide. https://example.org/science",
-          "expectedItalics": ["Lab guide"]
+          "recordId": "soc_r",
+          "plain": "r/science_notes. (2024, June 2). Reef thread [Post]. Reddit. https://example.org/r/science/2",
+          "expectedItalics": ["Reef thread"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_tv_episode_sole_exec_producer",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "tv_sole_ep",
+            "section": "10.12_tv_episode",
+            "otherContributors": [
+              {"kind": "person", "surname": "Mercer", "initials": "J.", "role": {"custom": "executive_producer"}}
+            ],
+            "date": {"status": "published", "date": {"year": 2023, "month": 11, "day": 12}},
+            "title": [{"kind": "plainWord", "text": "Crossing"}],
+            "partLabel": "Season 1, Episode 1",
+            "containerTitle": "Tidewater",
+            "publisher": "Beacon Television"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "tv_sole_ep"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Mercer, 2023)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "tv_sole_ep",
+          "plain": "Mercer, J. (Executive Producer). (2023, November 12). Crossing (Season 1, Episode 1) [TV series episode]. In Tidewater. Beacon Television.",
+          "expectedItalics": ["Tidewater"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_untitled_tv_episode_with_part_label",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "tv_anon_ep",
+            "section": "10.12_tv_episode",
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [],
+            "partLabel": "Season 1, Episode 1",
+            "containerTitle": "Tidewater",
+            "publisher": "Beacon Television"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "tv_anon_ep",
+          "plain": "(Season 1, Episode 1) [TV series episode]. (2022). In Tidewater. Beacon Television.",
+          "expectedItalics": ["Tidewater"]
+        }
+      ],
+      "expectedDiagnosticCodes": ["MISSING_TITLE"]
+    },
+    {
+      "name": "apa_reg_edition_bare_ordinal",
+      "category": "standards",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "std_5th",
+            "section": "10.4_standard",
+            "creators": [{"kind": "organisation", "name": "Coastal Standards Board"}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Buoy"}, {"kind": "plainWord", "text": "calibration"}],
+            "partLabel": "CSB-10",
+            "edition": "5th",
+            "url": "https://example.org/csb-10"
+          },
+          {
+            "id": "bk_2nd",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Kerr", "initials": "D."}],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Wave"}, {"kind": "plainWord", "text": "guide"}],
+            "edition": "2nd",
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "bk_3rd_up",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Lane", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Tide"}, {"kind": "plainWord", "text": "notes"}],
+            "edition": "3RD",
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "std_5th",
+          "plain": "Coastal Standards Board. (2023). Buoy calibration (CSB-10, 5th ed.). https://example.org/csb-10",
+          "expectedItalics": ["Buoy calibration"]
+        },
+        {
+          "recordId": "bk_2nd",
+          "plain": "Kerr, D. (2022). Wave guide (2nd ed.). Harbour Press.",
+          "expectedItalics": ["Wave guide"]
+        },
+        {
+          "recordId": "bk_3rd_up",
+          "plain": "Lane, M. (2024). Tide notes (3rd ed.). Harbour Press.",
+          "expectedItalics": ["Tide notes"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_ongoing_podcast_range",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "pod_open_a",
+            "section": "10.13_podcast",
+            "otherContributors": [{"kind": "person", "surname": "Morrow", "initials": "I.", "role": {"custom": "host"}}],
+            "date": {"status": "published", "date": {"year": 2015}},
+            "isOngoing": true,
+            "title": [{"kind": "plainWord", "text": "Deep"}, {"kind": "plainWord", "text": "signal"}],
+            "publisher": "Public Radio Network",
+            "url": "https://example.org/podcasts/deep-signal"
+          },
+          {
+            "id": "pod_open_b",
+            "section": "10.13_podcast",
+            "otherContributors": [{"kind": "person", "surname": "Morrow", "initials": "I.", "role": {"custom": "host"}}],
+            "date": {"status": "published", "date": {"year": 2015}},
+            "isOngoing": true,
+            "title": [{"kind": "plainWord", "text": "Night"}, {"kind": "plainWord", "text": "signal"}],
+            "publisher": "Public Radio Network",
+            "url": "https://example.org/podcasts/night-signal"
+          },
+          {
+            "id": "pod_closed",
+            "section": "10.13_podcast",
+            "otherContributors": [{"kind": "person", "surname": "Rao", "initials": "S.", "role": {"custom": "host"}}],
+            "date": {"status": "published", "date": {"year": 2020, "endYear": 2024}},
+            "isOngoing": true,
+            "title": [{"kind": "plainWord", "text": "Deep"}, {"kind": "plainWord", "text": "currents"}],
+            "publisher": "Public Radio Network",
+            "url": "https://example.org/podcasts/deep-currents"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "pod_closed"},
+              {"recordId": "pod_open_b"},
+              {"recordId": "pod_open_a"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Morrow, 2015–present-a, 2015–present-b; Rao, 2020–2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "pod_open_a",
+          "plain": "Morrow, I. (Host). (2015–present-a). Deep signal [Audio podcast]. Public Radio Network. https://example.org/podcasts/deep-signal",
+          "expectedItalics": ["Deep signal"]
+        },
+        {
+          "recordId": "pod_open_b",
+          "plain": "Morrow, I. (Host). (2015–present-b). Night signal [Audio podcast]. Public Radio Network. https://example.org/podcasts/night-signal",
+          "expectedItalics": ["Night signal"]
+        },
+        {
+          "recordId": "pod_closed",
+          "plain": "Rao, S. (Host). (2020–2024). Deep currents [Audio podcast]. Public Radio Network. https://example.org/podcasts/deep-currents",
+          "expectedItalics": ["Deep currents"]
         }
       ],
       "expectedDiagnosticCodes": []

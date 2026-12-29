@@ -57,6 +57,7 @@ structure WireAPARecord where
   arxivId : Option CleanText := none
   accessedDate : Option PartialDate := none
   isDynamicWeb : Bool := false
+  isOngoing : Bool := false
   inTextOnly : Bool := false
   secondaryOnly : Bool := false
   deriving DecidableEq, Repr
@@ -107,6 +108,7 @@ def wireToApaRecord (w : WireAPARecord) : APARecord :=
     arxivId := w.arxivId
     accessedDate := w.accessedDate
     isDynamicWeb := w.isDynamicWeb
+    isOngoing := w.isOngoing
     inTextOnly := w.inTextOnly
     secondaryOnly := w.secondaryOnly }
 
@@ -149,7 +151,7 @@ def apaRecordAllowedKeys : List String :=
    "articleNumber", "locator", "publisher", "publisherPlace", "institution", "archive",
    "archiveId", "reportNumber", "version", "genre", "descriptors", "handle", "partLabel",
    "conferenceName", "conferenceLocation", "jurisdiction", "legalCitation", "court",
-   "doi", "url", "arxivId", "accessedDate", "isDynamicWeb", "inTextOnly", "secondaryOnly"]
+   "doi", "url", "arxivId", "accessedDate", "isDynamicWeb", "isOngoing", "inTextOnly", "secondaryOnly"]
 
 def encodeAPARecordFields (r : APARecord) : List (String × Option JsonVal) :=
   [ ("id", some (.jstr r.id.val)),
@@ -197,6 +199,7 @@ def encodeAPARecordFields (r : APARecord) : List (String × Option JsonVal) :=
     ("arxivId", r.arxivId.map (fun t => .jstr t.val)),
     ("accessedDate", r.accessedDate.map encodePartialDate),
     ("isDynamicWeb", if r.isDynamicWeb then some (.jbool true) else none),
+    ("isOngoing", if r.isOngoing then some (.jbool true) else none),
     ("inTextOnly", if r.inTextOnly then some (.jbool true) else none),
     ("secondaryOnly", if r.secondaryOnly then some (.jbool true) else none) ]
 
@@ -269,6 +272,7 @@ def decodeWireAPARecord (v : JsonVal) : Except WireError WireAPARecord := do
   let arxivId ← optCleanField kvs "arxivId"
   let accessedDate ← optPartialDateField kvs "accessedDate"
   let isDynamicWeb ← optBoolField kvs "isDynamicWeb" false
+  let isOngoing ← optBoolField kvs "isOngoing" false
   let inTextOnly ← optBoolField kvs "inTextOnly" false
   let secondaryOnly ← optBoolField kvs "secondaryOnly" false
   .ok { id, apaSection, creators, editors, translators, otherContributors, hasEtAl, date,
@@ -278,7 +282,7 @@ def decodeWireAPARecord (v : JsonVal) : Except WireError WireAPARecord := do
         publisher, publisherPlace, institution, archive, archiveId, reportNumber, version,
         genre, descriptors, handle, partLabel, conferenceName, conferenceLocation,
         jurisdiction, legalCitation, court, doi, url, arxivId, accessedDate,
-        isDynamicWeb, inTextOnly, secondaryOnly }
+        isDynamicWeb, isOngoing, inTextOnly, secondaryOnly }
 
 def decodeAPARecord (v : JsonVal) : Except WireError APARecord :=
   wireToApaRecord <$> decodeWireAPARecord v

@@ -98,12 +98,7 @@ def reviewGenreBracket? (r : APARecord) : Option CleanText :=
     | some g =>
       let b := FormatMeta.stackedBracketsText [] (some g)
       if b.isEmpty then none
-      else some <| match h : b.chars with
-        | ' ' :: rest =>
-          ⟨rest, by
-            have hc := b.clean; rw [h] at hc
-            simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at hc; exact hc.2⟩
-        | _ => b
+      else some (FormatMeta.stripLeadingSpaceClean b)
 
 structure APADocIndex where
   recordMap : BST (RecordId × APARecord)
@@ -256,7 +251,7 @@ private def recordDateCollisionKey (r : APARecord) : List Char :=
     match Ch11_Legal.legalInTextDate r none with
     | some d => d.chars
     | none => []
-  else (FormatDates.inTextDate r.date r.originalDate none).chars
+  else (FormatDates.inTextDate r.date r.originalDate none r.isOngoing).chars
 
 private def buildEtAlCountMap (dupTree : BST (List Char)) (leadTree : BST (List Char))
     (records : List APARecord) : BST (RecordId × Nat) :=
