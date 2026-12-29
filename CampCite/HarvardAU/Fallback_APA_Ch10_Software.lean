@@ -11,22 +11,13 @@ open CampCite.HarvardAU.FormatText
 open CampCite.HarvardAU.FormatDates
 open CampCite.HarvardAU.FormatCommon
 
-private def resolveSoftwareBracket (r : HarvardAURecord) (defaultLabel : CleanText) : CleanText :=
-  let fromGenre := r.genre.bind fun g =>
-    let t := stripBracketsClean g
-    if t.isEmpty then none else some t
-  let fromDesc := r.descriptors.head?.bind fun d =>
-    let t := stripBracketsClean d
-    if t.isEmpty then none else some t
-  capitalizeFirstChar (fromGenre.orElse (fun _ => fromDesc) |>.getD defaultLabel)
-
 def formatSoftwareWithDefault (r : HarvardAURecord) (suffix : Option Char)
     (defaultLabel : CleanText) : List UNSWSegment :=
   let yearDisp := formatDateWithSuffix (effectiveBibDate r) suffix
   let (head, hasCreators) := authorYearHead r yearDisp
   let title := renderTitleVerbatim r
   let s1 := appendTitleAndYear head r title yearDisp hasCreators true false
-  let lbl := resolveSoftwareBracket r defaultLabel
+  let lbl := resolveBracketDescriptor r defaultLabel
   let s2 :=
     match r.version.bind formatVersionUNSW? with
     | some ver =>

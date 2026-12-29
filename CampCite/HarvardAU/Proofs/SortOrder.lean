@@ -169,9 +169,9 @@ theorem unsw_nodate_precedes_in_press :
 
 theorem unsw_legal_embedded_year_precedes_nodate :
     let recCase : HarvardAURecord :=
-      { id := ct "c_mabo"
+      { id := ct "c_harbour"
         harvardSection := .aglc_case
-        title := { tokens := [.properNoun (ct "Mabo"), .plainWord (ct "v"), .properNoun (ct "Queensland")] }
+        title := { tokens := [.properNoun (ct "Harbour"), .plainWord (ct "v"), .properNoun (ct "Bayside"), .plainWord (ct "(No 2)")] }
         legalCitation := some (ct "(1992) 175 CLR 1") }
     cmpUNSWDateSortKey (unswRecordDateSortKey recCase) (unswDateSortKey .noDate) = .lt := rfl
 

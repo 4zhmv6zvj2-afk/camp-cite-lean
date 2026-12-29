@@ -311,4 +311,10 @@ def courtIsEncoded (court cit : List Char) : Bool :=
     containsSubstr lowCit lowCourt || hasUsReports cit ||
     auCourtEncodedTokens.any (fun tok => containsSubstr lowCit tok)
 
+def attachEmbeddedSuffix (y : CleanText) (suffix : Option Char) : CleanText :=
+  match suffix with
+  | none => y
+  | some ch =>
+    if h : isCleanChars [ch] = true then CleanText.append y ⟨[ch], h⟩ else y
+
 end CampCite.HarvardAU.Fallback_AGLC_LegalMatch

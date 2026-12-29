@@ -52,17 +52,20 @@ def resolveAuJurisdiction (rawOpt : Option CleanText) : CleanText × Bool :=
   match rawOpt with
   | none => (CleanText.empty, false)
   | some raw =>
-    let cleaned := stripParensClean raw
-    if cleaned.isEmpty then (CleanText.empty, false)
+    if !(raw.chars.drop 80).isEmpty then (raw, false)
     else
-      let low := toLowerAsciiList cleaned.chars
-      match auStateAliases.find? (fun p => p.1 == low) with
-      | some (_, lbl) => (lbl, true)
-      | none =>
-        if auFedAliases.contains low then (ct "Cth", true)
-        else match nonAuAliases.find? (fun p => p.1 == low) with
-          | some (_, lbl) => (lbl, false)
-          | none => (cleaned, false)
+      let cleaned := stripParensClean raw
+      if cleaned.isEmpty then (CleanText.empty, false)
+      else if !(cleaned.chars.drop 32).isEmpty then (cleaned, false)
+      else
+        let low := toLowerAsciiList cleaned.chars
+        match auStateAliases.find? (fun p => p.1 == low) with
+        | some (_, lbl) => (lbl, true)
+        | none =>
+          if auFedAliases.contains low then (ct "Cth", true)
+          else match nonAuAliases.find? (fun p => p.1 == low) with
+            | some (_, lbl) => (lbl, false)
+            | none => (cleaned, false)
 
 private def nonAuJurisTokens : List Char → List (List Char)
   | ['U', 'K'] => ["c. ", "ukpga", "uksi", "united kingdom", "(uk)"].map String.toList
@@ -136,12 +139,7 @@ def legalInTextDate (r : HarvardAURecord) (suffix : Option Char) : CleanText :=
       let cit := r.legalCitation.getD CleanText.empty
       let emb := (extractEmbeddedYear cit).orElse (fun _ => extractEmbeddedYear (renderTitleVerbatim r))
       match emb with
-      | some y =>
-        let txt := match suffix with
-          | none => y
-          | some ch =>
-            if h : isCleanChars [ch] = true then CleanText.append y ⟨[ch], h⟩ else y
-        (txt, false)
+      | some y => (attachEmbeddedSuffix y suffix, false)
       | none =>
         if !cit.isEmpty then
           if suffix.isSome then (formatDateWithSuffix .noDate suffix, true)

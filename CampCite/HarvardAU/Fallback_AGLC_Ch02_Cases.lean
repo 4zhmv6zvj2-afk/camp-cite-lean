@@ -13,13 +13,7 @@ open CampCite.HarvardAU.FormatDates
 open CampCite.HarvardAU.FormatCommon
 open CampCite.HarvardAU.Fallback_AGLC_LegalMatch
 
-private def attachEmbeddedSuffix (y : CleanText) (suffix : Option Char) : CleanText :=
-  match suffix with
-  | none => y
-  | some ch =>
-    if h : isCleanChars [ch] = true then CleanText.append y ⟨[ch], h⟩ else y
-
-/-- AGLC4 Ch. 2 / AU-first case law: `*Mabo v Queensland (No 2)* (1992) 175 CLR 1.` -/
+/-- AGLC4 Ch. 2 / AU-first case law: `*Harbour v Bayside (No 2)* (1992) 175 CLR 1.` -/
 def formatCase (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :=
   let caseName := renderTitleVerbatim r
   let legalCit := r.legalCitation.getD CleanText.empty

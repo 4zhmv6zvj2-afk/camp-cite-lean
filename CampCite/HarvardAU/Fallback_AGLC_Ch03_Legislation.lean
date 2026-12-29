@@ -15,19 +15,13 @@ open CampCite.HarvardAU.FormatCommon
 open CampCite.HarvardAU.Fallback_AGLC_LegalMatch
 open CampCite.HarvardAU.Fallback_AGLC_Jurisdiction
 
-private def attachEmbeddedSuffix (y : CleanText) (suffix : Option Char) : CleanText :=
-  match suffix with
-  | none => y
-  | some ch =>
-    if h : isCleanChars [ch] = true then CleanText.append y ⟨[ch], h⟩ else y
-
 private def startsWithOpenParenOrBracket (t : CleanText) (includeFullwidth : Bool) : Bool :=
   match t.chars.head? with
   | some '(' | some '[' => true
   | some '（' => includeFullwidth
   | _ => false
 
-/-- AGLC4 Ch. 3 / AU-first legislation: `*Privacy Act 1988* (Cth).` plus UK/HK/CN/US/EU support. -/
+/-- AGLC4 Ch. 3 / AU-first legislation: `*Coastal Protection Act 1988* (Cth).` plus UK/HK/CN/US/EU support. -/
 def formatLegislation (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :=
   let title := renderTitleVerbatim r
   let legalCit := r.legalCitation.getD CleanText.empty

@@ -323,8 +323,18 @@ def translatedTitleOpt (r : HarvardAURecord) : Option CleanText :=
     let t := Title.trimCollapseClean tt
     if t.isEmpty then none else some (CleanText.concat [ct "[", t, ct "]"])
 
+def resolveBracketDescriptor (r : HarvardAURecord) (defaultLabel : CleanText) : CleanText :=
+  let fromGenre := r.genre.bind fun g =>
+    let t := stripBracketsClean g
+    if t.isEmpty then none else some t
+  let fromDesc := r.descriptors.head?.bind fun d =>
+    let t := stripBracketsClean d
+    if t.isEmpty then none else some t
+  capitalizeFirstChar (fromGenre.orElse (fun _ => fromDesc) |>.getD defaultLabel)
+
 /-- UNSW author + unparenthesized `Year,` head. Returns `(segments, hasCreators)`. -/
-def authorYearHead (r : HarvardAURecord) (yearDisplay : CleanText) : List UNSWSegment × Bool :=
+def authorYearHead (r : HarvardAURecord) (yearDisplay : CleanText)
+    (periodAfterAuthor : Bool := false) : List UNSWSegment × Bool :=
   let (creators, roleOpt) := primaryCreators r
   if creators.isEmpty then ([], false)
   else
@@ -332,12 +342,16 @@ def authorYearHead (r : HarvardAURecord) (yearDisplay : CleanText) : List UNSWSe
     let authText := joinRefAuthorsUNSW r.hasEtAl names
     if authText.isEmpty then ([], false)
     else
-      let head := match roleOpt with
-        | some roleLbl =>
-          CleanText.concat [authText, ct " (", roleLbl, ct ") ", yearDisplay, ct ","]
-        | none =>
-          CleanText.concat [authText, ct " ", yearDisplay, ct ","]
-      ([.plain head], true)
+      match roleOpt with
+      | some roleLbl =>
+        let sep := if periodAfterAuthor then ct "). " else ct ") "
+        ([.plain (CleanText.concat [authText, ct " (", roleLbl, sep, yearDisplay, ct ","])], true)
+      | none =>
+        if periodAfterAuthor then
+          let withDot := ensureTerminalPeriod [.plain authText]
+          (withDot ++ [.plain (CleanText.concat [ct " ", yearDisplay, ct ","])], true)
+        else
+          ([.plain (CleanText.concat [authText, ct " ", yearDisplay, ct ","])], true)
 
 def appendTitleAndYear (head : List UNSWSegment) (r : HarvardAURecord)
     (title yearDisplay : CleanText) (hasCreators italic quoted : Bool) : List UNSWSegment :=

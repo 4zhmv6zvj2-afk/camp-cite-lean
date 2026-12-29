@@ -272,6 +272,27 @@ class TestHarvardAuTraceabilityGate(unittest.TestCase):
             errors, _ = check_harvard_au_traceability.validate_traceability(root)
             self.assertTrue(any("basesCovered" in e for e in errors), errors)
 
+    def test_rejects_proof_module_outside_proofs_dir_and_missing_basis_ctor(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries = _full_valid_entries()
+            entries[1]["proofModule"] = "CampCite/HarvardAU/UNSW_Journals.lean"
+            _write_fixture(root, entries)
+            (root / "CampCite" / "HarvardAU" / "UNSW_Journals.lean").write_text(
+                "theorem unsw_journal_ok : True := trivial\n", encoding="utf-8"
+            )
+            errors, _ = check_harvard_au_traceability.validate_traceability(root)
+            self.assertTrue(any("CampCite/HarvardAU/Proofs/" in e for e in errors), errors)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            lean = _base_section_lean().replace("  | .aglc_case => .aglcAdaptation\n", "")
+            _write_fixture(root, _full_valid_entries(), section_lean=lean)
+            errors, _ = check_harvard_au_traceability.validate_traceability(root)
+            self.assertTrue(
+                any("aglc_case" in e and "basis" in e for e in errors), errors
+            )
+
     def test_cli_strict_freeze_passes_on_repo(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS / "check_harvard_au_traceability.py"), "--strict-freeze"],
