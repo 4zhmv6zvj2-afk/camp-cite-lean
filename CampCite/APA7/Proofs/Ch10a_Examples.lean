@@ -321,4 +321,28 @@ theorem apa_10_4_report_archive_example :
     ch ["Nolan, E. (2023). Buoy drift findings (EX901234). ",
         "Coastal Archive. https://example.org/archive/EX901234"] := by decide
 
+private def recNewspaperPrint : APARecord :=
+  { id := c "n_pr", apaSection := .ch10_1_newspaper
+    creators := [p "Okafor" "T."]
+    date := .published { year := 2024, month := some 5, day := some 14 }
+    title := { tokens := [pw "Harbour", pw "sensors", pw "track", pw "storm", pw "surge"] }
+    containerTitle := some { text := c "The Coastal Chronicle" }
+    locator := some (.list [c "B1", c "B4"]) }
+
+theorem apa_10_1_newspaper_print_and_online_punctuation :
+    let doc : APADocument :=
+      { records := [recNewspaperPrint]
+        clusters := [{ id := c "cl_n", mode := .parenthetical,
+                       items := [{ recordId := c "n_pr", locator := some (.single 4) }] }] }
+    renderReference recNewspaper none =
+      [ StyledText.plainRun (c "Okafor, T. (2024, May 14). Harbour sensors track storm surge. "),
+        StyledText.italicRun (c "The Coastal Chronicle"),
+        StyledText.plainRun (c ". https://example.org/news/harbour-sensors") ] ∧
+    renderReference recNewspaperPrint none =
+      [ StyledText.plainRun (c "Okafor, T. (2024, May 14). Harbour sensors track storm surge. "),
+        StyledText.italicRun (c "The Coastal Chronicle"),
+        StyledText.plainRun (c ", B1, B4.") ] ∧
+    ((planDocument doc).renderedClusters.head?.map (fun rc => rc.content.plainChars)) =
+      some (ch ["(Okafor, 2024, p. 4)"]) := by decide
+
 end CampCite.APA7.Proofs

@@ -348,4 +348,68 @@ theorem apa_10_16_webpage_em_dash_preserves_leading_case :
       ch ["Coastal Lab. (2025, January 9). Retraction—Methods overview. ",
           "Lab Index. https://example.org/sheets/retraction"] := by decide
 
+private def recSocialOpeningQuote : APARecord :=
+  { id := c "soc_q", apaSection := .ch10_15_social
+    creators := [.organisation { name := c "Bay Museum" }]
+    handle := some (c "@baymuseum")
+    date := .published { year := 2024, month := some 12, day := some 3 }
+    title := { tokens := [
+      pw "“See", pw "our", pw "new", pw "map", pw "of", pw "red", pw "oak",
+      pw "bay", pw "and", pw "old", pw "sea", pw "log", pw "for", pw "all",
+      pw "who", pw "row", pw "by", pw "the", pw "low", pw "bar",
+      pw "at", pw "dawn”" ] }
+    genre := some (c "Photo")
+    containerTitle := some { text := c "Instagram" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/p/1") }
+
+theorem apa_10_15_social_truncation_preserves_opening_quotes :
+    (Ch10_SocialWeb.truncateWordsClean 20
+      (c "“w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20 w21”")).chars =
+      ch ["“w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20"] ∧
+    (Ch10_SocialWeb.truncateWordsClean 20
+      (c "\"w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20 w21\"")).chars =
+      ch ["\"w1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 w20"] := ⟨by decide, by decide⟩
+
+theorem apa_10_15_social_format_preserves_opening_quote :
+    renderReference recSocialOpeningQuote none =
+      [ StyledText.plainRun (c "Bay Museum [@baymuseum]. (2024, December 3). "),
+        StyledText.italicRun (c "“See our new map of red oak bay and old sea log for all who row by the low bar"),
+        StyledText.plainRun (c " [Photo]. Instagram. https://example.org/p/1") ] := by decide
+
+private def recTvSeriesMulti : APARecord :=
+  { id := c "tvs_m", apaSection := .ch10_12_film
+    otherContributors :=
+      [pRole "Mercer" "J." "executive_producer",
+       pRole "Kerr" "D." "executive_producer",
+       pRole "Vance" "L." "executive_producer"]
+    date := .published { year := 2019, endYear := some 2023 }
+    title := { tokens := [pw "Northern", pw "Tide"] }
+    genre := some (c "TV series")
+    publisher := some (c "Beacon Television; Harbour Pictures") }
+
+private def recTvSeriesSingle : APARecord :=
+  { id := c "tvs_s", apaSection := .ch10_12_film
+    otherContributors := [pRole "Mercer" "J." "executive_producer"]
+    date := .published { year := 2022 }
+    title := { tokens := [pw "Winter", pw "Crossing"] }
+    genre := some (c "TV series")
+    publisher := some (c "Beacon Television") }
+
+theorem apa_10_12_tv_series_multi_producers :
+    let doc : APADocument :=
+      { records := [recTvSeriesMulti, recTvSeriesSingle]
+        clusters :=
+          [{ id := c "cl_par", mode := .parenthetical, items := [{ recordId := c "tvs_m" }] },
+           { id := c "cl_nar", mode := .narrative, items := [{ recordId := c "tvs_m" }] },
+           { id := c "cl_sng", mode := .parenthetical, items := [{ recordId := c "tvs_s" }] }] }
+    (renderReference recTvSeriesMulti none).plainChars =
+      ch ["Mercer, J., Kerr, D., & Vance, L. (Executive Producers). (2019–2023). ",
+          "Northern tide [TV series]. Beacon Television; Harbour Pictures."] ∧
+    (renderReference recTvSeriesSingle none).plainChars =
+      ch ["Mercer, J. (Executive Producer). (2022). Winter crossing [TV series]. Beacon Television."] ∧
+    ((planDocument doc).renderedClusters.map (fun rc => rc.content.plainChars)) =
+      [ ch ["(Mercer et al., 2019–2023)"],
+        ch ["Mercer et al. (2019–2023)"],
+        ch ["(Mercer, 2022)"] ] := by decide
+
 end CampCite.APA7.Proofs

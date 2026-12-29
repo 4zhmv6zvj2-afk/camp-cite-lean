@@ -3065,6 +3065,222 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_15_social_truncation_preserves_opening_quotes",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "soc_curly",
+            "section": "10.15",
+            "creators": [{"kind": "organisation", "name": "Harbour Museum"}],
+            "handle": "@harbourmuseum",
+            "date": {"status": "published", "date": {"year": 2024, "month": 12, "day": 3}},
+            "title": [
+              {"kind": "plainWord", "text": "\u201cEvery"},
+              {"kind": "plainWord", "text": "tide"},
+              {"kind": "plainWord", "text": "chart"},
+              {"kind": "plainWord", "text": "in"},
+              {"kind": "plainWord", "text": "our"},
+              {"kind": "plainWord", "text": "winter"},
+              {"kind": "plainWord", "text": "gallery"},
+              {"kind": "plainWord", "text": "tells"},
+              {"kind": "plainWord", "text": "a"},
+              {"kind": "plainWord", "text": "clear"},
+              {"kind": "plainWord", "text": "story"},
+              {"kind": "plainWord", "text": "of"},
+              {"kind": "plainWord", "text": "how"},
+              {"kind": "plainWord", "text": "local"},
+              {"kind": "plainWord", "text": "crews"},
+              {"kind": "plainWord", "text": "mapped"},
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "sheltered"},
+              {"kind": "plainWord", "text": "outer"},
+              {"kind": "plainWord", "text": "harbour"},
+              {"kind": "plainWord", "text": "before"},
+              {"kind": "plainWord", "text": "modern"},
+              {"kind": "plainWord", "text": "sonar\u201d"}
+            ],
+            "genre": "Photograph",
+            "containerTitle": "Instagram",
+            "url": "https://example.org/p/harbour-1"
+          },
+          {
+            "id": "soc_straight",
+            "section": "10.15",
+            "creators": [{"kind": "organisation", "name": "Maritime Observatory"}],
+            "handle": "@maritimeobs",
+            "date": {"status": "published", "date": {"year": 2024, "month": 11, "day": 9}},
+            "title": [
+              {"kind": "plainWord", "text": "\"Strong"},
+              {"kind": "plainWord", "text": "autumn"},
+              {"kind": "plainWord", "text": "winds"},
+              {"kind": "plainWord", "text": "across"},
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "outer"},
+              {"kind": "plainWord", "text": "reef"},
+              {"kind": "plainWord", "text": "pushed"},
+              {"kind": "plainWord", "text": "two"},
+              {"kind": "plainWord", "text": "floating"},
+              {"kind": "plainWord", "text": "weather"},
+              {"kind": "plainWord", "text": "buoys"},
+              {"kind": "plainWord", "text": "north"},
+              {"kind": "plainWord", "text": "toward"},
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "inner"},
+              {"kind": "plainWord", "text": "navigation"},
+              {"kind": "plainWord", "text": "channel"},
+              {"kind": "plainWord", "text": "before"},
+              {"kind": "plainWord", "text": "dawn"},
+              {"kind": "plainWord", "text": "this"},
+              {"kind": "plainWord", "text": "morning\""}
+            ],
+            "genre": "Photograph",
+            "containerTitle": "Instagram",
+            "url": "https://example.org/p/maritime-2"
+          }
+        ],
+        "clusters": [
+          {"id": "c_curly", "mode": "parenthetical", "items": [{"recordId": "soc_curly"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_curly", "plain": "(Harbour Museum, 2024)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "soc_curly",
+          "plain": "Harbour Museum [@harbourmuseum]. (2024, December 3). \u201cEvery tide chart in our winter gallery tells a clear story of how local crews mapped the sheltered outer harbour [Photograph]. Instagram. https://example.org/p/harbour-1",
+          "expectedItalics": ["\u201cEvery tide chart in our winter gallery tells a clear story of how local crews mapped the sheltered outer harbour"]
+        },
+        {
+          "recordId": "soc_straight",
+          "plain": "Maritime Observatory [@maritimeobs]. (2024, November 9). \"Strong autumn winds across the outer reef pushed two floating weather buoys north toward the inner navigation channel before dawn [Photograph]. Instagram. https://example.org/p/maritime-2",
+          "expectedItalics": ["\"Strong autumn winds across the outer reef pushed two floating weather buoys north toward the inner navigation channel before dawn"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_12_tv_series_multi_and_single_producers",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "tvs_m",
+            "section": "10.12_film",
+            "otherContributors": [
+              {"kind": "person", "surname": "Mercer", "initials": "J.", "role": {"custom": "executive_producer"}},
+              {"kind": "person", "surname": "Kerr", "initials": "D.", "role": {"custom": "executive_producer"}},
+              {"kind": "person", "surname": "Vance", "initials": "L.", "role": {"custom": "executive_producer"}}
+            ],
+            "date": {"status": "published", "date": {"year": 2019, "endYear": 2023}},
+            "title": [{"kind": "plainWord", "text": "Northern"}, {"kind": "plainWord", "text": "Tide"}],
+            "genre": "TV series",
+            "publisher": "Beacon Television; Harbour Pictures"
+          },
+          {
+            "id": "tvs_s",
+            "section": "10.12_film",
+            "otherContributors": [
+              {"kind": "person", "surname": "Mercer", "initials": "J.", "role": {"custom": "executive_producer"}}
+            ],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Winter"}, {"kind": "plainWord", "text": "Crossing"}],
+            "genre": "TV series",
+            "publisher": "Beacon Television"
+          }
+        ],
+        "clusters": [
+          {"id": "c_par", "mode": "parenthetical", "items": [{"recordId": "tvs_m"}]},
+          {"id": "c_nar", "mode": "narrative", "items": [{"recordId": "tvs_m"}]},
+          {"id": "c_sng", "mode": "parenthetical", "items": [{"recordId": "tvs_s"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_par", "plain": "(Mercer et al., 2019\u20132023)", "expectedItalics": []},
+        {"id": "c_nar", "plain": "Mercer et al. (2019\u20132023)", "expectedItalics": []},
+        {"id": "c_sng", "plain": "(Mercer, 2022)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "tvs_s",
+          "plain": "Mercer, J. (Executive Producer). (2022). Winter crossing [TV series]. Beacon Television.",
+          "expectedItalics": ["Winter crossing"]
+        },
+        {
+          "recordId": "tvs_m",
+          "plain": "Mercer, J., Kerr, D., & Vance, L. (Executive Producers). (2019\u20132023). Northern tide [TV series]. Beacon Television; Harbour Pictures.",
+          "expectedItalics": ["Northern tide"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_1_newspaper_print_and_online_punctuation",
+      "category": "news",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "n_onl",
+            "section": "10.1_newspaper",
+            "creators": [{"kind": "person", "surname": "Okafor", "initials": "T."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "sensors"},
+              {"kind": "plainWord", "text": "track"},
+              {"kind": "plainWord", "text": "storm"},
+              {"kind": "plainWord", "text": "surge"}
+            ],
+            "containerTitle": "The Coastal Chronicle",
+            "url": "https://example.org/news/harbour-sensors"
+          },
+          {
+            "id": "n_pr",
+            "section": "10.1_newspaper",
+            "creators": [{"kind": "person", "surname": "Bramwell", "initials": "A."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 4, "day": 2}},
+            "title": [
+              {"kind": "plainWord", "text": "Port"},
+              {"kind": "plainWord", "text": "ferry"},
+              {"kind": "plainWord", "text": "schedule"},
+              {"kind": "plainWord", "text": "expanded"}
+            ],
+            "containerTitle": "The Coastal Chronicle",
+            "locator": {"kind": "list", "pages": ["B1", "B4"]}
+          }
+        ],
+        "clusters": [
+          {"id": "c_pr", "mode": "parenthetical", "items": [{"recordId": "n_pr", "locator": {"kind": "single", "page": 4}}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_pr", "plain": "(Bramwell, 2024, p. 4)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "n_pr",
+          "plain": "Bramwell, A. (2024, April 2). Port ferry schedule expanded. The Coastal Chronicle, B1, B4.",
+          "expectedItalics": ["The Coastal Chronicle"]
+        },
+        {
+          "recordId": "n_onl",
+          "plain": "Okafor, T. (2024, May 14). Harbour sensors track storm surge. The Coastal Chronicle. https://example.org/news/harbour-sensors",
+          "expectedItalics": ["The Coastal Chronicle"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

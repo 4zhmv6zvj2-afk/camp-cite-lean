@@ -376,13 +376,13 @@ def appendPublisherPlace (segs : List UNSWSegment)
 private def validAccessedAU? (r : HarvardAURecord) : Option CleanText :=
   r.accessedDate.bind fun d => if d.isValid then some (formatAccessedDateAU d) else none
 
-/-- UNSW online tail: `, DOI:10.xxxx` (omitting accessed unless `isDynamicWeb`) or `, accessed Day Month Year, <URL>`. -/
+/-- UNSW online tail: `, DOI:10.xxxx` (with `accessed` for dynamic web or `unsw_book`) or `, accessed Day Month Year, <URL>`. -/
 def appendOnlineTail (segs : List UNSWSegment) (r : HarvardAURecord) : List UNSWSegment :=
   let accessedOpt := validAccessedAU? r
   match r.doi with
   | some d =>
     let s1 :=
-      if r.isDynamicWeb then
+      if r.isDynamicWeb || r.harvardSection == .unsw_book then
         match accessedOpt with
         | some acc => addCommaPlain segs (some (CleanText.append (ct "accessed ") acc))
         | none => segs
