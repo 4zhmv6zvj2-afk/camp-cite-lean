@@ -180,10 +180,32 @@ private def isSubtitleBreak : List Char → Bool
   | [c] => isSubtitleBreakChar c
   | _ => false
 
-private def endsWithHardSubtitleBreak (cs : List Char) : Bool :=
-  match cs.getLast? with
-  | some ':' | some '?' | some '!' | some '—' => true
-  | _ => false
+private def isHardSubtitleBreakChar (c : Char) : Bool :=
+  c == ':' || c == '?' || c == '!' || c == '—'
+
+private def commonAbbrevs : List (List Char) :=
+  ["cf", "vs", "dr", "mr", "ms", "mrs", "prof", "st", "etc",
+   "fig", "figs", "eq", "approx", "ca", "viz", "ibid", "vol",
+   "pp", "eds", "jr", "sr"].map String.toList
+
+private def isAbbrevStem (prevLower : Option (List Char)) (stemLower : List Char) : Bool :=
+  match stemLower with
+  | [] => true
+  | [c] => isAsciiAlpha c
+  | _ =>
+    (stemLower.contains '.' && stemLower.any isAsciiAlpha &&
+      stemLower.all (fun c => isAsciiAlpha c || c == '.')) ||
+    (prevLower == some ['e', 't'] && stemLower == ['a', 'l']) ||
+    commonAbbrevs.contains stemLower
+
+private def isWordSubtitleBreak (prevLower : Option (List Char)) (cs : List Char) : Bool :=
+  match cs.reverse with
+  | [] => false
+  | last :: revStem =>
+    if isHardSubtitleBreakChar last then true
+    else if last == '.' then
+      !isAbbrevStem prevLower (revStem.reverse.map Title.asciiToLower)
+    else false
 
 private def apaMinorWords : List (List Char) :=
   ["a", "an", "and", "as", "at", "but", "by", "for", "if", "in", "nor",
@@ -228,7 +250,8 @@ private def isTrailingSingleLetter (w : CleanText) (rest : List TitleToken) : Bo
   | _ => false
 
 private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToken) : CleanText :=
-  let rec collect (capNext hasPrev prevOpen inDQuote : Bool) (revAcc : List CleanText) :
+  let rec collect (capNext hasPrev prevOpen inDQuote : Bool)
+      (prev2 prev1 : Option (List Char)) (revAcc : List CleanText) :
       List TitleToken → List CleanText
     | [] => revAcc
     | tok :: rest =>
@@ -246,17 +269,27 @@ private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToke
         else piece :: revAcc
       let nextCap :=
         match tok with
-        | .punct p => if isSubtitleBreak p.chars then true else capNext
+        | .punct p =>
+          if p.chars == ['.'] then
+            match prev1 with
+            | some w1 => !isAbbrevStem prev2 w1
+            | none => true
+          else if isSubtitleBreak p.chars then true else capNext
         | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
-          endsWithHardSubtitleBreak w.chars
+          isWordSubtitleBreak prev1 w.chars
+      let (nextPrev2, nextPrev1) :=
+        match tok with
+        | .punct _ => (none, none)
+        | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
+          (prev1, some (w.chars.map Title.asciiToLower))
       let nextOpen :=
         if isDQ then !inDQuote
         else match tok with
           | .punct p => Title.isOpeningPunct p.chars
           | _ => false
       let nextInDQ := if isDQ then !inDQuote else inDQuote
-      collect nextCap true nextOpen nextInDQ revAcc' rest
-  let revPieces := collect true false false false [] (toks.filterMap Title.normalizeToken)
+      collect nextCap true nextOpen nextInDQ nextPrev2 nextPrev1 revAcc' rest
+  let revPieces := collect true false false false none none [] (toks.filterMap Title.normalizeToken)
   revPieces.foldl (fun acc x => CleanText.append x acc) CleanText.empty
 
 def renderTitleSentence (preserveCase : Bool) (wt : WorkTitle) : CleanText :=
@@ -298,16 +331,15 @@ def renderContainerTitle (preserveCase : Bool) (c : ContainerTitle) : CleanText 
   if preserveCase || trimmed.isEmpty then trimmed
   else
     let words := splitWordsClean trimmed
-    let rec mapWords (capNext : Bool) : List CleanText → List CleanText
+    let rec mapWords (prevLower : Option (List Char)) (capNext : Bool) :
+        List CleanText → List CleanText
       | [] => []
       | w :: ws =>
         let isLast := ws.isEmpty
-        let nextCap := match w.chars.getLast? with
-          | some c => isSubtitleBreakChar c
-          | none => false
+        let nextCap := isWordSubtitleBreak prevLower w.chars
         let rendered := containerCaseWord (capNext || isLast || nextCap) w
-        rendered :: mapWords nextCap ws
-    CleanText.intercalate (ct " ") (mapWords true words)
+        rendered :: mapWords (some (w.chars.map Title.asciiToLower)) nextCap ws
+    CleanText.intercalate (ct " ") (mapWords none true words)
 
 private def isAcronymOrMixed (cs : List Char) : Bool :=
   let uppers := cs.filter (fun c => 'A' <= c && c <= 'Z')
@@ -321,18 +353,17 @@ def renderTextSentence (preserveCase : Bool) (t : CleanText) : CleanText :=
   if preserveCase || trimmed.isEmpty then trimmed
   else
     let words := splitWordsClean trimmed
-    let rec mapWords (capNext : Bool) : List CleanText → List CleanText
+    let rec mapWords (prevLower : Option (List Char)) (capNext : Bool) :
+        List CleanText → List CleanText
       | [] => []
       | w :: ws =>
         let rendered :=
           if isAcronymOrMixed w.chars then w
           else if capNext then Title.capitalizeClean w
           else Title.lowerClean w
-        let nextCap := match w.chars.getLast? with
-          | some c => isSubtitleBreakChar c
-          | none => false
-        rendered :: mapWords nextCap ws
-    CleanText.intercalate (ct " ") (mapWords true words)
+        let nextCap := isWordSubtitleBreak prevLower w.chars
+        rendered :: mapWords (some (w.chars.map Title.asciiToLower)) nextCap ws
+    CleanText.intercalate (ct " ") (mapWords none true words)
 
 def renderContainerSentence (preserveCase : Bool) (c : ContainerTitle) : CleanText :=
   renderTextSentence preserveCase c.text

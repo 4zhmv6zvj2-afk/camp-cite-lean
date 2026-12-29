@@ -46,15 +46,10 @@ def contributorInTextNameAPA (withInit : Bool) : Contributor → CleanText
   | .organisation o => (Core.FormatNormalize.normalizeOrg o).name
 
 def suffixChar (idx : Nat) : Char :=
-  match idx with
-  | 0 => 'a' | 1 => 'b' | 2 => 'c' | 3 => 'd' | 4 => 'e' | 5 => 'f'
-  | 6 => 'g' | 7 => 'h' | 8 => 'i' | 9 => 'j' | 10 => 'k' | 11 => 'l'
-  | 12 => 'm' | 13 => 'n' | 14 => 'o' | 15 => 'p' | 16 => 'q' | 17 => 'r'
-  | 18 => 's' | 19 => 't' | 20 => 'u' | 21 => 'v' | 22 => 'w' | 23 => 'x'
-  | 24 => 'y' | _ => 'z'
+  Core.suffixChar idx
 
 def suffixChar? (idx : Nat) : Option Char :=
-  if idx < 26 then some (suffixChar idx) else none
+  Core.suffixChar? idx
 
 def normalizeOrgKey (t : CleanText) : List Char :=
   let trimmed := (t.chars.reverse.dropWhile (fun c => c == '.' || isUnicodeWhitespace c)).reverse
@@ -110,27 +105,11 @@ structure APADocIndex where
   sortRankMap : BST (RecordId × Nat)
   overflowGroupIds : List RecordId
 
-private def dedupFirstByKey {α κ : Type} [BEq κ] (keyOf : α → κ) : List α → List α
-  | [] => []
-  | x :: xs =>
-    let rec go (prev : κ) : List α → List α
-      | [] => []
-      | y :: ys =>
-        let ky := keyOf y
-        if ky == prev then go prev ys
-        else y :: go ky ys
-    x :: go (keyOf x) xs
-
-private def buildDuplicateIds (records : List APARecord) : BST (List Char) :=
+def buildDuplicateIds (records : List APARecord) : BST (List Char) :=
   let sorted := mergeSort cmpCharList (records.map (fun r => r.id.chars))
-  let rec collect : List (List Char) → List (List Char)
-    | [] | [_] => []
-    | a :: b :: rest =>
-      if a == b then a :: collect (b :: rest)
-      else collect (b :: rest)
-  bstOfSorted (dedupFirstByKey id (collect sorted))
+  bstOfSorted (dedupFirstByKey id (collectAdjacentDups sorted))
 
-private def isDupInTree (dupTree : BST (List Char)) (rid : RecordId) : Bool :=
+def isDupInTree (dupTree : BST (List Char)) (rid : RecordId) : Bool :=
   (bstFind cmpCharList rid.chars dupTree).isSome
 
 private def buildCollidingOrgShortNames (records : List APARecord) : BST (List Char) :=
@@ -154,7 +133,7 @@ private def buildCollidingOrgShortNames (records : List APARecord) : BST (List C
       if s1 == s2 && n1 != n2 then s1 :: tail else tail
   bstOfSorted (dedupFirstByKey id (collect sorted))
 
-private def buildRecordMap (dupTree : BST (List Char)) (records : List APARecord) :
+def buildRecordMap (dupTree : BST (List Char)) (records : List APARecord) :
     BST (RecordId × APARecord) :=
   let pairs := records.filterMap fun r =>
     if isDupInTree dupTree r.id then none else some (r.id, r)
@@ -282,7 +261,7 @@ private def etAlCountInTree (tree : BST (RecordId × Nat)) (r : APARecord) : Nat
     | some (_, k) => k
     | none => 1
 
-private inductive CreatorCollKey where
+inductive CreatorCollKey where
   | legal (label : List Char)
   | title (text : List Char)
   | reviewGenre (text : List Char)
@@ -292,13 +271,13 @@ private inductive CreatorCollKey where
   | authors (keys : List (List Char)) (hasEtAl : Bool)
   deriving DecidableEq
 
-private def cmpBool (a b : Bool) : Ordering :=
+def cmpBool (a b : Bool) : Ordering :=
   match a, b with
   | false, true => .lt
   | true, false => .gt
   | _, _ => .eq
 
-private def cmpCreatorCollKey (a b : CreatorCollKey) : Ordering :=
+def cmpCreatorCollKey (a b : CreatorCollKey) : Ordering :=
   match a, b with
   | .legal x, .legal y => cmpCharList x y
   | .title x, .title y => cmpCharList x y
@@ -339,44 +318,20 @@ private def inTextCreatorCollisionKey (leadTree : BST (List Char))
         if k >= cs.length then .authors keys r.hasEtAl
         else .authors (keys.take k) true
 
-private structure SuffixWorkItem where
+def apaCollisionKey (leadTree : BST (List Char)) (etAlTree : BST (RecordId × Nat))
+    (r : APARecord) : CreatorCollKey × List Char :=
+  (inTextCreatorCollisionKey leadTree etAlTree r, recordDateCollisionKey r)
+
+structure SuffixWorkItem where
   collKey : CreatorCollKey × List Char
   sortKey : APASortKey
   recordId : RecordId
 
 /-- APA 7th §8.19 / §9.47: assign `a`/`b`/`c` suffixes strictly in alphabetical reference-list order. -/
-private def cmpSuffixWorkItem (a b : SuffixWorkItem) : Ordering :=
+def cmpSuffixWorkItem (a b : SuffixWorkItem) : Ordering :=
   lexOrd (lexOrd (cmpCreatorCollKey a.collKey.1 b.collKey.1) (cmpCharList a.collKey.2 b.collKey.2))
     (lexOrd (apaCompareKey a.sortKey b.sortKey)
       (cmpCharList a.recordId.chars b.recordId.chars))
-
-private def assignGroupSuffixes (grp : List SuffixWorkItem) :
-    List (RecordId × Option Char) × List RecordId :=
-  if grp.length <= 1 then
-    (grp.map fun it => (it.recordId, none), [])
-  else
-    let rec go (i : Nat) : List SuffixWorkItem → List (RecordId × Option Char)
-      | [] => []
-      | it :: rest => (it.recordId, suffixChar? i) :: go (i + 1) rest
-    let assigned := go 0 grp
-    let overflow := if grp.length > 26 then grp.take 1 |>.map SuffixWorkItem.recordId else []
-    (assigned, overflow)
-
-private def splitAndAssignGroups : List SuffixWorkItem →
-    List (RecordId × Option Char) × List RecordId
-  | [] => ([], [])
-  | x :: xs =>
-    let rec collectRun (k : CreatorCollKey × List Char) (acc : List SuffixWorkItem) :
-        List SuffixWorkItem → List (RecordId × Option Char) × List RecordId
-      | [] => assignGroupSuffixes acc.reverse
-      | y :: ys =>
-        if y.collKey == k then
-          collectRun k (y :: acc) ys
-        else
-          let (s1, o1) := assignGroupSuffixes acc.reverse
-          let (s2, o2) := collectRun y.collKey [y] ys
-          (s1 ++ s2, o1 ++ o2)
-    collectRun x.collKey [x] xs
 
 private def zipWithRank (n : Nat) : List (APASortKey × APARecord) → List (RecordId × Nat)
   | [] => []
@@ -391,6 +346,16 @@ private def buildSortRankMap (dupTree : BST (List Char))
   let byId := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) ranked
   bstOfSorted (dedupFirstByKey (fun p => p.1.chars) byId)
 
+def buildSuffixWorkItems (dupTree : BST (List Char)) (leadTree : BST (List Char))
+    (etAlTree : BST (RecordId × Nat)) (keyedAll : List (APASortKey × APARecord)) :
+    List SuffixWorkItem :=
+  keyedAll.filterMap fun (sk, r) =>
+    if !includeInBibliography r || isDupInTree dupTree r.id then none
+    else some
+      { collKey := apaCollisionKey leadTree etAlTree r
+        sortKey := sk
+        recordId := r.id }
+
 def buildAPADocIndex (records : List APARecord) : APADocIndex :=
   let dupTree := buildDuplicateIds records
   let recMap := buildRecordMap dupTree records
@@ -399,21 +364,16 @@ def buildAPADocIndex (records : List APARecord) : APADocIndex :=
   let etAlTree := buildEtAlCountMap dupTree leadTree records
   let keyedAll := records.map fun r => (makeAPASortKey r, r)
   let rankTree := buildSortRankMap dupTree keyedAll
-  let items : List SuffixWorkItem := keyedAll.filterMap fun (sk, r) =>
-    if !includeInBibliography r || isDupInTree dupTree r.id then none
-    else some
-      { collKey := (inTextCreatorCollisionKey leadTree etAlTree r, recordDateCollisionKey r)
-        sortKey := sk
-        recordId := r.id }
+  let items := buildSuffixWorkItems dupTree leadTree etAlTree keyedAll
   let sortedItems := mergeSort cmpSuffixWorkItem items
-  let (suffixPairs, overflowIds) := splitAndAssignGroups sortedItems
-  let sortedSuffixes := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) suffixPairs
+  let (suffixTree, overflowIds) :=
+    buildSuffixMapBy SuffixWorkItem.collKey SuffixWorkItem.recordId sortedItems
   { recordMap := recMap
     duplicateIds := dupTree
     collidingOrgShortNames := collidingOrgs
     leadInitSurnames := leadTree
     etAlCountMap := etAlTree
-    suffixMap := bstOfSorted (dedupFirstByKey (fun p => p.1.chars) sortedSuffixes)
+    suffixMap := suffixTree
     sortRankMap := rankTree
     overflowGroupIds := overflowIds }
 

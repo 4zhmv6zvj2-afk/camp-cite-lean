@@ -55,15 +55,10 @@ def contributorInTextNameUNSW (withInit parenthetical : Bool) : Contributor → 
   | .organisation o => (normalizeOrgUNSW o).name
 
 def suffixChar (idx : Nat) : Char :=
-  match idx with
-  | 0 => 'a' | 1 => 'b' | 2 => 'c' | 3 => 'd' | 4 => 'e' | 5 => 'f'
-  | 6 => 'g' | 7 => 'h' | 8 => 'i' | 9 => 'j' | 10 => 'k' | 11 => 'l'
-  | 12 => 'm' | 13 => 'n' | 14 => 'o' | 15 => 'p' | 16 => 'q' | 17 => 'r'
-  | 18 => 's' | 19 => 't' | 20 => 'u' | 21 => 'v' | 22 => 'w' | 23 => 'x'
-  | 24 => 'y' | _ => 'z'
+  Core.suffixChar idx
 
 def suffixChar? (idx : Nat) : Option Char :=
-  if idx < 26 then some (suffixChar idx) else none
+  Core.suffixChar? idx
 
 def normalizeOrgKey (t : CleanText) : List Char :=
   foldSortChars (stripTrailingCommasAndDotsClean t).chars
@@ -98,28 +93,14 @@ structure HarvardAUDocIndex where
   sortRankMap : BST (RecordId × Nat)
   overflowGroupIds : List RecordId
 
-private def dedupFirstByKey {α κ : Type} [BEq κ] (keyOf : α → κ) : List α → List α
-  | [] => []
-  | x :: xs =>
-    let rec go (prev : κ) : List α → List α
-      | [] => []
-      | y :: ys =>
-        let ky := keyOf y
-        if ky == prev then go prev ys else y :: go ky ys
-    x :: go (keyOf x) xs
-
-private def buildDuplicateIds (records : List HarvardAURecord) : BST (List Char) :=
+def buildDuplicateIds (records : List HarvardAURecord) : BST (List Char) :=
   let sorted := mergeSort cmpCharList (records.map (fun r => r.id.chars))
-  let rec collect : List (List Char) → List (List Char)
-    | [] | [_] => []
-    | a :: b :: rest =>
-      if a == b then a :: collect (b :: rest) else collect (b :: rest)
-  bstOfSorted (dedupFirstByKey id (collect sorted))
+  bstOfSorted (dedupFirstByKey id (collectAdjacentDups sorted))
 
-private def isDupInTree (dupTree : BST (List Char)) (rid : RecordId) : Bool :=
+def isDupInTree (dupTree : BST (List Char)) (rid : RecordId) : Bool :=
   (bstFind cmpCharList rid.chars dupTree).isSome
 
-private def buildRecordMap (dupTree : BST (List Char)) (records : List HarvardAURecord) :
+def buildRecordMap (dupTree : BST (List Char)) (records : List HarvardAURecord) :
     BST (RecordId × HarvardAURecord) :=
   let pairs := records.filterMap fun r =>
     if isDupInTree dupTree r.id then none else some (r.id, r)
@@ -172,20 +153,20 @@ private def needsLeadInitInTree (tree : BST (List Char)) (r : HarvardAURecord) :
   | none => false
   | some p => (bstFind cmpCharList (foldSortChars p.surname.chars) tree).isSome
 
-private inductive CreatorCollKey where
+inductive CreatorCollKey where
   | soleOrg (key : List Char)
   | title (isItalic : Bool) (text : List Char)
   | authors (keys : List (List Char)) (hasEtAl : Bool)
   | empty (id : List Char)
   deriving DecidableEq
 
-private def cmpBool (a b : Bool) : Ordering :=
+def cmpBool (a b : Bool) : Ordering :=
   match a, b with
   | false, true => .lt
   | true, false => .gt
   | _, _ => .eq
 
-private def cmpCreatorCollKey (a b : CreatorCollKey) : Ordering :=
+def cmpCreatorCollKey (a b : CreatorCollKey) : Ordering :=
   match a, b with
   | .soleOrg x, .soleOrg y => cmpCharList x y
   | .title ix tx, .title iy ty => lexOrd (cmpBool ix iy) (cmpCharList tx ty)
@@ -232,40 +213,21 @@ private def inTextCreatorCollisionKey (leadTree : BST (List Char)) (r : HarvardA
         let restKeys := rest.map (fun c => foldSortChars (contributorInTextNameUNSW false true c).chars)
         .authors (leadKey :: restKeys) false
 
-private structure SuffixWorkItem where
+def harvardAUCollisionKey (leadTree : BST (List Char)) (r : HarvardAURecord) :
+    CreatorCollKey × List Char :=
+  let dateChars :=
+    if r.harvardSection.isLegal then (legalInTextDate r none).chars
+    else (dateBaseText (effectiveBibDate r)).chars
+  (inTextCreatorCollisionKey leadTree r, dateChars)
+
+structure SuffixWorkItem where
   collKey : CreatorCollKey × List Char
   sortKey : UNSWSortKey
   recordId : RecordId
 
-private def cmpSuffixWorkItem (a b : SuffixWorkItem) : Ordering :=
+def cmpSuffixWorkItem (a b : SuffixWorkItem) : Ordering :=
   lexOrd (lexOrd (cmpCreatorCollKey a.collKey.1 b.collKey.1) (cmpCharList a.collKey.2 b.collKey.2))
     (lexOrd (unswCompareKey a.sortKey b.sortKey) (cmpCharList a.recordId.chars b.recordId.chars))
-
-private def assignGroupSuffixes (grp : List SuffixWorkItem) :
-    List (RecordId × Option Char) × List RecordId :=
-  if grp.length <= 1 then
-    (grp.map fun it => (it.recordId, none), [])
-  else
-    let rec go (i : Nat) : List SuffixWorkItem → List (RecordId × Option Char)
-      | [] => []
-      | it :: rest => (it.recordId, suffixChar? i) :: go (i + 1) rest
-    let overflow := if grp.length > 26 then grp.take 1 |>.map SuffixWorkItem.recordId else []
-    (go 0 grp, overflow)
-
-private def splitAndAssignGroups : List SuffixWorkItem →
-    List (RecordId × Option Char) × List RecordId
-  | [] => ([], [])
-  | x :: xs =>
-    let rec collectRun (k : CreatorCollKey × List Char) (acc : List SuffixWorkItem) :
-        List SuffixWorkItem → List (RecordId × Option Char) × List RecordId
-      | [] => assignGroupSuffixes acc.reverse
-      | y :: ys =>
-        if y.collKey == k then collectRun k (y :: acc) ys
-        else
-          let (s1, o1) := assignGroupSuffixes acc.reverse
-          let (s2, o2) := collectRun y.collKey [y] ys
-          (s1 ++ s2, o1 ++ o2)
-    collectRun x.collKey [x] xs
 
 private def zipWithRank (n : Nat) : List (UNSWSortKey × HarvardAURecord) → List (RecordId × Nat)
   | [] => []
@@ -280,6 +242,15 @@ private def buildSortRankMap (dupTree : BST (List Char))
   let byId := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) ranked
   bstOfSorted (dedupFirstByKey (fun p => p.1.chars) byId)
 
+def buildSuffixWorkItems (dupTree : BST (List Char)) (leadTree : BST (List Char))
+    (keyedAll : List (UNSWSortKey × HarvardAURecord)) : List SuffixWorkItem :=
+  keyedAll.filterMap fun (sk, r) =>
+    if !includeInBibliography r || isDupInTree dupTree r.id then none
+    else some
+      { collKey := harvardAUCollisionKey leadTree r
+        sortKey := sk
+        recordId := r.id }
+
 def buildHarvardAUDocIndex (records : List HarvardAURecord) : HarvardAUDocIndex :=
   let dupTree := buildDuplicateIds records
   let recMap := buildRecordMap dupTree records
@@ -287,24 +258,15 @@ def buildHarvardAUDocIndex (records : List HarvardAURecord) : HarvardAUDocIndex 
   let leadTree := buildLeadInitSurnames records
   let keyedAll := records.map fun r => (makeUNSWSortKey r, r)
   let rankTree := buildSortRankMap dupTree keyedAll
-  let items : List SuffixWorkItem := keyedAll.filterMap fun (sk, r) =>
-    if !includeInBibliography r || isDupInTree dupTree r.id then none
-    else
-      let dateChars :=
-        if r.harvardSection.isLegal then (legalInTextDate r none).chars
-        else (dateBaseText (effectiveBibDate r)).chars
-      some
-        { collKey := (inTextCreatorCollisionKey leadTree r, dateChars)
-          sortKey := sk
-          recordId := r.id }
+  let items := buildSuffixWorkItems dupTree leadTree keyedAll
   let sortedItems := mergeSort cmpSuffixWorkItem items
-  let (suffixPairs, overflowIds) := splitAndAssignGroups sortedItems
-  let sortedSuffixes := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) suffixPairs
+  let (suffixTree, overflowIds) :=
+    buildSuffixMapBy SuffixWorkItem.collKey SuffixWorkItem.recordId sortedItems
   { recordMap := recMap
     duplicateIds := dupTree
     collidingOrgShortNames := collidingOrgs
     leadInitSurnames := leadTree
-    suffixMap := bstOfSorted (dedupFirstByKey (fun p => p.1.chars) sortedSuffixes)
+    suffixMap := suffixTree
     sortRankMap := rankTree
     overflowGroupIds := overflowIds }
 
