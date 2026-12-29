@@ -27,8 +27,14 @@ def formatOther (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment 
   finishEntry s4 r
 
 def diagnoseOther (r : HarvardAURecord) : List Diagnostic :=
-  if r.title.isEmpty then
-    [missingDiag "MISSING_TITLE" "Required work title is missing." r.id]
-  else []
+  let dTitle :=
+    if r.title.isEmpty then
+      [missingDiag "MISSING_TITLE" "Required work title is missing." r.id]
+    else []
+  let dFallback :=
+    [missingDiag "GENERIC_FALLBACK_USED"
+      "Formatted using the generic AGPS 6th / UNSW fallback because no specific source template matched; verify against the style guide."
+      r.id .warning]
+  dTitle ++ dFallback
 
 end CampCite.HarvardAU.Fallback_AGPS6_Other

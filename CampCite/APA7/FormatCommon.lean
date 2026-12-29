@@ -317,9 +317,9 @@ def availabilitySegments (doi : Option NormalizedUrl) (url : Option NormalizedUr
         [.url u]
     | none => []
 
-/-- APA 7th §10.2: `(Original work published 1920)` with no trailing period. -/
+/-- APA 7th §10.2 / §10.13: `(Original work published 1920)` or `(Original work recorded 1968)`. -/
 def originalWorkSegments (origDate : Option PartialDate) (origTitle : Option WorkTitle)
-    (italicOrig : Bool := true) : List APASegment :=
+    (italicOrig : Bool := true) (verb : CleanText := ct "published") : List APASegment :=
   match origDate with
   | none => []
   | some od =>
@@ -328,13 +328,13 @@ def originalWorkSegments (origDate : Option PartialDate) (origTitle : Option Wor
     | some ot =>
       let otTxt := renderTitleSentence false ot
       if otTxt.isEmpty then
-        [.plain (CleanText.concat [ct " (Original work published ", yr, ct ")"])]
+        [.plain (CleanText.concat [ct " (Original work ", verb, ct " ", yr, ct ")"])]
       else
-        [.plain (ct " (Original work published as "),
+        [.plain (CleanText.concat [ct " (Original work ", verb, ct " as "]),
          if italicOrig then .italic otTxt else .plain otTxt,
          .plain (CleanText.concat [ct ", ", yr, ct ")"])]
     | none =>
-      [.plain (CleanText.concat [ct " (Original work published ", yr, ct ")"])]
+      [.plain (CleanText.concat [ct " (Original work ", verb, ct " ", yr, ct ")"])]
 
 def missingDiag (code : String) (msg : String) (id : RecordId) (sev : Severity := .error)
     (hc : isCleanChars code.toList = true := by decide)

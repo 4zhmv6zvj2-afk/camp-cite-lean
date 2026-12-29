@@ -17,7 +17,7 @@ roots = ["Tools.AuditAxioms"]
 
 [[lean_lib]]
 name = "Tests"
-roots = ["Tests.HardeningWire", "Tests.HardeningSections", "Tests.HardeningInText"]
+roots = ["Tests.HardeningCore", "Tests.HardeningWire", "Tests.HardeningSections", "Tests.HardeningInText"]
 
 [[lean_exe]]
 name = "camp-cite-cli"

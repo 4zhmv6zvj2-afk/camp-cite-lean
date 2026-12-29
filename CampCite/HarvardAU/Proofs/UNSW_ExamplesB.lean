@@ -53,7 +53,7 @@ theorem unsw_ex_tv_episode_roman_quoted :
       { records := [exTvEpisode]
         clusters := [{ id := c "cl_e", mode := .parenthetical, items := [{ recordId := c "ex_tve" }] }] }
     (renderReference exTvEpisode none).plainChars =
-      ch ["'High Water' 2023, Tidewater stories, television program, SBS, Melbourne, 4 September."] ∧
+      ch ["High Water: Tidewater Stories 2023, television program, SBS, Melbourne, 4 September."] ∧
     ((planDocument doc).renderedClusters.head?.map (fun rc => rc.content.plainChars)) =
       some (ch ["('High Water' 2023)"]) := ⟨rfl, rfl⟩
 

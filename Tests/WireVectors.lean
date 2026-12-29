@@ -3,6 +3,7 @@ import CampCite.CTR13
 import CampCite.APA7
 import CampCite.HarvardAU
 import CampCite.Export
+import Tests.HardeningCore
 import Tests.HardeningWire
 import Tests.HardeningSections
 import Tests.HardeningInText
@@ -196,6 +197,7 @@ def runChecks : IO Unit := do
   if auBib != "Harbour, G 2021, The coast: life in Sydney, 2nd edn, Bayside Press, Melbourne." then
     throw <| IO.userError s!"WireVectors: HarvardAU book bibliography mismatch: {auBib}"
   IO.println "Tests.WireVectors: PASS (7 kernel theorems + 16 runtime checks)"
+  Tests.HardeningCore.runChecks
   Tests.HardeningWire.runChecks
   Tests.HardeningSections.runChecks
   Tests.HardeningInText.runChecks

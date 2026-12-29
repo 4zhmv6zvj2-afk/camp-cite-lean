@@ -168,7 +168,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"- Result: {att['passedCases']}/{att['totalCases']} passed ({att['passRate']})")
     print(f"- Sections: {', '.join(sorted(att['sectionsCovered'].keys()))}")
     print(f"- Summary SHA-256: {att['summarySha256']}")
-    print(f"- Attestation written to: {out_path.relative_to(root).as_posix()} (gitignored)")
+    try:
+        display_out = out_path.resolve().relative_to(root).as_posix()
+    except ValueError:
+        display_out = out_path.as_posix()
+    print(f"- Attestation written to: {display_out} (gitignored)")
     if att["failedCaseIds"]:
         print("- Failed case IDs (redacted):")
         for f in att["failedCaseIds"]:

@@ -559,7 +559,7 @@
       "expectedBibliography": [
         {
           "recordId": "b3",
-          "plain": "Avery, M 2022, Marine acoustics, vol. 2, ed. J Kerr, trans. T Silva, Northbridge Press, Brisbane, DOI:10.5555/example.book.2022.",
+          "plain": "Avery, M 2022, Marine acoustics, vol. 2, J Kerr (ed.), trans. T Silva, Northbridge Press, Brisbane, DOI:10.5555/example.book.2022.",
           "expectedItalics": [
             "Marine acoustics"
           ]
@@ -2044,7 +2044,7 @@
       "expectedClusters": [
         {
           "id": "c1",
-          "plain": "(Coastal Watch 2023)",
+          "plain": "(Coastal Watch 14 August 2023)",
           "expectedItalics": [
             "Coastal Watch"
           ]
@@ -2117,9 +2117,9 @@
       "expectedBibliography": [
         {
           "recordId": "av4",
-          "plain": "'High Water' 2023, Tidewater stories, television program, SBS, Melbourne, 4 September.",
+          "plain": "High Water: Tidewater Stories 2023, television program, SBS, Melbourne, 4 September.",
           "expectedItalics": [
-            "Tidewater stories"
+            "High Water"
           ]
         }
       ],
@@ -3333,7 +3333,9 @@
           ]
         }
       ],
-      "expectedDiagnosticCodes": []
+      "expectedDiagnosticCodes": [
+        "GENERIC_FALLBACK_USED"
+      ]
     },
     {
       "name": "agps6_other_contained_quoted_and_intext_authorless",
@@ -3403,7 +3405,9 @@
           ]
         }
       ],
-      "expectedDiagnosticCodes": []
+      "expectedDiagnosticCodes": [
+        "GENERIC_FALLBACK_USED"
+      ]
     },
     {
       "name": "apa_preprint_arxiv_modern_url_fallback",
@@ -5590,6 +5594,549 @@
       "expectedDiagnosticCodes": [
         "UNSUPPORTED_SECTION"
       ]
+    },
+    {
+      "name": "unsw_book_plural_eds_partlabel_genre_version_archive",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "bk_arch_acc",
+            "section": "unsw_book",
+            "creators": [
+              {"kind": "person", "surname": "Avery", "initials": "M."}
+            ],
+            "editors": [
+              {"kind": "person", "surname": "Kerr", "initials": "J."},
+              {"kind": "person", "surname": "Nolan", "initials": "E."}
+            ],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "Signals"}
+            ],
+            "publisher": "Northbridge Press",
+            "publisherPlace": "Sydney",
+            "partLabel": "Introduction by L Chen.",
+            "genre": "e-book",
+            "version": "Kindle version",
+            "archive": "Synthetic Archive.",
+            "accessedDate": {"year": 2025, "month": 3, "day": 12}
+          },
+          {
+            "id": "bk_arch_no_acc",
+            "section": "unsw_book",
+            "creators": [
+              {"kind": "person", "surname": "Benson", "initials": "T."}
+            ],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "Maps"}
+            ],
+            "publisher": "Bay Press",
+            "publisherPlace": "Melbourne",
+            "genre": "e-book",
+            "version": "Adobe Digital Editions version",
+            "archive": "Library Ebook Vault"
+          },
+          {
+            "id": "bk_doi_over_arch",
+            "section": "unsw_book",
+            "creators": [
+              {"kind": "person", "surname": "Chen", "initials": "L."}
+            ],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [
+              {"kind": "plainWord", "text": "Wave"},
+              {"kind": "plainWord", "text": "Charts"}
+            ],
+            "publisher": "Coastal Press",
+            "publisherPlace": "Perth",
+            "archive": "Ignored Vault",
+            "doi": "https://doi.org/10.5555/example.bk.2023"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "bk_arch_acc",
+          "plain": "Avery, M 2022, Coastal signals, J Kerr & E Nolan (eds), Northbridge Press, Sydney. Introduction by L Chen, e-book, Kindle version, accessed 12 March 2025 from Synthetic Archive.",
+          "expectedItalics": ["Coastal signals"]
+        },
+        {
+          "recordId": "bk_arch_no_acc",
+          "plain": "Benson, T 2021, Harbour maps, Bay Press, Melbourne, e-book, Adobe Digital Editions version, Library Ebook Vault.",
+          "expectedItalics": ["Harbour maps"]
+        },
+        {
+          "recordId": "bk_doi_over_arch",
+          "plain": "Chen, L 2023, Wave charts, Coastal Press, Perth, DOI:10.5555/example.bk.2023.",
+          "expectedItalics": ["Wave charts"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_report_partlabel_and_brochure_without_number",
+      "category": "reports",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "rep_part",
+            "section": "unsw_report",
+            "creators": [
+              {"kind": "organisation", "name": "Coastal Statistics Office"}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Quarterly"},
+              {"kind": "plainWord", "text": "Tide"},
+              {"kind": "plainWord", "text": "Bulletin"}
+            ],
+            "partLabel": "July 2023-June 2024.",
+            "reportNumber": "42",
+            "genre": "Technical report",
+            "publisher": "Coastal Statistics Office",
+            "publisherPlace": "Canberra"
+          },
+          {
+            "id": "rep_brochure",
+            "section": "unsw_report",
+            "creators": [
+              {"kind": "organisation", "name": "Harbour Authority"}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Ferry"},
+              {"kind": "plainWord", "text": "Safety"},
+              {"kind": "plainWord", "text": "Guide"}
+            ],
+            "partLabel": "2024-2025",
+            "genre": "brochure",
+            "publisher": "Harbour Authority",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "rep_part",
+          "plain": "Coastal Statistics Office 2024, Quarterly tide bulletin, July 2023-June 2024, Technical report 42, Coastal Statistics Office, Canberra.",
+          "expectedItalics": ["Quarterly tide bulletin"]
+        },
+        {
+          "recordId": "rep_brochure",
+          "plain": "Harbour Authority 2024, Ferry safety guide, 2024-2025, brochure, Harbour Authority, Sydney.",
+          "expectedItalics": ["Ferry safety guide"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_newspaper_authorless_db_year_only_and_attributed_db",
+      "category": "news",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "n_unatt_db",
+            "section": "unsw_newspaper",
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 9}},
+            "title": [
+              {"kind": "plainWord", "text": "Bridge"},
+              {"kind": "plainWord", "text": "Tolls"},
+              {"kind": "plainWord", "text": "Updated"}
+            ],
+            "containerTitle": "harbour daily",
+            "locator": {"kind": "single", "page": 4},
+            "archive": "Synthetic Newsbank",
+            "accessedDate": {"year": 2025, "month": 2, "day": 1}
+          },
+          {
+            "id": "n_unatt_yr",
+            "section": "unsw_newspaper",
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [
+              {"kind": "plainWord", "text": "Annual"},
+              {"kind": "plainWord", "text": "Port"},
+              {"kind": "plainWord", "text": "Review"}
+            ],
+            "containerTitle": "southern coastal times",
+            "archive": "Microfilm Archive"
+          },
+          {
+            "id": "n_att_db",
+            "section": "unsw_newspaper",
+            "creators": [
+              {"kind": "person", "surname": "Grant", "initials": "A."}
+            ],
+            "date": {"status": "published", "date": {"year": 2023, "month": 4, "day": 11}},
+            "title": [
+              {"kind": "plainWord", "text": "Rail"},
+              {"kind": "plainWord", "text": "Link"},
+              {"kind": "plainWord", "text": "Opens"}
+            ],
+            "containerTitle": "bayside herald",
+            "locator": {"kind": "single", "page": 7},
+            "archive": "Press Archive.",
+            "accessedDate": {"year": 2025, "month": 1, "day": 9}
+          },
+          {
+            "id": "n_unatt_nocont",
+            "section": "unsw_newspaper",
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "Bulletin"}
+            ]
+          }
+        ],
+        "clusters": [
+          {"id": "c_db", "mode": "parenthetical", "items": [{"recordId": "n_unatt_db"}]},
+          {"id": "c_nc", "mode": "parenthetical", "items": [{"recordId": "n_unatt_nocont"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c_db",
+          "plain": "(Harbour Daily 2024)",
+          "expectedItalics": ["Harbour Daily"]
+        },
+        {
+          "id": "c_nc",
+          "plain": "('Coastal Bulletin' 2021)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "n_unatt_yr",
+          "plain": "'Annual port review', Southern Coastal Times, 2022, Microfilm Archive.",
+          "expectedItalics": ["Southern Coastal Times"]
+        },
+        {
+          "recordId": "n_unatt_db",
+          "plain": "'Bridge tolls updated', Harbour Daily, 9 June 2024, p. 4, accessed 1 February 2025 from Synthetic Newsbank.",
+          "expectedItalics": ["Harbour Daily"]
+        },
+        {
+          "recordId": "n_unatt_nocont",
+          "plain": "'Coastal bulletin' 2021.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "n_att_db",
+          "plain": "Grant, A 2023, 'Rail link opens', Bayside Herald, 11 April, p. 7, accessed 9 January 2025 from Press Archive.",
+          "expectedItalics": ["Bayside Herald"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_webpage_genre_media_release",
+      "category": "web",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "w_mr",
+            "section": "unsw_webpage",
+            "creators": [
+              {"kind": "organisation", "name": "Harbour Authority"}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "New"},
+              {"kind": "plainWord", "text": "Wharf"},
+              {"kind": "plainWord", "text": "Opening"}
+            ],
+            "genre": "media release",
+            "containerTitle": "Coastal Transport Portal",
+            "url": "https://example.org/media/wharf-opening",
+            "accessedDate": {"year": 2025, "month": 2, "day": 14}
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "w_mr",
+          "plain": "Harbour Authority 2024, New wharf opening, media release, Coastal Transport Portal, accessed 14 February 2025, <https://example.org/media/wharf-opening>.",
+          "expectedItalics": ["New wharf opening"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_tv_program_year_only_intext",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "av_tv_yr",
+            "section": "unsw_tv_program",
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [
+              {"kind": "plainWord", "text": "Coastal"},
+              {"kind": "plainWord", "text": "Hours"}
+            ],
+            "publisher": "ABC",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {"id": "c_yr", "mode": "parenthetical", "items": [{"recordId": "av_tv_yr"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c_yr",
+          "plain": "(Coastal Hours 2021)",
+          "expectedItalics": ["Coastal Hours"]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "av_tv_yr",
+          "plain": "Coastal Hours 2021, television program, ABC, Sydney.",
+          "expectedItalics": ["Coastal Hours"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_online_video_place_before_genre_and_title_led_comma",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "vid_place",
+            "section": "unsw_online_video",
+            "creators": [
+              {"kind": "organisation", "name": "Coastal Lab"}
+            ],
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 12}},
+            "title": [
+              {"kind": "plainWord", "text": "Wave"},
+              {"kind": "plainWord", "text": "Tank"},
+              {"kind": "plainWord", "text": "Demo"}
+            ],
+            "publisherPlace": "Sydney.",
+            "containerTitle": "YouTube",
+            "url": "https://example.org/watch/wave-place",
+            "accessedDate": {"year": 2025, "month": 1, "day": 20}
+          },
+          {
+            "id": "vid_title",
+            "section": "unsw_online_video",
+            "date": {"status": "published", "date": {"year": 2024, "month": 8, "day": 3}},
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "Tides"},
+              {"kind": "plainWord", "text": "Overview"}
+            ],
+            "containerTitle": "Vimeo",
+            "url": "https://example.org/watch/harbour-tides",
+            "accessedDate": {"year": 2025, "month": 2, "day": 4}
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "vid_place",
+          "plain": "Coastal Lab 2024, Wave Tank Demo, Sydney, online video, 12 June, YouTube, accessed 20 January 2025, <https://example.org/watch/wave-place>.",
+          "expectedItalics": ["Wave Tank Demo"]
+        },
+        {
+          "recordId": "vid_title",
+          "plain": "Harbour Tides Overview, 2024, online video, 3 August, Vimeo, accessed 4 February 2025, <https://example.org/watch/harbour-tides>.",
+          "expectedItalics": ["Harbour Tides Overview"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_title_sentence_end_q_bang_and_open_delim",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "bk_punct",
+            "section": "unsw_book",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Why?"},
+              {"kind": "plainWord", "text": "(alpha"},
+              {"kind": "punct", "text": ")"},
+              {"kind": "plainWord", "text": "next"},
+              {"kind": "punct", "text": "!"},
+              {"kind": "plainWord", "text": "[BETA"},
+              {"kind": "punct", "text": "]"},
+              {"kind": "plainWord", "text": "end"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "WORLD"}
+            ],
+            "publisher": "Bay Press",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "bk_punct",
+          "plain": "Patel, R 2024, Why? (Alpha) next! [Beta] end: world, Bay Press, Sydney.",
+          "expectedItalics": ["Why? (Alpha) next! [Beta] end: world"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_suppress_date_and_non_collapse",
+      "category": "in_text",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "hb21",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Harbour", "initials": "G."}],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Bay Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "pt24",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Patel", "initials": "R."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Review"}],
+            "publisher": "North Press",
+            "publisherPlace": "Melbourne"
+          }
+        ],
+        "clusters": [
+          {"id": "c_p8", "mode": "quote", "items": [{"recordId": "hb21", "suppressAuthor": true, "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_par_p8", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_nar_p8", "mode": "narrative", "items": [{"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_par_only", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressDate": true}]},
+          {"id": "c_nar_only", "mode": "narrative", "items": [{"recordId": "hb21", "suppressDate": true}]},
+          {"id": "c_sec_par", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressDate": true, "secondaryOf": "pt24"}]},
+          {"id": "c_sec_sup", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressAuthor": true, "suppressDate": true, "secondaryOf": "pt24"}]},
+          {"id": "c_sec_nar", "mode": "narrative", "items": [{"recordId": "hb21", "suppressDate": true, "secondaryOf": "pt24"}]},
+          {"id": "c_mix", "mode": "parenthetical", "items": [{"recordId": "hb21"}, {"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_same_loc", "mode": "parenthetical", "items": [{"recordId": "hb21", "locator": {"kind": "single", "page": 8}}, {"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_same_noloc", "mode": "parenthetical", "items": [{"recordId": "hb21"}, {"recordId": "hb21", "suppressDate": true}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_p8", "plain": "(p. 8)", "expectedItalics": []},
+        {"id": "c_par_p8", "plain": "(Harbour, p. 8)", "expectedItalics": []},
+        {"id": "c_nar_p8", "plain": "Harbour (p. 8)", "expectedItalics": []},
+        {"id": "c_par_only", "plain": "(Harbour)", "expectedItalics": []},
+        {"id": "c_nar_only", "plain": "Harbour", "expectedItalics": []},
+        {"id": "c_sec_par", "plain": "(Harbour, cited in Patel 2024)", "expectedItalics": []},
+        {"id": "c_sec_sup", "plain": "(cited in Patel 2024)", "expectedItalics": []},
+        {"id": "c_sec_nar", "plain": "Harbour (cited in Patel 2024)", "expectedItalics": []},
+        {"id": "c_mix", "plain": "(Harbour 2021; Harbour, p. 8)", "expectedItalics": []},
+        {"id": "c_same_loc", "plain": "(Harbour 2021, p. 8; Harbour, p. 8)", "expectedItalics": []},
+        {"id": "c_same_noloc", "plain": "(Harbour 2021; Harbour)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "hb21",
+          "plain": "Harbour, G 2021, Coastal notes, Bay Press, Sydney.",
+          "expectedItalics": ["Coastal notes"]
+        },
+        {
+          "recordId": "pt24",
+          "plain": "Patel, R 2024, Review, North Press, Melbourne.",
+          "expectedItalics": ["Review"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_newspaper_authorless_same_paper_same_year_suffix",
+      "category": "news",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "hd_a",
+            "section": "unsw_newspaper",
+            "date": {"status": "published", "date": {"year": 2024, "month": 3, "day": 10}},
+            "title": [{"kind": "plainWord", "text": "Alpha"}, {"kind": "plainWord", "text": "ferry"}, {"kind": "plainWord", "text": "update"}],
+            "containerTitle": "harbour daily",
+            "locator": {"kind": "single", "page": 2}
+          },
+          {
+            "id": "hd_b",
+            "section": "unsw_newspaper",
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+            "title": [{"kind": "plainWord", "text": "Beta"}, {"kind": "plainWord", "text": "ferry"}, {"kind": "plainWord", "text": "update"}],
+            "containerTitle": "harbour daily",
+            "locator": {"kind": "single", "page": 5}
+          }
+        ],
+        "clusters": [
+          {"id": "c_a", "mode": "parenthetical", "items": [{"recordId": "hd_a"}]},
+          {"id": "c_b", "mode": "parenthetical", "items": [{"recordId": "hd_b"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_a", "plain": "(Harbour Daily 2024a)", "expectedItalics": ["Harbour Daily"]},
+        {"id": "c_b", "plain": "(Harbour Daily 2024b)", "expectedItalics": ["Harbour Daily"]}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "hd_a",
+          "plain": "'Alpha ferry update', Harbour Daily, 10 March 2024a, p. 2.",
+          "expectedItalics": ["Harbour Daily"]
+        },
+        {
+          "recordId": "hd_b",
+          "plain": "'Beta ferry update', Harbour Daily, 14 May 2024b, p. 5.",
+          "expectedItalics": ["Harbour Daily"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

@@ -649,6 +649,26 @@
       "notes": "Full date, mixed Writer/Director roles, (Season/Episode) [TV series episode], In Executive Producer, *Series*."
     },
     {
+      "id": "10.13_music",
+      "chapter": "Ch10",
+      "group": "10.13",
+      "kind": "leaf",
+      "title": "Music recording (album or song)",
+      "status": "implemented",
+      "constructor": ".ch10_13_music",
+      "module": "CampCite/APA7/Ch10_Audiovisual.lean",
+      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
+      "proofNames": [
+        "apa_10_13_music_album_example",
+        "apa_10_13_music_song_example",
+        "apa_10_13_music_rerecorded_example"
+      ],
+      "ctrSectionH": "H16",
+      "ctrDivergence": null,
+      "crossRefs": ["10.13_podcast"],
+      "notes": "Standalone album (*Title* [Album]) or song on album (Title [Song]. On *Album*.), release year only, and (Original work recorded YYYY)."
+    },
+    {
       "id": "10.13_podcast",
       "chapter": "Ch10",
       "group": "10.13",

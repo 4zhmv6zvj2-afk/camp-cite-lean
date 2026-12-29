@@ -340,6 +340,7 @@ private structure NormItemKeyAU where
   recordId : List Char
   secondaryOf : Option (List Char)
   suppressAuthor : Bool
+  suppressDate : Bool
   locator : Option Locator
   primaryLocator : Option Locator
   prefixNorm : Option (List Char)
@@ -349,6 +350,7 @@ private def makeNormItemKeyAU (it : CitationItem) : NormItemKeyAU :=
   { recordId := it.recordId.chars
     secondaryOf := it.secondaryOf.map CleanText.chars
     suppressAuthor := it.suppressAuthor
+    suppressDate := it.suppressDate
     locator := it.locator
     primaryLocator := it.primaryLocator
     prefixNorm := (Core.FormatNormalize.optTrimNonBlank it.prefixText).map CleanText.chars
@@ -358,10 +360,11 @@ private def cmpNormItemKeyAU (a b : NormItemKeyAU) : Ordering :=
   lexOrd (cmpCharList a.recordId b.recordId)
     (lexOrd (cmpOptCharListAU a.secondaryOf b.secondaryOf)
       (lexOrd (cmpBool a.suppressAuthor b.suppressAuthor)
-        (lexOrd (cmpOptLocatorAU a.locator b.locator)
-          (lexOrd (cmpOptLocatorAU a.primaryLocator b.primaryLocator)
-            (lexOrd (cmpOptCharListAU a.prefixNorm b.prefixNorm)
-              (cmpOptCharListAU a.suffixNorm b.suffixNorm))))))
+        (lexOrd (cmpBool a.suppressDate b.suppressDate)
+          (lexOrd (cmpOptLocatorAU a.locator b.locator)
+            (lexOrd (cmpOptLocatorAU a.primaryLocator b.primaryLocator)
+              (lexOrd (cmpOptCharListAU a.prefixNorm b.prefixNorm)
+                (cmpOptCharListAU a.suffixNorm b.suffixNorm)))))))
 
 def dedupSortedClusterItemsAU (items : List CitationItem) : List CitationItem :=
   let rec go (seen : KeySet NormItemKeyAU) : List CitationItem → List CitationItem

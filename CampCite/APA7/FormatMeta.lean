@@ -219,7 +219,7 @@ def formatAuthorDateHead (r : APARecord) (suffix : Option Char)
 
 def isStandaloneWorkRecord (r : APARecord) : Bool :=
   match r.apaSection with
-  | .ch10_2_reference_work | .ch09_other => r.containerTitle.isNone
+  | .ch10_2_reference_work | .ch10_13_music | .ch09_other => r.containerTitle.isNone
   | sec => sec.isStandaloneWork
 
 /-- APA 7th §8.14: shorten no-author title by splitting before `:` and taking first 4 words if > 5 words. -/

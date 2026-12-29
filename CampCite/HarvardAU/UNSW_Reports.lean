@@ -72,12 +72,13 @@ def formatReport (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment
   let (head, hasCreators) := authorYearHead r yearDisp
   let title := renderTitleMinimal r.titlePreserveCase r.title
   let s1 := appendTitleAndYear head r title yearDisp hasCreators true false
-  let s2 := match formatReportNumberUNSW? r with
-    | some rn => addCommaPlain s1 (some rn)
-    | none => addCommaPlain s1 ((cleanGenre? r.genre).map lowerGenreLabel)
+  let s2 := addCommaPlain s1 (r.partLabel.map stripStrayTrailingPeriod)
+  let s3 := match formatReportNumberUNSW? r with
+    | some rn => addCommaPlain s2 (some rn)
+    | none => addCommaPlain s2 ((cleanGenre? r.genre).map lowerGenreLabel)
   let pub := r.publisher.orElse (fun _ => r.institution)
-  let s3 := appendPublisherPlace s2 pub r.publisherPlace
-  finishEntry s3 r
+  let s4 := appendPublisherPlace s3 pub r.publisherPlace
+  finishEntry s4 r
 
 def diagnoseReport (r : HarvardAURecord) : List Diagnostic :=
   if r.title.isEmpty then

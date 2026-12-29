@@ -37,20 +37,7 @@ def formatNewspaper (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegm
       let s2 := addCommaItalic s1 paperOpt
       addCommaPlain s2 (formatDayMonthFromDateStatus r.date)
   let s4 := addCommaPlain s3 (formatOptLocatorUNSW r.locator)
-  let archOpt := r.archive.bind fun a =>
-    let t := stripStrayTrailingPeriod a
-    if t.isEmpty then none else some t
-  let accessedOpt := r.accessedDate.bind fun d =>
-    if d.isValid then some (formatAccessedDateAU d) else none
-  match archOpt with
-  | some arch =>
-    if r.doi.isNone && r.url.isNone then
-      let s5 := match accessedOpt with
-        | some acc => addCommaPlain s4 (some (CleanText.concat [ct "accessed ", acc, ct " from ", arch]))
-        | none => addCommaPlain s4 (some arch)
-      ensureTerminalPeriod s5
-    else finishEntry s4 r
-  | none => finishEntry s4 r
+  ensureTerminalPeriod (appendArchiveOrOnlineTail s4 r)
 
 def diagnoseNewspaper (r : HarvardAURecord) : List Diagnostic :=
   if r.title.isEmpty then
