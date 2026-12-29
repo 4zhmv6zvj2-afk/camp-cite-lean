@@ -3,16 +3,16 @@
 [![CI](https://github.com/4zhmv6zvj2-afk/camp-cite-lean/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/4zhmv6zvj2-afk/camp-cite-lean/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-A UK Harvard referencing engine (*Cite Them Right*, 13th ed., 2025) written in Lean 4. It formats your sources into in-text citations and a reference list. If a source type needs manual judgment, it refuses instead of guessing.
+A referencing engine written in Lean 4 supporting UK Harvard (*Cite Them Right*, 13th ed., 2025), APA 7th edition, and Australian Harvard (UNSW). It formats your sources into in-text citations and a reference list. If a source type needs manual judgment or is not supported, it refuses instead of guessing.
 
 It is free and open source under Apache-2.0. No account, sign-in, subscription, or ads, and it runs offline on Apple Silicon Macs, Windows (x64), and Linux (x64).
 
 ## How accuracy is checked
 
-The formatting rules from *Cite Them Right* (13th ed.) are written in Lean 4, a programming language that also checks mathematical proofs. Accuracy rests on two checks:
+The formatting rules for each style are written in Lean 4, a programming language that also checks mathematical proofs. Accuracy rests on two checks:
 
-1. Lean 4 checks mathematically that the engine follows those rules for every valid input.
-2. Each rule is checked against *Cite Them Right* itself, reviewed, and tested locally against examples from the book (kept off GitHub for copyright reasons).
+1. Lean 4 mathematically proves core structural guarantees for valid inputs, such as alphabetical reference-list sorting, safe JSON encoding and decoding, refusing unsupported source types instead of guessing, and checked formatting examples compiled directly into the engine. It does not prove every style-book rule across all possible inputs.
+2. Each style's rules are written against its published guide (*Cite Them Right* 13th ed., the APA 7th edition guidelines, and the UNSW Harvard guide), reviewed, and tested against reference examples (kept off GitHub when copyrighted).
 
 Always check your final reference list against your university's own guidelines before submitting.
 
