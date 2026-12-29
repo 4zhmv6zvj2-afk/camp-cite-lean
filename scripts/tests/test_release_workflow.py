@@ -11,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SCRIPTS = ROOT / "scripts"
@@ -239,12 +240,15 @@ class TestReleaseWorkflow(unittest.TestCase):
         jobs = _parse_workflow_jobs(RELEASE_YML.read_text(encoding="utf-8"))
         validate = jobs["validate"]
         self.assertIn("python3 scripts/run_gates.py --write-axiom-output", validate)
-        self.assertIn("$RUNNER_TEMP/axiom-audit.txt", validate)
+        self.assertIn('axiom_file="$RUNNER_TEMP/axiom-audit.txt"', validate)
         self.assertIn("test -f", validate)
         self.assertIn("test ! -L", validate)
         self.assertIn("test -s", validate)
         self.assertIn("AuditAxioms: PASS", validate)
-        self.assertIn("sha256sum", validate)
+        self.assertRegex(
+            validate,
+            r'(?m)^\s*axiom_digest=\$\(sha256sum "\$axiom_file" \| awk \'\{print \$1\}\'\)\s*$',
+        )
         self.assertNotIn("check_axioms.py", validate)
 
     def test_release_build_windows_silences_progress_before_download(self) -> None:
@@ -260,10 +264,21 @@ class TestReleaseWorkflow(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             target = base / "nested" / "axiom-audit.txt"
-            written = run_gates.write_axiom_output(target, sample)
+            with mock.patch.object(run_gates.os, "replace", wraps=os.replace) as replace_spy:
+                written = run_gates.write_axiom_output(target, sample)
+            self.assertEqual(replace_spy.call_count, 1)
+            src_tmp, dst_out = (Path(arg) for arg in replace_spy.call_args.args)
+            self.assertNotEqual(src_tmp, target)
+            self.assertEqual(src_tmp.parent, target.parent)
+            self.assertEqual(dst_out, target)
             self.assertEqual(written.read_text(encoding="utf-8"), sample)
             if os.name == "posix":
                 self.assertEqual(stat.S_IMODE(written.stat().st_mode), 0o600)
+            self.assertEqual(sorted(p.name for p in target.parent.iterdir()), ["axiom-audit.txt"])
+            with mock.patch.object(run_gates.os, "replace", side_effect=OSError("boom")):
+                with self.assertRaises(OSError):
+                    run_gates.write_axiom_output(target, "overwrite\n")
+            self.assertEqual(target.read_text(encoding="utf-8"), sample)
             self.assertEqual(sorted(p.name for p in target.parent.iterdir()), ["axiom-audit.txt"])
 
             real_file = base / "real.txt"
