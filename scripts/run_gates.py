@@ -3,17 +3,22 @@
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
 import os
 import platform
+import stat
 import subprocess
 import sys
+import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MIN_PYTHON = (3, 12)
+_OS_SYMLINK_PREFIXES = (Path("/var"), Path("/tmp"), Path("/etc"))
 
 
 def check_python_version(version_info: tuple[int, ...] = sys.version_info[:3]) -> tuple[bool, str]:
@@ -122,20 +127,65 @@ def write_gate_stamp(
     return stamp_path
 
 
-def run_step(label: str, cmd: list[str], fix_hint: str, env: dict[str, str]) -> tuple[bool, float, str]:
+def _safe_lstat_uid(path: Path) -> int | None:
+    try:
+        return path.lstat().st_uid
+    except OSError:
+        return None
+
+
+def _validate_axiom_output_path(path: Path) -> Path:
+    if ".." in path.parts:
+        raise ValueError("--write-axiom-output path must not contain '..' traversal segments.")
+    target = path if path.is_absolute() else (Path.cwd() / path)
+    cur = target
+    while True:
+        is_os_link = cur != target and cur in _OS_SYMLINK_PREFIXES and _safe_lstat_uid(cur) == 0
+        if cur.is_symlink() and not is_os_link:
+            raise ValueError(f"--write-axiom-output refuses symlink path component: {cur}")
+        if cur == cur.parent:
+            break
+        cur = cur.parent
+    if target.exists() and not stat.S_ISREG(target.lstat().st_mode):
+        raise ValueError("--write-axiom-output target must be a regular file.")
+    return target
+
+
+def write_axiom_output(target: Path, content: str) -> Path:
+    validated = _validate_axiom_output_path(target)
+    validated.parent.mkdir(parents=True, exist_ok=True)
+    _validate_axiom_output_path(validated)
+    fd, tmp_name = tempfile.mkstemp(prefix=".axiom-audit-", dir=validated.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        if hasattr(os, "fchmod"):
+            os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(content.encode("utf-8"))
+        os.replace(tmp_path, validated)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    return validated
+
+
+def _exec_step(cmd: list[str], env: dict[str, str]) -> tuple[bool, float, str, str]:
     t0 = time.monotonic()
-    print(f"\n==> {label}")
     proc = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, check=False)
     elapsed = time.monotonic() - t0
     output = (proc.stdout + ("\n" + proc.stderr if proc.stderr else "")).strip()
+    return proc.returncode == 0, elapsed, proc.stdout, output
+
+
+def _print_step(label: str, ok: bool, elapsed: float, output: str, fix_hint: str) -> None:
+    print(f"\n==> {label}")
     if output:
         print(output)
-    if proc.returncode != 0:
+    if not ok:
         print(f"FAIL [{elapsed:.2f}s]: {label}")
         print(f"Fix: {fix_hint}")
-        return False, elapsed, output
-    print(f"PASS [{elapsed:.2f}s]: {label}")
-    return True, elapsed, output
+    else:
+        print(f"PASS [{elapsed:.2f}s]: {label}")
 
 
 def _extract_line(
@@ -154,113 +204,100 @@ def _extract_line(
     return fallback
 
 
-def main() -> int:
+def _fail_summary(label: str) -> int:
+    print("\n=== Plain-English Summary ===")
+    print(f"Stopped at: {label}")
+    print("Status: BLOCKED — fix the issue above and re-run `python3 scripts/run_gates.py`.")
+    return 1
+
+
+def _build_steps(py: str) -> list[tuple[str, list[str], str]]:
+    return [
+        ("Gate 1: Pre-build syntax scan", [py, "scripts/check_prebuild_syntax.py"],
+         "Remove banned compile-time directives (#eval, #run, set_option, elab, macro, initialize) from CampCite/."),
+        ("Gate 2a: Lean build (warningAsError=true)", ["lake", "build"],
+         "Fix Lean compiler errors or warnings reported above and re-run python3 scripts/run_gates.py."),
+        ("Gate 2b: Lean wire vector & smoke tests", ["lake", "test"],
+         "Inspect failing assertions in Tests/WireVectors.lean and re-run python3 scripts/run_gates.py."),
+        ("Gate 2c: Lean smoke executable", ["lake", "exe", "smoke"],
+         "Inspect failing assertions in Tests/Smoke.lean and re-run python3 scripts/run_gates.py."),
+        ("Gate 3: Compiled Environment axiom & purity audit", [py, "scripts/check_axioms.py", "--verbose"],
+         "Remove extra axioms, escape hatches (sorry/native_decide/partial/opaque/extern/csimp/panic), or pure-compartment IO."),
+        ("Gate 4: Compartment DAG, deps & orphan check", [py, "scripts/check_compartments.py"],
+         "Restore one-way imports (CLI -> Export -> {CTR13, APA7, HarvardAU} -> Core, zero CTR13/APA7/HarvardAU cross-imports), remove Lean.*/unapproved Std.* imports, and avoid orphans."),
+        ("Gate 5: File sizes & LOC ceiling", [py, "scripts/check_file_sizes.py"],
+         "Split oversized files by section/module rather than golfing; keep AGENTS.md <= 2 KB."),
+        ("Gate 6: Hygiene & git history check", [py, "scripts/check_hygiene.py"],
+         "Remove real home/volume paths, secrets, U+00B7 middle dots, non-RFC emails, or PDF/local-oracle files."),
+        ("Gate 7: Negative gate self-tests", [py, "-m", "unittest", "discover", "-s", "scripts/tests", "-v"],
+         "Inspect failing gate self-tests under scripts/tests/ and keep every ban enforced."),
+        ("Gate 8: Wire contract schema & golden CLI vectors", [py, "scripts/check_wire_contract.py"],
+         "Fix mismatches between CampCite/Export/WireCodec*.lean and contracts/*-wire-schema.json."),
+        ("Gate 8b: Core golden CLI regression vectors", [py, "scripts/check_core_golden_vectors.py"],
+         "Inspect failing vector(s) in Tests/CoreGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py."),
+        ("Gate 8c: APA 7th golden CLI regression vectors",
+         [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/APAGoldenVectors.json"],
+         "Inspect failing vector(s) in Tests/APAGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/APAGoldenVectors.json."),
+        ("Gate 8d: Harvard AU golden CLI regression vectors",
+         [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/HarvardAUGoldenVectors.json"],
+         "Inspect failing vector(s) in Tests/HarvardAUGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/HarvardAUGoldenVectors.json."),
+        ("Gate 9: CTR 13th traceability ledger parity", [py, "scripts/check_traceability.py"],
+         "Align contracts/ctr13-traceability.json with CampCite/CTR13/Section.lean and CampCite/CTR13/Proofs/*.lean."),
+        ("Gate 9b: APA 7th traceability ledger parity", [py, "scripts/check_apa7_traceability.py", "--strict-freeze"],
+         "Align contracts/apa7-traceability.json with CampCite/APA7/Section.lean and CampCite/APA7/Proofs/*.lean."),
+        ("Gate 9c: Harvard AU traceability ledger parity", [py, "scripts/check_harvard_au_traceability.py", "--strict-freeze"],
+         "Align contracts/harvard-au-traceability.json with CampCite/HarvardAU/Section.lean and CampCite/HarvardAU/Proofs/*.lean."),
+        ("Gate 10: Release version, changelog & contract parity", [py, "scripts/check_release_version.py"],
+         "Align lakefile.toml version, CHANGELOG.md dated release heading, and contracts/*.json schemaVersion."),
+    ]
+
+
+def main(argv: list[str] | None = None) -> int:
     ok, msg = check_python_version()
     if not ok:
         print(msg)
         return 1
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write-axiom-output", type=Path, default=None)
+    args = parser.parse_args(argv)
+    if args.write_axiom_output is not None:
+        try:
+            _validate_axiom_output_path(args.write_axiom_output)
+        except ValueError as exc:
+            print(f"run_gates: FAIL — {exc}", file=sys.stderr)
+            return 1
     env = _with_elan_path(os.environ.copy())
-    py = sys.executable
-
-    steps = [
-        (
-            "Gate 1: Pre-build syntax scan",
-            [py, "scripts/check_prebuild_syntax.py"],
-            "Remove banned compile-time directives (#eval, #run, set_option, elab, macro, initialize) from CampCite/.",
-        ),
-        (
-            "Gate 2a: Lean build (warningAsError=true)",
-            ["lake", "build"],
-            "Fix Lean compiler errors or warnings reported above and re-run python3 scripts/run_gates.py.",
-        ),
-        (
-            "Gate 2b: Lean wire vector & smoke tests",
-            ["lake", "test"],
-            "Inspect failing assertions in Tests/WireVectors.lean and re-run python3 scripts/run_gates.py.",
-        ),
-        (
-            "Gate 2c: Lean smoke executable",
-            ["lake", "exe", "smoke"],
-            "Inspect failing assertions in Tests/Smoke.lean and re-run python3 scripts/run_gates.py.",
-        ),
-        (
-            "Gate 3: Compiled Environment axiom & purity audit",
-            [py, "scripts/check_axioms.py", "--verbose"],
-            "Remove extra axioms, escape hatches (sorry/native_decide/partial/opaque/extern/csimp/panic), or pure-compartment IO.",
-        ),
-        (
-            "Gate 4: Compartment DAG, deps & orphan check",
-            [py, "scripts/check_compartments.py"],
-            "Restore one-way imports (CLI -> Export -> {CTR13, APA7, HarvardAU} -> Core, zero CTR13/APA7/HarvardAU cross-imports), remove Lean.*/unapproved Std.* imports, and avoid orphans.",
-        ),
-        (
-            "Gate 5: File sizes & LOC ceiling",
-            [py, "scripts/check_file_sizes.py"],
-            "Split oversized files by section/module rather than golfing; keep AGENTS.md <= 2 KB.",
-        ),
-        (
-            "Gate 6: Hygiene & git history check",
-            [py, "scripts/check_hygiene.py"],
-            "Remove real home/volume paths, secrets, U+00B7 middle dots, non-RFC emails, or PDF/local-oracle files.",
-        ),
-        (
-            "Gate 7: Negative gate self-tests",
-            [py, "-m", "unittest", "discover", "-s", "scripts/tests", "-v"],
-            "Inspect failing gate self-tests under scripts/tests/ and keep every ban enforced.",
-        ),
-        (
-            "Gate 8: Wire contract schema & golden CLI vectors",
-            [py, "scripts/check_wire_contract.py"],
-            "Fix mismatches between CampCite/Export/WireCodec*.lean and contracts/*-wire-schema.json.",
-        ),
-        (
-            "Gate 8b: Core golden CLI regression vectors",
-            [py, "scripts/check_core_golden_vectors.py"],
-            "Inspect failing vector(s) in Tests/CoreGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py.",
-        ),
-        (
-            "Gate 8c: APA 7th golden CLI regression vectors",
-            [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/APAGoldenVectors.json"],
-            "Inspect failing vector(s) in Tests/APAGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/APAGoldenVectors.json.",
-        ),
-        (
-            "Gate 8d: Harvard AU golden CLI regression vectors",
-            [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/HarvardAUGoldenVectors.json"],
-            "Inspect failing vector(s) in Tests/HarvardAUGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/HarvardAUGoldenVectors.json.",
-        ),
-        (
-            "Gate 9: CTR 13th traceability ledger parity",
-            [py, "scripts/check_traceability.py"],
-            "Align contracts/ctr13-traceability.json with CampCite/CTR13/Section.lean and CampCite/CTR13/Proofs/*.lean.",
-        ),
-        (
-            "Gate 9b: APA 7th traceability ledger parity",
-            [py, "scripts/check_apa7_traceability.py", "--strict-freeze"],
-            "Align contracts/apa7-traceability.json with CampCite/APA7/Section.lean and CampCite/APA7/Proofs/*.lean.",
-        ),
-        (
-            "Gate 9c: Harvard AU traceability ledger parity",
-            [py, "scripts/check_harvard_au_traceability.py", "--strict-freeze"],
-            "Align contracts/harvard-au-traceability.json with CampCite/HarvardAU/Section.lean and CampCite/HarvardAU/Proofs/*.lean.",
-        ),
-        (
-            "Gate 10: Release version, changelog & contract parity",
-            [py, "scripts/check_release_version.py"],
-            "Align lakefile.toml version, CHANGELOG.md dated release heading, and contracts/*.json schemaVersion.",
-        ),
-    ]
-
+    steps = _build_steps(sys.executable)
+    wall_t0 = time.monotonic()
     results: list[tuple[str, bool, float, str]] = []
-    for label, cmd, hint in steps:
-        ok, elapsed, output = run_step(label, cmd, hint, env)
+    axiom_stdout = ""
+    for label, cmd, hint in steps[:2]:
+        ok, elapsed, _, output = _exec_step(cmd, env)
+        _print_step(label, ok, elapsed, output, hint)
         results.append((label, ok, elapsed, output))
         if not ok:
-            print("\n=== Plain-English Summary ===")
-            print(f"Stopped at: {label}")
-            print("Status: BLOCKED — fix the issue above and re-run `python3 scripts/run_gates.py`.")
-            return 1
-
+            return _fail_summary(label)
+    post_steps = steps[2:]
+    with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 4)) as pool:
+        futures = [pool.submit(_exec_step, cmd, env) for _, cmd, _ in post_steps]
+        for idx, ((label, _, hint), fut) in enumerate(zip(post_steps, futures)):
+            ok, elapsed, raw_out, output = fut.result()
+            _print_step(label, ok, elapsed, output, hint)
+            results.append((label, ok, elapsed, output))
+            if label.startswith("Gate 3:"):
+                axiom_stdout = raw_out
+            if not ok:
+                for rem in futures[idx + 1 :]:
+                    rem.cancel()
+                return _fail_summary(label)
+    wall_time = time.monotonic() - wall_t0
     total_time = sum(t for _, _, t, _ in results)
+    if args.write_axiom_output is not None:
+        try:
+            write_axiom_output(args.write_axiom_output, axiom_stdout)
+        except (ValueError, OSError) as exc:
+            print(f"run_gates: FAIL — {exc}", file=sys.stderr)
+            return 1
     audit_line = _extract_line(results, "Gate 3:", "AuditAxioms:", "AuditAxioms passed")
     wire_line = _extract_line(results, "Gate 8:", "check_wire_contract:", "check_wire_contract passed")
     golden_line = _extract_line(
@@ -289,7 +326,7 @@ def main() -> int:
         return 1
 
     print("\n=== Plain-English Proof Summary ===")
-    print(f"- Overall status: ALL {len(results)}/{len(results)} gates passed in {total_time:.2f}s.")
+    print(f"- Overall status: ALL {len(results)}/{len(results)} gates passed in {wall_time:.2f}s (sequential sum: {total_time:.2f}s).")
     print(f"- Axiom & purity audit: {audit_line}")
     print(f"- Sections covered: {trace_line}")
     print(f"- APA 7th coverage: {apa_trace_line}")
