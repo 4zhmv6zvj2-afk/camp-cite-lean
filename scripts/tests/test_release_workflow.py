@@ -206,6 +206,7 @@ class TestCliProofDecoupling(unittest.TestCase):
         wire_dispatch_imports = _lean_imports(WIRE_DISPATCH)
         self.assertNotIn("CampCite.CTR13", wire_dispatch_imports)
         self.assertNotIn("CampCite.APA7", wire_dispatch_imports)
+        self.assertNotIn("CampCite.HarvardAU", wire_dispatch_imports)
         for imp in wire_dispatch_imports:
             self.assertNotIn(".Proofs", imp)
 
@@ -213,6 +214,7 @@ class TestCliProofDecoupling(unittest.TestCase):
         self.assertNotIn("CampCite.Export", cli_imports)
         self.assertNotIn("CampCite.CTR13", cli_imports)
         self.assertNotIn("CampCite.APA7", cli_imports)
+        self.assertNotIn("CampCite.HarvardAU", cli_imports)
 
         closure = _transitive_closure("CampCite.CLI.Main", ROOT)
         for mod in sorted(closure):
@@ -224,7 +226,14 @@ class TestCliProofDecoupling(unittest.TestCase):
         root_imports = _lean_imports(CAMP_CITE_ROOT)
         self.assertEqual(
             root_imports,
-            ["CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.Export", "CampCite.CLI.Main"],
+            [
+                "CampCite.Core",
+                "CampCite.CTR13",
+                "CampCite.APA7",
+                "CampCite.HarvardAU",
+                "CampCite.Export",
+                "CampCite.CLI.Main",
+            ],
         )
 
 

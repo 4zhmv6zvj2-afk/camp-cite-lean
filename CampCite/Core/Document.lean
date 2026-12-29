@@ -16,6 +16,7 @@ structure CitationItem where
   prefixText : Option CleanText := none
   suffixText : Option CleanText := none
   locator : Option Locator := none
+  primaryLocator : Option Locator := none
   suppressAuthor : Bool := false
   secondaryOf : Option RecordId := none
   deriving DecidableEq, Repr
