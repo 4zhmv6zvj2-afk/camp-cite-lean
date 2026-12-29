@@ -67,10 +67,16 @@ def commonRecordDiags (r : HarvardAURecord) : List Diagnostic :=
         [missingDiag "INVALID_ACCESSED_DATE" "Accessed date fails calendar validity bounds." r.id]
       else []
     | none => []
+  let hasArxivFallbackUrl :=
+    r.harvardSection == .apa_preprint &&
+    (r.arxivId.bind Fallback_APA_Ch10_Preprints.normalizeArxivIdUNSW).isSome
+  let needsAccessed :=
+    (r.doi.isNone && (r.url.isSome || hasArxivFallbackUrl)) ||
+    (r.isDynamicWeb && r.doi.isSome)
   let accessedMissingDiag :=
-    if !r.inTextOnly && !r.secondaryOnly && r.url.isSome && r.doi.isNone && r.accessedDate.isNone then
+    if !r.inTextOnly && !r.secondaryOnly && needsAccessed && r.accessedDate.isNone then
       [missingDiag "MISSING_ACCESSED_DATE"
-        "Accessed date is expected for URL-only online sources in UNSW Harvard." r.id .warning]
+        "Accessed date is expected for URL-only, arXiv-fallback, or dynamic DOI sources in UNSW Harvard." r.id .warning]
     else []
   let creatorDiag :=
     if hasBlankCreator r.creators || hasBlankCreator r.editors ||

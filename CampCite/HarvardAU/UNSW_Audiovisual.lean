@@ -23,10 +23,8 @@ def formatFilm (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :
       withTrans ++ [.plain (CleanText.append (ct ", ") yearDisp)]
     else [.plain yearDisp]
   let desc : CleanText :=
-    match r.genre with
-    | none => ct "motion picture"
-    | some g =>
-      if g.chars.map Title.asciiToLower == "film".toList then ct "film" else g
+    let g := cleanGenre r.genre (ct "motion picture")
+    if g.chars.map Title.asciiToLower == "film".toList then ct "film" else g
   let s1 := addCommaPlain s0 (some desc)
   let pub := r.publisher.orElse (fun _ => r.containerTitle.map ContainerTitle.text)
   let s2 := appendPublisherPlace s1 pub r.publisherPlace
@@ -36,7 +34,7 @@ def formatTvProgram (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegm
   let yearDisp := formatDateWithSuffix (effectiveBibDate r) suffix
   let title := renderTitleVerbatim r
   let s1 := appendTitleAndYear [] r title yearDisp false true false
-  let s2 := addCommaPlain s1 (some (r.genre.getD (ct "television program")))
+  let s2 := addCommaPlain s1 (some (cleanGenre r.genre (ct "television program")))
   let s3 := appendPublisherPlace s2 r.publisher r.publisherPlace
   let s4 := addCommaPlain s3 (formatDayMonthFromDateStatus r.date)
   finishEntry s4 r
@@ -49,7 +47,7 @@ def formatTvEpisode (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegm
     let st := renderContainerTitleMinimal r.containerPreserveCase c
     if st.isEmpty then none else some st
   let s2 := addCommaItalic s1 seriesOpt
-  let s3 := addCommaPlain s2 (some (r.genre.getD (ct "television program")))
+  let s3 := addCommaPlain s2 (some (cleanGenre r.genre (ct "television program")))
   let s4 := appendPublisherPlace s3 r.publisher r.publisherPlace
   let s5 := addCommaPlain s4 (formatDayMonthFromDateStatus r.date)
   finishEntry s5 r
@@ -59,7 +57,7 @@ def formatOnlineVideo (r : HarvardAURecord) (suffix : Option Char) : List UNSWSe
   let (head, hasCreators) := authorYearHead r yearDisp
   let title := renderTitleVerbatim r
   let s1 := appendTitleAndYear head r title yearDisp hasCreators true false
-  let s2 := addCommaPlain s1 (some (r.genre.getD (ct "online video")))
+  let s2 := addCommaPlain s1 (some (cleanGenre r.genre (ct "online video")))
   let s3 := addCommaPlain s2 (formatDayMonthFromDateStatus r.date)
   let pub := (r.containerTitle.map ContainerTitle.text).orElse (fun _ => r.publisher)
   let s4 := appendPublisherPlace s3 pub r.publisherPlace
@@ -70,7 +68,7 @@ def formatPodcast (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegmen
   let (head, hasCreators) := authorYearHead r yearDisp
   let title := renderTitleVerbatim r
   let s1 := appendTitleAndYear head r title yearDisp hasCreators true false
-  let s2 := addCommaPlain s1 (some (r.genre.getD (ct "podcast radio programme")))
+  let s2 := addCommaPlain s1 (some (cleanGenre r.genre (ct "podcast radio programme")))
   let pub := r.publisher.orElse (fun _ => r.containerTitle.map ContainerTitle.text)
   let s3 := appendPublisherPlace s2 pub r.publisherPlace
   let s4 := addCommaPlain s3 (formatDayMonthFromDateStatus r.date)

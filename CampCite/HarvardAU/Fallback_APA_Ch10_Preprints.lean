@@ -12,10 +12,12 @@ open CampCite.HarvardAU.FormatDates
 open CampCite.HarvardAU.FormatCommon
 
 private def arxivPrefixes : List (List Char) :=
-  ["https://www.arxiv.org/abs/", "https://arxiv.org/abs/",
-   "http://www.arxiv.org/abs/", "http://arxiv.org/abs/",
-   "https://www.arxiv.org/pdf/", "https://arxiv.org/pdf/",
-   "http://www.arxiv.org/pdf/", "http://arxiv.org/pdf/",
+  ["https://www.arxiv.org/abs/", "https://export.arxiv.org/abs/", "https://arxiv.org/abs/",
+   "http://www.arxiv.org/abs/", "http://export.arxiv.org/abs/", "http://arxiv.org/abs/",
+   "https://www.arxiv.org/pdf/", "https://export.arxiv.org/pdf/", "https://arxiv.org/pdf/",
+   "http://www.arxiv.org/pdf/", "http://export.arxiv.org/pdf/", "http://arxiv.org/pdf/",
+   "https://www.arxiv.org/html/", "https://export.arxiv.org/html/", "https://arxiv.org/html/",
+   "http://www.arxiv.org/html/", "http://export.arxiv.org/html/", "http://arxiv.org/html/",
    "arxiv:", "arxiv "].map String.toList
 
 private def stripArxivPrefixChars (cs : List Char) : List Char :=
@@ -59,7 +61,8 @@ private def isLegacyArxiv (cs : List Char) : Bool :=
 
 def normalizeArxivIdUNSW (raw : CleanText) : Option CleanText :=
   let t := Title.trimCollapseClean raw
-  let body := stripTrailingPdf (stripArxivPrefixChars t.chars)
+  let stripped := (stripArxivPrefixChars t.chars).takeWhile (fun c => c != '?' && c != '#')
+  let body := stripTrailingPdf stripped
   if isModernArxiv body || isLegacyArxiv body then
     CleanText.ofChars? (body.map Title.asciiToLower)
   else none

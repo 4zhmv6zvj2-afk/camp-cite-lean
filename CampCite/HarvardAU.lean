@@ -1,5 +1,6 @@
 import CampCite.Core
 import CampCite.HarvardAU.Section
+import CampCite.HarvardAU.FormatChars
 import CampCite.HarvardAU.FormatText
 import CampCite.HarvardAU.FormatDates
 import CampCite.HarvardAU.FormatCommon

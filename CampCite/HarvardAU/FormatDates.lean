@@ -140,7 +140,15 @@ def formatLocatorUNSW : Locator → CleanText
   | .para s none => CleanText.append (ct "para. ") (CleanText.ofNat s)
   | .para s (some f) =>
     CleanText.concat [ct "paras. ", CleanText.ofNat s, ct "-", CleanText.ofNat f]
-  | .statute pin => pin
+  | .statute pin =>
+    match pin.chars with
+    | c :: _ =>
+      if isAsciiDigit c then
+        if pin.chars.any (fun ch => ch == '-' || ch == '–') then
+          CleanText.append (ct "ss. ") pin
+        else CleanText.append (ct "s. ") pin
+      else pin
+    | [] => pin
   | .timestamp ts => normalizeToAsciiHyphens ts
   | .actSceneLine act scene line => CleanText.concat [act, ct ".", scene, ct ": ", line]
   | .custom text => text

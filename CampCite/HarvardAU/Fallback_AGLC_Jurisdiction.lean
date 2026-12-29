@@ -45,7 +45,13 @@ private def nonAuAliases : List (List Char × CleanText) :=
     ("eu", ct "EU"), ("e.u.", ct "EU"), ("european union", ct "EU") ].map fun (k, v) => (k.toList, v)
 
 private def auFedAliases : List (List Char) :=
-  ["au", "aus", "australia", "cth", "commonwealth of australia"].map String.toList
+  ["au", "aus", "australia", "cth", "commonwealth", "commonwealth of australia"].map String.toList
+
+private def normalizeJurisKey (t : CleanText) : List Char :=
+  let noDots := (toLowerAsciiList t.chars).filter (fun c => c != '.')
+  match CleanText.ofChars? noDots with
+  | some c => (Title.trimCollapseClean c).chars
+  | none => []
 
 /-- Resolve jurisdiction for AU-first AGLC4 legislation: `(displayLabel, isAustralian)`. -/
 def resolveAuJurisdiction (rawOpt : Option CleanText) : CleanText × Bool :=
@@ -59,11 +65,12 @@ def resolveAuJurisdiction (rawOpt : Option CleanText) : CleanText × Bool :=
       else if !(cleaned.chars.drop 32).isEmpty then (cleaned, false)
       else
         let low := toLowerAsciiList cleaned.chars
-        match auStateAliases.find? (fun p => p.1 == low) with
+        let key := normalizeJurisKey cleaned
+        match auStateAliases.find? (fun p => p.1 == low || p.1 == key) with
         | some (_, lbl) => (lbl, true)
         | none =>
-          if auFedAliases.contains low then (ct "Cth", true)
-          else match nonAuAliases.find? (fun p => p.1 == low) with
+          if auFedAliases.contains low || auFedAliases.contains key then (ct "Cth", true)
+          else match nonAuAliases.find? (fun p => p.1 == low || p.1 == key) with
             | some (_, lbl) => (lbl, false)
             | none => (cleaned, false)
 
@@ -89,9 +96,9 @@ def auJurisdictionIsObvious (displayLabel combined : List Char) : Bool :=
       containsSubstr lowComb parenForm
     else
       let upper := displayLabel.map Title.asciiToUpper
-      containsSubstr lowComb lowDisp ||
+      containsWordBounded lowComb lowDisp ||
       (upper == ['C', 'N'] && hasCjkChar combined) ||
-      (nonAuJurisTokens upper).any (fun tok => containsSubstr lowComb tok)
+      (nonAuJurisTokens upper).any (fun tok => containsWordBounded lowComb tok)
 
 def legalInTextLabel (r : HarvardAURecord) : CleanText :=
   let fromShort := match r.shortTitle with
@@ -119,7 +126,8 @@ def legalInTextRuns (r : HarvardAURecord) : List UNSWSegment :=
     let displayLabel :=
       if isAu && r.date != .noDate then
         let pubYr := dateBaseText r.date
-        if !pubYr.isEmpty && pubYr != ct "n.d." && !textContainsYear label.chars pubYr.chars then
+        if !pubYr.isEmpty && pubYr != ct "n.d." && (extractEmbeddedYear label).isNone &&
+           !textContainsYear label.chars pubYr.chars then
           CleanText.concat [label, ct " ", pubYr]
         else label
       else label

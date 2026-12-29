@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-29
+
+### Added
+
+- **Australian Harvard (`CampCite.HarvardAU`) kernel and multi-style dispatch:**
+  - Added the sibling `CampCite.HarvardAU` compartment (PRs #13, #14) covering the UNSW Sydney Harvard Referencing Guide (including February 2025 generative AI templates) alongside AGPS 6th, APA 7th, and AGLC4 AU-first fallback adaptations, keeping `CTR13`, `APA7`, and `HarvardAU` strictly isolated within the 5-compartment DAG.
+  - Added `"style": "harvard_au"` wire dispatch, `contracts/harvard-au-wire-schema.json`, `contracts/harvard-au-traceability.json` (Gate 9c with `--strict-freeze`), `Tests/HarvardAUGoldenVectors.json`, and Lean proofs (`SortOrder`, `Totality`, `Disambiguation`, `NonInterference`, `UNSW_ExamplesA`, `UNSW_ExamplesB`, `Fallback_Examples`).
+
+### Fixed
+
+- **Harvard AU formatting, Unicode, legal matching, disambiguation, and audit hardening:**
+  - Split shared character/Unicode helpers into `CampCite.HarvardAU.FormatChars` with Latin-1 and Latin Extended-A uppercasing for initials and leading capitalization while preserving internal-uppercase brand tokens (e.g., `iOS app`, `ePub reader`).
+  - Accepted compact `vol.`/`no.`/`iss.`/`art.` prefixes, omitted bare `1.` editions, stripped stray trailing periods before edition suffixes and across titles/genres/dataset descriptors, kept bare `>= 1000` numeric editions verbatim rather than converting years to ordinals, collapsed repeated leading `version` tokens and fixed uppercase `V` prefixes, and preserved uppercase `>= 2`-letter/slash/single-letter-hyphen acronyms, standalone `I`, and hyphen-segmented minimal container casing.
+  - Tightened AU report identifier boundaries (`Cat. no.1301.0`, `No.14`, occasional/background/information/monograph/ISSN/ISBN), word-bounded social-media platform matching and lowercase platform capitalization, duplicate `paper presented at ` stripping, AI chat genre capitalization, digit-led `.statute` `s.`/`ss.` prefixes, dataset bracket/period cleanup, `export.arxiv.org`/`.html`/query-stripped arXiv normalization, and `@`/`u/`/`r/` handle sort-key stripping.
+  - Hardened AGLC4 legal matching and AU legislation formatting: rejected range dashes after digits and dotless statute markers, accepted short mixed-case reporter tokens structurally, matched standalone years inside balanced parentheticals and leading `YYYY,`/`YYYY <digits>` forms, word-bounded court and non-AU jurisdiction checks, normalized dotted/`Commonwealth` AU jurisdiction aliases, prevented double years on enacted-year titles, placed collision suffixes `(YYYYb)` outside `(Cth)`, and ordered titleless AU legislation citations before `(Cth)`.
+  - Included `secondaryOnly` orgs and canonical names without `shortName` in org abbreviation collision checks, unified sole-org and mononym collision keys, and emitted `MISSING_ACCESSED_DATE` for `isDynamicWeb` DOI records and `apa_preprint` arXiv URL fallbacks without a DOI or accessed date.
+- **Gate 9c containment, CLI estimator hardening, and release packaging:**
+  - Enforced strict path containment (`..` traversal, absolute paths, symlink components and parents, and resolved directory bounds) in `scripts/traceability_common.py` and `scripts/check_harvard_au_traceability.py`.
+  - Charged empty-cluster `id`/`EMPTY_CLUSTER` overhead, multi-diagnostic `quote` item overhead, and `explicitlyUnsupported` section ID length in `CampCite.CLI.Main`.
+  - Added `contracts/harvard-au-wire-schema.json` and `contracts/harvard-au-traceability.json` to `.github/workflows/release.yml` asset uploads and bumped `camp-cite-cli --version` to `0.4.0` (wire `schemaVersion` remains `1`).
+
 ## 0.3.2 - 2026-12-29
 
 ### Added

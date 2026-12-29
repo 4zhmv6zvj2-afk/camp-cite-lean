@@ -42,10 +42,7 @@ def formatAiChat (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment
   let (head, hasCreators) := authorYearHead r yearDisp true
   let title := renderTitleMinimal r.titlePreserveCase r.title
   let s1 := appendTitleAndYear head r title yearDisp hasCreators false true
-  let rawGenre := r.genre.bind fun g =>
-    let t := stripBracketsClean g
-    if t.isEmpty then none else some t
-  let lbl := rawGenre.getD (ct "Generative AI chat")
+  let lbl := capitalizeFirstPreserveBrand (cleanGenre r.genre (ct "Generative AI chat"))
   let s2 := appendSpaceSegs s1 [.plain (CleanText.concat [ct "[", lbl, ct "]"])]
   let modelOpt := r.containerTitle.bind fun c =>
     let t := stripStrayTrailingPeriod c.text

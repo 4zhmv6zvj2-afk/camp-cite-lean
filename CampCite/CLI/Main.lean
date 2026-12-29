@@ -10,7 +10,7 @@ open CampCite.Core
 open CampCite.Export
 
 def cliVersion : String :=
-  "camp-cite-lean 0.3.2 (CTR 13th + APA 7th + Harvard AU kernel)"
+  "camp-cite-lean 0.4.0 (CTR 13th + APA 7th + Harvard AU kernel)"
 
 private def estJsonCharBytes (c : Char) : Nat :=
   let n := c.toNat
@@ -167,8 +167,11 @@ private def harvardAURecordBibJsonBytes (r : CampCite.HarvardAU.HarvardAURecord)
   let descLen := r.descriptors.foldl (fun acc t => acc + estJsonTextBytes t + 2) 0
   let urlLen := (r.url.map (fun u => 3 * estJsonTextBytes u.raw)).getD 0
   let doiLen := (r.doi.map (fun d => estJsonTextBytes d.raw)).getD 0
+  let unsupLen := match r.harvardSection with
+    | .explicitlyUnsupported sid => estJsonTextBytes sid
+    | _ => 0
   let body :=
-    estJsonTextBytes r.id +
+    estJsonTextBytes r.id + unsupLen +
     contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
     contributorsJsonBytes r.translators + contributorsJsonBytes r.otherContributors +
     estCustomRolesJsonBytes r.creators + estCustomRolesJsonBytes r.editors +
@@ -195,13 +198,24 @@ private def harvardAURecordBibJsonBytes (r : CampCite.HarvardAU.HarvardAURecord)
     urlLen + doiLen
   2 * body + 256
 
-private def itemExtraJsonBytes (it : CitationItem) : Nat :=
+private def itemExtraJsonBytes (isQuote : Bool) (it : CitationItem) : Nat :=
   let body :=
     estOptTextBytes it.prefixText +
     estOptTextBytes it.suffixText +
     (it.locator.map (fun l => estJsonTextBytes l.renderInText)).getD 0 +
     (it.primaryLocator.map (fun l => estJsonTextBytes l.renderInText)).getD 0
-  2 * body + 96
+  let ridLen := estJsonTextBytes it.recordId
+  let invalidLoc := match it.locator with
+    | some l => if !l.isValid then ridLen + 160 else 0
+    | none => 0
+  let invalidPrimLoc := match it.primaryLocator with
+    | some l => if !l.isValid then ridLen + 160 else 0
+    | none => 0
+  let hasValidLoc := match it.locator with
+    | some l => l.isValid
+    | none => false
+  let quoteDiag := if isQuote && !hasValidLoc then ridLen + 192 else 0
+  2 * body + 96 + invalidLoc + invalidPrimLoc + quoteDiag
 
 private def unknownIdJsonBytes (rid : RecordId) : Nat :=
   4 * estJsonTextBytes rid + 256
@@ -223,11 +237,13 @@ private def exceedsEstimatedOutputPairs (pairs : List (RecordId × Nat)) (bibByt
     | some (_, w) => w
     | none => unknownIdJsonBytes rid
   let totalEst := clusters.foldl (fun acc c =>
+    let isQuote := c.mode == .quote
+    let clusterBase := estJsonTextBytes c.id + 48 + (if c.items.isEmpty then 160 else 0)
     c.items.foldl (fun acc2 it =>
       let secW := match it.secondaryOf with
         | some sid => weightOf sid
         | none => 0
-      acc2 + weightOf it.recordId + secW + itemExtraJsonBytes it) acc) bibBytes
+      acc2 + weightOf it.recordId + secW + itemExtraJsonBytes isQuote it) (acc + clusterBase)) bibBytes
   totalEst > maxEstBytes
 
 private def exceedsEstimatedOutput (req : StyleRequest) (maxEstBytes : Nat) : Bool :=

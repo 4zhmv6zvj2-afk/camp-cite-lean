@@ -3,6 +3,7 @@ import CampCite.HarvardAU.Section
 import CampCite.HarvardAU.FormatText
 import CampCite.HarvardAU.FormatDates
 import CampCite.HarvardAU.FormatCommon
+import CampCite.HarvardAU.Fallback_AGLC_LegalMatch
 import CampCite.HarvardAU.Fallback_AGLC_Jurisdiction
 import CampCite.HarvardAU.UNSW_Sort
 import CampCite.HarvardAU.UNSW_Disambiguate
@@ -120,7 +121,13 @@ private def renderCreatorsTracked (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)
 
 private def recordDateText (idx : HarvardAUDocIndex) (r : HarvardAURecord) : CleanText :=
   if r.harvardSection.isLegal then
-    legalInTextDate r (idx.suffixFor r.id)
+    let suf := idx.suffixFor r.id
+    let dt := legalInTextDate r suf
+    if r.harvardSection == .aglc_legislation && suf.isSome && !dt.isEmpty &&
+       (legalInTextRuns r).any (fun s =>
+         match s with | .plain t | .italic t => (Fallback_AGLC_LegalMatch.extractEmbeddedYear t).isSome) then
+      CleanText.concat [ct "(", dt, ct ")"]
+    else dt
   else
     formatDateWithSuffix (effectiveBibDate r) (idx.suffixFor r.id)
 
