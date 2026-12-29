@@ -11989,6 +11989,1357 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g15_us_case_reference",
+      "category": "g15",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g15_case_scotus",
+            "section": "G15",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1973
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Carter"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "properNoun",
+                "text": "Harbor"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Commission"
+              }
+            ],
+            "identifier": "410 U.S. 113"
+          },
+          {
+            "id": "g15_case_cir",
+            "section": "G15",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2008
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Rivera"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "properNoun",
+                "text": "Coastal"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Transit"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Authority"
+              }
+            ],
+            "identifier": "512 F.3d 120",
+            "venue": "2d Cir.",
+            "url": "https://example.org/cases/512-f3d-120",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 12
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g15_case_scotus"
+              }
+            ]
+          },
+          {
+            "id": "cl_2",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "g15_case_cir"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Carter v. Harbor Commission, 1973)",
+          "expectedItalics": [
+            "Carter v. Harbor Commission"
+          ]
+        },
+        {
+          "id": "cl_2",
+          "plain": "Rivera v. Coastal Transit Authority (2008)",
+          "expectedItalics": [
+            "Rivera v. Coastal Transit Authority"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g15_case_scotus",
+          "plain": "Carter v. Harbor Commission, 410 U.S. 113 (1973).",
+          "expectedItalics": [
+            "Carter v. Harbor Commission"
+          ]
+        },
+        {
+          "recordId": "g15_case_cir",
+          "plain": "Rivera v. Coastal Transit Authority, 512 F.3d 120 (2d Cir. 2008). Available at: https://example.org/cases/512-f3d-120 (Accessed: 12 May 2025).",
+          "expectedItalics": [
+            "Rivera v. Coastal Transit Authority"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g15_us_statute_and_constitution_reference",
+      "category": "g15",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g15_stat",
+            "section": "G15",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2018
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Clean"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Harbour"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Act"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "properNoun",
+                "text": "1998"
+              }
+            ],
+            "identifier": "42 U.S.C. § 7401"
+          },
+          {
+            "id": "g15_const",
+            "section": "G15",
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "U.S."
+              },
+              {
+                "kind": "properNoun",
+                "text": "Const."
+              }
+            ],
+            "identifier": "amend. XIV, § 1"
+          },
+          {
+            "id": "g15_reg",
+            "section": "G15",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "identifier": "40 C.F.R. § 60.1"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_stat",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g15_stat"
+              }
+            ]
+          },
+          {
+            "id": "cl_const",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g15_const"
+              }
+            ]
+          },
+          {
+            "id": "cl_reg",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g15_reg"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_stat",
+          "plain": "(Clean Harbour Act of 1998, 2018)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_const",
+          "plain": "(U.S. Const. amend. XIV, § 1)",
+          "expectedItalics": []
+        },
+        {
+          "id": "cl_reg",
+          "plain": "(40 C.F.R. § 60.1, 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g15_reg",
+          "plain": "40 C.F.R. § 60.1 (2023).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "g15_stat",
+          "plain": "Clean Harbour Act of 1998, 42 U.S.C. § 7401 (2018).",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "g15_const",
+          "plain": "U.S. Const. amend. XIV, § 1.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g20_5_circus_performance_reference",
+      "category": "g20",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g20_5_circ",
+            "section": "G20.5",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Starlight Circus"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Northern"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Lights"
+              }
+            ],
+            "description": "Presented by M. Okafor",
+            "venue": "York, Riverside Park",
+            "eventDate": "14 June 2022"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g20_5_circ"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Starlight Circus, 2022)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g20_5_circ",
+          "plain": "Starlight Circus (2022) Northern lights. Presented by M. Okafor [York, Riverside Park, 14 June 2022].",
+          "expectedItalics": [
+            "Northern lights"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g25_4_advertisement_variants_reference",
+      "category": "g25",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g25_4_tv",
+            "section": "G25.4",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 23
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Solstice"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Roasters"
+              }
+            ],
+            "formatTag": "Advertisement on Channel 4 television"
+          },
+          {
+            "id": "g25_4_web",
+            "section": "G25.4",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Harbour Rail"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Autumn"
+              },
+              {
+                "kind": "plainWord",
+                "text": "coast"
+              },
+              {
+                "kind": "plainWord",
+                "text": "fares"
+              }
+            ],
+            "url": "https://example.org/ads/autumn-fares",
+            "accessedDate": {
+              "year": 2025,
+              "month": 2,
+              "day": 13
+            }
+          },
+          {
+            "id": "g25_4_bill",
+            "section": "G25.4",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Northside Transit"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 1,
+                "day": 14
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Winter"
+              },
+              {
+                "kind": "plainWord",
+                "text": "commuter"
+              },
+              {
+                "kind": "plainWord",
+                "text": "pass"
+              }
+            ],
+            "formatTag": "Billboard",
+            "venue": "Station Road, York"
+          },
+          {
+            "id": "g25_4_news",
+            "section": "G25.4",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 1
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Spring"
+              },
+              {
+                "kind": "plainWord",
+                "text": "garden"
+              },
+              {
+                "kind": "plainWord",
+                "text": "show"
+              }
+            ],
+            "containerTitle": "The Daily Estuary",
+            "locator": {
+              "kind": "single",
+              "page": 33
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_tv",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g25_4_tv"
+              }
+            ]
+          },
+          {
+            "id": "cl_news",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "g25_4_news"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_tv",
+          "plain": "(Solstice Roasters, 2024)",
+          "expectedItalics": [
+            "Solstice Roasters"
+          ]
+        },
+        {
+          "id": "cl_news",
+          "plain": "The Daily Estuary (2024)",
+          "expectedItalics": [
+            "The Daily Estuary"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g25_4_news",
+          "plain": "The Daily Estuary (2024) 'Spring garden show' [Advertisement]. 1 May, p. 33.",
+          "expectedItalics": [
+            "The Daily Estuary"
+          ]
+        },
+        {
+          "recordId": "g25_4_web",
+          "plain": "Harbour Rail (2023) Autumn coast fares [Advertisement]. Available at: https://example.org/ads/autumn-fares (Accessed: 13 February 2025).",
+          "expectedItalics": [
+            "Autumn coast fares"
+          ]
+        },
+        {
+          "recordId": "g25_4_bill",
+          "plain": "Northside Transit (2024) Winter commuter pass [Billboard at Station Road, York]. 14 January.",
+          "expectedItalics": [
+            "Winter commuter pass"
+          ]
+        },
+        {
+          "recordId": "g25_4_tv",
+          "plain": "Solstice Roasters (2024) [Advertisement on Channel 4 television]. 23 May.",
+          "expectedItalics": [
+            "Solstice Roasters"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g25_5_display_board_reference",
+      "category": "g25",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g25_5_board",
+            "section": "G25.5",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2019
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Maritime"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Instruments"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "the"
+              },
+              {
+                "kind": "properNoun",
+                "text": "North"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Sea"
+              }
+            ],
+            "venue": "Harbour Maritime Museum, Hull",
+            "eventDate": "23 June 2025"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g25_5_board"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Maritime instruments of the North Sea, 2019)",
+          "expectedItalics": [
+            "Maritime instruments of the North Sea"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g25_5_board",
+          "plain": "Maritime instruments of the North Sea (2019) Display board at Harbour Maritime Museum, Hull, 23 June 2025.",
+          "expectedItalics": [
+            "Maritime instruments of the North Sea"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g27_genealogy_general_reference",
+      "category": "g27",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g27_gen",
+            "section": "G27",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1845
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Thomas"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Aldridge"
+              }
+            ],
+            "containerTitle": "Port of Hull apprentice indenture roll",
+            "venue": "Hull History Centre",
+            "identifier": "Ref. C/BR/14",
+            "reprintNote": "2012",
+            "url": "https://example.org/genealogy/hull-1845",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 12
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g27_gen"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "('Thomas Aldridge', 1845)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g27_gen",
+          "plain": "'Thomas Aldridge' (1845) Port of Hull apprentice indenture roll. Hull History Centre. Ref. C/BR/14 (2012). Available at: https://example.org/genealogy/hull-1845 (Accessed: 12 May 2025).",
+          "expectedItalics": [
+            "Port of Hull apprentice indenture roll"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g27_1_certificate_print_and_online_reference",
+      "category": "g27",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g27_1_print",
+            "section": "G27.1",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1874
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Clara"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Bennett"
+              }
+            ],
+            "containerTitle": "Certified copy of birth certificate for Clara Bennett, 10 April 1874",
+            "identifier": "Application number 4001788/C",
+            "venue": "York Register Office"
+          },
+          {
+            "id": "g27_1_online",
+            "section": "G27.1",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1882
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Hannah"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Mercer"
+              }
+            ],
+            "containerTitle": "Certified copy of marriage certificate for Hannah Mercer and Owen Shaw, 4 June 1882",
+            "identifier": "Application number 5012904/M",
+            "venue": "Leeds Register Office",
+            "reprintNote": "2010",
+            "url": "https://example.org/genealogy/certs/5012904",
+            "accessedDate": {
+              "year": 2025,
+              "month": 5,
+              "day": 12
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g27_1_print"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "('Clara Bennett', 1874)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g27_1_print",
+          "plain": "'Clara Bennett' (1874) Certified copy of birth certificate for Clara Bennett, 10 April 1874. Application number 4001788/C. York Register Office.",
+          "expectedItalics": [
+            "Certified copy of birth certificate for Clara Bennett, 10 April 1874"
+          ]
+        },
+        {
+          "recordId": "g27_1_online",
+          "plain": "'Hannah Mercer' (1882) Certified copy of marriage certificate for Hannah Mercer and Owen Shaw, 4 June 1882. Application number 5012904/M. Leeds Register Office (2010). Available at: https://example.org/genealogy/certs/5012904 (Accessed: 12 May 2025).",
+          "expectedItalics": [
+            "Certified copy of marriage certificate for Hannah Mercer and Owen Shaw, 4 June 1882"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g27_2_will_print_and_online_reference",
+      "category": "g27",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g27_2_online",
+            "section": "G27.2",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1752
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Will"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Arthur"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Pendelton"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Northgate"
+              }
+            ],
+            "venue": "Yorkshire County Archives",
+            "identifier": "Catalogue reference: YCA/1752/P3/1-4",
+            "url": "https://example.org/wills/yca-1752-p3",
+            "accessedDate": {
+              "year": 2025,
+              "month": 6,
+              "day": 6
+            }
+          },
+          {
+            "id": "g27_2_print",
+            "section": "G27.2",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1797
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Will"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Margaret"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Thornton"
+              },
+              {
+                "kind": "punct",
+                "text": ","
+              },
+              {
+                "kind": "plainWord",
+                "text": "widow"
+              }
+            ],
+            "venue": "Northern Regional Archives",
+            "identifier": "Catalogue reference: NRA/11/1290"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g27_2_online"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "(Will of Arthur Pendelton of Northgate, 1752)",
+          "expectedItalics": [
+            "Will of Arthur Pendelton of Northgate"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g27_2_online",
+          "plain": "Will of Arthur Pendelton of Northgate (1752) Yorkshire County Archives. Catalogue reference: YCA/1752/P3/1-4. Available at: https://example.org/wills/yca-1752-p3 (Accessed: 6 June 2025).",
+          "expectedItalics": [
+            "Will of Arthur Pendelton of Northgate"
+          ]
+        },
+        {
+          "recordId": "g27_2_print",
+          "plain": "Will of Margaret Thornton, widow (1797) Northern Regional Archives. Catalogue reference: NRA/11/1290.",
+          "expectedItalics": [
+            "Will of Margaret Thornton, widow"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g27_3_census_print_and_online_reference",
+      "category": "g27",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g27_3_print",
+            "section": "G27.3",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1851
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Eleanor"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Ward"
+              }
+            ],
+            "containerTitle": "Census return for Mill Lane, Whitby, North Riding",
+            "venue": "Public Record Office",
+            "identifier": "PRO HO107/2374, folio 22, p. 8"
+          },
+          {
+            "id": "g27_3_online",
+            "section": "G27.3",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1861
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Samuel"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Brooks"
+              }
+            ],
+            "containerTitle": "Census return for Bridge Row, Ripon, West Riding",
+            "venue": "Public Record Office",
+            "identifier": "PRO RG9/3739, folio 74, p. 11",
+            "reprintNote": "2008",
+            "url": "https://example.org/census/1861/rg9-3739",
+            "accessedDate": {
+              "year": 2025,
+              "month": 7,
+              "day": 23
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g27_3_online"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "('Samuel Brooks', 1861)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g27_3_print",
+          "plain": "'Eleanor Ward' (1851) Census return for Mill Lane, Whitby, North Riding. Public Record Office: PRO HO107/2374, folio 22, p. 8.",
+          "expectedItalics": [
+            "Census return for Mill Lane, Whitby, North Riding"
+          ]
+        },
+        {
+          "recordId": "g27_3_online",
+          "plain": "'Samuel Brooks' (1861) Census return for Bridge Row, Ripon, West Riding. Public Record Office: PRO RG9/3739, folio 74, p. 11 (2008). Available at: https://example.org/census/1861/rg9-3739 (Accessed: 23 July 2025).",
+          "expectedItalics": [
+            "Census return for Bridge Row, Ripon, West Riding"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g27_4_parish_register_print_and_online_reference",
+      "category": "g27",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g27_4_print",
+            "section": "G27.4",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1765
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Alice"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Cooper"
+              }
+            ],
+            "description": "Baptism of Alice Cooper, 12 March 1765",
+            "containerTitle": "St Mary's Church Whitby baptism register 1750–1780"
+          },
+          {
+            "id": "g27_4_online",
+            "section": "G27.4",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1784
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "George"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Miller"
+              },
+              {
+                "kind": "plainWord",
+                "text": "and"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Sarah"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Ellis"
+              }
+            ],
+            "description": "Marriage of George Miller and Sarah Ellis, 6 May 1784",
+            "containerTitle": "St Bede's Church Hexham marriage register 1784–1812",
+            "reprintNote": "2004",
+            "url": "https://example.org/parish/hexham-1784",
+            "accessedDate": {
+              "year": 2025,
+              "month": 7,
+              "day": 13
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g27_4_online"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "('George Miller and Sarah Ellis', 1784)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g27_4_print",
+          "plain": "'Alice Cooper' (1765) Baptism of Alice Cooper, 12 March 1765. St Mary's Church Whitby baptism register 1750–1780.",
+          "expectedItalics": [
+            "St Mary's Church Whitby baptism register 1750–1780"
+          ]
+        },
+        {
+          "recordId": "g27_4_online",
+          "plain": "'George Miller and Sarah Ellis' (1784) Marriage of George Miller and Sarah Ellis, 6 May 1784. St Bede's Church Hexham marriage register 1784–1812 (2004). Available at: https://example.org/parish/hexham-1784 (Accessed: 13 July 2025).",
+          "expectedItalics": [
+            "St Bede's Church Hexham marriage register 1784–1812"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g27_5_military_record_print_and_online_reference",
+      "category": "g27",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g27_5_print",
+            "section": "G27.5",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1918
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Henry"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Dawson"
+              }
+            ],
+            "containerTitle": "Northern Infantry regimental muster roll",
+            "publisher": "Regional War Archives",
+            "identifier": "Ref. RWA/1918/44"
+          },
+          {
+            "id": "g27_5_online",
+            "section": "G27.5",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "properNoun",
+                "text": "Private"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Owen"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Clarke"
+              }
+            ],
+            "containerTitle": "Memorial casualty archive details",
+            "url": "https://example.org/military/casualty/1917",
+            "accessedDate": {
+              "year": 2025,
+              "month": 6,
+              "day": 21
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "g27_5_online"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "('Private Owen Clarke', 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g27_5_print",
+          "plain": "'Henry Dawson' (1918) Northern Infantry regimental muster roll. Regional War Archives. Ref. RWA/1918/44.",
+          "expectedItalics": [
+            "Northern Infantry regimental muster roll"
+          ]
+        },
+        {
+          "recordId": "g27_5_online",
+          "plain": "'Private Owen Clarke' (2024) Memorial casualty archive details. Available at: https://example.org/military/casualty/1917 (Accessed: 21 June 2025).",
+          "expectedItalics": [
+            "Memorial casualty archive details"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "g28_4_microform_reference",
+      "category": "g28",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "g28_4_fiche",
+            "section": "G28.4",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alder",
+                "initials": "F.E.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1987
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "The"
+              },
+              {
+                "kind": "properNoun",
+                "text": "Alder"
+              },
+              {
+                "kind": "plainWord",
+                "text": "collection"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "plainWord",
+                "text": "coastal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "algae"
+              },
+              {
+                "kind": "plainWord",
+                "text": "drawings"
+              },
+              {
+                "kind": "plainWord",
+                "text": "on"
+              },
+              {
+                "kind": "plainWord",
+                "text": "microfiche"
+              }
+            ],
+            "medium": "Microfiche",
+            "publisher": "Estuary Biological Society"
+          },
+          {
+            "id": "g28_4_film",
+            "section": "G28.4",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Benson",
+                "initials": "R.",
+                "role": "author"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1992
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Northern"
+              },
+              {
+                "kind": "plainWord",
+                "text": "shipping"
+              },
+              {
+                "kind": "plainWord",
+                "text": "ledgers"
+              }
+            ],
+            "medium": "Microfilm",
+            "publisher": "Harbour Microform Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "cl_1",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "g28_4_fiche"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "cl_1",
+          "plain": "Alder (1987)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "g28_4_fiche",
+          "plain": "Alder, F.E. (1987) The Alder collection: coastal algae drawings on microfiche [Microfiche]. Estuary Biological Society.",
+          "expectedItalics": [
+            "The Alder collection: coastal algae drawings on microfiche"
+          ]
+        },
+        {
+          "recordId": "g28_4_film",
+          "plain": "Benson, R. (1992) Northern shipping ledgers [Microfilm]. Harbour Microform Press.",
+          "expectedItalics": [
+            "Northern shipping ledgers"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

@@ -139,9 +139,8 @@ inductive CTRSection where
 
 namespace CTRSection
 
-/-- Finalized Stage 2 Open Decision #2: 24 explicitly unsupported CTR 13th constructors. -/
+/-- Remaining 13 explicitly unsupported CTR 13th constructors (G19.13a–G19.25). -/
 def isUnsupported : CTRSection → Bool
-  | .g15 => true
   | .g19 .g19_13a => true
   | .g19 .g19_13b => true
   | .g19 .g19_14 => true
@@ -155,16 +154,6 @@ def isUnsupported : CTRSection → Bool
   | .g19 .g19_23 => true
   | .g19 .g19_24 => true
   | .g19 .g19_25 => true
-  | .g20 .g20_5 => true
-  | .g25 .g25_4 => true
-  | .g25 .g25_5 => true
-  | .g27 .g27_root => true
-  | .g27 .g27_1 => true
-  | .g27 .g27_2 => true
-  | .g27 .g27_3 => true
-  | .g27 .g27_4 => true
-  | .g27 .g27_5 => true
-  | .g28 .g28_4 => true
   | .explicitlyUnsupported _ => true
   | _ => false
 
@@ -188,6 +177,7 @@ def isPartWork : CTRSection → Bool
   | .g24 .g24_6 | .g24 .g24_7 => true
   | .g25 .g25_1 => true
   | .g26 .g26_2 => true
+  | .g27 .g27_1 | .g27 .g27_3 | .g27 .g27_4 | .g27 .g27_5 => true
   | .g29 => true
   | .g30 => true
   | .g33 .g33_3a | .g33 .g33_3b | .g33 .g33_3c | .g33 .g33_3d | .g33 .g33_3e => true
@@ -199,7 +189,7 @@ def isPartWorkWithContainer (sec : CTRSection) (hasContainer : Bool) : Bool :=
   else if hasContainer then
     match sec with
     | .g02 .g2_8 | .g17 .g17_5 | .g17 .g17_6 | .g19 .g19_5
-    | .g21 .g21_3 | .g21 .g21_4 | .g22 .g22_1b => true
+    | .g21 .g21_3 | .g21 .g21_4 | .g22 .g22_1b | .g27 .g27_root => true
     | _ => false
   else
     match sec with
@@ -208,7 +198,7 @@ def isPartWorkWithContainer (sec : CTRSection) (hasContainer : Bool) : Bool :=
 
 /-- Sections that lead with `containerTitle` (periodical title) when creatorless. -/
 def isContainerLedWhenCreatorless : CTRSection → Bool
-  | .g02 .g2_4 | .g02 .g2_7 => true
+  | .g02 .g2_4 | .g02 .g2_7 | .g25 .g25_4 => true
   | _ => false
 
 -- CTR 13th G1.12: sacred text titles are never italicized in text or References.
@@ -216,11 +206,11 @@ def isNonItalicWork : CTRSection → Bool
   | .g01 .g1_12 => true
   | _ => false
 
-/-- CTR 13th G10.5–G10.9: Acts and Statutory Instruments include the enactment year in the title, so in-text citations omit repeating it. -/
+/-- CTR 13th G10.5–G10.9 & G15: Acts/statutes that embed the enactment year in the title omit repeating it in text. -/
 def omitsYearInTextWhenInTitle : CTRSection → Bool
   | .g10 .g10_5 | .g10 .g10_6 | .g10 .g10_7a | .g10 .g10_7b
   | .g10 .g10_8 | .g10 .g10_8a | .g10 .g10_9a | .g10 .g10_9b
-  | .g10 .g10_9c | .g10 .g10_9d => true
+  | .g10 .g10_9c | .g10 .g10_9d | .g15 => true
   | _ => false
 
 end CTRSection

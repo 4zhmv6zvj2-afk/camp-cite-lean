@@ -63,15 +63,14 @@ theorem explicitlyUnsupported_emits_diagnostic (strict : Bool) (r : CTRRecord)
       d.severity = .error ∧ d.code = FormatCommon.ct "UNSUPPORTED_SECTION" := by
   simp [Audit.diagnoseRecord, Audit.unsupportedDiagnostic, h]
 
-/-- All 24 finalized Stage 2 explicitly unsupported CTR 13th constructors are marked unsupported. -/
+/-- All 13 remaining explicitly unsupported CTR 13th constructors (G19.13a–G19.25) are marked unsupported. -/
 def allUnsupportedConstructors : List CTRSection :=
-  [.g15, .g19 .g19_13a, .g19 .g19_13b, .g19 .g19_14, .g19 .g19_15, .g19 .g19_16,
+  [.g19 .g19_13a, .g19 .g19_13b, .g19 .g19_14, .g19 .g19_15, .g19 .g19_16,
    .g19 .g19_16a, .g19 .g19_17, .g19 .g19_18, .g19 .g19_19, .g19 .g19_22, .g19 .g19_23,
-   .g19 .g19_24, .g19 .g19_25, .g20 .g20_5, .g25 .g25_4, .g25 .g25_5, .g27 .g27_root,
-   .g27 .g27_1, .g27 .g27_2, .g27 .g27_3, .g27 .g27_4, .g27 .g27_5, .g28 .g28_4]
+   .g19 .g19_24, .g19 .g19_25]
 
-theorem all_24_unsupported_ctors_marked :
-    allUnsupportedConstructors.length = 24 ∧
+theorem all_13_unsupported_ctors_marked :
+    allUnsupportedConstructors.length = 13 ∧
     allUnsupportedConstructors.all CTRSection.isUnsupported = true := ⟨rfl, rfl⟩
 
 /-- Approved CTR 13th policy: G1.12, G32, and G33.1 remain included in References. -/
@@ -166,8 +165,6 @@ theorem forceAccessedWithDoi_missing_accessed_emits_diagnostic (strict : Bool)
   simp only [hSupported, Bool.false_eq_true, ↓reduceIte]
   dsimp only [FormatNormalize.normalizeOptionalFields]
   cases hSec : r.ctrSection with
-  | g15 => simp [hSec, CTRSection.isUnsupported] at hSupported
-  | g27 sub => cases sub <;> simp [hSec, CTRSection.isUnsupported] at hSupported
   | explicitlyUnsupported _ => simp [hSec, CTRSection.isUnsupported] at hSupported
   | g07 sub =>
     cases sub <;> exact diagnoseCommon_force_doi_missing_accessed strict _ _ _ u hNormDoi hNormAcc

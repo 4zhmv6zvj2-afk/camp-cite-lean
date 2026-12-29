@@ -20,6 +20,7 @@ import CampCite.CTR13.Sections.G11_EU_Legal
 import CampCite.CTR13.Sections.G12_UN_Resolutions
 import CampCite.CTR13.Sections.G13_Treaties
 import CampCite.CTR13.Sections.G14_ICJ_Cases
+import CampCite.CTR13.Sections.G15_USLegal
 import CampCite.CTR13.Sections.G16_Protocols_Guidelines
 import CampCite.CTR13.Sections.G17_Scientific_Technical
 import CampCite.CTR13.Sections.G18_Maps
@@ -33,6 +34,7 @@ import CampCite.CTR13.Sections.G23_Software_Games
 import CampCite.CTR13.Sections.G24_Websites_Blogs_Wikis
 import CampCite.CTR13.Sections.G25_Public_Comms
 import CampCite.CTR13.Sections.G26_Social_Media
+import CampCite.CTR13.Sections.G27_Genealogy
 import CampCite.CTR13.Sections.G28_Archives
 import CampCite.CTR13.Sections.G29_Unpublished
 import CampCite.CTR13.Sections.G30_Student_Assignments

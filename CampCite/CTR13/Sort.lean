@@ -22,25 +22,52 @@ def isPartWorkRecord (r : CTRRecord) : Bool :=
 
 /-- Unified creatorless fallback heading shared across InText, Disambiguate, and Sort. -/
 def effectiveCreatorlessHeading (r : CTRRecord) : CreatorlessHeading :=
-  let containerOpt : Option CleanText :=
-    if r.ctrSection.isContainerLedWhenCreatorless then
-      match r.containerTitle with
-      | some c => if CleanText.isBlank c.render then none else some c.render
-      | none => none
-    else none
-  match containerOpt with
-  | some c => .container c
-  | none =>
+  if r.ctrSection == .g15 then
     let titleTxt := r.title.renderSentenceCase
-    if !r.title.isEmpty && !CleanText.isBlank titleTxt then
-      .title titleTxt (isPartWorkRecord r) r.ctrSection.isNonItalicWork
-    else
-      match r.url with
-      | some u => .url u.raw
-      | none =>
-        match r.doi with
-        | some d => .url d.raw
+    let idOpt := match r.identifier with
+      | some id => if CleanText.isBlank id then none else some id
+      | none => none
+    match r.classifyUSLegal with
+    | .case =>
+      if !r.title.isEmpty && !CleanText.isBlank titleTxt then
+        .title titleTxt false false
+      else match idOpt with
+        | some id => .title id false true
         | none => .none
+    | .constitution =>
+      let combined :=
+        if !r.title.isEmpty && !CleanText.isBlank titleTxt then
+          match idOpt with
+          | some id => CleanText.concat [titleTxt, CleanText.mkClean " ", id]
+          | none => titleTxt
+        else idOpt.getD CleanText.empty
+      if CleanText.isBlank combined then .none else .title combined false true
+    | .statute | .regulation =>
+      if !r.title.isEmpty && !CleanText.isBlank titleTxt then
+        .title titleTxt false true
+      else match idOpt with
+        | some id => .title id false true
+        | none => .none
+  else
+    let containerOpt : Option CleanText :=
+      if r.ctrSection.isContainerLedWhenCreatorless then
+        match r.containerTitle with
+        | some c => if CleanText.isBlank c.render then none else some c.render
+        | none => none
+      else none
+    match containerOpt with
+    | some c => .container c
+    | none =>
+      let titleTxt := r.title.renderSentenceCase
+      if !r.title.isEmpty && !CleanText.isBlank titleTxt then
+        .title titleTxt (isPartWorkRecord r) r.ctrSection.isNonItalicWork
+      else
+        match r.url with
+        | some u => .url u.raw
+        | none =>
+          match r.doi with
+          | some d => .url d.raw
+          | none => .none
 
 def creatorlessSortKey (r : CTRRecord) : ContributorSortKey :=
   match effectiveCreatorlessHeading r with

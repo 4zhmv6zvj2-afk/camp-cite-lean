@@ -17,6 +17,7 @@ import CampCite.CTR13.Sections.G11_EU_Legal
 import CampCite.CTR13.Sections.G12_UN_Resolutions
 import CampCite.CTR13.Sections.G13_Treaties
 import CampCite.CTR13.Sections.G14_ICJ_Cases
+import CampCite.CTR13.Sections.G15_USLegal
 import CampCite.CTR13.Sections.G16_Protocols_Guidelines
 import CampCite.CTR13.Sections.G17_Scientific_Technical
 import CampCite.CTR13.Sections.G18_Maps
@@ -30,6 +31,7 @@ import CampCite.CTR13.Sections.G23_Software_Games
 import CampCite.CTR13.Sections.G24_Websites_Blogs_Wikis
 import CampCite.CTR13.Sections.G25_Public_Comms
 import CampCite.CTR13.Sections.G26_Social_Media
+import CampCite.CTR13.Sections.G27_Genealogy
 import CampCite.CTR13.Sections.G28_Archives
 import CampCite.CTR13.Sections.G29_Unpublished
 import CampCite.CTR13.Sections.G30_Student_Assignments
@@ -65,7 +67,7 @@ private def dispatchReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix :
   | .g12 => Sections.G12.format listAll r suffix
   | .g13 => Sections.G13.format listAll r suffix
   | .g14 => Sections.G14.format listAll r suffix
-  | .g15 => []
+  | .g15 => Sections.G15.format listAll r suffix
   | .g16 => Sections.G16.format listAll r suffix
   | .g17 sub => Sections.G17.format listAll sub r suffix
   | .g18 sub => Sections.G18.format listAll sub r suffix
@@ -84,7 +86,7 @@ private def dispatchReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix :
   | .g24 sub => Sections.G24.format listAll sub r suffix
   | .g25 sub => Sections.G25.format listAll sub r suffix
   | .g26 sub => Sections.G26.format listAll sub r suffix
-  | .g27 _ => []
+  | .g27 sub => Sections.G27.format listAll sub r suffix
   | .g28 sub => Sections.G28.format listAll sub r suffix
   | .g29 => Sections.G29.format listAll r suffix
   | .g30 => Sections.G30.format listAll r suffix

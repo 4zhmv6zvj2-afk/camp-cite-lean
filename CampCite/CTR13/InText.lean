@@ -101,13 +101,18 @@ private def creatorSegmentsTracked (idx : DocIndex) (seenOrgs : OrgSet)
     if isBlankSegments segs then ([], seenOrgs)
     else (segs, seen')
 
-private def containsSublist : List Char → List Char → Bool
-  | _, [] => true
-  | [], _ :: _ => false
-  | h :: t, needle => listHasPrefix (h :: t) needle || containsSublist t needle
-
 private def titleEmbedsYear (rec : CTRRecord) (yrSuffix : Option Char) : Bool :=
-  if !rec.ctrSection.omitsYearInTextWhenInTitle || !rec.creators.isEmpty || yrSuffix.isSome then
+  if !rec.creators.isEmpty || yrSuffix.isSome then
+    false
+  else if rec.ctrSection == .g15 then
+    match rec.classifyUSLegal with
+    | .constitution => rec.date == .noDate
+    | .case => false
+    | .statute | .regulation =>
+      match rec.date with
+      | .published d => containsSublist rec.title.renderSentenceCase.chars (toString d.year).toList
+      | _ => false
+  else if !rec.ctrSection.omitsYearInTextWhenInTitle then
     false
   else
     match rec.date with
