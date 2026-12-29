@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.4.2 - 2026-12-29
+
+### Fixed
+
+- **APA 7th abbreviation handling in sentence and container casing:**
+  - Added `isAbbrevStem`, `isWordSubtitleBreak`, `commonAbbrevs`, and `isHardSubtitleBreakChar` in `CampCite/APA7/FormatText.lean` and tracked preceding lowercased tokens in `joinTokensAPA`, `renderContainerTitle`, and `renderTextSentence` so single-letter/dotted abbreviations (e.g., `E. coli`, `S. cerevisiae`), `et al.`, and common abbreviations (`cf.`, `vs.`, `dr.`, `mr.`, `ms.`, `mrs.`, `prof.`, `st.`, `etc.`, `fig.`, `figs.`, `eq.`, `approx.`, `ca.`, `viz.`, `ibid.`, `vol.`, `pp.`, `eds.`, `jr.`, `sr.`) do not trigger capitalization of the following word, while sentence-ending periods (e.g., `Study one. Next phase`, `Part 1. Overview`) and hard subtitle breaks (`:`, `?`, `!`, `—`) still do.
+  - Added kernel-checked sentence-case proof examples in `CampCite/APA7/Proofs/SentenceCase.lean` (exported from `CampCite/APA7.lean`).
+
+### Changed
+
+- **Shared BST, ordering, and suffix-group running-index proofs:**
+  - Extracted shared `CampCite/Core/BST.lean`, `CampCite/Core/Ordering.lean`, `CampCite/Core/SuffixGroups.lean`, and `CampCite/Core/SuffixProofs.lean` (exported from `CampCite/Core.lean`), added permutation/length/`nodup` proofs in `CampCite/Core/MergeSort.lean`, and moved `CampCite/CTR13/Disambiguate.lean`, `CampCite/APA7/Ch08_Disambiguate.lean`, and `CampCite/HarvardAU/UNSW_Disambiguate.lean` onto the shared helpers.
+  - Added `cmpBibSortKey` strict-order proofs (`eq_iff`, `asymm`, `lt_irrefl`, `lt_trans`) and `renderBibliographyFast_ordered_sorted` / `renderBibliographyFast_sorted` in `CampCite/CTR13/Proofs/SortOrder.lean`.
+  - Added direct index-level `lookupRecord` (`sound`/`complete`) and `suffixFor` (`excluded_none`, `agrees_with_group_assign`, `singleton_none`, `unique_in_group`) proofs across `DocIndex` (`CampCite/CTR13/Proofs/Disambiguation.lean`), `APADocIndex` (`CampCite/APA7/Proofs/Disambiguation.lean`), and `HarvardAUDocIndex` (`CampCite/HarvardAU/Proofs/Disambiguation.lean`), alongside `isDupInTree_false_of_nodup` (`APADocIndex`, `HarvardAUDocIndex`) and `clampEtAlCount_le` (`APA7`).
+  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.4.2` (wire `schemaVersion` remains `1`).
+
 ## 0.4.1 - 2026-12-29
 
 ### Fixed
