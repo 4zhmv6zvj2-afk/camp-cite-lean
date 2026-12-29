@@ -144,20 +144,14 @@ theorem diagnoseRecord_ignores_accessedDate_when_not_dynamic
       Ch10_SocialWeb.diagnoseSocial, Ch10_SocialWeb.diagnoseWebOrOther,
       Ch11_Legal.diagnoseCase, Ch11_Legal.diagnoseLegislation]
 
-private def c (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
-  CleanText.mkClean s h
-
-private def ch (parts : List String) : List Char :=
-  parts.flatMap String.toList
-
 theorem apa_period_inside_quote :
-    (FormatCommon.appendPeriodSafe (c "A study of \"waves\"")).chars =
-    ch ["A study of \"waves.\""] := rfl
+    (FormatCommon.appendPeriodSafe (cleanLit "A study of \"waves\"")).chars =
+    joinChars ["A study of \"waves.\""] := rfl
 
 theorem apa_21_author_ellipsis :
     (FormatCommon.joinRefAuthorsAPA
-      ((List.range 21).map (fun i => CleanText.append (c "A") (CleanText.ofNat (i + 1))))).chars =
-    ch ["A1, A2, A3, A4, A5, A6, A7, ", "A8, A9, A10, A11, A12, A13, ",
+      ((List.range 21).map (fun i => CleanText.append (cleanLit "A") (CleanText.ofNat (i + 1))))).chars =
+    joinChars ["A1, A2, A3, A4, A5, A6, A7, ", "A8, A9, A10, A11, A12, A13, ",
         "A14, A15, A16, A17, A18, A19, ", "... A21"] := rfl
 
 end CampCite.APA7.Proofs

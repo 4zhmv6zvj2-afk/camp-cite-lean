@@ -7,113 +7,101 @@ open CampCite.Core
 open CampCite.HarvardAU
 
 theorem suffixChar?_lt_26_isSome (i : Nat) (h : i < 26) :
-    (suffixChar? i).isSome = true := by
-  simp [suffixChar?, Core.suffixChar?, h]
+    (suffixChar? i).isSome = true :=
+  Core.suffixChar?_lt_26_isSome i h
 
 theorem suffixChar?_ge_26_isNone (i : Nat) (h : i ≥ 26) :
-    suffixChar? i = none := by
-  have hNot : ¬(i < 26) := by omega
-  simp [suffixChar?, Core.suffixChar?, hNot]
+    suffixChar? i = none :=
+  Core.suffixChar?_ge_26_isNone i h
 
 theorem suffixChar_injective (i j : Nat) (hi : i < 26) (hj : j < 26)
     (hEq : suffixChar i = suffixChar j) : i = j :=
   coreSuffixChar_injective i j hi hj hEq
 
-private def c (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
-  CleanText.mkClean s h
-
-private def ch (parts : List String) : List Char := parts.flatMap String.toList
-
-private def p (sur init : String)
-    (hs : isCleanChars sur.toList = true := by decide)
-    (hi : isCleanChars init.toList = true := by decide) : Contributor :=
-  .person { surname := CleanText.mkClean sur hs, initials := CleanText.mkClean init hi }
-
 private def docYearSuffixes : HarvardAUDocument :=
   { records :=
-      [ { id := c "d2", harvardSection := .unsw_book, creators := [p "Dawkins" "R."],
+      [ { id := cleanLit "d2", harvardSection := .unsw_book, creators := [mkPerson "Dawkins" "R."],
           date := .published { year := 2018 },
-          title := { tokens := [.plainWord (c "Beta"), .plainWord (c "waves")] },
-          publisher := some (c "Harbour Press"), publisherPlace := some (c "Sydney") },
-        { id := c "d1", harvardSection := .unsw_book, creators := [p "Dawkins" "R."],
+          title := { tokens := [.plainWord (cleanLit "Beta"), .plainWord (cleanLit "waves")] },
+          publisher := some (cleanLit "Harbour Press"), publisherPlace := some (cleanLit "Sydney") },
+        { id := cleanLit "d1", harvardSection := .unsw_book, creators := [mkPerson "Dawkins" "R."],
           date := .published { year := 2018 },
-          title := { tokens := [.plainWord (c "Alpha"), .plainWord (c "waves")] },
-          publisher := some (c "Harbour Press"), publisherPlace := some (c "Sydney") },
-        { id := c "d_nd2", harvardSection := .unsw_book, creators := [p "Dawkins" "R."],
+          title := { tokens := [.plainWord (cleanLit "Alpha"), .plainWord (cleanLit "waves")] },
+          publisher := some (cleanLit "Harbour Press"), publisherPlace := some (cleanLit "Sydney") },
+        { id := cleanLit "d_nd2", harvardSection := .unsw_book, creators := [mkPerson "Dawkins" "R."],
           date := .noDate,
-          title := { tokens := [.plainWord (c "Second"), .plainWord (c "notes")] },
-          publisher := some (c "Harbour Press"), publisherPlace := some (c "Sydney") },
-        { id := c "d_nd1", harvardSection := .unsw_book, creators := [p "Dawkins" "R."],
+          title := { tokens := [.plainWord (cleanLit "Second"), .plainWord (cleanLit "notes")] },
+          publisher := some (cleanLit "Harbour Press"), publisherPlace := some (cleanLit "Sydney") },
+        { id := cleanLit "d_nd1", harvardSection := .unsw_book, creators := [mkPerson "Dawkins" "R."],
           date := .noDate,
-          title := { tokens := [.plainWord (c "First"), .plainWord (c "notes")] },
-          publisher := some (c "Harbour Press"), publisherPlace := some (c "Sydney") } ]
+          title := { tokens := [.plainWord (cleanLit "First"), .plainWord (cleanLit "notes")] },
+          publisher := some (cleanLit "Harbour Press"), publisherPlace := some (cleanLit "Sydney") } ]
     clusters :=
-      [ { id := c "cl_suf", mode := .parenthetical,
-          items := [{ recordId := c "d2" }, { recordId := c "d_nd2" },
-                    { recordId := c "d1" }, { recordId := c "d_nd1" }] } ] }
+      [ { id := cleanLit "cl_suf", mode := .parenthetical,
+          items := [{ recordId := cleanLit "d2" }, { recordId := cleanLit "d_nd2" },
+                    { recordId := cleanLit "d1" }, { recordId := cleanLit "d_nd1" }] } ] }
 
 theorem unsw_year_suffix_determinism_and_collapse :
     ((planDocument docYearSuffixes).renderedClusters.head?.map (fun rc => rc.content.plainChars)) =
-    some (ch ["(Dawkins 2018a, 2018b, n.d.a, n.d.b)"]) := rfl
+    some (joinChars ["(Dawkins 2018a, 2018b, n.d.a, n.d.b)"]) := rfl
 
 private def docSameSurname : HarvardAUDocument :=
   { records :=
-      [ { id := c "s_ja", harvardSection := .unsw_book, creators := [p "Smith" "J. A."],
+      [ { id := cleanLit "s_ja", harvardSection := .unsw_book, creators := [mkPerson "Smith" "J. A."],
           date := .published { year := 2021 },
-          title := { tokens := [.plainWord (c "Harbour"), .plainWord (c "winds")] },
-          publisher := some (c "Fjord Press"), publisherPlace := some (c "Sydney") },
-        { id := c "s_ak", harvardSection := .unsw_book, creators := [p "Smith" "A. K."],
+          title := { tokens := [.plainWord (cleanLit "Harbour"), .plainWord (cleanLit "winds")] },
+          publisher := some (cleanLit "Fjord Press"), publisherPlace := some (cleanLit "Sydney") },
+        { id := cleanLit "s_ak", harvardSection := .unsw_book, creators := [mkPerson "Smith" "A. K."],
           date := .published { year := 2019 },
-          title := { tokens := [.plainWord (c "Coastal"), .plainWord (c "currents")] },
-          publisher := some (c "Fjord Press"), publisherPlace := some (c "Sydney") } ]
+          title := { tokens := [.plainWord (cleanLit "Coastal"), .plainWord (cleanLit "currents")] },
+          publisher := some (cleanLit "Fjord Press"), publisherPlace := some (cleanLit "Sydney") } ]
     clusters :=
-      [ { id := c "c_par", mode := .parenthetical, items := [{ recordId := c "s_ja" }, { recordId := c "s_ak" }] },
-        { id := c "c_nar", mode := .narrative, items := [{ recordId := c "s_ja" }, { recordId := c "s_ak" }] } ] }
+      [ { id := cleanLit "c_par", mode := .parenthetical, items := [{ recordId := cleanLit "s_ja" }, { recordId := cleanLit "s_ak" }] },
+        { id := cleanLit "c_nar", mode := .narrative, items := [{ recordId := cleanLit "s_ja" }, { recordId := cleanLit "s_ak" }] } ] }
 
 theorem unsw_same_surname_spaced_initials :
     ((planDocument docSameSurname).renderedClusters.map (fun rc => rc.content.plainChars)) =
-    [ch ["(Smith, A K 2019; Smith, J A 2021)"], ch ["A K Smith (2019) and J A Smith (2021)"]] := rfl
+    [joinChars ["(Smith, A K 2019; Smith, J A 2021)"], joinChars ["A K Smith (2019) and J A Smith (2021)"]] := rfl
 
 private def docOrgAbbrev : HarvardAUDocument :=
   { records :=
-      [ { id := c "org1", harvardSection := .unsw_report,
-          creators := [.organisation { name := c "Australian Marine Institute", shortName := some (c "AMI") }],
+      [ { id := cleanLit "org1", harvardSection := .unsw_report,
+          creators := [.organisation { name := cleanLit "Australian Marine Institute", shortName := some (cleanLit "AMI") }],
           date := .published { year := 2023 },
-          title := { tokens := [.plainWord (c "Reef"), .plainWord (c "census")] },
-          publisher := some (c "Australian Marine Institute"), publisherPlace := some (c "Canberra") } ]
+          title := { tokens := [.plainWord (cleanLit "Reef"), .plainWord (cleanLit "census")] },
+          publisher := some (cleanLit "Australian Marine Institute"), publisherPlace := some (cleanLit "Canberra") } ]
     clusters :=
-      [ { id := c "o1", mode := .parenthetical, items := [{ recordId := c "org1" }] },
-        { id := c "o2", mode := .parenthetical, items := [{ recordId := c "org1" }] },
-        { id := c "o3", mode := .narrative, items := [{ recordId := c "org1" }] } ] }
+      [ { id := cleanLit "o1", mode := .parenthetical, items := [{ recordId := cleanLit "org1" }] },
+        { id := cleanLit "o2", mode := .parenthetical, items := [{ recordId := cleanLit "org1" }] },
+        { id := cleanLit "o3", mode := .narrative, items := [{ recordId := cleanLit "org1" }] } ] }
 
 theorem unsw_org_abbrev_first_vs_subsequent :
     ((planDocument docOrgAbbrev).renderedClusters.map (fun rc => rc.content.plainChars)) =
-    [ch ["(Australian Marine Institute 2023)"], ch ["(AMI 2023)"], ch ["AMI (2023)"]] := rfl
+    [joinChars ["(Australian Marine Institute 2023)"], joinChars ["(AMI 2023)"], joinChars ["AMI (2023)"]] := rfl
 
 private def docEtAlCutoff : HarvardAUDocument :=
   { records :=
-      [ { id := c "a3", harvardSection := .unsw_journal,
-          creators := [p "Larsen" "K.", p "Green" "M.", p "Withers" "P."],
+      [ { id := cleanLit "a3", harvardSection := .unsw_journal,
+          creators := [mkPerson "Larsen" "K.", mkPerson "Green" "M.", mkPerson "Withers" "P."],
           date := .published { year := 2022 },
-          title := { tokens := [.plainWord (c "Three"), .plainWord (c "authors")] },
-          containerTitle := some { text := c "Ocean Review" } },
-        { id := c "a4", harvardSection := .unsw_journal,
-          creators := [p "Leeder" "S. R.", p "Patel" "A.", p "Chen" "L.", p "Nolan" "E."],
+          title := { tokens := [.plainWord (cleanLit "Three"), .plainWord (cleanLit "authors")] },
+          containerTitle := some { text := cleanLit "Ocean Review" } },
+        { id := cleanLit "a4", harvardSection := .unsw_journal,
+          creators := [mkPerson "Leeder" "S. R.", mkPerson "Patel" "A.", mkPerson "Chen" "L.", mkPerson "Nolan" "E."],
           date := .published { year := 2023 },
-          title := { tokens := [.plainWord (c "Four"), .plainWord (c "authors")] },
-          containerTitle := some { text := c "Ocean Review" } } ]
+          title := { tokens := [.plainWord (cleanLit "Four"), .plainWord (cleanLit "authors")] },
+          containerTitle := some { text := cleanLit "Ocean Review" } } ]
     clusters :=
-      [ { id := c "c3p", mode := .parenthetical, items := [{ recordId := c "a3" }] },
-        { id := c "c3n", mode := .narrative, items := [{ recordId := c "a3" }] },
-        { id := c "c4p", mode := .parenthetical, items := [{ recordId := c "a4" }] },
-        { id := c "c4n", mode := .narrative, items := [{ recordId := c "a4" }] } ] }
+      [ { id := cleanLit "c3p", mode := .parenthetical, items := [{ recordId := cleanLit "a3" }] },
+        { id := cleanLit "c3n", mode := .narrative, items := [{ recordId := cleanLit "a3" }] },
+        { id := cleanLit "c4p", mode := .parenthetical, items := [{ recordId := cleanLit "a4" }] },
+        { id := cleanLit "c4n", mode := .narrative, items := [{ recordId := cleanLit "a4" }] } ] }
 
 theorem unsw_four_author_et_al_cutoff :
     ((planDocument docEtAlCutoff).renderedClusters.map (fun rc => rc.content.plainChars)) =
-    [ ch ["(Larsen, Green & Withers 2022)"], ch ["Larsen, Green and Withers (2022)"],
-      ch ["(Leeder et al. 2023)"], ch ["Leeder et al. (2023)"] ] := rfl
+    [ joinChars ["(Larsen, Green & Withers 2022)"], joinChars ["Larsen, Green and Withers (2022)"],
+      joinChars ["(Leeder et al. 2023)"], joinChars ["Leeder et al. (2023)"] ] := rfl
 
--- Running-index (`HarvardAUDocIndex`) BST and suffix correctness proofs
 private theorem cmpBool_eq_iff (a b : Bool) : cmpBool a b = .eq ↔ a = b := by
   cases a <;> cases b <;> simp [cmpBool]
 
@@ -131,72 +119,48 @@ private theorem cmpCreatorCollKey_eq_iff (a b : CreatorCollKey) :
 
 private theorem cmpCreatorCollKey_asymm (a b : CreatorCollKey) :
     cmpCreatorCollKey a b = .lt ↔ cmpCreatorCollKey b a = .gt := by
-  cases a <;> cases b <;>
-    simp only [cmpCreatorCollKey, cmpCharList_asymm, lexOrd_lt_iff, lexOrd_gt_iff,
-      cmpBool_asymm, cmpBool_eq_iff, cmpCharListList_asymm, cmpCharListList_eq_iff, cmpNat_lt_iff, cmpNat_gt_iff]
-  all_goals try omega
-  all_goals exact ⟨fun h => h.elim Or.inl (fun ⟨e, t⟩ => Or.inr ⟨e.symm, t⟩),
-                   fun h => h.elim Or.inl (fun ⟨e, t⟩ => Or.inr ⟨e.symm, t⟩)⟩
+  cases a <;> cases b <;> simp only [cmpCreatorCollKey, cmpNat_lt_iff, cmpNat_gt_iff]
+  all_goals first
+    | omega
+    | exact cmpCharList_asymm _ _
+    | exact lexOrd_cmp_asymm cmpBool cmpBool_eq_iff cmpBool_asymm (cmpCharList_asymm _ _)
+    | exact lexOrd_cmp_asymm cmpCharListList cmpCharListList_eq_iff cmpCharListList_asymm (cmpBool_asymm _ _)
 
 private theorem cmpCreatorCollKey_trans (a b c : CreatorCollKey) :
     cmpCreatorCollKey a b = .lt → cmpCreatorCollKey b c = .lt → cmpCreatorCollKey a c = .lt := by
-  cases a <;> cases b <;> cases c <;>
-    simp only [cmpCreatorCollKey, lexOrd_lt_iff, cmpBool_eq_iff, cmpCharListList_eq_iff, cmpNat_lt_iff]
+  cases a <;> cases b <;> cases c <;> simp only [cmpCreatorCollKey, cmpNat_lt_iff]
   all_goals first
     | (intro h1 h2; omega)
     | exact cmpCharList_trans _ _ _
-    | (rintro (h1 | ⟨rfl, h1⟩) (h2 | ⟨rfl, h2⟩)
-       . exact Or.inl (cmpBool_trans _ _ _ h1 h2)
-       . exact Or.inl h1
-       . exact Or.inl h2
-       . exact Or.inr ⟨rfl, cmpCharList_trans _ _ _ h1 h2⟩)
-    | (rintro (h1 | ⟨rfl, h1⟩) (h2 | ⟨rfl, h2⟩)
-       . exact Or.inl (cmpCharListList_trans _ _ _ h1 h2)
-       . exact Or.inl h1
-       . exact Or.inl h2
-       . exact Or.inr ⟨rfl, cmpBool_trans _ _ _ h1 h2⟩)
+    | exact lexOrd_cmp_trans cmpBool cmpBool_eq_iff cmpBool_trans (cmpCharList_trans _ _ _)
+    | exact lexOrd_cmp_trans cmpCharListList cmpCharListList_eq_iff cmpCharListList_trans (cmpBool_trans _ _ _)
 
 private theorem cmpCollKeyPair_eq_iff (a b : CreatorCollKey × List Char) :
     lexOrd (cmpCreatorCollKey a.1 b.1) (cmpCharList a.2 b.2) = .eq ↔ a = b := by
   rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩
-  simp [lexOrd_eq_iff, cmpCreatorCollKey_eq_iff, cmpCharList_eq_iff]
+  simpa [Prod.mk.injEq] using
+    lexOrd_cmp_eq_iff cmpCreatorCollKey cmpCreatorCollKey_eq_iff (cmpCharList_eq_iff a2 b2)
 
 private theorem cmpCollKeyPair_asymm (a b : CreatorCollKey × List Char) :
     lexOrd (cmpCreatorCollKey a.1 b.1) (cmpCharList a.2 b.2) = .lt ↔
-    lexOrd (cmpCreatorCollKey b.1 a.1) (cmpCharList b.2 a.2) = .gt := by
-  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩
-  simp only [lexOrd_lt_iff, lexOrd_gt_iff,
-    cmpCreatorCollKey_asymm a1 b1, cmpCreatorCollKey_eq_iff, cmpCharList_asymm a2 b2]
-  exact ⟨fun h => h.elim Or.inl (fun ⟨e, t⟩ => Or.inr ⟨e.symm, t⟩),
-         fun h => h.elim Or.inl (fun ⟨e, t⟩ => Or.inr ⟨e.symm, t⟩)⟩
+    lexOrd (cmpCreatorCollKey b.1 a.1) (cmpCharList b.2 a.2) = .gt :=
+  lexOrd_cmp_asymm cmpCreatorCollKey cmpCreatorCollKey_eq_iff cmpCreatorCollKey_asymm
+    (cmpCharList_asymm a.2 b.2)
 
 private theorem cmpCollKeyPair_trans (a b c : CreatorCollKey × List Char) :
     lexOrd (cmpCreatorCollKey a.1 b.1) (cmpCharList a.2 b.2) = .lt →
     lexOrd (cmpCreatorCollKey b.1 c.1) (cmpCharList b.2 c.2) = .lt →
-    lexOrd (cmpCreatorCollKey a.1 c.1) (cmpCharList a.2 c.2) = .lt := by
-  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩; rcases c with ⟨c1, c2⟩
-  simp only [lexOrd_lt_iff, cmpCreatorCollKey_eq_iff]
-  rintro (h1 | ⟨rfl, h1⟩) (h2 | ⟨rfl, h2⟩)
-  . exact Or.inl (cmpCreatorCollKey_trans _ _ _ h1 h2)
-  . exact Or.inl h1
-  . exact Or.inl h2
-  . exact Or.inr ⟨rfl, cmpCharList_trans _ _ _ h1 h2⟩
+    lexOrd (cmpCreatorCollKey a.1 c.1) (cmpCharList a.2 c.2) = .lt :=
+  lexOrd_cmp_trans cmpCreatorCollKey cmpCreatorCollKey_eq_iff cmpCreatorCollKey_trans
+    (cmpCharList_trans a.2 b.2 c.2)
 
 private theorem cmpSuffixWorkItem_asymm (a b : SuffixWorkItem) :
-    cmpSuffixWorkItem a b = .lt ↔ cmpSuffixWorkItem b a = .gt := by
-  simp only [cmpSuffixWorkItem, lexOrd_lt_iff, lexOrd_gt_iff,
-    cmpCollKeyPair_asymm a.collKey b.collKey, cmpCollKeyPair_eq_iff,
-    unswCompareKey_asymm a.sortKey b.sortKey, unswCompareKey_eq_iff,
-    cmpCharList_asymm a.recordId.chars b.recordId.chars]
-  constructor
-  . rintro (h | ⟨h1, h | ⟨h2, h⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨h1.symm, Or.inl h⟩
-    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, h⟩⟩
-  . rintro (h | ⟨h1, h | ⟨h2, h⟩⟩)
-    . exact Or.inl h
-    . exact Or.inr ⟨h1.symm, Or.inl h⟩
-    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, h⟩⟩
+    cmpSuffixWorkItem a b = .lt ↔ cmpSuffixWorkItem b a = .gt :=
+  lexOrd_cmp_asymm (fun x y : CreatorCollKey × List Char =>
+      lexOrd (cmpCreatorCollKey x.1 y.1) (cmpCharList x.2 y.2))
+    cmpCollKeyPair_eq_iff cmpCollKeyPair_asymm
+    (lexOrd_cmp_asymm unswCompareKey unswCompareKey_eq_iff unswCompareKey_asymm
+      (cmpCharList_asymm a.recordId.chars b.recordId.chars))
 
 theorem harvardAUDocIndex_isDupInTree_false_of_nodup (records : List HarvardAURecord)
     (hNd : (records.map HarvardAURecord.id).Nodup) (rid : RecordId) :
@@ -212,28 +176,15 @@ theorem harvardAUDocIndex_lookupRecord_sound (records : List HarvardAURecord)
     r ∈ records ∧ r.id = rid := by
   unfold HarvardAUDocIndex.lookupRecord buildHarvardAUDocIndex buildRecordMap at hFound
   dsimp only at hFound
-  let pairs := records.filterMap fun r =>
-    if isDupInTree (buildDuplicateIds records) r.id then none else some (r.id, r)
-  cases hBst : bstFind (fun k (e : RecordId × HarvardAURecord) => cmpCharList k e.1.chars) rid.chars
-      (bstOfSorted (dedupFirstByKey (fun p => p.1.chars)
-        (mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs))) with
-  | none =>
-    change (bstFind _ _ _).map Prod.snd = some r at hFound
-    rw [hBst] at hFound; cases hFound
-  | some p =>
-    change (bstFind _ _ _).map Prod.snd = some r at hFound
-    rw [hBst] at hFound; simp only [Option.map_some, Option.some.injEq] at hFound
-    have ⟨hMem, hCmp⟩ := bstFind_ofSorted_sound _ _ _ _ hBst
-    have hInPairs := (mem_mergeSort _ _ _).mp
-      (mem_dedupFirstByKey_imp (fun p : RecordId × HarvardAURecord => p.1.chars) _ hMem)
-    obtain ⟨r0, hr0, hfm⟩ := List.mem_filterMap.mp hInPairs
-    split at hfm
-    . cases hfm
-    . injection hfm with hEqPair
-      rw [← hEqPair] at hFound hCmp
-      dsimp only at hFound hCmp
-      subst hFound
-      exact ⟨hr0, (cleanText_eq_of_chars ((cmpCharList_eq_iff _ _).mp hCmp)).symm⟩
+  change (bstFind _ _ _).map Prod.snd = some r at hFound
+  have hMem := recordMap_lookup_sound _ rid r hFound
+  obtain ⟨r0, hr0, hfm⟩ := List.mem_filterMap.mp hMem
+  split at hfm
+  . cases hfm
+  . injection hfm with hEq
+    injection hEq with hId hRec
+    subst hRec
+    exact ⟨hr0, hId⟩
 
 theorem harvardAUDocIndex_lookupRecord_complete (records : List HarvardAURecord)
     (hNd : (records.map HarvardAURecord.id).Nodup) (r : HarvardAURecord) (hr : r ∈ records) :
