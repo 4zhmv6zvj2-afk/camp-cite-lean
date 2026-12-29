@@ -161,6 +161,9 @@ private def recordDateTextOpt (idx : APADocIndex) (r : APARecord) : Option Clean
   else if r.apaSection.isLegal then Ch11_Legal.legalInTextDate r (idx.suffixFor r.id)
   else some (FormatDates.inTextDate r.date r.originalDate (idx.suffixFor r.id) r.isOngoing)
 
+private def secondaryPrimaryDateOpt (idx : APADocIndex) (r : APARecord) : Option CleanText :=
+  if r.date == .noDate && !r.apaSection.isLegal then none else recordDateTextOpt idx r
+
 private def dateWithLocatorOpt (dateOpt : Option CleanText) (loc : Option Locator) : Option CleanText :=
   let locTxt : Option CleanText := match loc with
     | none => none
@@ -186,15 +189,16 @@ private def combineCreatorAndTailOpt (cr : CreatorRender) (tailOpt : Option Clea
 
 /-- APA 7th §8.6: secondary citations use `as cited in`. -/
 private def asCitedInTail (idx : APADocIndex) (seenOrgs : OrgSet)
-    (secId : RecordId) (loc : Option Locator) : List APASegment × OrgSet :=
+    (secId : RecordId) (loc : Option Locator) (withComma : Bool := true) : List APASegment × OrgSet :=
+  let pfx := if withComma then ct ", as cited in " else ct "as cited in "
   match idx.lookupRecord secId with
-  | none => ([.plain (CleanText.append (ct ", as cited in ") secId)], seenOrgs)
+  | none => ([.plain (CleanText.append pfx secId)], seenOrgs)
   | some secRec =>
     if secRec.apaSection.isUnsupported then ([], seenOrgs)
     else
       let (cr, seen') := renderCreatorsTracked idx seenOrgs true false secRec
       let yrLoc := dateWithLocatorOpt (recordDateTextOpt idx secRec) loc
-      ([.plain (ct ", as cited in ")] ++ combineCreatorAndTailOpt cr yrLoc, seen')
+      ([.plain pfx] ++ combineCreatorAndTailOpt cr yrLoc, seen')
 
 private def renderParentheticalItem (idx : APADocIndex) (seenOrgs : OrgSet)
     (item : CitationItem) : List APASegment × OrgSet :=
@@ -209,14 +213,13 @@ private def renderParentheticalItem (idx : APADocIndex) (seenOrgs : OrgSet)
         let (cr, s1) :=
           if item.suppressAuthor then ({ segs := [] }, seenOrgs)
           else renderCreatorsTracked idx seenOrgs true false rec
-        let primDate := recordDateTextOpt idx rec
         match item.secondaryOf with
         | some secId =>
-          let lead := combineCreatorAndTailOpt cr primDate
-          let (tail, s2) := asCitedInTail idx s1 secId item.locator
+          let lead := combineCreatorAndTailOpt cr (secondaryPrimaryDateOpt idx rec)
+          let (tail, s2) := asCitedInTail idx s1 secId item.locator (!lead.isEmpty)
           (lead ++ tail, s2)
         | none =>
-          (combineCreatorAndTailOpt cr (dateWithLocatorOpt primDate item.locator), s1)
+          (combineCreatorAndTailOpt cr (dateWithLocatorOpt (recordDateTextOpt idx rec) item.locator), s1)
   if core.isEmpty then ([], seen')
   else (pre ++ core ++ suf, seen')
 
@@ -232,18 +235,18 @@ private def renderNarrativeItem (idx : APADocIndex) (seenOrgs : OrgSet)
       let (cr, s1) :=
         if item.suppressAuthor then ({ segs := [] }, seenOrgs)
         else renderCreatorsTracked idx seenOrgs false true rec
-      let primDate := recordDateTextOpt idx rec
       let abbrPre : List APASegment := match cr.narrativeAbbrev with
         | some sn => [.plain (CleanText.append sn (ct ", "))]
         | none => []
       let (inner, s2) : List APASegment × OrgSet :=
         match item.secondaryOf with
         | some secId =>
-          let (tail, s') := asCitedInTail idx s1 secId item.locator
-          let lead := match primDate with | some d => [.plain d] | none => []
+          let pDate := secondaryPrimaryDateOpt idx rec
+          let (tail, s') := asCitedInTail idx s1 secId item.locator pDate.isSome
+          let lead := match pDate with | some d => [.plain d] | none => []
           (lead ++ tail, s')
         | none =>
-          match dateWithLocatorOpt primDate item.locator with
+          match dateWithLocatorOpt (recordDateTextOpt idx rec) item.locator with
           | some t => ([.plain t], s1)
           | none => ([], s1)
       let parenBody := abbrPre ++ pre ++ inner ++ suf

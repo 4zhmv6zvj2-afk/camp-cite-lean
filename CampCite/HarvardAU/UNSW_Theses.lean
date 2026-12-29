@@ -20,21 +20,7 @@ def formatThesis (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment
   let s2 := addCommaPlain s1 (some thesisType)
   let inst := r.institution.orElse (fun _ => r.publisher)
   let s3 := appendPublisherPlace s2 inst r.publisherPlace
-  let archOpt := r.archive.bind fun a =>
-    let t := stripStrayTrailingPeriod a
-    if t.isEmpty then none else some t
-  let accessedOpt := r.accessedDate.bind fun d =>
-    if d.isValid then some (formatAccessedDateAU d) else none
-  let s4 :=
-    match archOpt with
-    | some arch =>
-      if r.doi.isNone && r.url.isNone then
-        match accessedOpt with
-        | some acc => addCommaPlain s3 (some (CleanText.concat [ct "accessed ", acc, ct " from ", arch]))
-        | none => addCommaPlain s3 (some arch)
-      else appendOnlineTail s3 r
-    | none => appendOnlineTail s3 r
-  ensureTerminalPeriod s4
+  ensureTerminalPeriod (appendArchiveOrOnlineTail s3 r)
 
 def diagnoseThesis (r : HarvardAURecord) : List Diagnostic :=
   if r.title.isEmpty then

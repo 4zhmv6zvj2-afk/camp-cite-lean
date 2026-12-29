@@ -2847,6 +2847,91 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_secondary_nodate_primary_omits_nd",
+      "category": "in_text",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "p_nodate",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Haddad", "initials": "N."}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Early"}, {"kind": "plainWord", "text": "notes"}],
+            "secondaryOnly": true
+          },
+          {
+            "id": "p_org_nd",
+            "section": "10.4",
+            "creators": [{"kind": "organisation", "name": "Coastal Institute", "shortName": "CI"}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Undated"}, {"kind": "plainWord", "text": "brief"}],
+            "secondaryOnly": true
+          },
+          {
+            "id": "sec_dated",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Review"}],
+            "publisher": "North Press"
+          },
+          {
+            "id": "sec_nodate",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Nolan", "initials": "E."}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Archive"}, {"kind": "plainWord", "text": "guide"}],
+            "publisher": "Bay Press"
+          },
+          {
+            "id": "direct_nd",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Kerr", "initials": "G."}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Field"}, {"kind": "plainWord", "text": "manual"}],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": [
+          {"id": "c_par", "mode": "parenthetical", "items": [{"recordId": "p_nodate", "secondaryOf": "sec_dated"}]},
+          {"id": "c_nar", "mode": "narrative", "items": [{"recordId": "p_nodate", "secondaryOf": "sec_dated"}]},
+          {"id": "c_org_nar", "mode": "narrative", "items": [{"recordId": "p_org_nd", "secondaryOf": "sec_dated"}]},
+          {"id": "c_sec_nd", "mode": "parenthetical", "items": [{"recordId": "p_nodate", "secondaryOf": "sec_nodate"}]},
+          {"id": "c_direct", "mode": "parenthetical", "items": [{"recordId": "direct_nd"}]},
+          {"id": "c_sup", "mode": "parenthetical", "items": [{"recordId": "p_nodate", "secondaryOf": "sec_dated", "suppressAuthor": true}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_par", "plain": "(Haddad, as cited in Smith, 2020)", "expectedItalics": []},
+        {"id": "c_nar", "plain": "Haddad (as cited in Smith, 2020)", "expectedItalics": []},
+        {"id": "c_org_nar", "plain": "Coastal Institute (CI, as cited in Smith, 2020)", "expectedItalics": []},
+        {"id": "c_sec_nd", "plain": "(Haddad, as cited in Nolan, n.d.)", "expectedItalics": []},
+        {"id": "c_direct", "plain": "(Kerr, n.d.)", "expectedItalics": []},
+        {"id": "c_sup", "plain": "(as cited in Smith, 2020)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "direct_nd",
+          "plain": "Kerr, G. (n.d.). Field manual. Harbour Press.",
+          "expectedItalics": ["Field manual"]
+        },
+        {
+          "recordId": "sec_nodate",
+          "plain": "Nolan, E. (n.d.). Archive guide. Bay Press.",
+          "expectedItalics": ["Archive guide"]
+        },
+        {
+          "recordId": "sec_dated",
+          "plain": "Smith, J. (2020). Review. North Press.",
+          "expectedItalics": ["Review"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

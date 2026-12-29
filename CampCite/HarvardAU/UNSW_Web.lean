@@ -16,16 +16,17 @@ def formatWebpage (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegmen
   let (head, hasCreators) := authorYearHead r yearDisp
   let title := renderTitleMinimal r.titlePreserveCase r.title
   let s1 := appendTitleAndYear head r title yearDisp hasCreators true false
+  let s2 := addCommaPlain s1 (cleanGenre? r.genre)
   let siteOpt := ((r.containerTitle.map ContainerTitle.text).orElse (fun _ => r.publisher)).bind fun s =>
     let t := stripStrayTrailingPeriod s
     if t.isEmpty then none else some t
-  let s2 := match siteOpt with
-    | none => s1
+  let s3 := match siteOpt with
+    | none => s2
     | some site =>
       match soleOrgAuthorName r with
-      | some orgName => if sameEntity orgName site then s1 else addCommaPlain s1 (some site)
-      | none => addCommaPlain s1 (some site)
-  finishEntry s2 r
+      | some orgName => if sameEntity orgName site then s2 else addCommaPlain s2 (some site)
+      | none => addCommaPlain s2 (some site)
+  finishEntry s3 r
 
 def diagnoseWebpage (r : HarvardAURecord) : List Diagnostic :=
   if r.title.isEmpty then

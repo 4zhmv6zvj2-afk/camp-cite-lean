@@ -23,8 +23,8 @@ def formatBook (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :
     if !r.creators.isEmpty && !r.editors.isEmpty then
       match joinNaturalContributorsUNSW r.editors with
       | some edNames =>
-        let lbl := if r.editors.length == 1 then ct "ed. " else ct "eds "
-        addCommaPlain s3 (some (CleanText.append lbl edNames))
+        let lbl := if r.editors.length == 1 then ct " (ed.)" else ct " (eds)"
+        addCommaPlain s3 (some (CleanText.append edNames lbl))
       | none => s3
     else s3
   let s5 :=
@@ -32,7 +32,10 @@ def formatBook (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :
     | some trNames => addCommaPlain s4 (some (CleanText.append (ct "trans. ") trNames))
     | none => s4
   let s6 := appendPublisherPlace s5 r.publisher r.publisherPlace
-  finishEntry s6 r
+  let s7 := addCommaPlain s6 (r.partLabel.map stripStrayTrailingPeriod)
+  let s8 := addCommaPlain s7 (cleanGenre? r.genre)
+  let s9 := addCommaPlain s8 (r.version.bind formatVersionUNSW?)
+  ensureTerminalPeriod (appendArchiveOrOnlineTail s9 r)
 
 /-- UNSW Harvard book chapter: `Author, I Year, 'Chapter title', in W Hudson & G Bolton (eds), *Book title*, Publisher, Place, pp. 23-38.` -/
 def formatBookChapter (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :=

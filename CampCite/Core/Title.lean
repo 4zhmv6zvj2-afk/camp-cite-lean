@@ -63,22 +63,32 @@ def lowerClean (t : CleanText) : CleanText :=
   ⟨t.chars.map asciiToLower,
     map_preserves_clean asciiToLower asciiToLower_preserves_clean t.chars t.clean⟩
 
-def capitalizeClean (t : CleanText) : CleanText :=
-  match hList : t.chars with
-  | [] => CleanText.empty
+private def isLeadingOpenDelim (c : Char) : Bool :=
+  c == '(' || c == '[' || c == '{' || c == '\'' || c == '"' || c == '“' || c == '‘'
+
+private def capitalizeChars : List Char → List Char
+  | [] => []
   | c :: cs =>
-    ⟨asciiToUpper c :: cs.map asciiToLower, by
-      have hClean : isCleanChars (c :: cs) = true := by
-        have := t.clean
-        rw [hList] at this
-        exact this
-      simp only [isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at hClean
+    if isLeadingOpenDelim c then c :: capitalizeChars cs
+    else asciiToUpper c :: cs.map asciiToLower
+
+private theorem capitalizeChars_preserves_clean (cs : List Char) (h : isCleanChars cs = true) :
+    isCleanChars (capitalizeChars cs) = true := by
+  induction cs with
+  | nil => rfl
+  | cons c rest ih =>
+    simp only [isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at h
+    unfold capitalizeChars
+    by_cases ho : isLeadingOpenDelim c = true
+    . simp only [ho, ↓reduceIte, isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true']
+      exact ⟨h.1, ih h.2⟩
+    . simp only [ho, Bool.false_eq_true, ↓reduceIte, isCleanChars, List.all_cons, Bool.and_eq_true]
       have hHead : (!isForbiddenControl (asciiToUpper c)) = true := by
-        rw [asciiToUpper_preserves_clean c hClean.1]; rfl
-      have hTail : isCleanChars (cs.map asciiToLower) = true :=
-        map_preserves_clean asciiToLower asciiToLower_preserves_clean cs hClean.2
-      simp only [isCleanChars, List.all_cons, hHead, Bool.true_and]
-      exact hTail⟩
+        rw [asciiToUpper_preserves_clean c h.1]; rfl
+      exact ⟨hHead, map_preserves_clean asciiToLower asciiToLower_preserves_clean rest h.2⟩
+
+def capitalizeClean (t : CleanText) : CleanText :=
+  ⟨capitalizeChars t.chars, capitalizeChars_preserves_clean t.chars t.clean⟩
 
 def isClosingOrAttachedPunct (cs : List Char) : Bool :=
   match cs with
@@ -247,6 +257,13 @@ def isStraightDoubleQuote : TitleToken → Bool
   | .punct p => p.chars == ['"']
   | _ => false
 
+private def isSentenceEndToken : TitleToken → Bool
+  | .punct p => p.chars == ['?'] || p.chars == ['!']
+  | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
+    match w.chars.getLast? with
+    | some '?' | some '!' => true
+    | _ => false
+
 private def joinTokens (renderTok : Bool → TitleToken → CleanText)
     (toks : List TitleToken) : CleanText :=
   let rec collect (firstWord hasPrev prevOpen inDQuote : Bool)
@@ -262,9 +279,10 @@ private def joinTokens (renderTok : Bool → TitleToken → CleanText)
         if addSpace then piece :: spaceClean :: revAcc
         else piece :: revAcc
       let nextFirst :=
-        match tok with
-        | .punct _ => firstWord
-        | _ => false
+        if isSentenceEndToken tok then true
+        else match tok with
+          | .punct _ => firstWord
+          | _ => false
       let nextOpen :=
         if isDQ then !inDQuote
         else match tok with

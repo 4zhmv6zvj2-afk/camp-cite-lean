@@ -6,6 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.4.3 - 2026-12-29
+
+### Fixed
+
+- **Sentence-case title breaks and leading opening delimiters (`CampCite/Core/Title.lean`):**
+  - Updated `joinTokens` to reset capitalization after sentence-ending `?` or `!` (both standalone punctuation tokens and word tokens ending with `?` or `!`) while keeping words after `:` lowercase for UNSW minimal sentence case.
+  - Updated `capitalizeClean` to preserve leading opening delimiters (`(`, `[`, `{`, `'`, `"`, `“`, `‘`) and uppercase the first character following them while lowercasing the remaining characters, with full `isCleanChars` preservation proofs.
+- **Harvard AU (`CampCite.HarvardAU`) reference and in-text formatting fidelity:**
+  - Extracted shared `FormatCommon.appendArchiveOrOnlineTail` and reused it across `UNSW_Theses`, `UNSW_Books`, and `UNSW_News`, removing the duplicate archive logic in `UNSW_Theses.lean`.
+  - Updated `formatBook` to render editors as `<names> (ed.)` / `<names> (eds)` when authors are also present, emit `partLabel`, `genre`, and formatted `version` after publisher/place, and finish with `appendArchiveOrOnlineTail`.
+  - Updated `formatReport` to emit `partLabel` after title/year and emit `genre` when `formatReportNumberUNSW?` returns `none` without doubling consumed prefixes.
+  - Updated `formatNewspaper` to finish with `appendArchiveOrOnlineTail` and, for unattributed articles, omit the year after the quoted article title and place `Day Month Year` (or `Year`) after the italic newspaper title; updated `renderNoAuthorHeading` to lead authorless newspaper in-text citations with the italic maximal-case newspaper title when present.
+  - Updated `formatWebpage` to emit `cleanGenre? r.genre` (such as `media release`) between title/year and site name.
+  - Updated `recordDateText` so `unsw_tv_program` in-text citations prepend `Day Month` before the year when available.
+  - Updated `formatTvEpisode` to render italic episode title `: ` roman maximal-case series title ` Year` before genre/publisher/place/date, keeping in-text citations quoted; updated `formatOnlineVideo` to place `publisherPlace` before `online video` on creator-led entries and insert a comma before the year on title-led entries.
+- **APA 7th secondary citation `.noDate` primary handling (`CampCite/APA7/Ch08_InText.lean`):**
+  - Omitted `n.d.` before `as cited in` when the primary record has `date == .noDate` and is non-legal in both parenthetical and narrative secondary citations (keeping `n.d.` on non-secondary citations and undated secondary sources), and omitted the leading comma when no prefix date or author precedes `as cited in`.
+- **Local oracle relative `--out` path handling (`scripts/run_local_oracle.py`):**
+  - Resolved `out_path` before calling `relative_to(root)` and fell back to `out_path.as_posix()` when outside `--root`.
+- **Release metadata:**
+  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.4.3` (wire `schemaVersion` remains `1`).
+
 ## 0.4.2 - 2026-12-29
 
 ### Fixed

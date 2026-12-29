@@ -394,6 +394,19 @@ def appendOnlineTail (segs : List UNSWSegment) (r : HarvardAURecord) : List UNSW
       addCommaPlain s1 (some (CleanText.concat [ct "<", safeUrl, ct ">"]))
     | none => segs
 
+def appendArchiveOrOnlineTail (segs : List UNSWSegment) (r : HarvardAURecord) : List UNSWSegment :=
+  let archOpt := r.archive.bind fun a =>
+    let t := stripStrayTrailingPeriod a
+    if t.isEmpty then none else some t
+  match r.doi, r.url, archOpt with
+  | none, none, some arch =>
+    let accessedOpt := r.accessedDate.bind fun d =>
+      if d.isValid then some (formatAccessedDateAU d) else none
+    match accessedOpt with
+    | some acc => addCommaPlain segs (some (CleanText.concat [ct "accessed ", acc, ct " from ", arch]))
+    | none => addCommaPlain segs (some arch)
+  | _, _, _ => appendOnlineTail segs r
+
 def finishEntry (segs : List UNSWSegment) (r : HarvardAURecord) : List UNSWSegment :=
   ensureTerminalPeriod (appendOnlineTail segs r)
 
