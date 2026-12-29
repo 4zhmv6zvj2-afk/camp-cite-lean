@@ -92,12 +92,28 @@ theorem explicitlyUnsupported_emits_diagnostic (r : APARecord)
       d.severity = .error ∧ d.code = ct "UNSUPPORTED_SECTION" := by
   simp [Audit.diagnoseRecord, Audit.unsupportedDiagnostic, h]
 
-def allUnsupportedConstructors : List APASection :=
-  [.ch10_11_test_scale, .ch11_6_constitutions, .ch11_7_admin_reg, .ch11_8_leg_history]
+def allNamedAPASections : List APASection :=
+  [.ch10_1_journal, .ch10_1_magazine, .ch10_1_newspaper, .ch10_1_blog,
+   .ch10_2_book, .ch10_2_reference_work, .ch10_3_chapter,
+   .ch10_4_report, .ch10_4_standard, .ch10_4_press_release,
+   .ch10_5_proceedings, .ch10_5_presentation,
+   .ch10_6_published, .ch10_6_unpublished,
+   .ch10_7_review, .ch10_8_preprint, .ch10_8_manuscript,
+   .ch10_9_dataset, .ch10_10_software, .ch10_10_app,
+   .ch10_10_ai_chat, .ch10_10_ai_tool, .ch10_11_test_scale,
+   .ch10_12_film, .ch10_12_tv_episode,
+   .ch10_13_music, .ch10_13_podcast, .ch10_13_podcast_episode,
+   .ch10_14_video, .ch10_15_social, .ch10_16_webpage, .ch09_other,
+   .ch11_4_case, .ch11_5_legislation, .ch11_6_constitutions,
+   .ch11_7_admin_reg, .ch11_8_leg_history]
 
-theorem all_4_unsupported_ctors_marked :
-    allUnsupportedConstructors.length = 4 ∧
-    allUnsupportedConstructors.all APASection.isUnsupported = true := ⟨rfl, rfl⟩
+theorem all_named_sections_supported :
+    allNamedAPASections.length = 37 ∧
+    allNamedAPASections.all (fun s => !s.isUnsupported) = true := ⟨rfl, rfl⟩
+
+theorem isUnsupported_iff_explicitlyUnsupported (s : APASection) :
+    s.isUnsupported = true ↔ ∃ sid, s = .explicitlyUnsupported sid := by
+  cases s <;> simp [APASection.isUnsupported]
 
 theorem availabilitySegments_ignores_accessedDate_when_not_dynamic
     (doi url : Option NormalizedUrl) (a1 a2 : Option PartialDate) :
@@ -128,12 +144,14 @@ theorem formatReferenceSegments_ignores_accessedDate_when_not_dynamic
       Ch10_Preprints.formatReview, Ch10_Preprints.formatPreprint, Ch10_Preprints.formatManuscript,
       Ch10_DataSoftware.formatDataset, Ch10_DataSoftware.formatSoftware,
       Ch10_DataSoftware.formatApp, Ch10_DataSoftware.formatAiChat, Ch10_DataSoftware.formatAiTool,
+      Ch10_DataSoftware.formatTestScale,
       Ch10_Audiovisual.formatFilm, Ch10_Audiovisual.formatTvEpisode,
       Ch10_Audiovisual.formatMusic,
       Ch10_Audiovisual.formatPodcast, Ch10_Audiovisual.formatPodcastEpisode,
       Ch10_Audiovisual.formatVideo,
       Ch10_SocialWeb.formatSocial, Ch10_SocialWeb.formatWebpage, Ch10_SocialWeb.formatOther,
-      Ch11_Legal.formatCase, Ch11_Legal.formatLegislation]
+      Ch11_Legal.formatCase, Ch11_Legal.formatLegislation,
+      Ch11_Legal.formatConstitution, Ch11_Legal.formatAdminReg, Ch11_Legal.formatLegHistory]
   all_goals first | rfl | (cases r.doi <;> cases r.url <;> rfl)
 
 theorem diagnoseRecord_ignores_accessedDate_when_not_dynamic
@@ -149,7 +167,9 @@ theorem diagnoseRecord_ignores_accessedDate_when_not_dynamic
       Ch10_Conferences.diagnose, Ch10_Theses.diagnose, Ch10_Preprints.diagnose,
       Ch10_DataSoftware.diagnose, Ch10_Audiovisual.diagnose,
       Ch10_SocialWeb.diagnoseSocial, Ch10_SocialWeb.diagnoseWebOrOther,
-      Ch11_Legal.diagnoseCase, Ch11_Legal.diagnoseLegislation]
+      Ch11_Legal.diagnoseCase, Ch11_Legal.diagnoseLegislation,
+      Ch11_Legal.diagnoseConstitution, Ch11_Legal.diagnoseAdminReg,
+      Ch11_Legal.diagnoseLegHistory]
 
 theorem apa_period_inside_quote :
     (FormatCommon.appendPeriodSafe (cleanLit "A study of \"waves\"")).chars =

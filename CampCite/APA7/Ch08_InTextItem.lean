@@ -123,7 +123,8 @@ def renderCreatorsTracked (idx : APADocIndex) (seenOrgs : OrgSet)
     (useAmp : Bool) (isNarrative : Bool) (r : APARecord) : CreatorRender × OrgSet :=
   if r.apaSection.isLegal then
     let lbl := Ch11_Legal.legalInTextLabel r
-    let seg := if r.apaSection == .ch11_4_case then APASegment.italic lbl else APASegment.plain lbl
+    let isItalic := r.apaSection == .ch11_4_case || Ch11_Legal.isHearingRecord r
+    let seg := if isItalic then APASegment.italic lbl else APASegment.plain lbl
     ({ segs := [seg] }, seenOrgs)
   else
     let cs := normalizedCreators r

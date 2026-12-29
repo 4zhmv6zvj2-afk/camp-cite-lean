@@ -812,21 +812,19 @@
       "chapter": "Ch10",
       "group": "10.11",
       "kind": "leaf",
-      "title": "Unpublished psychological test, scale, or inventory",
-      "status": "explicitly_unsupported",
+      "title": "Psychological test, scale, or inventory",
+      "status": "implemented",
       "constructor": ".ch10_11_test_scale",
-      "module": null,
-      "proofModule": "CampCite/APA7/Proofs/Totality.lean",
-      "proofNames": [
-        "all_4_unsupported_ctors_marked"
-      ],
+      "module": "CampCite/APA7/Ch10_DataSoftware.lean",
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": null,
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic.",
+      "notes": "Italic title with optional archiveId/version/edition parentheses, default [Measurement instrument] bracket (or [Database record] via genre), publisher/archive fallback, and DOI/URL.",
       "goldenFile": "Tests/APAGoldenVectors.json",
       "goldenVectors": [
-        "apa_unsupported_named_and_dynamic_refusals"
+        "apa_10_11_test_scale_instrument_and_database_record"
       ]
     },
     {
@@ -1099,20 +1097,18 @@
       "group": "11.6",
       "kind": "leaf",
       "title": "US federal and state constitutional provisions",
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".ch11_6_constitutions",
-      "module": null,
-      "proofModule": "CampCite/APA7/Proofs/Totality.lean",
-      "proofNames": [
-        "all_4_unsupported_ctors_marked"
-      ],
+      "module": "CampCite/APA7/Ch11_Legal.lean",
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": null,
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic.",
+      "notes": "Roman reference and in-text citation joining constitution title and provision citation; omits (n.d.) when undated and supports optional (repealed YYYY) parenthetical.",
       "goldenFile": "Tests/APAGoldenVectors.json",
       "goldenVectors": [
-        "apa_unsupported_named_and_dynamic_refusals"
+        "apa_11_6_constitution_federal_state_and_repealed"
       ]
     },
     {
@@ -1121,20 +1117,18 @@
       "group": "11.7",
       "kind": "leaf",
       "title": "US federal/state administrative regulations and executive orders",
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".ch11_7_admin_reg",
-      "module": null,
-      "proofModule": "CampCite/APA7/Proofs/Totality.lean",
-      "proofNames": [
-        "all_4_unsupported_ctors_marked"
-      ],
+      "module": "CampCite/APA7/Ch11_Legal.lean",
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": null,
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic.",
+      "notes": "Roman reference and in-text citation for codified C.F.R. rules, executive orders, and Federal Register rules (full Month Day, Year when month present, optional codification parenthetical).",
       "goldenFile": "Tests/APAGoldenVectors.json",
       "goldenVectors": [
-        "apa_unsupported_named_and_dynamic_refusals"
+        "apa_11_7_admin_reg_cfr_exec_order_and_fed_reg"
       ]
     },
     {
@@ -1143,20 +1137,18 @@
       "group": "11.8",
       "kind": "leaf",
       "title": "US congressional hearings, unenacted bills, and legislative history",
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".ch11_8_leg_history",
-      "module": null,
-      "proofModule": "CampCite/APA7/Proofs/Totality.lean",
-      "proofNames": [
-        "all_4_unsupported_ctors_marked"
-      ],
+      "module": "CampCite/APA7/Ch11_Legal.lean",
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": null,
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic.",
+      "notes": "Congressional hearings/testimony use italicized title in reference and in-text with (testimony of ...) or genre parenthetical; unenacted bills/resolutions render roman.",
       "goldenFile": "Tests/APAGoldenVectors.json",
       "goldenVectors": [
-        "apa_unsupported_named_and_dynamic_refusals"
+        "apa_11_8_leg_history_hearing_testimony_and_unenacted_bill"
       ]
     }
   ]
