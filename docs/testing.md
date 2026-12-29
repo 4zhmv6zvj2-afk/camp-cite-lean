@@ -19,6 +19,16 @@ Verification is split into three distinct layers matching the two-problem bounda
 - `scripts/run_local_oracle.py` refuses to run when `CI=true` or `GITHUB_ACTIONS=true`, never echoes verbatim handbook text, and writes a redacted attestation (`local-oracle/attestation.json` with commit SHA, edition, pass/fail count, and hashed summary).
 - Treated as a separate maintainer checkpoint alongside green Linux CI.
 
+## 3b. Cross-style question bank (3-bucket classification)
+
+`scripts/run_cross_style_bank.py` runs `camp-cite-cli` (via `--cli`, `CAMP_CITE_CLI_PATH`, or `.lake/build/bin/camp-cite-cli`) across `harvard_ctr`, `apa7`, and `harvard_au` while keeping provenance and copyright strictly separated:
+
+- **Bucket 1 (`public synthetic cross-style bank`):** Tracked in `Tests/CrossStyleSyntheticBank.json` with invented authors, titles, publishers, and RFC-reserved `example.org` URLs only; safe in CI and locally.
+- **Bucket 2 (`official guide`):** Optional gitignored `local-oracle/cross-style/{ctr13,apa7,unsw}/` for private verbatim handbook/guide answers; refused in CI and rejected on symlink or `..` traversal paths.
+- **Bucket 3 (`human-verified (not from official guide)`):** Optional gitignored `local-oracle/cross-style/cross-style-human/` for private human-agreed cross-style answers, reported separately so they are never conflated with official guide matches.
+
+Summaries and optional `--write-attestation` output (`local-oracle/cross-style-attestation.json`, mode `0600`) contain redacted IDs, counts, reason codes, and digest only—never verbatim private text.
+
 ## 4. Negative gate self-tests & contract checks
 
 - `scripts/tests/test_gates.py`, `scripts/tests/test_traceability.py`, `scripts/tests/test_apa7_traceability.py`, `scripts/tests/test_harvard_au_traceability.py`, `scripts/tests/test_core_golden_vectors.py`, `scripts/tests/test_apa7_security.py`, `scripts/tests/test_harvard_au_security.py`, `scripts/tests/test_perf_bounds.py`, `scripts/tests/test_release_gates.py`, and `scripts/tests/test_release_workflow.py` run isolated negative fixtures, security/DoS/input-validation checks, and performance regression checks outside `CampCite/` and `Tests/` to verify that every gate catches planted violations and enforces O(N log N) latency bounds.
