@@ -26,6 +26,7 @@ import CampCite.APA7.Plan
 import CampCite.APA7.Proofs.SortOrder
 import CampCite.APA7.Proofs.Totality
 import CampCite.APA7.Proofs.Disambiguation
+import CampCite.APA7.Proofs.SentenceCase
 import CampCite.APA7.Proofs.Ch10a_Examples
 import CampCite.APA7.Proofs.Ch10b_Examples
 import CampCite.APA7.Proofs.Ch11_Examples

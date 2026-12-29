@@ -1,6 +1,7 @@
 import CampCite.CTR13.Disambiguate
 import CampCite.CTR13.InText
 import CampCite.CTR13.Bibliography
+import CampCite.CTR13.Proofs.SortOrder
 
 namespace CampCite.CTR13.Proofs
 
@@ -109,7 +110,7 @@ theorem assignYearSuffix_unique_in_group (records : List CTRRecord) (clusters : 
   have hGt : ¬((matchingGroup records clusters (collisionKey records r1)).length ≤ 1) := by omega
   simp only [hGt, ↓reduceIte]
   intro hEq
-  simp only [suffixChar?, hi1, hi2, ↓reduceIte] at hEq
+  simp only [suffixChar?, Core.suffixChar?, hi1, hi2, ↓reduceIte] at hEq
   have hCharEq : suffixChar i1 = suffixChar i2 := Option.some.inj hEq
   have hIdxEq := suffixChar_injective i1 i2 hi1 hi2 hCharEq
   exact indexOfRecordId_neq_of_ne_id r1.id r2.id _ hNeId i1 i2 hIdx1 hIdx2 hIdxEq
@@ -156,5 +157,189 @@ theorem distinct_initials_trigger_needsLeadInitial (records : List CTRRecord)
     exact hInc2.2
   simp only [hNotUnsup, hLead2, hSameSur, hSameDate, beq_self_eq_true, Bool.true_and]
   exact bne_iff_ne.mpr hDiffInit
+
+-- ---------------------------------------------------------------------------
+-- Running-index (`DocIndex`) BST and suffix correctness proofs
+-- ---------------------------------------------------------------------------
+
+private theorem cmpSuffixWorkItem_asymm (a b : SuffixWorkItem) :
+    cmpSuffixWorkItem a b = .lt ↔ cmpSuffixWorkItem b a = .gt := by
+  simp only [cmpSuffixWorkItem, lexOrd_lt_iff, lexOrd_gt_iff,
+    cmpCharListPair_asymm a.collKey b.collKey, cmpCharListPair_eq_iff,
+    cmpOptNat_asymm a.firstIdx b.firstIdx, cmpOptNat_eq_iff,
+    ctrCompareKey_asymm a.sortKey b.sortKey, ctrCompareKey_eq_iff,
+    cmpCharList_asymm a.recordId.chars b.recordId.chars]
+  constructor
+  . rintro (h | ⟨h1, h | ⟨h2, h | ⟨h3, h⟩⟩⟩)
+    . exact Or.inl h
+    . exact Or.inr ⟨h1.symm, Or.inl h⟩
+    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, Or.inl h⟩⟩
+    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, Or.inr ⟨h3.symm, h⟩⟩⟩
+  . rintro (h | ⟨h1, h | ⟨h2, h | ⟨h3, h⟩⟩⟩)
+    . exact Or.inl h
+    . exact Or.inr ⟨h1.symm, Or.inl h⟩
+    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, Or.inl h⟩⟩
+    . exact Or.inr ⟨h1.symm, Or.inr ⟨h2.symm, Or.inr ⟨h3.symm, h⟩⟩⟩
+
+private theorem buildSuffixWorkItems_nodup (leadTree : BST (List Char × List Char))
+    (citedTree : BST (RecordId × Nat)) (records : List CTRRecord)
+    (hNd : (records.map CTRRecord.id).Nodup) :
+    ((buildSuffixWorkItems leadTree citedTree records).map SuffixWorkItem.recordId).Nodup := by
+  unfold buildSuffixWorkItems
+  simp only [List.map_map, Function.comp_def]
+  exact ((List.filter_sublist (l := records)).map CTRRecord.id).nodup hNd
+
+theorem docIndex_lookupRecord_sound (records : List CTRRecord) (clusters : List CitationCluster)
+    (rid : RecordId) (r : CTRRecord)
+    (hFound : (buildDocIndex records clusters).lookupRecord rid = some r) :
+    r ∈ records ∧ r.id = rid := by
+  unfold DocIndex.lookupRecord buildDocIndex buildRecordMap at hFound
+  dsimp only at hFound
+  let pairs := records.map fun r => (r.id, r)
+  cases hBst : bstFind (fun k (e : RecordId × CTRRecord) => cmpCharList k e.1.chars) rid.chars
+      (bstOfSorted (dedupFirstByKey (fun p => p.1.chars)
+        (mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs))) with
+  | none =>
+    change (bstFind _ _ _).map Prod.snd = some r at hFound
+    rw [hBst] at hFound; cases hFound
+  | some p =>
+    change (bstFind _ _ _).map Prod.snd = some r at hFound
+    rw [hBst] at hFound; simp only [Option.map_some, Option.some.injEq] at hFound
+    have ⟨hMem, hCmp⟩ := bstFind_ofSorted_sound _ _ _ _ hBst
+    have hInPairs := (mem_mergeSort _ _ _).mp
+      (mem_dedupFirstByKey_imp (fun p : RecordId × CTRRecord => p.1.chars) _ hMem)
+    obtain ⟨r0, hr0, hEqPair⟩ := List.mem_map.mp hInPairs
+    rw [← hEqPair] at hFound hCmp
+    dsimp only at hFound hCmp
+    subst hFound
+    exact ⟨hr0, (cleanText_eq_of_chars ((cmpCharList_eq_iff _ _).mp hCmp)).symm⟩
+
+theorem docIndex_lookupRecord_complete (records : List CTRRecord) (clusters : List CitationCluster)
+    (hNd : (records.map CTRRecord.id).Nodup) (r : CTRRecord) (hr : r ∈ records) :
+    (buildDocIndex records clusters).lookupRecord r.id = some r := by
+  unfold DocIndex.lookupRecord buildDocIndex buildRecordMap
+  dsimp only
+  have hFstNd : ((records.map fun x => (x.id, x)).map Prod.fst).Nodup := by
+    simpa [List.map_map, Function.comp_def] using hNd
+  exact recordMap_lookup_complete (records.map fun x => (x.id, x)) hFstNd r.id r
+    (List.mem_map.mpr ⟨r, hr, rfl⟩)
+
+private theorem docIndex_suffix_context (records : List CTRRecord) (clusters : List CitationCluster)
+    (hNd : (records.map CTRRecord.id).Nodup) :
+    let idx := buildDocIndex records clusters
+    ∃ sorted : List SuffixWorkItem,
+      isSortedBy (fun a b => cmpCharListPair a.collKey b.collKey) sorted = true ∧
+      (sorted.map SuffixWorkItem.recordId).Nodup ∧
+      (∀ r ∈ records, includeInBibliography r = true →
+        ∃ it ∈ sorted, it.recordId = r.id ∧ it.collKey = docCollisionKey idx.leadInitKeys r) ∧
+      (∀ it ∈ sorted, ∃ r ∈ records, includeInBibliography r = true ∧ it.recordId = r.id ∧
+        it.collKey = docCollisionKey idx.leadInitKeys r) ∧
+      (∀ rid, idx.suffixFor rid =
+        match bstFind (fun k (e : RecordId × Option Char) => cmpCharList k e.1.chars)
+            rid.chars (buildSuffixMapBy SuffixWorkItem.collKey SuffixWorkItem.recordId sorted).1 with
+        | some (_, suf) => suf
+        | none => none) := by
+  dsimp only
+  let idx := buildDocIndex records clusters
+  let items := buildSuffixWorkItems idx.leadInitKeys idx.firstCitedMap records
+  refine ⟨mergeSort cmpSuffixWorkItem items, ?_, ?_, ?_, ?_, fun _ => rfl⟩
+  . exact isSortedBy_of_lex_fst _ _ _ (mergeSort_sorted cmpSuffixWorkItem cmpSuffixWorkItem_asymm items)
+  . exact ((mergeSort_perm _ items).map SuffixWorkItem.recordId).nodup_iff.mpr
+      (buildSuffixWorkItems_nodup idx.leadInitKeys idx.firstCitedMap records hNd)
+  . intro r hr hInc
+    exact ⟨{ collKey := docCollisionKey idx.leadInitKeys r, firstIdx := _, sortKey := makeSortKey r, recordId := r.id },
+      (mem_mergeSort _ _ _).mpr (List.mem_map.mpr ⟨r, List.mem_filter.mpr ⟨hr, hInc⟩, rfl⟩), rfl, rfl⟩
+  . intro it hit
+    obtain ⟨r, hr, rfl⟩ := List.mem_map.mp ((mem_mergeSort _ _ _).mp hit)
+    have ⟨hrMem, hInc⟩ := List.mem_filter.mp hr
+    exact ⟨r, hrMem, hInc, rfl, rfl⟩
+
+private theorem docIndex_group_len (records : List CTRRecord)
+    (leadTree : BST (List Char × List Char)) (sorted : List SuffixWorkItem)
+    (hNd : (records.map CTRRecord.id).Nodup) (hSortNd : (sorted.map SuffixWorkItem.recordId).Nodup)
+    (hFwd : ∀ r ∈ records, includeInBibliography r = true →
+      ∃ it ∈ sorted, it.recordId = r.id ∧ it.collKey = docCollisionKey leadTree r)
+    (hBwd : ∀ it ∈ sorted, ∃ r ∈ records, includeInBibliography r = true ∧ it.recordId = r.id ∧
+      it.collKey = docCollisionKey leadTree r)
+    (k : List Char × List Char) :
+    (sorted.filter (fun it => it.collKey == k)).length =
+    ((records.filter includeInBibliography).filter (fun r => docCollisionKey leadTree r == k)).length :=
+  filter_length_eq_by_id SuffixWorkItem.recordId CTRRecord.id sorted (records.filter includeInBibliography)
+    (fun it => it.collKey == k) (fun r => docCollisionKey leadTree r == k) hSortNd
+    (((List.filter_sublist (l := records)).map CTRRecord.id).nodup hNd)
+    (fun it hit hk => by
+      obtain ⟨r, hr, hInc, hid, hkr⟩ := hBwd it hit
+      exact ⟨r, List.mem_filter.mpr ⟨hr, hInc⟩, by rwa [← hkr], hid.symm⟩)
+    (fun r hr hk => by
+      obtain ⟨hrMem, hInc⟩ := List.mem_filter.mp hr
+      obtain ⟨it, hit, hid, hkr⟩ := hFwd r hrMem hInc
+      exact ⟨it, hit, by rwa [hkr], hid⟩)
+
+theorem docIndex_suffixFor_excluded_none (records : List CTRRecord) (clusters : List CitationCluster)
+    (hNd : (records.map CTRRecord.id).Nodup) (r : CTRRecord) (hr : r ∈ records)
+    (hExcl : includeInBibliography r = false) :
+    (buildDocIndex records clusters).suffixFor r.id = none := by
+  obtain ⟨_, _, _, _, hBwd, hEq⟩ := docIndex_suffix_context records clusters hNd
+  rw [hEq r.id]
+  apply suffixMap_missing_none
+  intro it hit hid
+  obtain ⟨r', hr', hInc', hid', _⟩ := hBwd it hit
+  have hEqRec := nodup_eq_of_map_eq CTRRecord.id records hNd hr' hr (hid'.symm.trans hid)
+  subst hEqRec; rw [hExcl] at hInc'; cases hInc'
+
+theorem docIndex_suffixFor_agrees_with_group_assign (records : List CTRRecord)
+    (clusters : List CitationCluster) (hNd : (records.map CTRRecord.id).Nodup)
+    (r : CTRRecord) (hr : r ∈ records) (hInc : includeInBibliography r = true) :
+    let idx := buildDocIndex records clusters
+    ∃ sorted : List SuffixWorkItem,
+      let grp := sorted.filter (fun it => it.collKey == docCollisionKey idx.leadInitKeys r)
+      (r.id, idx.suffixFor r.id) ∈ (assignGroupSuffixesBy SuffixWorkItem.recordId grp).1 := by
+  obtain ⟨sorted, hSort, hSortNd, hFwd, _, hEq⟩ := docIndex_suffix_context records clusters hNd
+  obtain ⟨it, hit, hid, hk⟩ := hFwd r hr hInc
+  obtain ⟨suf, hFind, hInGrp⟩ :=
+    suffixMap_lookup_group cmpCharListPair cmpCharListPair_eq_iff cmpCharListPair_trans
+      SuffixWorkItem.collKey SuffixWorkItem.recordId sorted hSort hSortNd it hit
+  refine ⟨sorted, ?_⟩
+  have hSuf : (buildDocIndex records clusters).suffixFor r.id = suf := by rw [hEq r.id, ← hid, hFind]
+  rw [hSuf, ← hid, ← hk]; exact hInGrp
+
+theorem docIndex_suffixFor_singleton_none (records : List CTRRecord)
+    (clusters : List CitationCluster) (hNd : (records.map CTRRecord.id).Nodup)
+    (r : CTRRecord) (hr : r ∈ records) (hInc : includeInBibliography r = true)
+    (hSingle : ((records.filter includeInBibliography).filter
+      (fun x => docCollisionKey (buildDocIndex records clusters).leadInitKeys x ==
+                docCollisionKey (buildDocIndex records clusters).leadInitKeys r)).length ≤ 1) :
+    (buildDocIndex records clusters).suffixFor r.id = none := by
+  obtain ⟨sorted, hSort, hSortNd, hFwd, hBwd, hEq⟩ := docIndex_suffix_context records clusters hNd
+  obtain ⟨it, hit, hid, hk⟩ := hFwd r hr hInc
+  rw [hEq r.id, ← hid]
+  apply suffixMap_singleton_none cmpCharListPair cmpCharListPair_eq_iff cmpCharListPair_trans
+    SuffixWorkItem.collKey SuffixWorkItem.recordId sorted hSort hSortNd it hit
+  rw [hk, docIndex_group_len records _ sorted hNd hSortNd hFwd hBwd]
+  exact hSingle
+
+theorem docIndex_suffixFor_unique_in_group (records : List CTRRecord)
+    (clusters : List CitationCluster) (hNd : (records.map CTRRecord.id).Nodup)
+    (r1 r2 : CTRRecord) (hr1 : r1 ∈ records) (hr2 : r2 ∈ records)
+    (hInc1 : includeInBibliography r1 = true) (hInc2 : includeInBibliography r2 = true)
+    (hSameKey : docCollisionKey (buildDocIndex records clusters).leadInitKeys r1 =
+                docCollisionKey (buildDocIndex records clusters).leadInitKeys r2)
+    (hNeId : r1.id ≠ r2.id)
+    (hSmall : ((records.filter includeInBibliography).filter
+      (fun x => docCollisionKey (buildDocIndex records clusters).leadInitKeys x ==
+                docCollisionKey (buildDocIndex records clusters).leadInitKeys r1)).length ≤ 26) :
+    ((buildDocIndex records clusters).suffixFor r1.id).isSome = true ∧
+    ((buildDocIndex records clusters).suffixFor r2.id).isSome = true ∧
+    (buildDocIndex records clusters).suffixFor r1.id ≠
+      (buildDocIndex records clusters).suffixFor r2.id := by
+  obtain ⟨sorted, hSort, hSortNd, hFwd, hBwd, hEq⟩ := docIndex_suffix_context records clusters hNd
+  obtain ⟨it1, hit1, hid1, hk1⟩ := hFwd r1 hr1 hInc1
+  obtain ⟨it2, hit2, hid2, hk2⟩ := hFwd r2 hr2 hInc2
+  have hRes := suffixMap_group_unique cmpCharListPair cmpCharListPair_eq_iff cmpCharListPair_trans
+    SuffixWorkItem.collKey SuffixWorkItem.recordId sorted hSort hSortNd
+    it1 it2 hit1 hit2 (hk1.trans (hSameKey.trans hk2.symm)) (by rw [hid1, hid2]; exact hNeId)
+    (by rw [hk1, docIndex_group_len records _ sorted hNd hSortNd hFwd hBwd]; exact hSmall)
+  rw [hEq r1.id, hEq r2.id, ← hid1, ← hid2]
+  exact hRes
 
 end CampCite.CTR13.Proofs

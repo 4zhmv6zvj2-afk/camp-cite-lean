@@ -53,15 +53,10 @@ def collisionKey (records : List CTRRecord) (r : CTRRecord) : List Char × List 
   (inTextCreatorKey records r, r.date.collisionKey)
 
 def suffixChar (idx : Nat) : Char :=
-  match idx with
-  | 0 => 'a' | 1 => 'b' | 2 => 'c' | 3 => 'd' | 4 => 'e' | 5 => 'f'
-  | 6 => 'g' | 7 => 'h' | 8 => 'i' | 9 => 'j' | 10 => 'k' | 11 => 'l'
-  | 12 => 'm' | 13 => 'n' | 14 => 'o' | 15 => 'p' | 16 => 'q' | 17 => 'r'
-  | 18 => 's' | 19 => 't' | 20 => 'u' | 21 => 'v' | 22 => 'w' | 23 => 'x'
-  | 24 => 'y' | _ => 'z'
+  Core.suffixChar idx
 
 def suffixChar? (idx : Nat) : Option Char :=
-  if idx < 26 then some (suffixChar idx) else none
+  Core.suffixChar? idx
 
 /-- Suffix-independent cluster item comparator preserving input order on same-collision-group ties. -/
 def compareClusterItemBase (lookup : RecordId → Option CTRRecord)
@@ -200,18 +195,7 @@ structure DocIndex where
   suffixMap : BST (RecordId × Option Char)
   overflowGroupIds : List RecordId
 
-private def dedupFirstByKey {α κ : Type} [BEq κ] (keyOf : α → κ) : List α → List α
-  | [] => []
-  | x :: xs =>
-    let rec go (prev : κ) : List α → List α
-      | [] => []
-      | y :: ys =>
-        let ky := keyOf y
-        if ky == prev then go prev ys
-        else y :: go ky ys
-    x :: go (keyOf x) xs
-
-private def buildRecordMap (records : List CTRRecord) : BST (RecordId × CTRRecord) :=
+def buildRecordMap (records : List CTRRecord) : BST (RecordId × CTRRecord) :=
   let pairs := records.map fun r => (r.id, r)
   let sorted := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs
   bstOfSorted (dedupFirstByKey (fun p => p.1.chars) sorted)
@@ -257,64 +241,42 @@ private def buildFirstCitedMap (recMap : BST (RecordId × CTRRecord))
 private def firstCitedInTree (tree : BST (RecordId × Nat)) (rid : RecordId) : Option Nat :=
   (bstFind (fun k (e : RecordId × Nat) => cmpCharList k e.1.chars) rid.chars tree).map Prod.snd
 
-private structure SuffixWorkItem where
+structure SuffixWorkItem where
   collKey : List Char × List Char
   firstIdx : Option Nat
   sortKey : SortKey
   recordId : RecordId
 
-private def cmpSuffixWorkItem (a b : SuffixWorkItem) : Ordering :=
+def cmpSuffixWorkItem (a b : SuffixWorkItem) : Ordering :=
   lexOrd (cmpCharListPair a.collKey b.collKey)
     (lexOrd (cmpOptNat a.firstIdx b.firstIdx)
       (lexOrd (ctrCompareKey a.sortKey b.sortKey)
         (cmpCharList a.recordId.chars b.recordId.chars)))
 
-private def assignGroupSuffixes (grp : List SuffixWorkItem) :
-    List (RecordId × Option Char) × List RecordId :=
-  if grp.length <= 1 then
-    (grp.map fun it => (it.recordId, none), [])
-  else
-    let rec go (i : Nat) : List SuffixWorkItem → List (RecordId × Option Char)
-      | [] => []
-      | it :: rest => (it.recordId, suffixChar? i) :: go (i + 1) rest
-    let assigned := go 0 grp
-    let overflow := if grp.length > 26 then grp.take 1 |>.map SuffixWorkItem.recordId else []
-    (assigned, overflow)
+def docCollisionKey (leadTree : BST (List Char × List Char)) (r : CTRRecord) :
+    List Char × List Char :=
+  (inTextCreatorKeyWith (needsLeadInitInTree leadTree r) r, r.date.collisionKey)
 
-private def splitAndAssignGroups : List SuffixWorkItem →
-    List (RecordId × Option Char) × List RecordId
-  | [] => ([], [])
-  | x :: xs =>
-    let rec collectRun (k : List Char × List Char) (acc : List SuffixWorkItem) :
-        List SuffixWorkItem → List (RecordId × Option Char) × List RecordId
-      | [] => assignGroupSuffixes acc.reverse
-      | y :: ys =>
-        if y.collKey == k then
-          collectRun k (y :: acc) ys
-        else
-          let (s1, o1) := assignGroupSuffixes acc.reverse
-          let (s2, o2) := collectRun y.collKey [y] ys
-          (s1 ++ s2, o1 ++ o2)
-    collectRun x.collKey [x] xs
+def buildSuffixWorkItems (leadTree : BST (List Char × List Char))
+    (citedTree : BST (RecordId × Nat)) (records : List CTRRecord) : List SuffixWorkItem :=
+  (records.filter includeInBibliography).map fun r =>
+    { collKey := docCollisionKey leadTree r
+      firstIdx := firstCitedInTree citedTree r.id
+      sortKey := makeSortKey r
+      recordId := r.id }
 
 def buildDocIndex (records : List CTRRecord) (clusters : List CitationCluster) : DocIndex :=
   let recMap := buildRecordMap records
   let leadTree := buildLeadInitKeys records
   let citedTree := buildFirstCitedMap recMap leadTree clusters
-  let included := records.filter includeInBibliography
-  let items : List SuffixWorkItem := included.map fun r =>
-    let withInit := needsLeadInitInTree leadTree r
-    { collKey := (inTextCreatorKeyWith withInit r, r.date.collisionKey)
-      firstIdx := firstCitedInTree citedTree r.id
-      sortKey := makeSortKey r
-      recordId := r.id }
+  let items := buildSuffixWorkItems leadTree citedTree records
   let sortedItems := mergeSort cmpSuffixWorkItem items
-  let (suffixPairs, overflowIds) := splitAndAssignGroups sortedItems
-  let sortedSuffixes := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) suffixPairs
+  let (suffixTree, overflowIds) :=
+    buildSuffixMapBy SuffixWorkItem.collKey SuffixWorkItem.recordId sortedItems
   { recordMap := recMap
     leadInitKeys := leadTree
     firstCitedMap := citedTree
-    suffixMap := bstOfSorted (dedupFirstByKey (fun p => p.1.chars) sortedSuffixes)
+    suffixMap := suffixTree
     overflowGroupIds := overflowIds }
 
 namespace DocIndex

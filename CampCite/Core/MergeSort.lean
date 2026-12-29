@@ -295,43 +295,84 @@ theorem mergeSort_sorted {α : Type} (cmp : α → α → Ordering)
   rcases hl with ⟨x, _, rfl⟩
   rfl
 
-/-- Pure algebraic balanced BST for O(log N) lookups in both compiled runtime and kernel `rfl`. -/
-inductive BST (α : Type) where
-  | leaf
-  | node (left : BST α) (val : α) (right : BST α)
+private theorem mergeByAux_perm {α : Type} (cmp : α → α → Ordering) :
+    ∀ (fuel : Nat) (xs ys : List α), List.Perm (mergeByAux cmp fuel xs ys) (xs ++ ys)
+  | 0, xs, ys => by simp [mergeByAux]
+  | _ + 1, [], ys => by simp [mergeByAux]
+  | _ + 1, x :: xs, [] => by simp [mergeByAux]
+  | fuel + 1, x :: xs, y :: ys => by
+    unfold mergeByAux
+    cases cmp x y with
+    | gt =>
+      have ih := mergeByAux_perm cmp fuel (x :: xs) ys
+      exact (ih.cons y).trans (by
+        have hmid : List.Perm (y :: (x :: xs ++ ys)) ((x :: xs) ++ y :: ys) := by
+          simpa [List.cons_append] using (List.perm_middle (l₁ := x :: xs) (l₂ := ys) (a := y)).symm
+        exact hmid)
+    | lt | eq =>
+      have ih := mergeByAux_perm cmp fuel xs (y :: ys)
+      exact ih.cons x
 
-private def takeBSTAux {α : Type} : Nat → Nat → List α → BST α × List α
-  | 0, _, xs => (.leaf, xs)
-  | _, 0, xs => (.leaf, xs)
-  | fuel + 1, n, xs =>
-    let leftN := (n - 1) / 2
-    let rightN := n - 1 - leftN
-    let (l, rem1) := takeBSTAux fuel leftN xs
-    match rem1 with
-    | [] => (l, [])
-    | v :: rem2 =>
-      let (r, rem3) := takeBSTAux fuel rightN rem2
-      (.node l v r, rem3)
+theorem mergeBy_perm {α : Type} (cmp : α → α → Ordering) (xs ys : List α) :
+    List.Perm (mergeBy cmp xs ys) (xs ++ ys) :=
+  mergeByAux_perm cmp (xs.length + ys.length) xs ys
 
-private def log2BoundAux : Nat → Nat → Nat
-  | 0, _ => 0
-  | _, 0 => 0
-  | fuel + 1, n => if n <= 1 then 1 else 1 + log2BoundAux fuel (n / 2)
+private theorem mergePairs_perm {α : Type} (cmp : α → α → Ordering) :
+    ∀ xss : List (List α), List.Perm (mergePairs cmp xss).flatten xss.flatten
+  | [] => by simp [mergePairs]
+  | [xs] => by simp [mergePairs]
+  | xs :: ys :: rest => by
+    simp only [mergePairs, List.flatten_cons, ← List.append_assoc]
+    exact (mergeBy_perm cmp xs ys).append (mergePairs_perm cmp rest)
 
-/-- Build a balanced BST from a sorted list in O(N) time (structural recursion on tree height). -/
-def bstOfSorted {α : Type} (xs : List α) : BST α :=
-  let n := xs.length
-  let depth := log2BoundAux (n + 1) n + 1
-  (takeBSTAux depth n xs).1
+private theorem foldl_mergeBy_perm {α : Type} (cmp : α → α → Ordering)
+    (rest : List (List α)) (acc : List α) :
+    List.Perm (rest.foldl (mergeBy cmp) acc) (acc ++ rest.flatten) := by
+  induction rest generalizing acc with
+  | nil => simp
+  | cons l ls ih =>
+    simp only [List.foldl_cons, List.flatten_cons, ← List.append_assoc]
+    exact (ih (mergeBy cmp acc l)).trans ((mergeBy_perm cmp acc l).append_right ls.flatten)
 
-/-- O(log N) lookup in a balanced BST (structurally recursive on `BST α`). -/
-def bstFind {α κ : Type} (cmpKey : κ → α → Ordering) (target : κ) : BST α → Option α
-  | .leaf => none
-  | .node l v r =>
-    match cmpKey target v with
-    | .eq => some v
-    | .lt => bstFind cmpKey target l
-    | .gt => bstFind cmpKey target r
+private theorem mergeAllAux_perm {α : Type} (cmp : α → α → Ordering)
+    (fuel : Nat) (xss : List (List α)) :
+    List.Perm (mergeAllAux cmp fuel xss) xss.flatten := by
+  induction fuel generalizing xss with
+  | zero =>
+    cases xss with
+    | nil => simp [mergeAllAux]
+    | cons xs rest =>
+      cases rest with
+      | nil => simp [mergeAllAux]
+      | cons ys more =>
+        simpa [mergeAllAux, List.flatten_cons] using foldl_mergeBy_perm cmp (ys :: more) xs
+  | succ f ih =>
+    cases xss with
+    | nil => simp [mergeAllAux]
+    | cons xs rest =>
+      cases rest with
+      | nil => simp [mergeAllAux]
+      | cons ys more =>
+        exact (ih (mergePairs cmp (xs :: ys :: more))).trans (mergePairs_perm cmp (xs :: ys :: more))
+
+private theorem flatten_map_singleton_eq {α : Type} :
+    ∀ xs : List α, (xs.map fun x => [x]).flatten = xs
+  | [] => rfl
+  | x :: xs => by simp [flatten_map_singleton_eq xs]
+
+theorem mergeSort_perm {α : Type} (cmp : α → α → Ordering) (xs : List α) :
+    List.Perm (mergeSort cmp xs) xs := by
+  unfold mergeSort
+  have h := mergeAllAux_perm cmp xs.length (xs.map fun x => [x])
+  rwa [flatten_map_singleton_eq] at h
+
+theorem length_mergeSort {α : Type} (cmp : α → α → Ordering) (xs : List α) :
+    (mergeSort cmp xs).length = xs.length :=
+  (mergeSort_perm cmp xs).length_eq
+
+theorem nodup_mergeSort {α : Type} (cmp : α → α → Ordering) {xs : List α}
+    (h : xs.Nodup) : (mergeSort cmp xs).Nodup :=
+  (mergeSort_perm cmp xs).nodup_iff.mpr h
 
 /-- Height-balanced AVL set for O(log N) dynamic membership tracking. -/
 inductive KeySet (α : Type) where

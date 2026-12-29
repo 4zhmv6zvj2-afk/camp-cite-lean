@@ -257,4 +257,144 @@ theorem cmpNatTriple_trans (a b c : Nat × Nat × Nat) :
 theorem cleanText_eq_of_chars {a b : CleanText} (h : a.chars = b.chars) : a = b := by
   cases a; cases b; simp only at h; subst h; rfl
 
+theorem cmpOptChar_eq_iff (a b : Option Char) : cmpOptChar a b = .eq ↔ a = b := by
+  cases a <;> cases b <;> simp [cmpOptChar, cmpChar_eq_iff]
+
+theorem cmpOptChar_asymm (a b : Option Char) :
+    cmpOptChar a b = .lt ↔ cmpOptChar b a = .gt := by
+  cases a <;> cases b <;> simp [cmpOptChar, cmpChar_asymm]
+
+theorem cmpOptChar_trans (a b c : Option Char) :
+    cmpOptChar a b = .lt → cmpOptChar b c = .lt → cmpOptChar a c = .lt := by
+  cases a <;> cases b <;> cases c <;> simp [cmpOptChar]
+  exact cmpChar_trans _ _ _
+
+theorem cmpOptNat_eq_iff (a b : Option Nat) : cmpOptNat a b = .eq ↔ a = b := by
+  cases a <;> cases b <;> simp [cmpOptNat, cmpNat_eq_iff]
+
+theorem cmpOptNat_asymm (a b : Option Nat) :
+    cmpOptNat a b = .lt ↔ cmpOptNat b a = .gt := by
+  cases a <;> cases b <;> simp [cmpOptNat, cmpNat_lt_iff, cmpNat_gt_iff]
+
+theorem cmpOptNat_trans (a b c : Option Nat) :
+    cmpOptNat a b = .lt → cmpOptNat b c = .lt → cmpOptNat a c = .lt := by
+  cases a <;> cases b <;> cases c <;> simp [cmpOptNat, cmpNat_lt_iff]
+  omega
+
+theorem cmpCharListPair_eq_iff (a b : List Char × List Char) :
+    cmpCharListPair a b = .eq ↔ a = b := by
+  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩
+  simp [cmpCharListPair, lexOrd_eq_iff, cmpCharList_eq_iff]
+
+theorem cmpCharListPair_asymm (a b : List Char × List Char) :
+    cmpCharListPair a b = .lt ↔ cmpCharListPair b a = .gt := by
+  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩
+  simp only [cmpCharListPair, lexOrd_lt_iff, lexOrd_gt_iff,
+    cmpCharList_asymm a1 b1, cmpCharList_eq_iff, cmpCharList_asymm a2 b2]
+  constructor
+  . rintro (h | ⟨rfl, h⟩)
+    . exact Or.inl h
+    . exact Or.inr ⟨rfl, h⟩
+  . rintro (h | ⟨rfl, h⟩)
+    . exact Or.inl h
+    . exact Or.inr ⟨rfl, h⟩
+
+theorem cmpCharListPair_trans (a b c : List Char × List Char) :
+    cmpCharListPair a b = .lt → cmpCharListPair b c = .lt → cmpCharListPair a c = .lt := by
+  rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩; rcases c with ⟨c1, c2⟩
+  simp only [cmpCharListPair, lexOrd_lt_iff, cmpCharList_eq_iff]
+  rintro (h1 | ⟨rfl, h1⟩) (h2 | ⟨rfl, h2⟩)
+  . exact Or.inl (cmpCharList_trans a1 b1 c1 h1 h2)
+  . exact Or.inl h1
+  . exact Or.inl h2
+  . exact Or.inr ⟨rfl, cmpCharList_trans a2 b2 c2 h1 h2⟩
+
+theorem cmpCharListList_eq_iff :
+    ∀ xs ys : List (List Char), cmpCharListList xs ys = .eq ↔ xs = ys
+  | [], [] => by simp [cmpCharListList]
+  | [], _ :: _ => by simp [cmpCharListList]
+  | _ :: _, [] => by simp [cmpCharListList]
+  | x :: xs, y :: ys => by
+    simp only [cmpCharListList, lexOrd_eq_iff, cmpCharList_eq_iff,
+      cmpCharListList_eq_iff xs ys, List.cons.injEq]
+
+theorem cmpCharListList_asymm :
+    ∀ xs ys : List (List Char), cmpCharListList xs ys = .lt ↔ cmpCharListList ys xs = .gt
+  | [], [] => by simp [cmpCharListList]
+  | [], _ :: _ => by simp [cmpCharListList]
+  | _ :: _, [] => by simp [cmpCharListList]
+  | x :: xs, y :: ys => by
+    simp only [cmpCharListList, lexOrd_lt_iff, lexOrd_gt_iff,
+      cmpCharList_asymm x y, cmpCharList_eq_iff, cmpCharListList_asymm xs ys]
+    constructor
+    . rintro (h | ⟨rfl, h⟩)
+      . exact Or.inl h
+      . exact Or.inr ⟨rfl, h⟩
+    . rintro (h | ⟨rfl, h⟩)
+      . exact Or.inl h
+      . exact Or.inr ⟨rfl, h⟩
+
+theorem cmpCharListList_trans :
+    ∀ xs ys zs : List (List Char),
+      cmpCharListList xs ys = .lt → cmpCharListList ys zs = .lt → cmpCharListList xs zs = .lt
+  | [], [], _ => by simp [cmpCharListList]
+  | [], _ :: _, [] => by simp [cmpCharListList]
+  | [], _ :: _, _ :: _ => by simp [cmpCharListList]
+  | _ :: _, [], _ => by simp [cmpCharListList]
+  | _ :: _, _ :: _, [] => by simp [cmpCharListList]
+  | x :: xs, y :: ys, z :: zs => by
+    simp only [cmpCharListList, lexOrd_lt_iff, cmpCharList_eq_iff]
+    rintro (h1 | ⟨rfl, h1⟩) (h2 | ⟨rfl, h2⟩)
+    . exact Or.inl (cmpCharList_trans x y z h1 h2)
+    . exact Or.inl h1
+    . exact Or.inl h2
+    . exact Or.inr ⟨rfl, cmpCharListList_trans xs ys zs h1 h2⟩
+
+theorem le_trans_of_strict {α : Type} (cmp : α → α → Ordering)
+    (hEq : ∀ a b, cmp a b = .eq ↔ a = b)
+    (hTrans : ∀ a b c, cmp a b = .lt → cmp b c = .lt → cmp a c = .lt)
+    {a b c : α} (hab : cmp a b ≠ .gt) (hbc : cmp b c ≠ .gt) : cmp a c ≠ .gt := by
+  cases h1 : cmp a b with
+  | gt => exact False.elim (hab h1)
+  | eq =>
+    have := (hEq a b).mp h1
+    subst this
+    exact hbc
+  | lt =>
+    cases h2 : cmp b c with
+    | gt => exact False.elim (hbc h2)
+    | eq =>
+      have := (hEq b c).mp h2
+      subst this
+      rw [h1]; decide
+    | lt =>
+      rw [hTrans a b c h1 h2]; decide
+
+theorem lt_of_lt_of_le_strict {α : Type} (cmp : α → α → Ordering)
+    (hEq : ∀ a b, cmp a b = .eq ↔ a = b)
+    (hTrans : ∀ a b c, cmp a b = .lt → cmp b c = .lt → cmp a c = .lt)
+    {a b c : α} (hab : cmp a b = .lt) (hbc : cmp b c ≠ .gt) : cmp a c = .lt := by
+  cases h2 : cmp b c with
+  | gt => exact False.elim (hbc h2)
+  | eq =>
+    have := (hEq b c).mp h2
+    subst this
+    exact hab
+  | lt => exact hTrans a b c hab h2
+
+theorem gt_of_gt_of_le_strict {α : Type} (cmp : α → α → Ordering)
+    (hEq : ∀ a b, cmp a b = .eq ↔ a = b)
+    (hAsymm : ∀ a b, cmp a b = .lt ↔ cmp b a = .gt)
+    (hTrans : ∀ a b c, cmp a b = .lt → cmp b c = .lt → cmp a c = .lt)
+    {a b c : α} (hkb : cmp a b = .gt) (hcb : cmp c b ≠ .gt) : cmp a c = .gt := by
+  have hba : cmp b a = .lt := (hAsymm b a).mpr hkb
+  cases h2 : cmp c b with
+  | gt => exact False.elim (hcb h2)
+  | eq =>
+    have := (hEq c b).mp h2
+    subst this
+    exact hkb
+  | lt =>
+    exact (hAsymm c a).mp (hTrans c b a h2 hba)
+
 end CampCite.Core
