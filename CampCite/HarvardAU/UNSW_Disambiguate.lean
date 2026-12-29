@@ -128,16 +128,19 @@ private def buildRecordMap (dupTree : BST (List Char)) (records : List HarvardAU
 
 private def buildCollidingOrgShortNames (records : List HarvardAURecord) : BST (List Char) :=
   let pairs := records.flatMap fun r =>
-    if isExcludedFromIndex r then []
+    if r.harvardSection.isRefused || r.inTextOnly then []
     else
       (normalizedCreators r).filterMap fun c =>
         match c with
         | .organisation o =>
           let o' := normalizeOrgUNSW o
-          if o'.name.isEmpty then none
-          else o'.shortName.bind fun sn =>
-            let snKey := normalizeOrgKey sn
-            if snKey.isEmpty then none else some (snKey, normalizeOrgKey o'.name)
+          let nameKey := normalizeOrgKey o'.name
+          if nameKey.isEmpty then none
+          else match o'.shortName with
+            | some sn =>
+              let snKey := normalizeOrgKey sn
+              if snKey.isEmpty then some (nameKey, nameKey) else some (snKey, nameKey)
+            | none => some (nameKey, nameKey)
         | .person _ => none
   let sorted := mergeSort cmpCharListPair pairs
   let rec collect : List (List Char × List Char) → List (List Char)
@@ -212,6 +215,14 @@ private def inTextCreatorCollisionKey (leadTree : BST (List Char)) (r : HarvardA
         .authors [normalizeOrgKey (normalizeOrgUNSW o).name] true
       else
         .soleOrg (normalizeOrgKey (normalizeOrgUNSW o).name)
+    | [.person p] =>
+      let p' := normalizePersonUNSW p
+      if p'.isMononym && !r.hasEtAl then
+        .soleOrg (normalizeOrgKey p'.surname)
+      else
+        let withInit := needsLeadInitInTree leadTree r
+        let leadKey := foldSortChars (personInTextNameUNSW withInit true p).chars
+        .authors [leadKey] r.hasEtAl
     | c1 :: rest =>
       let withInit := needsLeadInitInTree leadTree r
       let leadKey := foldSortChars (contributorInTextNameUNSW withInit true c1).chars

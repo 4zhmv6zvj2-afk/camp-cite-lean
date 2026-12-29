@@ -293,6 +293,49 @@ class TestHarvardAuTraceabilityGate(unittest.TestCase):
                 any("aglc_case" in e and "basis" in e for e in errors), errors
             )
 
+    def test_rejects_traversal_absolute_symlink_and_outside_module(self) -> None:
+        cases = [
+            ("traversal_proof", "proofModule", "CampCite/HarvardAU/Proofs/../../Other.lean", "traversal"),
+            ("abs_proof", "proofModule", "/etc/passwd", "absolute"),
+            ("outside_module", "module", "CampCite/APA7/Ch08_InText.lean", "CampCite/HarvardAU/"),
+            ("traversal_module", "module", "CampCite/HarvardAU/../APA7/Plan.lean", "traversal"),
+        ]
+        for label, field, bad_path, needle in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                entries = _full_valid_entries()
+                entries[1][field] = bad_path
+                _write_fixture(root, entries)
+                errors, _ = check_harvard_au_traceability.validate_traceability(root)
+                self.assertTrue(any(needle in e for e in errors), errors)
+
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
+            root = Path(tmp)
+            target = Path(outside) / "Escape.lean"
+            target.write_text("theorem unsw_journal_ok : True := trivial\n", encoding="utf-8")
+            _write_fixture(root, _full_valid_entries())
+            link = root / "CampCite" / "HarvardAU" / "Proofs" / "UNSW_ExamplesA.lean"
+            link.unlink()
+            link.symlink_to(target)
+            errors, _ = check_harvard_au_traceability.validate_traceability(root)
+            self.assertTrue(any("symlink" in e for e in errors), errors)
+
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
+            root = Path(tmp)
+            ext_dir = Path(outside) / "Proofs"
+            ext_dir.mkdir()
+            (ext_dir / "UNSW_ExamplesA.lean").write_text(
+                "theorem unsw_journal_ok : True := trivial\n", encoding="utf-8"
+            )
+            _write_fixture(root, _full_valid_entries())
+            proofs_dir = root / "CampCite" / "HarvardAU" / "Proofs"
+            for child in list(proofs_dir.iterdir()):
+                child.unlink()
+            proofs_dir.rmdir()
+            proofs_dir.symlink_to(ext_dir)
+            errors, _ = check_harvard_au_traceability.validate_traceability(root)
+            self.assertTrue(any("symlink" in e for e in errors), errors)
+
     def test_cli_strict_freeze_passes_on_repo(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS / "check_harvard_au_traceability.py"), "--strict-freeze"],

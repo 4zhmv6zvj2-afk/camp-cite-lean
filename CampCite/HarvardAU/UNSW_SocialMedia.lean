@@ -20,11 +20,19 @@ def formatSocialMedia (r : HarvardAURecord) (suffix : Option Char) : List UNSWSe
   let s1 := appendTitleAndYear head r postText yearDisp hasCreators false true
   let platOpt := ((r.containerTitle.map ContainerTitle.text).orElse (fun _ => r.publisher)).bind fun p =>
     let t := stripStrayTrailingPeriod p
+    if t.isEmpty then none else
+      let norm :=
+        if !t.chars.contains '.' && !t.chars.contains '/' && t.chars.all (fun c => !isAsciiUpper c) then
+          capitalizeFirstChar t
+        else t
+      some norm
+  let genreOpt := r.genre.bind fun g =>
+    let t := stripStrayTrailingPeriod g
     if t.isEmpty then none else some t
   let platDesc : CleanText :=
-    match platOpt, r.genre with
+    match platOpt, genreOpt with
     | some plat, some g =>
-      if containsSubstr (toLowerAsciiList g.chars) (toLowerAsciiList plat.chars) then g
+      if containsWordBounded (toLowerAsciiList g.chars) (toLowerAsciiList plat.chars) then g
       else CleanText.concat [plat, ct " ", g]
     | some plat, none => CleanText.append plat (ct " post")
     | none, some g => g

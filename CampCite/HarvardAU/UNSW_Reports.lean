@@ -14,11 +14,16 @@ open CampCite.HarvardAU.FormatCommon
 private def reportLabeledWords : List (List Char) :=
   ["report", "technical", "working", "policy", "discussion", "briefing",
    "research", "publication", "brief", "issue", "number", "paper",
-   "series", "abs", "aihw"].map String.toList
+   "series", "abs", "aihw", "occasional", "background", "information",
+   "monograph", "issn", "isbn"].map String.toList
 
 private def isWordBoundaryNext : List Char → Bool
   | [] => true
   | c :: _ => !isAsciiAlpha c && !isAsciiDigit c
+
+private def isWordBoundaryAfterDot : List Char → Bool
+  | [] => true
+  | c :: _ => !isAsciiAlpha c
 
 private def hasCatNoPrefix (low : List Char) : Bool :=
   if listHasPrefix low "cat".toList then
@@ -28,7 +33,7 @@ private def hasCatNoPrefix (low : List Char) : Bool :=
     let afterSp := afterCat.dropWhile isUnicodeWhitespace
     if listHasPrefix afterSp "no".toList then
       match afterSp.drop 2 with
-      | '.' :: rest => isWordBoundaryNext rest
+      | '.' :: rest => isWordBoundaryAfterDot rest
       | rest => isWordBoundaryNext rest
     else false
   else false
@@ -36,7 +41,7 @@ private def hasCatNoPrefix (low : List Char) : Bool :=
 private def hasNoPrefix (low : List Char) : Bool :=
   if listHasPrefix low "no".toList then
     match low.drop 2 with
-    | '.' :: rest => isWordBoundaryNext rest
+    | '.' :: rest => isWordBoundaryAfterDot rest
     | rest => isWordBoundaryNext rest
   else false
 

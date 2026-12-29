@@ -261,11 +261,17 @@ private def isEditionSuffixWord (cs : List Char) : Bool :=
 
 private def isFirstEditionText (t : CleanText) : Bool :=
   let low := (stripTrailingDotClean t).chars.map Title.asciiToLower
-  low == "1st".toList || low == "first".toList ||
+  low == "1".toList || low == "1st".toList || low == "first".toList ||
   low == "1st ed".toList || low == "1st edn".toList ||
   low == "first edition".toList
 
-/-- UNSW edition formatting: `2nd edn` (no dot; omit 1st edition). -/
+private def stripSingleTrailingDotChars (cs : List Char) : List Char :=
+  match cs.reverse with
+  | '.' :: '.' :: _ => cs
+  | '.' :: r => r.reverse
+  | _ => cs
+
+/-- UNSW edition formatting: `2nd edn` (no dot; omit 1st edition; preserve bare >=1000 years). -/
 def formatEditionUNSW? (e : CleanText) : Option CleanText :=
   let t := Title.trimCollapseClean e
   if t.isEmpty || isFirstEditionText t then none
@@ -277,17 +283,18 @@ def formatEditionUNSW? (e : CleanText) : Option CleanText :=
       if n == 0 then none
       else
         let lowRest := rest.map Title.asciiToLower
-        let afterOrd :=
+        let (hasOrd, afterOrd) :=
           if listHasPrefix lowRest "st".toList || listHasPrefix lowRest "nd".toList ||
              listHasPrefix lowRest "rd".toList || listHasPrefix lowRest "th".toList then
-            some (rest.drop 2)
-          else if rest.isEmpty || rest.head? == some ' ' then some rest
-          else none
+            (true, some (rest.drop 2))
+          else if rest.isEmpty || rest.head? == some ' ' || rest == ['.'] then (false, some rest)
+          else (false, none)
         match afterOrd with
         | some tail =>
-          let tailTrim := tail.dropWhile isUnicodeWhitespace
+          let tailTrim := stripSingleTrailingDotChars (tail.dropWhile isUnicodeWhitespace)
           if tailTrim.isEmpty || isEditionSuffixWord tailTrim then
-            if n == 1 then none
+            if !hasOrd && n >= 1000 then some (stripTrailingDotClean t)
+            else if n == 1 then none
             else some (CleanText.concat [CleanText.ofNat n, ordinalSuffix n, ct " edn"])
           else some (stripTrailingDotClean t)
         | none => some (stripTrailingDotClean t)
@@ -301,21 +308,21 @@ private def stripPrefixesCI (prefixes : List (List Char)) (t : CleanText) : Opti
     | none => t1.chars
   match CleanText.ofChars? trimmed with
   | some c =>
-    let c' := Title.trimCollapseClean c
+    let c' := stripStrayTrailingPeriod (Title.trimCollapseClean c)
     if c'.isEmpty then none else some c'
   | none => none
 
 def cleanVolumeNum? (v : CleanText) : Option CleanText :=
-  let prefs := ["volumes ", "volume ", "vols. ", "vols ", "vol. ", "vol "].map String.toList
+  let prefs := ["volumes ", "volume ", "vols.", "vols ", "vol.", "vol "].map String.toList
   stripPrefixesCI prefs v
 
 def cleanIssueNum? (i : CleanText) : Option CleanText :=
-  let prefs := ["issue ", "iss. ", "iss ", "no. ", "no ", "#"].map String.toList
+  let prefs := ["issue ", "iss.", "iss ", "no.", "no ", "#"].map String.toList
   stripPrefixesCI prefs i
 
 def cleanArticleNum? (a : CleanText) : Option CleanText :=
   let prefs :=
-    ["article no. ", "article number ", "article ", "art. ", "art "].map String.toList
+    ["article no.", "article number ", "article ", "art.", "art "].map String.toList
   stripPrefixesCI prefs a
 
 def translatedTitleOpt (r : HarvardAURecord) : Option CleanText :=
@@ -330,7 +337,7 @@ def resolveBracketDescriptor (r : HarvardAURecord) (defaultLabel : CleanText) : 
   let fromDesc := r.descriptors.head?.bind fun d =>
     let t := stripBracketsClean d
     if t.isEmpty then none else some t
-  capitalizeFirstChar (fromGenre.orElse (fun _ => fromDesc) |>.getD defaultLabel)
+  capitalizeFirstPreserveBrand (fromGenre.orElse (fun _ => fromDesc) |>.getD defaultLabel)
 
 /-- UNSW author + unparenthesized `Year,` head. Returns `(segments, hasCreators)`. -/
 def authorYearHead (r : HarvardAURecord) (yearDisplay : CleanText)

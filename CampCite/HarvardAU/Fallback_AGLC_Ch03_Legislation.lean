@@ -38,12 +38,17 @@ def formatLegislation (r : HarvardAURecord) (suffix : Option Char) : List UNSWSe
       | none =>
         if legalCit.isEmpty || suffix.isSome then formatDateWithSuffix .noDate suffix
         else CleanText.empty
+  let titleHasYr := (extractEmbeddedYear title).isSome
+  let baseYr := if r.date != .noDate then dateBaseText r.date else CleanText.empty
   let (head, yr1) : List UNSWSegment × CleanText :=
     if !title.isEmpty then
       let (titleSeg, remYr) :=
-        if isAu && !rawYr.isEmpty && !textContainsYear combined.chars rawYr.chars &&
-           rawYr != ct "n.d." then
-          (UNSWSegment.italic (CleanText.concat [title, ct " ", rawYr]), CleanText.empty)
+        if isAu && !titleHasYr && !baseYr.isEmpty && baseYr != ct "n.d." &&
+           !textContainsYear combined.chars baseYr.chars then
+          (UNSWSegment.italic (CleanText.concat [title, ct " ", baseYr]),
+           if suffix.isSome then rawYr else CleanText.empty)
+        else if isAu && titleHasYr && suffix.isNone && !isUsCode then
+          (UNSWSegment.italic title, CleanText.empty)
         else (UNSWSegment.italic title, rawYr)
       let withTrans := match translatedTitleOpt r with
         | some tt => appendSpaceSegs [titleSeg] [.plain tt]
@@ -57,17 +62,23 @@ def formatLegislation (r : HarvardAURecord) (suffix : Option Char) : List UNSWSe
   let showJuris := !jurisLbl.isEmpty && !auJurisdictionIsObvious jurisLbl.chars combined.chars
   let body :=
     if isAu then
-      let s1 :=
-        if showJuris then
-          appendSpaceSegs head [.plain (CleanText.concat [ct "(", jurisLbl, ct ")"])]
-        else head
-      let s2 :=
-        if legalCit.isEmpty then s1
-        else if startsWithOpenParenOrBracket legalCit false then
-          appendSpaceSegs s1 [.plain legalCit]
-        else appendCommaSegs s1 [.plain legalCit]
-      if yr2.isEmpty then s2
-      else appendSpaceSegs s2 [.plain (CleanText.concat [ct "(", yr2, ct ")"])]
+      let baseAu :=
+        if head.isEmpty then
+          let s0 := if legalCit.isEmpty then [] else [.plain legalCit]
+          if showJuris then
+            appendSpaceSegs s0 [.plain (CleanText.concat [ct "(", jurisLbl, ct ")"])]
+          else s0
+        else
+          let s1 :=
+            if showJuris then
+              appendSpaceSegs head [.plain (CleanText.concat [ct "(", jurisLbl, ct ")"])]
+            else head
+          if legalCit.isEmpty then s1
+          else if startsWithOpenParenOrBracket legalCit false then
+            appendSpaceSegs s1 [.plain legalCit]
+          else appendCommaSegs s1 [.plain legalCit]
+      if yr2.isEmpty then baseAu
+      else appendSpaceSegs baseAu [.plain (CleanText.concat [ct "(", yr2, ct ")"])]
     else
       let s1 :=
         if legalCit.isEmpty then head

@@ -45,7 +45,7 @@ def formatAiChat (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment
   let rawGenre := r.genre.bind fun g =>
     let t := stripBracketsClean g
     if t.isEmpty then none else some t
-  let lbl := rawGenre.getD (ct "Generative AI chat")
+  let lbl := capitalizeFirstPreserveBrand (rawGenre.getD (ct "Generative AI chat"))
   let s2 := appendSpaceSegs s1 [.plain (CleanText.concat [ct "[", lbl, ct "]"])]
   let modelOpt := r.containerTitle.bind fun c =>
     let t := stripStrayTrailingPeriod c.text

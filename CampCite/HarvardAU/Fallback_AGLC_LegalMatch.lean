@@ -116,24 +116,24 @@ private def isCalendarYear (a b c d : Char) : Bool :=
   ((a == '1' && '5' <= b && b <= '9') || (a == '2' && b == '0'))
 
 private def rejectedYearMarkers : List (List Char) :=
-  ["s.", "sec.", "sect.", "section", "p.", "pp.", "para.", "paras.",
-   "no.", "no", "art.", "article", "cl.", "ch.", "c.", "cap.",
-   "pt.", "reg.", "sched.", "vol."].map (fun s => s.toList.reverse)
+  ["s.", "s", "ss.", "ss", "sec.", "sec", "sect.", "section", "p.", "pp.", "para.", "paras.",
+   "no.", "no", "art.", "art", "article", "cl.", "cl", "ch.", "c.", "cap.", "cap",
+   "pt.", "pt", "reg.", "reg", "sch.", "sch", "sched.", "vol."].map (fun s => s.toList.reverse)
 
 private def isPrecededByMarker (revPrefix : List Char) : Bool :=
   let trimmed := toLowerAsciiList ((revPrefix.dropWhile isSpaceOrTab).take 16)
   let directSym := match trimmed with
     | '§' :: _ | '#' :: _ | '№' :: _ | '/' :: _ => true
     | _ => false
-  let dashAfterLetter := match revPrefix with
-    | '-' :: p :: _ | '–' :: p :: _ => isAsciiAlpha p
+  let dashAfterWord := match revPrefix with
+    | '-' :: p :: _ | '–' :: p :: _ => isWordChar p
     | _ => false
   let markerHit := rejectedYearMarkers.any (fun revM =>
     listHasPrefix trimmed revM &&
     match trimmed.drop revM.length with
     | [] => true
     | prev :: _ => !isWordChar prev && prev != '.')
-  directSym || dashAfterLetter || markerHit
+  directSym || dashAfterWord || markerHit
 
 private def isClauseStop (c : Char) : Bool :=
   c == ',' || c == ';' || c == ':' || c == '\n' || isOpenBracket c || isCloseBracket c
@@ -144,7 +144,12 @@ private def isReporterToken (cs : List Char) : Bool :=
   let hasDigitNoDash := cs.any isAsciiDigit && !cs.contains '-'
   let isShortAllCaps :=
     cs.length >= 1 && cs.length <= 6 && cs.all isAsciiUpper
-  hasLetter && (hasDot || hasDigitNoDash || isShortAllCaps)
+  let isShortTitleReporter :=
+    cs.length >= 2 && cs.length <= 4 &&
+    match cs with
+    | c :: rest => isAsciiUpper c && rest.all isAsciiLower
+    | [] => false
+  hasLetter && (hasDot || hasDigitNoDash || isShortAllCaps || isShortTitleReporter)
 
 private def splitWordsSimple (cs : List Char) : List (List Char) :=
   let rec go (cur : List Char) (acc : List (List Char)) : List Char → List (List Char)
@@ -248,38 +253,68 @@ private def startsWithStandaloneYear (cit yr : List Char) : Bool :=
   let trimmed := cit.dropWhile (fun c => c == ' ' || c == '\t')
   if listHasPrefix trimmed yr then
     match trimmed.drop yr.length with
-    | ' ' :: rest | '\t' :: rest =>
+    | ',' :: rest | ' ' :: rest | '\t' :: rest =>
       match rest.dropWhile (fun c => c == ' ' || c == '\t') with
-      | x :: _ => isAsciiAlpha x
+      | x :: _ => isAsciiAlpha x || isAsciiDigit x
       | [] => false
     | _ => false
   else false
+
+private def matchingClose (openCh : Char) : Char :=
+  match openCh with
+  | '(' => ')'
+  | '[' => ']'
+  | '（' => '）'
+  | '【' => '】'
+  | _ => ')'
+
+private def isStandaloneYearAt (revPrefix cs yr : List Char) : Bool :=
+  let prevWord := match revPrefix with | p :: _ => isWordChar p | [] => false
+  if prevWord || !listHasPrefix cs yr then false
+  else
+    let after := cs.drop yr.length
+    isYearTrailingOk after && !isPrecededByMarker revPrefix
+
+private def balancedParenContainsYear (cit yr : List Char) : Bool :=
+  let rec go (revPrefix : List Char) (stack : List (Char × Bool)) : List Char → Bool
+    | [] => false
+    | c :: cs =>
+      if isOpenBracket c then
+        go (c :: revPrefix) ((matchingClose c, false) :: stack) cs
+      else if isCloseBracket c then
+        match stack with
+        | (exp, hit) :: rest =>
+          if exp == c then
+            if hit then true else go (c :: revPrefix) rest cs
+          else go (c :: revPrefix) [] cs
+        | [] => go (c :: revPrefix) [] cs
+      else if !stack.isEmpty && isStandaloneYearAt revPrefix (c :: cs) yr then
+        let stack' := match stack with
+          | (exp, _) :: rest => (exp, true) :: rest
+          | [] => []
+        go (c :: revPrefix) stack' cs
+      else
+        go (c :: revPrefix) stack cs
+  go [] [] cit
+
+private def hasEcliYear (cit yr : List Char) : Bool :=
+  let rec scan : List Char → Bool
+    | [] => false
+    | ':' :: cs =>
+      if listHasPrefix cs yr then
+        match cs.drop yr.length with
+        | ':' :: _ => true
+        | _ => scan cs
+      else scan cs
+    | _ :: cs => scan cs
+  scan cit
 
 def legalCitationContainsYear (cit yrText : List Char) : Bool :=
   match extractEmbeddedYearChars yrText with
   | none => false
   | some yr =>
     if cit.isEmpty then false
-    else
-      let rec scan : List Char → Bool
-        | [] => false
-        | c :: cs =>
-          if isOpenBracket c then
-            let afterOpen := cs.dropWhile (fun x => x == ' ')
-            if listHasPrefix afterOpen yr then
-              let afterYr := (afterOpen.drop yr.length).dropWhile (fun x => x == ' ')
-              match afterYr with
-              | close :: _ => if isCloseBracket close then true else scan cs
-              | [] => scan cs
-            else scan cs
-          else if c == ':' then
-            if listHasPrefix cs yr then
-              match cs.drop yr.length with
-              | ':' :: _ => true
-              | _ => scan cs
-            else scan cs
-          else scan cs
-      startsWithStandaloneYear cit yr || scan cit
+    else startsWithStandaloneYear cit yr || balancedParenContainsYear cit yr || hasEcliYear cit yr
 
 def isUsCodeCitation (cit : List Char) : Bool :=
   let low := toLowerAsciiList cit
@@ -309,7 +344,7 @@ def courtIsEncoded (court cit : List Char) : Bool :=
     let lowCit := toLowerAsciiList cit
     let lowCourt := toLowerAsciiList court
     containsSubstr lowCit lowCourt || hasUsReports cit ||
-    auCourtEncodedTokens.any (fun tok => containsSubstr lowCit tok)
+    auCourtEncodedTokens.any (fun tok => containsWordBounded lowCit tok)
 
 def attachEmbeddedSuffix (y : CleanText) (suffix : Option Char) : CleanText :=
   match suffix with

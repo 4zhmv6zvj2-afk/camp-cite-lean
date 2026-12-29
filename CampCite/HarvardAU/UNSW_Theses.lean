@@ -16,7 +16,8 @@ def formatThesis (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment
   let (head, hasCreators) := authorYearHead r yearDisp
   let title := renderTitleMinimal r.titlePreserveCase r.title
   let s1 := appendTitleAndYear head r title yearDisp hasCreators false true
-  let thesisType := r.genre.getD (ct "PhD thesis")
+  let thesisType := (r.genre.map stripStrayTrailingPeriod).bind
+    (fun g => if g.isEmpty then none else some g) |>.getD (ct "PhD thesis")
   let s2 := addCommaPlain s1 (some thesisType)
   let inst := r.institution.orElse (fun _ => r.publisher)
   let s3 := appendPublisherPlace s2 inst r.publisherPlace

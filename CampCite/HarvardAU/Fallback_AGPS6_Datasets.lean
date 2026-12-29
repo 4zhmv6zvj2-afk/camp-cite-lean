@@ -21,7 +21,10 @@ def formatDataset (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegmen
     let t := stripStrayTrailingPeriod x
     if t.isEmpty then none else some t
   let s3 := addCommaPlain s2 idOpt
-  let s4 := addCommaPlain s3 (some (r.genre.getD (ct "dataset")))
+  let genreClean := (r.genre.bind fun g =>
+    let t := stripStrayTrailingPeriod (stripBracketsClean (stripStrayTrailingPeriod g))
+    if t.isEmpty then none else some t).getD (ct "dataset")
+  let s4 := addCommaPlain s3 (some genreClean)
   let repo := r.archive.orElse (fun _ => r.publisher.orElse (fun _ => r.institution))
   let s5 := appendPublisherPlace s4 repo r.publisherPlace
   finishEntry s5 r

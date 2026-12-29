@@ -237,6 +237,62 @@ class TestHarvardAuSecurityBounds(unittest.TestCase):
         self.assertEqual(json.loads(proc2.stdout).get("verdict"), "ready")
         self.assertLess(elapsed2, 2.0, f"Short-circuit jurisdiction took {elapsed2:.3f}s (expected < 2.0s)")
 
+    def test_empty_clusters_and_multi_diagnostic_quote_rejected_fast(self) -> None:
+        empty_clusters = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [{"id": "r1", "section": "unsw_book", "date": {"status": "published", "date": {"year": 2024}}, "title": [{"kind": "plainWord", "text": "T"}]}],
+            "clusters": [{"id": f"c{i:04d}_" + "x" * 950, "mode": "parenthetical", "items": []} for i in range(1024)],
+        }
+        quote_diags = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [{"id": "r1", "section": "unsw_book", "date": {"status": "published", "date": {"year": 2024}}, "title": [{"kind": "plainWord", "text": "T"}]}],
+            "clusters": [
+                {
+                    "id": f"q{j}",
+                    "mode": "quote",
+                    "items": [
+                        {
+                            "recordId": f"u{i}",
+                            "secondaryOf": f"s{i}",
+                            "locator": {"kind": "single", "page": 0},
+                            "primaryLocator": {"kind": "single", "page": 0},
+                        }
+                        for i in range(750)
+                    ],
+                }
+                for j in range(2)
+            ],
+        }
+        for label, payload in (("empty_clusters", empty_clusters), ("quote_diags", quote_diags)):
+            with self.subTest(case=label):
+                proc, elapsed = self._run_cli(payload, timeout=4.0)
+                self.assertEqual(proc.returncode, 2, f"{label}: expected rc=2, got {proc.returncode}")
+                self.assertEqual(json.loads(proc.stderr).get("error"), "OUTPUT_TOO_LARGE")
+                self.assertLess(elapsed, 2.0, f"{label} took {elapsed:.3f}s (expected < 2.0s)")
+
+    def test_duplicate_version_word_collapsed_exact(self) -> None:
+        payload = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [
+                {
+                    "id": "sw_dup",
+                    "section": "apa_software",
+                    "creators": [{"kind": "organisation", "name": "Acme"}],
+                    "date": {"status": "published", "date": {"year": 2024}},
+                    "title": [{"kind": "properNoun", "text": "ToolC"}],
+                    "version": "version version 2.0",
+                }
+            ],
+            "clusters": [],
+        }
+        proc, _ = self._run_cli(payload, timeout=4.0)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        bib = json.loads(proc.stdout)["bibliography"][0]["plain"]
+        self.assertEqual(bib, "Acme 2024, ToolC, version 2.0 [Computer software].")
+
 
 if __name__ == "__main__":
     unittest.main()

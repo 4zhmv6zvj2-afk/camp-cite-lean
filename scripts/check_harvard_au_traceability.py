@@ -166,7 +166,16 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
                 f"{entry['id']}: proofModule '{pm}' must be under 'CampCite/HarvardAU/Proofs/'"
             )
         req_pm = entry.get("status") == "implemented" and entry.get("kind") == "leaf"
-        check_entry_proofs(root, entry, req_pm, "leaf", proof_cache, errors)
+        check_entry_proofs(
+            root,
+            entry,
+            req_pm,
+            "leaf",
+            proof_cache,
+            errors,
+            proof_prefix="CampCite/HarvardAU/Proofs",
+            module_prefix="CampCite/HarvardAU",
+        )
 
     code_map, _parse_map, unsup_set, sec_errors = parse_section_files(
         root, HARVARD_AU_DIR, SECTION_FILES, "HarvardAUSection"

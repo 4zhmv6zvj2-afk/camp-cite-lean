@@ -37,7 +37,9 @@ def cmpUNSWDateSortKey (a b : UNSWDateSortKey) : Ordering :=
 def unswContributorSortKey : Contributor → ContributorSortKey
   | .person p =>
     let p' := normalizePersonUNSW p
-    if p'.isMononym || p'.isStaticOrder then
+    if p'.isMononym then
+      { primary := foldSortChars (stripHandleSigilChars p'.surname.chars), secondary := [], tertiary := [] }
+    else if p'.isStaticOrder then
       { primary := foldSortChars p'.surname.chars, secondary := [], tertiary := [] }
     else
       let partKey := match p'.particle with

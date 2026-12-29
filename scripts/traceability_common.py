@@ -151,6 +151,35 @@ def check_common_entry_fields(
     return eid
 
 
+def check_contained_rel_path(
+    root: Path,
+    rel_str: str,
+    allowed_prefix: str | None = None,
+) -> tuple[Path | None, str | None]:
+    if not rel_str or "\x00" in rel_str or "\\" in rel_str:
+        return None, f"path '{rel_str}' is empty or contains invalid separators"
+    rel_path = Path(rel_str)
+    if rel_path.is_absolute() or rel_str.startswith("/"):
+        return None, f"absolute path '{rel_str}' is forbidden"
+    if ".." in rel_path.parts:
+        return None, f"path traversal '..' in '{rel_str}' is forbidden"
+    if allowed_prefix is not None:
+        pref_parts = Path(allowed_prefix).parts
+        if rel_path.parts[: len(pref_parts)] != pref_parts or len(rel_path.parts) <= len(pref_parts):
+            return None, f"path '{rel_str}' must be under '{allowed_prefix}/'"
+    cur = root
+    for part in rel_path.parts:
+        cur = cur / part
+        if cur.is_symlink():
+            return None, f"symlink component '{part}' in '{rel_str}' is forbidden"
+    root_resolved = root.resolve()
+    allowed_dir = (root / allowed_prefix).resolve() if allowed_prefix else root_resolved
+    cand_resolved = cur.resolve()
+    if not cand_resolved.is_relative_to(root_resolved) or not cand_resolved.is_relative_to(allowed_dir):
+        return None, f"path '{rel_str}' resolves outside allowed directory"
+    return cand_resolved, None
+
+
 def check_entry_proofs(
     root: Path,
     entry: dict[str, object],
@@ -158,6 +187,8 @@ def check_entry_proofs(
     leaf_label: str,
     file_cache: dict[str, str],
     errors: list[str],
+    proof_prefix: str | None = None,
+    module_prefix: str | None = None,
 ) -> None:
     eid = str(entry["id"])
     status = entry.get("status")
@@ -165,19 +196,28 @@ def check_entry_proofs(
     proof_module = entry.get("proofModule")
     raw_names = entry.get("proofNames")
     proof_names = [n for n in raw_names if isinstance(n, str) and n.strip()] if isinstance(raw_names, list) else []
-    if status == "implemented" and isinstance(module, str) and module and not (root / module).is_file():
-        errors.append(f"{eid}: implemented module '{module}' does not exist")
+    if isinstance(module, str) and module:
+        mod_path, mod_err = check_contained_rel_path(root, module, module_prefix)
+        if mod_err:
+            errors.append(f"{eid}: module {mod_err}")
+        elif status == "implemented" and (mod_path is None or not mod_path.is_file()):
+            errors.append(f"{eid}: implemented module '{module}' does not exist")
     if require_proof_module:
         if not isinstance(proof_module, str) or not proof_module:
             errors.append(f"{eid}: implemented {leaf_label} must specify 'proofModule'")
             return
-    if not proof_names:
+    if not proof_names and not (isinstance(proof_module, str) and proof_module):
         return
     if not isinstance(proof_module, str) or not proof_module:
         errors.append(f"{eid}: lists proofNames {proof_names} without a 'proofModule'")
         return
-    proof_path = root / proof_module
-    if not proof_path.is_file():
+    proof_path, proof_err = check_contained_rel_path(root, proof_module, proof_prefix)
+    if proof_err:
+        errors.append(f"{eid}: proofModule {proof_err}")
+        return
+    if not proof_names:
+        return
+    if proof_path is None or not proof_path.is_file():
         errors.append(f"{eid}: proofModule '{proof_module}' does not exist")
         return
     if proof_module not in file_cache:

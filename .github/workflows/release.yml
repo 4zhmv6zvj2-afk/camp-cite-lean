@@ -620,6 +620,8 @@ jobs:
             contracts/ctr13-traceability.json
             contracts/apa7-wire-schema.json
             contracts/apa7-traceability.json
+            contracts/harvard-au-wire-schema.json
+            contracts/harvard-au-traceability.json
             LICENSE
             THIRD_PARTY.md
           )
