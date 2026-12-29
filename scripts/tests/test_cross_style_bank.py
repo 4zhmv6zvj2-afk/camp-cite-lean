@@ -261,7 +261,8 @@ class TestCrossStyleBankRunner(unittest.TestCase):
             self.skipTest("CrossStyleSyntheticBank.json not created yet")
         with mock.patch.dict(os.environ, {"CAMP_CITE_CLI_PATH": str(cli_bin)}, clear=False):
             self.assertEqual(csb.resolve_cli(ROOT, None), cli_bin.resolve())
-        rc, out, err = _run_main(["--root", str(ROOT), "--bank", str(bank), "--cli", str(cli_bin)], {"CI": "true"})
+        with tempfile.TemporaryDirectory() as td:
+            rc, out, err = _run_main(["--root", td, "--bank", str(bank), "--cli", str(cli_bin)], {"CI": "true"})
         self.assertEqual(rc, 0, out + err)
         self.assertIn("public synthetic cross-style bank", out)
 

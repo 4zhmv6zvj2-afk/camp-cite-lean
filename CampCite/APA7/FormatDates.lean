@@ -155,9 +155,23 @@ def fullDateRef (ds : DateStatus) (suffix : Option Char) (isOngoing : Bool := fa
         | none => yr
   | .inPress | .forthcoming | .noDate => yr
 
+private def seasonOnlyRef (ds : DateStatus) (suffix : Option Char) (isOngoing : Bool := false) : CleanText :=
+  let yr := dateWithSuffix ds suffix isOngoing
+  match ds with
+  | .published d | .advanceOnline d =>
+    let singleYear := match d.endYear with | none => true | some ey => ey == d.year
+    if singleYear && !isOngoing && d.month.isNone then
+      match (Core.FormatNormalize.optTrimNonBlank d.season).bind normalizeSeasonClean with
+      | some s => CleanText.concat [yr, ct ", ", s]
+      | none => yr
+    else yr
+  | .inPress | .forthcoming | .noDate => yr
+
 def formatRefDate (sec : APASection) (ds : DateStatus) (suffix : Option Char)
     (isOngoing : Bool := false) : CleanText :=
-  if sec.usesFullDate then fullDateRef ds suffix isOngoing else dateWithSuffix ds suffix isOngoing
+  if sec.usesFullDate then fullDateRef ds suffix isOngoing
+  else if sec == .ch10_1_journal then seasonOnlyRef ds suffix isOngoing
+  else dateWithSuffix ds suffix isOngoing
 
 /-- APA 7th §8.25: in-text date with optional original publication year (`1920/2020`). -/
 def inTextDate (ds : DateStatus) (origDate : Option PartialDate) (suffix : Option Char)

@@ -34,7 +34,12 @@ def formatConferenceUnpublished (r : HarvardAURecord) (suffix : Option Char) : L
     | none => none
   let presDesc : CleanText :=
     match confOpt with
-    | some cn => CleanText.append (ct "paper presented at ") cn
+    | some cn =>
+      let lowHead := (cn.chars.take 4).map Title.asciiToLower
+      let pref :=
+        if listHasPrefix lowHead "the ".toList then ct "paper presented at "
+        else ct "paper presented at the "
+      CleanText.append pref cn
     | none => cleanGenre r.genre (ct "conference paper")
   let s2 := addCommaPlain s1 (some presDesc)
   let instOpt := (r.institution.orElse (fun _ => r.publisher)).map stripStrayTrailingPeriod

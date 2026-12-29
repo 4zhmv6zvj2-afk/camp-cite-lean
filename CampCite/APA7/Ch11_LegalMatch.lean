@@ -338,7 +338,10 @@ private def jurisdictionTokens : List Char → List (List Char)
   | ['H', 'K'] => ["cap.", "ordinance", "hong kong", "(hk)"].map String.toList
   | ['C', 'N'] => ["people's republic of china", "china", "prc", "order no."].map String.toList
   | ['A', 'U'] => ["(cth)", "australia", "(nsw)", "(vic)", "(qld)"].map String.toList
-  | ['U', 'S'] => ["u.s.c.", "stat.", "pub. l.", "united states", "u.s."].map String.toList
+  | ['U', 'S'] =>
+    ["u.s.c.", "stat.", "pub. l.", "united states", "u.s.",
+     "c.f.r.", "cfr", "ccr", "cal. code regs.", "admin. code", "code regs.",
+     "fed. reg.", "f. reg.", "nycrr", "pa. code"].map String.toList
   | ['C', 'A'] => ["r.s.c.", "s.c.", "canada", "(ca)"].map String.toList
   | ['E', 'U'] => ["(eu)", "(ec)", "(eec)", "european union", "oj "].map String.toList
   | _ => []

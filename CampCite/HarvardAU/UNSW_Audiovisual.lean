@@ -57,10 +57,11 @@ def formatOnlineVideo (r : HarvardAURecord) (suffix : Option Char) : List UNSWSe
   let (head, hasCreators) := authorYearHead r yearDisp
   let title := renderTitleVerbatim r
   let s1 := appendTitleAndYear head r title yearDisp hasCreators true false
-  let s2 := addCommaPlain s1 (some (cleanGenre r.genre (ct "online video")))
+  let s1b := addCommaPlain s1 (r.publisherPlace.map stripStrayTrailingPeriod)
+  let s2 := addCommaPlain s1b (some (cleanGenre r.genre (ct "online video")))
   let s3 := addCommaPlain s2 (formatDayMonthFromDateStatus r.date)
   let pub := (r.containerTitle.map ContainerTitle.text).orElse (fun _ => r.publisher)
-  let s4 := appendPublisherPlace s3 pub r.publisherPlace
+  let s4 := addCommaPlain s3 (pub.map stripStrayTrailingPeriod)
   finishEntry s4 r
 
 def formatPodcast (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :=

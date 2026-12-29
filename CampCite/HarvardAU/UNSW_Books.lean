@@ -31,7 +31,8 @@ def formatBook (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :
     match joinNaturalContributorsUNSW r.translators with
     | some trNames => addCommaPlain s4 (some (CleanText.append (ct "trans. ") trNames))
     | none => s4
-  let s6 := appendPublisherPlace s5 r.publisher r.publisherPlace
+  let s5b := addCommaPlain s5 (cleanGenre? r.genre)
+  let s6 := appendPublisherPlace s5b r.publisher r.publisherPlace
   finishEntry s6 r
 
 /-- UNSW Harvard book chapter: `Author, I Year, 'Chapter title', in W Hudson & G Bolton (eds), *Book title*, Publisher, Place, pp. 23-38.` -/
@@ -72,8 +73,10 @@ def diagnoseBook (r : HarvardAURecord) : List Diagnostic :=
     if r.title.isEmpty then
       [missingDiag "MISSING_TITLE" "Required book title is missing." r.id]
     else []
+  let isOnlineEbook :=
+    (r.url.isSome || r.doi.isSome) && (cleanGenre? r.genre).isSome
   let dPlace :=
-    if Core.FormatNormalize.isMissingText r.publisherPlace then
+    if Core.FormatNormalize.isMissingText r.publisherPlace && !isOnlineEbook then
       [missingDiag "MISSING_PUBLISHER_PLACE"
         "Missing city or place of publication (expected for UNSW Harvard books)." r.id .warning]
     else []

@@ -270,4 +270,26 @@ theorem apa_11_7_admin_reg_refused :
 theorem apa_11_8_leg_history_refused :
     (planDocument { records := [{ id := c "u4", apaSection := .ch11_8_leg_history }], clusters := [] }).verdict = .refused := rfl
 
+private def recLegUsCfr : APARecord :=
+  { id := c "l_cfr", apaSection := .ch11_5_legislation
+    title := { tokens := [pw "Harbour", pw "Safety", pw "Rule"] }
+    titlePreserveCase := true
+    legalCitation := some (c "46 C.F.R. § 10.1")
+    jurisdiction := some (c "US")
+    date := .published { year := 2022 } }
+
+private def recLegUsStateCode : APARecord :=
+  { id := c "l_ccr", apaSection := .ch11_5_legislation
+    title := { tokens := [pw "Coastal", pw "Standards", pw "Rule"] }
+    titlePreserveCase := true
+    legalCitation := some (c "16 CCR § 204")
+    jurisdiction := some (c "US")
+    date := .published { year := 2023 } }
+
+theorem apa_11_5_legislation_us_reg_codes_no_dup_us :
+    (renderReference recLegUsCfr none).plainChars =
+      ch ["Harbour Safety Rule, 46 C.F.R. § 10.1 (2022)."] ∧
+    (renderReference recLegUsStateCode none).plainChars =
+      ch ["Coastal Standards Rule, 16 CCR § 204 (2023)."] := by decide
+
 end CampCite.APA7.Proofs

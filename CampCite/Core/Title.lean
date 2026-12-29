@@ -263,8 +263,9 @@ private def joinTokens (renderTok : Bool → TitleToken → CleanText)
         else piece :: revAcc
       let nextFirst :=
         match tok with
-        | .punct _ => firstWord
-        | _ => false
+        | .punct p => if p.chars == ['?'] then true else firstWord
+        | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
+          w.chars.getLast? == some '?'
       let nextOpen :=
         if isDQ then !inDQuote
         else match tok with

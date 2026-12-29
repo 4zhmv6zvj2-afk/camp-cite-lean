@@ -90,7 +90,7 @@ private theorem removeFirstMatchRev_clean (pred : Char → Bool) (cs : List Char
       exact h.2
 
 private def stripTrailingTruncPunct (t : CleanText) : CleanText :=
-  let pred := fun c => Title.isDanglingEndPunct c || isUnicodeWhitespace c
+  let pred := fun c => Title.isDanglingEndPunct c || isUnicodeWhitespace c || c == '—'
   let rev := t.chars.reverse.dropWhile pred
   match CleanText.ofChars? rev.reverse with
   | some c => c
@@ -112,12 +112,23 @@ private def stripUnclosedQuotesAtTrunc (t : CleanText) : CleanText :=
       exact removeFirstMatchRev_clean _ _ (by rw [isCleanChars_reverse_eq]; exact t1.clean)⟩
   else t1
 
-/-- APA 7th §10.15: truncate social media post text to first 20 words without ellipsis. -/
+/-- APA 7th §10.15: truncate social media post text to first 20 words (em dash counts as boundary) without ellipsis. -/
 def truncateWordsClean (maxWords : Nat) (t : CleanText) : CleanText :=
-  let words := splitWordsClean t
-  if words.length <= maxWords then t
-  else
-    let cut := CleanText.intercalate (ct " ") (words.take maxWords)
+  let isDelim (c : Char) : Bool := isUnicodeWhitespace c || c == '—'
+  let rec go (inWord : Bool) (count : Nat) (revAcc : List Char) : List Char → Option (List Char)
+    | [] => none
+    | c :: rest =>
+      if isDelim c then
+        go false count (c :: revAcc) rest
+      else if !inWord then
+        if count >= maxWords then some revAcc.reverse
+        else go true (count + 1) (c :: revAcc) rest
+      else
+        go true count (c :: revAcc) rest
+  match go false 0 [] t.chars with
+  | none => t
+  | some prefixChars =>
+    let cut := (CleanText.ofChars? prefixChars).getD t
     stripTrailingTruncPunct (stripUnclosedQuotesAtTrunc (stripTrailingTruncPunct cut))
 
 /-- APA 7th §10.15 social media post. -/
@@ -133,7 +144,7 @@ def formatSocial (r : APARecord) (suffix : Option Char) : List APASegment :=
     let tbSeg : List APASegment := if tbClean.isEmpty then [] else [.plain tbClean]
     if textSegs.isEmpty && tbSeg.isEmpty then []
     else titleWithSuffixSegs textSegs tbSeg
-  let handleOpt := r.handle.bind normalizeHandleAPA?
+  let handleOpt := r.handle.bind (normalizeHandleForRecordAPA? r)
   let cs := r.creators.filterMap Core.FormatNormalize.normalizeContributor?
   let head : List APASegment :=
     if !cs.isEmpty then

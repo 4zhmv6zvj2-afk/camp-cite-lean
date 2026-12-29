@@ -153,6 +153,7 @@ def isStandaloneWork : APASection → Bool
 
 def usesFullDate : APASection → Bool
   | .ch10_1_magazine | .ch10_1_newspaper | .ch10_1_blog
+  | .ch10_2_reference_work
   | .ch10_4_press_release | .ch10_5_presentation | .ch10_7_review
   | .ch10_10_ai_chat | .ch10_12_film | .ch10_12_tv_episode
   | .ch10_13_podcast | .ch10_13_podcast_episode | .ch10_14_video

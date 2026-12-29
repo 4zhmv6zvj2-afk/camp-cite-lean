@@ -196,4 +196,79 @@ theorem unsw_ex_social_media_platform_prefixed_genre :
     ch ["Mercer, J 2024, 'Wave chart', Instagram Reel, ",
         "10 June, accessed 11 June 2024, <https://example.org/reel/505>."] := by decide
 
+private def exNewspaperNoAuthorOnline : HarvardAURecord :=
+  { id := c "ex_news_na", harvardSection := .unsw_newspaper
+    date := .published { year := 2024, month := some 8, day := some 9 }
+    title := { tokens := [.plainWord (c "Ferry"), .plainWord (c "service"), .plainWord (c "expanded")] }
+    containerTitle := some { text := c "The Bayside Post" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/news/ferry")
+    accessedDate := some { year := 2024, month := some 9, day := some 1 } }
+
+theorem unsw_ex_newspaper_unattributed_online :
+    let doc : HarvardAUDocument :=
+      { records := [exNewspaperNoAuthorOnline]
+        clusters := [{ id := c "cl_n", mode := .parenthetical, items := [{ recordId := c "ex_news_na" }] }] }
+    (renderReference exNewspaperNoAuthorOnline none).plainChars =
+      ch ["'Ferry service expanded', The Bayside Post, 9 August 2024, ",
+          "accessed 1 September 2024, <https://example.org/news/ferry>."] ∧
+    ((planDocument doc).renderedClusters.head?.map (fun rc => rc.content)) =
+      some [ StyledText.plainRun (c "("),
+             StyledText.italicRun (c "The Bayside Post"),
+             StyledText.plainRun (c " 2024)") ] := by decide
+
+private def exNewspaperNoAuthorDb : HarvardAURecord :=
+  { id := c "ex_news_db", harvardSection := .unsw_newspaper
+    date := .published { year := 2022, month := some 10, day := some 14 }
+    title := { tokens := [.plainWord (c "Dock"), .plainWord (c "charter"), .plainWord (c "updated")] }
+    containerTitle := some { text := c "Harbour Daily" }
+    locator := some (.single 4)
+    archive := some (c "Example News Archive")
+    accessedDate := some { year := 2025, month := some 5, day := some 3 } }
+
+theorem unsw_ex_newspaper_unattributed_database :
+    (renderReference exNewspaperNoAuthorDb none).plainChars =
+    ch ["'Dock charter updated', Harbour Daily, 14 October 2022, p. 4, ",
+        "accessed 3 May 2025 from Example News Archive."] := by decide
+
+private def exOnlineEbook : HarvardAURecord :=
+  { id := c "ex_ebk", harvardSection := .unsw_book
+    editors := [p "Patel" "R."]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (c "Coastal"), .plainWord (c "field"), .plainWord (c "notes")] }
+    genre := some (c "e-book")
+    url := some (NormalizedUrl.mkUrl "https://example.org/ebooks/coastal-notes")
+    accessedDate := some { year := 2025, month := some 1, day := some 12 } }
+
+theorem unsw_ex_book_online_ebook_and_no_place_warning :
+    (renderReference exOnlineEbook none).plainChars =
+      ch ["Patel, R (ed.) 2024, Coastal field notes, e-book, ",
+          "accessed 12 January 2025, <https://example.org/ebooks/coastal-notes>."] ∧
+    ((planDocument { records := [exOnlineEbook], clusters := [] }).diagnostics.all
+      (fun d => d.code != c "MISSING_PUBLISHER_PLACE")) = true := by decide
+
+private def exReportGenreOnly : HarvardAURecord :=
+  { id := c "ex_rep_g", harvardSection := .unsw_report
+    creators := [.organisation { name := c "Harbour Council" }]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (c "Safe"), .plainWord (c "boating"), .plainWord (c "guide")] }
+    genre := some (c "Brochure")
+    publisher := some (c "Harbour Council"), publisherPlace := some (c "Sydney") }
+
+theorem unsw_ex_report_genre_without_number :
+    (renderReference exReportGenreOnly none).plainChars =
+    ch ["Harbour Council 2024, Safe boating guide, brochure, Harbour Council, Sydney."] := by decide
+
+private def exJournalQuestion : HarvardAURecord :=
+  { id := c "ex_jn_q", harvardSection := .unsw_journal
+    creators := [p "Cho" "E."]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (c "Is"), .plainWord (c "this"), .plainWord (c "stable"),
+                          .punct (c "?"), .plainWord (c "Long-term"), .plainWord (c "trends")] }
+    containerTitle := some { text := c "Estuary Review" }
+    issue := some (c "7") }
+
+theorem unsw_ex_journal_question_mark_cap :
+    (renderReference exJournalQuestion none).plainChars =
+    ch ["Cho, E 2024, 'Is this stable? Long-term trends', Estuary Review, no. 7."] := by decide
+
 end CampCite.HarvardAU.Proofs

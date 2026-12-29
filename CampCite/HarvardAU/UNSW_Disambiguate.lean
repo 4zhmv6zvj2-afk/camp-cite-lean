@@ -79,10 +79,18 @@ def sameContributorList (ca cb : List Contributor) : Bool :=
   ca.length == cb.length && (ca.zip cb).all (fun p => sameContributorIdentity p.1 p.2)
 
 def renderNoAuthorTitleText (r : HarvardAURecord) : CleanText :=
-  let wt := match r.shortTitle with
-    | some st => if st.isEmpty then r.title else st
-    | none => r.title
-  stripStrayTrailingPeriod (renderTitleMinimal true wt)
+  let fallbackTitle := fun _ =>
+    let wt := match r.shortTitle with
+      | some st => if st.isEmpty then r.title else st
+      | none => r.title
+    stripStrayTrailingPeriod (renderTitleMinimal true wt)
+  if r.harvardSection == .unsw_newspaper then
+    match r.containerTitle with
+    | some c =>
+      let pt := renderContainerTitleMaximal r.containerPreserveCase c
+      if !pt.isEmpty then pt else fallbackTitle ()
+    | none => fallbackTitle ()
+  else fallbackTitle ()
 
 structure HarvardAUDocIndex where
   recordMap : BST (RecordId × HarvardAURecord)

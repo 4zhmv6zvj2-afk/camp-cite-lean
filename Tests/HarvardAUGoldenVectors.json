@@ -1380,14 +1380,16 @@
       "expectedClusters": [
         {
           "id": "c1",
-          "plain": "('Harbour Ferry Upgrade Begins' 2024)",
-          "expectedItalics": []
+          "plain": "(Bayside Daily News 2024)",
+          "expectedItalics": [
+            "Bayside Daily News"
+          ]
         }
       ],
       "expectedBibliography": [
         {
           "recordId": "n2",
-          "plain": "'Harbour ferry upgrade begins' 2024, Bayside Daily News, 18 November, accessed 5 January 2025, <https://example.org/news/ferry-upgrade>.",
+          "plain": "'Harbour ferry upgrade begins', Bayside Daily News, 18 November 2024, accessed 5 January 2025, <https://example.org/news/ferry-upgrade>.",
           "expectedItalics": [
             "Bayside Daily News"
           ]
@@ -2492,7 +2494,7 @@
       "expectedBibliography": [
         {
           "recordId": "cf1",
-          "plain": "Vargas, L 2024, 'Mangrove carbon flux', paper presented at Australasian Coastal Symposium, University of Bayside, Sydney, 12-14 May.",
+          "plain": "Vargas, L 2024, 'Mangrove carbon flux', paper presented at the Australasian Coastal Symposium, University of Bayside, Sydney, 12-14 May.",
           "expectedItalics": []
         }
       ],
@@ -2567,7 +2569,7 @@
       "expectedBibliography": [
         {
           "recordId": "cf2",
-          "plain": "Nolan, E 2024, 'Kelp forest acoustics', paper presented at Southern Marine Forum, Coastal Institute, Hobart, 30 April-2 May.",
+          "plain": "Nolan, E 2024, 'Kelp forest acoustics', paper presented at the Southern Marine Forum, Coastal Institute, Hobart, 30 April-2 May.",
           "expectedItalics": []
         }
       ],
