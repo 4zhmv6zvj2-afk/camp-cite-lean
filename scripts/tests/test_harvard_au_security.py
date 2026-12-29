@@ -158,6 +158,43 @@ class TestHarvardAuSecurityBounds(unittest.TestCase):
                 err = json.loads(proc.stderr)
                 self.assertEqual(err.get("error"), "OUTPUT_TOO_LARGE")
 
+    def test_harvard_au_long_legal_kmp_and_near_match_fast(self) -> None:
+        long_cit = ("a" * 12000) + "b"
+        near_court = ("a" * 4000) + "c"
+        records = []
+        for i in range(12):
+            if i % 2 == 0:
+                records.append(
+                    {
+                        "id": f"lc{i}",
+                        "section": "aglc_case",
+                        "title": [{"kind": "plainWord", "text": f"Case{i}"}],
+                        "legalCitation": long_cit,
+                        "court": near_court,
+                        "date": {"status": "published", "date": {"year": 2024}},
+                    }
+                )
+            else:
+                records.append(
+                    {
+                        "id": f"lg{i}",
+                        "section": "aglc_legislation",
+                        "title": [{"kind": "plainWord", "text": f"Act{i}"}],
+                        "legalCitation": long_cit,
+                        "jurisdiction": near_court,
+                        "date": {"status": "published", "date": {"year": 2024}},
+                    }
+                )
+        proc, elapsed = self._run_cli(
+            {"schemaVersion": 1, "style": "harvard_au", "records": records, "clusters": []},
+            timeout=4.0,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        plan = json.loads(proc.stdout)
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(len(plan.get("bibliography", [])), 12)
+        self.assertLess(elapsed, 2.0, f"Long HarvardAU legal KMP took {elapsed:.3f}s (expected < 2.0s)")
+
 
 if __name__ == "__main__":
     unittest.main()

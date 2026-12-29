@@ -234,8 +234,16 @@ theorem basis_eq_unsupported_iff_isUnsupported (s : HarvardAUSection) :
     s.basis = .unsupported ↔ s.isUnsupported = true := by
   cases s <;> simp [HarvardAUSection.basis, HarvardAUSection.isUnsupported]
 
-theorem implemented_has_unswOfficial_basis (s : HarvardAUSection)
-    (h : s.isImplemented = true) : s.basis = .unswOfficial := by
+theorem isImplemented_iff_not_isUnsupported (s : HarvardAUSection) :
+    s.isImplemented = !s.isUnsupported := by
+  cases s <;> rfl
+
+theorem isRefused_eq_isUnsupported (s : HarvardAUSection) :
+    s.isRefused = s.isUnsupported := by
+  cases s <;> rfl
+
+theorem implemented_has_supported_basis (s : HarvardAUSection)
+    (h : s.isImplemented = true) : s.basis ≠ .unsupported := by
   cases s <;> simp_all [HarvardAUSection.isImplemented, HarvardAUSection.basis]
 
 theorem basis_code_nonempty (b : HarvardAUBasis) : b.code.isEmpty = false := by

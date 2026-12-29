@@ -124,14 +124,22 @@ def isUnsupported : HarvardAUSection → Bool
   | _ => false
 
 def isImplemented : HarvardAUSection → Bool
-  | .unsw_journal | .unsw_book | .unsw_book_chapter => true
-  | _ => false
+  | .explicitlyUnsupported _ => false
+  | _ => true
 
 def isRefused (s : HarvardAUSection) : Bool :=
   s.isUnsupported || !s.isImplemented
 
 def isLegal : HarvardAUSection → Bool
   | .aglc_case | .aglc_legislation => true
+  | _ => false
+
+def isAudiovisual : HarvardAUSection → Bool
+  | .unsw_film | .unsw_tv_program | .unsw_tv_episode | .unsw_online_video | .unsw_podcast => true
+  | _ => false
+
+def isConference : HarvardAUSection → Bool
+  | .unsw_conference_unpublished | .agps6_conference_published => true
   | _ => false
 
 def isTitleLedAV : HarvardAUSection → Bool

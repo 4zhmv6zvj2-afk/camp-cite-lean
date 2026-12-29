@@ -167,4 +167,12 @@ theorem unsw_nodate_precedes_in_press :
     cmpUNSWDateSortKey (unswDateSortKey .noDate)
       (unswDateSortKey .inPress) = .lt := rfl
 
+theorem unsw_legal_embedded_year_precedes_nodate :
+    let recCase : HarvardAURecord :=
+      { id := ct "c_mabo"
+        harvardSection := .aglc_case
+        title := { tokens := [.properNoun (ct "Mabo"), .plainWord (ct "v"), .properNoun (ct "Queensland")] }
+        legalCitation := some (ct "(1992) 175 CLR 1") }
+    cmpUNSWDateSortKey (unswRecordDateSortKey recCase) (unswDateSortKey .noDate) = .lt := rfl
+
 end CampCite.HarvardAU.Proofs

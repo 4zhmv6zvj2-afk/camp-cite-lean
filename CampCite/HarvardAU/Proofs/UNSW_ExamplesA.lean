@@ -1,0 +1,154 @@
+import CampCite.HarvardAU.Plan
+
+namespace CampCite.HarvardAU.Proofs
+
+open CampCite.Core
+open CampCite.HarvardAU
+
+private def c (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
+  CleanText.mkClean s h
+
+private def ch (parts : List String) : List Char :=
+  parts.flatMap String.toList
+
+private def p (sur init : String)
+    (hs : isCleanChars sur.toList = true := by decide)
+    (hi : isCleanChars init.toList = true := by decide) : Contributor :=
+  .person { surname := CleanText.mkClean sur hs, initials := CleanText.mkClean init hi }
+
+private def exJournal : HarvardAURecord :=
+  { id := c "ex_jn", harvardSection := .unsw_journal
+    creators := [p "Patel" "R. K.", p "Chen" "L."]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (c "Coastal"), .plainWord (c "Sediment"), .plainWord (c "Transport")] }
+    containerTitle := some { text := c "journal of coastal science" }
+    volume := some (c "18"), issue := some (c "3")
+    locator := some (.numericRange 112 128)
+    doi := some (NormalizedUrl.mkUrl "https://doi.org/10.5555/example.jcs.2024") }
+
+theorem unsw_ex_journal :
+    (renderReference exJournal none).plainChars =
+    ch ["Patel, RK & Chen, L 2024, 'Coastal sediment transport', ",
+        "Journal of Coastal Science, vol. 18, no. 3, pp. 112-128, DOI:10.5555/example.jcs.2024."] := rfl
+
+private def exBook : HarvardAURecord :=
+  { id := c "ex_bk", harvardSection := .unsw_book
+    creators := [p "Kerr" "G."]
+    date := .published { year := 2020 }
+    title := { tokens := [.plainWord (c "Tidal"), .plainWord (c "Basins")] }
+    edition := some (c "3rd")
+    publisher := some (c "Harbour Press"), publisherPlace := some (c "Sydney") }
+
+theorem unsw_ex_book :
+    (renderReference exBook none).plainChars =
+    ch ["Kerr, G 2020, Tidal basins, 3rd edn, Harbour Press, Sydney."] := rfl
+
+private def exChapter : HarvardAURecord :=
+  { id := c "ex_ch", harvardSection := .unsw_book_chapter
+    creators := [p "Silva" "M."]
+    editors := [p "Hudson" "W."]
+    date := .published { year := 2021 }
+    title := { tokens := [.plainWord (c "Estuary"), .plainWord (c "Mapping")] }
+    containerTitle := some { text := c "Marine Field Methods" }
+    publisher := some (c "Bayside Press"), publisherPlace := some (c "Melbourne")
+    locator := some (.numericRange 45 60) }
+
+theorem unsw_ex_book_chapter :
+    (renderReference exChapter none).plainChars =
+    ch ["Silva, M 2021, 'Estuary mapping', in W Hudson (ed.), ",
+        "Marine field methods, Bayside Press, Melbourne, pp. 45-60."] := rfl
+
+private def exReportCat : HarvardAURecord :=
+  { id := c "ex_rep1", harvardSection := .unsw_report
+    creators := [.organisation { name := c "Coastal Statistics Office" }]
+    date := .published { year := 2023 }
+    title := { tokens := [.plainWord (c "Annual"), .plainWord (c "Harbour"), .plainWord (c "Census")] }
+    reportNumber := some (c "Cat. no. 4102.0")
+    publisher := some (c "Coastal Statistics Office"), publisherPlace := some (c "Canberra") }
+
+theorem unsw_ex_report_cat_no :
+    (renderReference exReportCat none).plainChars =
+    ch ["Coastal Statistics Office 2023, Annual harbour census, ",
+        "Cat. no. 4102.0, Coastal Statistics Office, Canberra."] := rfl
+
+private def exReportNum : HarvardAURecord :=
+  { id := c "ex_rep2", harvardSection := .unsw_report
+    creators := [p "Benson" "T."]
+    date := .published { year := 2022 }
+    title := { tokens := [.plainWord (c "Storm"), .plainWord (c "Surge"), .plainWord (c "Review")] }
+    reportNumber := some (c "42")
+    institution := some (c "Ocean Research Institute"), publisherPlace := some (c "Brisbane") }
+
+theorem unsw_ex_report_auto_prefix :
+    (renderReference exReportNum none).plainChars =
+    ch ["Benson, T 2022, Storm surge review, Report No. 42, Ocean Research Institute, Brisbane."] := rfl
+
+private def exThesisDb : HarvardAURecord :=
+  { id := c "ex_th", harvardSection := .unsw_thesis
+    creators := [p "Nolan" "E."]
+    date := .published { year := 2023 }
+    title := { tokens := [.plainWord (c "Seagrass"), .plainWord (c "Recovery"), .plainWord (c "Models")] }
+    institution := some (c "University of Bayside")
+    archive := some (c "ProQuest Dissertations")
+    accessedDate := some { year := 2025, month := some 3, day := some 10 } }
+
+theorem unsw_ex_thesis_database :
+    (renderReference exThesisDb none).plainChars =
+    ch ["Nolan, E 2023, 'Seagrass recovery models', PhD thesis, ",
+        "University of Bayside, accessed 10 March 2025 from ProQuest Dissertations."] := by decide
+
+private def exNewspaper : HarvardAURecord :=
+  { id := c "ex_news", harvardSection := .unsw_newspaper
+    creators := [p "Grant" "A."]
+    date := .published { year := 2024, month := some 3, day := some 7 }
+    title := { tokens := [.plainWord (c "Port"), .plainWord (c "Expansion"), .plainWord (c "Approved")] }
+    containerTitle := some { text := c "the sydney coastal herald" }
+    locator := some (.single 21) }
+
+theorem unsw_ex_newspaper :
+    (renderReference exNewspaper none).plainChars =
+    ch ["Grant, A 2024, 'Port expansion approved', The Sydney Coastal Herald, 7 March, p. 21."] := rfl
+
+private def exWebSameEntity : HarvardAURecord :=
+  { id := c "ex_web", harvardSection := .unsw_webpage
+    creators := [.organisation { name := c "Marine Conservation Council" }]
+    date := .published { year := 2024 }
+    title := { tokens := [.plainWord (c "Reef"), .plainWord (c "Protection"), .plainWord (c "Guidelines")] }
+    containerTitle := some { text := c "Marine Conservation Council" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/reef-guidelines")
+    accessedDate := some { year := 2025, month := some 2, day := some 14 } }
+
+theorem unsw_ex_webpage_same_entity_omitted :
+    (renderReference exWebSameEntity none).plainChars =
+    ch ["Marine Conservation Council 2024, Reef protection guidelines, ",
+        "accessed 14 February 2025, <https://example.org/reef-guidelines>."] := by decide
+
+private def exSocialReal : HarvardAURecord :=
+  { id := c "ex_soc1", harvardSection := .unsw_social_media
+    creators := [p "Mercer" "J."]
+    date := .published { year := 2024, month := some 3, day := some 7 }
+    title := { tokens := [.plainWord (c "New"), .plainWord (c "coastal"), .plainWord (c "monitoring"), .plainWord (c "buoy"), .plainWord (c "deployed")] }
+    containerTitle := some { text := c "X" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/posts/101")
+    accessedDate := some { year := 2024, month := some 4, day := some 15 } }
+
+theorem unsw_ex_social_media_real_name :
+    (renderReference exSocialReal none).plainChars =
+    ch ["Mercer, J 2024, 'New coastal monitoring buoy deployed', ",
+        "X post, 7 March, accessed 15 April 2024, <https://example.org/posts/101>."] := by decide
+
+private def exSocialHandle : HarvardAURecord :=
+  { id := c "ex_soc2", harvardSection := .unsw_social_media
+    handle := some (c "reefwatch_au")
+    date := .published { year := 2024, month := some 5, day := some 2 }
+    title := { tokens := [.plainWord (c "Morning"), .plainWord (c "tide"), .plainWord (c "chart")] }
+    containerTitle := some { text := c "Instagram" }
+    url := some (NormalizedUrl.mkUrl "https://example.org/reel/202")
+    accessedDate := some { year := 2024, month := some 5, day := some 3 } }
+
+theorem unsw_ex_social_media_handle_fallback :
+    (renderReference exSocialHandle none).plainChars =
+    ch ["@reefwatch_au 2024, 'Morning tide chart', Instagram post, ",
+        "2 May, accessed 3 May 2024, <https://example.org/reel/202>."] := by decide
+
+end CampCite.HarvardAU.Proofs

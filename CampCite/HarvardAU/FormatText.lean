@@ -308,4 +308,108 @@ def displayDoiClean (raw : CleanText) : CleanText :=
   if dropN == 0 then raw
   else ⟨raw.chars.drop dropN, isCleanChars_drop dropN raw.chars raw.clean⟩
 
+def stripBracketsClean (t : CleanText) : CleanText :=
+  let t1 := Title.trimCollapseClean t
+  let stripped :=
+    let cs := t1.chars.dropWhile (fun c => c == '[' || c == ']' || isUnicodeWhitespace c)
+    let rev := cs.reverse.dropWhile (fun c => c == '[' || c == ']' || isUnicodeWhitespace c)
+    rev.reverse
+  match CleanText.ofChars? stripped with
+  | some c => Title.trimCollapseClean c
+  | none => CleanText.empty
+
+def sameEntity (a b : CleanText) : Bool :=
+  if a.isEmpty || b.isEmpty then false
+  else foldSortChars (stripTrailingDotClean a).chars == foldSortChars (stripTrailingDotClean b).chars
+
+private def startsWithUR (cs : List Char) : Bool :=
+  match cs with
+  | c :: '/' :: _ => c == 'u' || c == 'U' || c == 'r' || c == 'R'
+  | _ => false
+
+/-- Normalize a social-media or AV handle without double `@`, preserving `u/`, `r/`, and spaced names. -/
+def normalizeHandleUNSW (raw : CleanText) : Option CleanText :=
+  let t0 := Title.trimCollapseClean raw
+  let t1 :=
+    if t0.chars.head? == some '[' && t0.chars.getLast? == some ']' then
+      stripBracketsClean t0
+    else t0
+  if t1.isEmpty then none
+  else if startsWithUR t1.chars then some t1
+  else if t1.chars.contains ' ' && t1.chars.head? != some '@' then some t1
+  else
+    let strippedChars := (t1.chars.dropWhile (fun c => c == '@')).dropWhile isUnicodeWhitespace
+    match CleanText.ofChars? strippedChars with
+    | none => none
+    | some s =>
+      let s' := Title.trimCollapseClean s
+      if s'.isEmpty then none
+      else if startsWithUR s'.chars then some s'
+      else some (CleanText.append (ct "@") s')
+
+private def isSemverDigitGroup (cs : List Char) : Bool :=
+  !cs.isEmpty && cs.length <= 4 && cs.all isAsciiDigit
+
+private def isPrereleaseTag (cs : List Char) : Bool :=
+  let low := cs.map Title.asciiToLower
+  let tags := ["alpha", "beta", "rc", "dev", "pre"].map String.toList
+  tags.any fun tag =>
+    if low == tag then true
+    else if listHasPrefix low tag then
+      match low.drop tag.length with
+      | '.' :: rest | '-' :: rest => isSemverDigitGroup rest
+      | _ => false
+    else false
+
+private def isSemverBody (cs : List Char) : Bool :=
+  let (core, preOpt) :=
+    match cs.span (fun c => c != '-') with
+    | (a, '-' :: b) => (a, some b)
+    | (a, _) => (a, none)
+  let rec splitDots (cur : List Char) (acc : List (List Char)) : List Char → List (List Char)
+    | [] => (cur.reverse :: acc).reverse
+    | '.' :: rest => splitDots [] (cur.reverse :: acc) rest
+    | c :: rest => splitDots (c :: cur) acc rest
+  let parts := splitDots [] [] core
+  let partsOk := !parts.isEmpty && parts.length <= 5 && parts.all isSemverDigitGroup
+  let preOk := match preOpt with
+    | none => true
+    | some pre => isPrereleaseTag pre
+  partsOk && preOk
+
+private def isLeadingVersionWord (cs : List Char) : Bool :=
+  let low := cs.map Title.asciiToLower
+  let checkPref (p : List Char) : Bool :=
+    listHasPrefix low p &&
+    match low.drop p.length with
+    | [] => true
+    | c :: _ => !isAsciiAlpha c && !isAsciiDigit c
+  checkPref "versions".toList || checkPref "version".toList
+
+/-- Format a software/dataset version label in UNSW lowercase form (`version 4.3.1`). -/
+def formatVersionUNSW? (v : CleanText) : Option CleanText :=
+  let t := Title.trimCollapseClean v
+  if t.isEmpty then none
+  else if isLeadingVersionWord t.chars then
+    match t.chars with
+    | c :: rest =>
+      match CleanText.ofChars? (Title.asciiToLower c :: rest) with
+      | some c' => some c'
+      | none => some t
+    | [] => none
+  else
+    match t.chars with
+    | 'v' :: rest =>
+      if isSemverBody rest then
+        match CleanText.ofChars? rest with
+        | some r => some (CleanText.append (ct "version ") r)
+        | none => some t
+      else some t
+    | 'V' :: rest =>
+      if isSemverBody rest then some (CleanText.append (ct "version ") t)
+      else some t
+    | cs =>
+      if isSemverBody cs then some (CleanText.append (ct "version ") t)
+      else some t
+
 end CampCite.HarvardAU.FormatText

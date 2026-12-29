@@ -3,6 +3,7 @@ import CampCite.HarvardAU.Section
 import CampCite.HarvardAU.FormatText
 import CampCite.HarvardAU.FormatDates
 import CampCite.HarvardAU.FormatCommon
+import CampCite.HarvardAU.Fallback_AGLC_Jurisdiction
 
 namespace CampCite.HarvardAU
 
@@ -10,6 +11,7 @@ open CampCite.Core
 open CampCite.HarvardAU.FormatText
 open CampCite.HarvardAU.FormatDates
 open CampCite.HarvardAU.FormatCommon
+open CampCite.HarvardAU.Fallback_AGLC_Jurisdiction
 
 /-- UNSW Harvard date sort key: dated chronological (0) < undated `n.d.` (1) < `in press`/`forthcoming` (2). -/
 structure UNSWDateSortKey where
@@ -49,7 +51,23 @@ def unswContributorSortKey : Contributor → ContributorSortKey
     { primary := foldTitleSortChars o'.name.chars, secondary := [], tertiary := [] }
 
 def recordTitleSortChars (r : HarvardAURecord) : List Char :=
-  foldTitleSortChars (renderTitleMinimal r.titlePreserveCase r.title).chars
+  if r.harvardSection.isLegal then
+    let t := renderTitleVerbatim r
+    let src := if !t.isEmpty then t else r.legalCitation.getD CleanText.empty
+    foldTitleSortChars src.chars
+  else
+    foldTitleSortChars (renderTitleMinimal r.titlePreserveCase r.title).chars
+
+def unswRecordDateSortKey (r : HarvardAURecord) : UNSWDateSortKey :=
+  let ds := effectiveBibDate r
+  match ds with
+  | .noDate =>
+    if r.harvardSection.isLegal then
+      match legalSortYear r with
+      | some y => { group := 0, year := y, endYear := 0 }
+      | none => unswDateSortKey .noDate
+    else unswDateSortKey .noDate
+  | other => unswDateSortKey other
 
 def creatorlessSortKey (r : HarvardAURecord) : ContributorSortKey :=
   let tChars := recordTitleSortChars r
@@ -75,7 +93,7 @@ def makeUNSWSortKey (r : HarvardAURecord) : UNSWSortKey :=
     if normCreators.isEmpty then [creatorlessSortKey r]
     else normCreators.map unswContributorSortKey
   { creatorKeys := creators
-    dateKey := unswDateSortKey (effectiveBibDate r)
+    dateKey := unswRecordDateSortKey r
     titleKey := recordTitleSortChars r }
 
 def unswCompareKey (k1 k2 : UNSWSortKey) : Ordering :=
