@@ -20,19 +20,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Sentence-case title breaks and leading opening delimiters (`CampCite/Core/Title.lean`):**
   - Updated `joinTokens` to reset capitalization after sentence-ending `?` or `!` (both standalone punctuation tokens and word tokens ending with `?` or `!`) while keeping words after `:` lowercase for UNSW minimal sentence case.
-  - Updated `capitalizeClean` to preserve leading opening delimiters (`(`, `[`, `{`, `'`, `"`, `“`, `‘`) and uppercase the first character following them while lowercasing the remaining characters using a tail-recursive accumulator helper with full `isCleanChars` preservation proofs.
+  - Updated `capitalizeClean` to preserve leading opening delimiters (`(`, `[`, `{`, `'`, `"`, `“`, `‘`) and uppercase the first character following them while lowercasing the remaining characters using a tail-recursive accumulator helper (`capitalizeCharsGo` + `List.reverseAux`) with full `isCleanChars` preservation proofs.
 - **Harvard AU (`CampCite.HarvardAU`) reference and in-text formatting fidelity:**
-  - Extracted shared `FormatCommon.validAccessedAU?`, `FormatCommon.appendArchiveOrOnlineTail` (reused in `UNSW_Theses`, `UNSW_Books`, and `UNSW_News`, removing duplicate archive logic in `UNSW_Theses.lean`), and `FormatCommon.noAuthorNewspaperTitle?` (reused in `UNSW_InText` and `UNSW_Disambiguate` so authorless newspaper articles share the maximal-case newspaper title collision key and receive `a`/`b` suffixes when same-paper/same-year).
+  - Extracted shared `FormatCommon.validAccessedAU?` and `FormatCommon.appendArchiveOrOnlineTail` (reused in `UNSW_Theses`, `UNSW_Books`, and `UNSW_News`, removing duplicated local archive logic).
   - Updated `formatBook` to render editors as `<names> (ed.)` / `<names> (eds)` when authors are also present, separate `partLabel` with a terminal period before the contributed note, emit `genre` and formatted `version` after publisher/place, and finish with `appendArchiveOrOnlineTail`.
-  - Updated `formatReport` to emit `partLabel` after title/year and emit `genre` when `formatReportNumberUNSW?` returns `none` without doubling consumed prefixes.
-  - Updated `formatNewspaper` to finish with `appendArchiveOrOnlineTail` and, for unattributed articles, omit the year after the quoted article title and place `Day Month Year` (or `Year`) after the italic newspaper title; updated `renderNoAuthorHeading` to lead authorless newspaper in-text citations with the italic maximal-case newspaper title when present.
+  - Updated `formatReport` to emit `partLabel` after title/year alongside lowercased `genre` when `formatReportNumberUNSW?` returns `none`.
   - Updated `formatWebpage` to emit `cleanGenre? r.genre` (such as `media release`) between title/year and site name.
   - Updated `recordDateText` so `unsw_tv_program` in-text citations prepend `Day Month` before the year when available.
-  - Updated `formatTvEpisode` to render italic episode title `: ` roman maximal-case series title ` Year` before genre/publisher/place/date, keeping in-text citations quoted; updated `formatOnlineVideo` to place `publisherPlace` before `online video` on creator-led entries and insert a comma before the year on title-led entries.
+  - Updated `formatTvEpisode` to render italic episode title `: ` roman maximal-case series title ` Year` before genre/publisher/place/date, keeping in-text citations quoted; updated `formatOnlineVideo` to insert a comma before the year on title-led entries.
 - **APA 7th secondary citation `.noDate` primary handling (`CampCite/APA7/Ch08_InTextItem.lean`, `CampCite/APA7/Ch08_InText.lean`):**
   - Split single-item rendering into `CampCite/APA7/Ch08_InTextItem.lean` (keeping `isAttachingPunct`, `formatPrefix`, `formatSuffix`, and `joinNamesInText` private to that module), omitted `n.d.` before `as cited in` when the primary record has `date == .noDate` and is non-legal in both parenthetical and narrative secondary citations (keeping `n.d.` on non-secondary citations and undated secondary sources), and omitted the leading comma when no prefix date or author precedes `as cited in`.
 - **Local oracle relative `--out` path handling (`scripts/run_local_oracle.py`):**
   - Resolved `out_path` before calling `relative_to(root)` and fell back to `out_path.as_posix()` when outside `--root`.
+
+## 0.4.3 - 2026-12-29
+
+### Fixed
+
+- **UNSW social media genre casing & CTR 13th `G3.3`/`G3.4` traceability notes (PR #23):**
+  - Lowercased the `X post` social-media genre label in `CampCite/HarvardAU/UNSW_SocialMedia.lean` (with synthetic proof coverage in `CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean` and an updated cross-style synthetic bank expectation).
+  - Reconciled `G3.3` and `G3.4` DOI notes in `contracts/ctr13-traceability.json` with the verified implementation.
+- **APA 7th and UNSW Australian Harvard official-guide fixes (PR #24):**
+  - Fixed 11 APA 7th formatting and matching bugs across `Ch10_Books`, `Ch10_Periodicals`, `Ch10_Reports`, `Ch10_SocialWeb`, `Ch11_LegalMatch`, `FormatDates`, `FormatFields`, `FormatMeta`, `FormatText`, and `Section` (word-bounded agency-prefixed report numbers, journal season when month is absent, full reference-work dates, journal `archiveId` placement, book illustrators from `otherContributors`, repository report `archiveId`/`archive`, em-dash word boundary in 20-word social truncation, plain forum usernames without forced `@`, reference-work container version and post-container genre brackets, post-em-dash sentence case, and `C.F.R.`/US state administrative code recognition).
+  - Fixed 7 UNSW Australian Harvard formatting and disambiguation bugs across `UNSW_News`, `UNSW_Books`, `UNSW_Reports`, `UNSW_Audiovisual`, `UNSW_Conferences`, `UNSW_Disambiguate`, `FormatCommon`, and `CampCite/Core/Title.lean` (newspaper day/month-before-year dates, unattributed italicized newspaper in-text titles and accessed/database archive tails, e-book genre rendering and online `publisherPlace` suppression, lowercased report genre when `reportNumber` is absent, sentence-case capitalization after `?`, `publisherPlace` before online video format labels, and non-duplicated `paper presented at the`).
+  - Added 20 fresh synthetic kernel-checked Lean proofs covering the fixes across `CampCite/APA7/Proofs/` and `CampCite/HarvardAU/Proofs/`, and updated affected synthetic UNSW golden vectors.
+
+### Changed
+
+- **Dated local official-guide checks & release metadata:**
+  - Updated `README.md` with dated (2026-12-29) verification results: UK Harvard (*Cite Them Right* 13th ed.) `231/231`, APA 7th `116/117` (across 28/32 implemented leaves; 1 deferred truncation quote-stripping divergence; 4 leaves without worked examples in the local set), UNSW Australian Harvard `42/44` (across 14/16 UNSW official leaves; `42/42` on unambiguous rules; 2 deferred cases where UNSW's own HTML pages disagree on comma/period punctuation; 2 official and 9 fallback leaves without worked examples in the local set), and Bucket 1 public synthetic cross-style bank `57/57`.
+  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.4.3` (wire `schemaVersion` remains `1`).
 
 ## 0.4.2 - 2026-12-29
 
