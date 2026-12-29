@@ -292,4 +292,10 @@ theorem apa_09_other_example :
     (renderReference recOther none).plainChars =
     ch ["Bauer, K. (2024). Field calibration sheet [Technical note]. Harbour Institute."] := by decide
 
+theorem apa_09_other_fallback_warning :
+    (Audit.diagnoseRecord recOther).any
+      (fun d => d.code == ct "GENERIC_FALLBACK_USED" && d.severity == .warning) = true ∧
+    (Audit.diagnoseRecord recWebpage).any
+      (fun d => d.code == ct "GENERIC_FALLBACK_USED") = false := ⟨by decide, by decide⟩
+
 end CampCite.APA7.Proofs

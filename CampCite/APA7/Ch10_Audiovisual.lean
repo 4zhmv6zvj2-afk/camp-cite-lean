@@ -169,7 +169,7 @@ private def bracketOnlyTitleSegs (r : APARecord) (defaultBracket : CleanText)
   if segs.isEmpty then [] else titleWithSuffixSegs [] segs
 
 private def formatAvStandalone (r : APARecord) (suffix : Option Char)
-    (defaultBracket : CleanText) : List APASegment :=
+    (defaultBracket : CleanText) (origVerb : CleanText := ct "published") : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   let titleSegs : List APASegment :=
     if titleTxt.isEmpty then bracketOnlyTitleSegs r defaultBracket
@@ -188,7 +188,7 @@ private def formatAvStandalone (r : APARecord) (suffix : Option Char)
     | none, some plat => publisherSegs r (some plat.text)
     | none, none => publisherSegs r r.institution
   let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
-  let orig := originalWorkSegments r.originalDate r.originalTitle true
+  let orig := originalWorkSegments r.originalDate r.originalTitle true origVerb
   head ++ pubPart ++ avail ++ orig
 
 private def formatAvEpisode (r : APARecord) (suffix : Option Char)
@@ -248,20 +248,7 @@ def formatMusic (r : APARecord) (suffix : Option Char) : List APASegment :=
     let atxt := renderContainerSentence r.containerPreserveCase c
     if atxt.isEmpty then none else some atxt
   match albumOpt with
-  | none =>
-    let titleTxt := renderTitleSentence r.titlePreserveCase r.title
-    let titleSegs : List APASegment :=
-      if titleTxt.isEmpty then bracketOnlyTitleSegs r (ct "Album")
-      else
-        let tb := CleanText.concat
-          [translatedTitleText r, stackedBracketsText r.descriptors r.genre (some (ct "Album"))]
-        let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
-        titleWithSuffixSegs [.italic titleTxt] tbSeg
-    let head := formatAvHead r suffix titleSegs
-    let pubPart := publisherSegs r (r.publisher.orElse (fun _ => r.institution))
-    let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
-    let orig := originalWorkSegments r.originalDate r.originalTitle true (ct "recorded")
-    head ++ pubPart ++ avail ++ orig
+  | none => formatAvStandalone r suffix (ct "Album") (ct "recorded")
   | some albumTitle =>
     let titleTxt := renderTitleSentence r.titlePreserveCase r.title
     let titleSegs : List APASegment :=

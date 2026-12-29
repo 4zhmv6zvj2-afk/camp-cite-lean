@@ -66,29 +66,51 @@ def lowerClean (t : CleanText) : CleanText :=
 private def isLeadingOpenDelim (c : Char) : Bool :=
   c == '(' || c == '[' || c == '{' || c == '\'' || c == '"' || c == '“' || c == '‘'
 
-private def capitalizeChars : List Char → List Char
-  | [] => []
+private def capitalizeCharsGo (acc : List Char) : List Char → List Char
+  | [] => acc.reverse
   | c :: cs =>
-    if isLeadingOpenDelim c then c :: capitalizeChars cs
-    else asciiToUpper c :: cs.map asciiToLower
+    if isLeadingOpenDelim c then capitalizeCharsGo (c :: acc) cs
+    else List.reverseAux acc (asciiToUpper c :: cs.map asciiToLower)
 
-private theorem capitalizeChars_preserves_clean (cs : List Char) (h : isCleanChars cs = true) :
-    isCleanChars (capitalizeChars cs) = true := by
-  induction cs with
-  | nil => rfl
+private theorem isCleanChars_reverseAux (acc tail : List Char)
+    (hAcc : isCleanChars acc = true) (hTail : isCleanChars tail = true) :
+    isCleanChars (List.reverseAux acc tail) = true := by
+  induction acc generalizing tail with
+  | nil => exact hTail
+  | cons a rest ih =>
+    simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at hAcc
+    exact ih (a :: tail) hAcc.2
+      (by simp only [isCleanChars, List.all_cons, hAcc.1, Bool.true_and]; exact hTail)
+
+private theorem capitalizeCharsGo_preserves_clean (acc cs : List Char)
+    (hAcc : isCleanChars acc = true) (hCs : isCleanChars cs = true) :
+    isCleanChars (capitalizeCharsGo acc cs) = true := by
+  induction cs generalizing acc with
+  | nil =>
+    unfold capitalizeCharsGo
+    exact isCleanChars_reverseAux acc [] hAcc rfl
   | cons c rest ih =>
-    simp only [isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at h
-    unfold capitalizeChars
+    simp only [isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at hCs
+    unfold capitalizeCharsGo
     by_cases ho : isLeadingOpenDelim c = true
-    . simp only [ho, ↓reduceIte, isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true']
-      exact ⟨h.1, ih h.2⟩
-    . simp only [ho, Bool.false_eq_true, ↓reduceIte, isCleanChars, List.all_cons, Bool.and_eq_true]
+    . simp only [ho, ↓reduceIte]
+      have hAcc' : isCleanChars (c :: acc) = true := by
+        simp only [isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true']
+        exact ⟨hCs.1, hAcc⟩
+      exact ih (c :: acc) hAcc' hCs.2
+    . simp only [ho, Bool.false_eq_true, ↓reduceIte]
       have hHead : (!isForbiddenControl (asciiToUpper c)) = true := by
-        rw [asciiToUpper_preserves_clean c h.1]; rfl
-      exact ⟨hHead, map_preserves_clean asciiToLower asciiToLower_preserves_clean rest h.2⟩
+        rw [asciiToUpper_preserves_clean c hCs.1]; rfl
+      have hTail : isCleanChars (asciiToUpper c :: rest.map asciiToLower) = true := by
+        simp only [isCleanChars, List.all_cons, hHead, Bool.true_and]
+        exact map_preserves_clean asciiToLower asciiToLower_preserves_clean rest hCs.2
+      exact isCleanChars_reverseAux acc (asciiToUpper c :: rest.map asciiToLower) hAcc hTail
+
+private def capitalizeChars (cs : List Char) : List Char :=
+  capitalizeCharsGo [] cs
 
 def capitalizeClean (t : CleanText) : CleanText :=
-  ⟨capitalizeChars t.chars, capitalizeChars_preserves_clean t.chars t.clean⟩
+  ⟨capitalizeChars t.chars, capitalizeCharsGo_preserves_clean [] t.chars rfl t.clean⟩
 
 def isClosingOrAttachedPunct (cs : List Char) : Bool :=
   match cs with

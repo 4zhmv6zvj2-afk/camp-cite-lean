@@ -70,6 +70,10 @@ theorem fallback_ex_other :
     (renderReference exOther none).plainChars =
     ch ["Diaz, R 2023, Harbour map collection, State Cartographic Office, Adelaide."] := rfl
 
+theorem fallback_ex_other_warning :
+    (Audit.diagnoseRecord exOther).any
+      (fun d => d.code == ct "GENERIC_FALLBACK_USED" && d.severity == .warning) = true := by decide
+
 private def exPreprintArxiv : HarvardAURecord :=
   { id := c "ex_pre", harvardSection := .apa_preprint
     creators := [p "Kim" "D.", p "Sato" "K."]

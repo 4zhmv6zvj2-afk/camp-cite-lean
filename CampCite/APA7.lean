@@ -9,6 +9,7 @@ import CampCite.APA7.Ch11_LegalMatch
 import CampCite.APA7.Ch11_Legal
 import CampCite.APA7.Ch09_Sort
 import CampCite.APA7.Ch08_Disambiguate
+import CampCite.APA7.Ch08_InTextItem
 import CampCite.APA7.Ch08_InText
 import CampCite.APA7.Ch10_Periodicals
 import CampCite.APA7.Ch10_Books

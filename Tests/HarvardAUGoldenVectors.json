@@ -6057,7 +6057,9 @@
           {"id": "c_sec_par", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressDate": true, "secondaryOf": "pt24"}]},
           {"id": "c_sec_sup", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressAuthor": true, "suppressDate": true, "secondaryOf": "pt24"}]},
           {"id": "c_sec_nar", "mode": "narrative", "items": [{"recordId": "hb21", "suppressDate": true, "secondaryOf": "pt24"}]},
-          {"id": "c_mix", "mode": "parenthetical", "items": [{"recordId": "hb21"}, {"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]}
+          {"id": "c_mix", "mode": "parenthetical", "items": [{"recordId": "hb21"}, {"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_same_loc", "mode": "parenthetical", "items": [{"recordId": "hb21", "locator": {"kind": "single", "page": 8}}, {"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_same_noloc", "mode": "parenthetical", "items": [{"recordId": "hb21"}, {"recordId": "hb21", "suppressDate": true}]}
         ]
       },
       "expectedVerdict": "ready",
@@ -6070,7 +6072,9 @@
         {"id": "c_sec_par", "plain": "(Harbour, cited in Patel 2024)", "expectedItalics": []},
         {"id": "c_sec_sup", "plain": "(cited in Patel 2024)", "expectedItalics": []},
         {"id": "c_sec_nar", "plain": "Harbour (cited in Patel 2024)", "expectedItalics": []},
-        {"id": "c_mix", "plain": "(Harbour 2021; Harbour, p. 8)", "expectedItalics": []}
+        {"id": "c_mix", "plain": "(Harbour 2021; Harbour, p. 8)", "expectedItalics": []},
+        {"id": "c_same_loc", "plain": "(Harbour 2021, p. 8; Harbour, p. 8)", "expectedItalics": []},
+        {"id": "c_same_noloc", "plain": "(Harbour 2021; Harbour)", "expectedItalics": []}
       ],
       "expectedBibliography": [
         {

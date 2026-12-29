@@ -371,10 +371,12 @@ def appendPublisherPlace (segs : List UNSWSegment)
   let s1 := addCommaPlain segs (pub.map stripStrayTrailingPeriod)
   addCommaPlain s1 (place.map stripStrayTrailingPeriod)
 
+private def validAccessedAU? (r : HarvardAURecord) : Option CleanText :=
+  r.accessedDate.bind fun d => if d.isValid then some (formatAccessedDateAU d) else none
+
 /-- UNSW online tail: `, DOI:10.xxxx` (omitting accessed unless `isDynamicWeb`) or `, accessed Day Month Year, <URL>`. -/
 def appendOnlineTail (segs : List UNSWSegment) (r : HarvardAURecord) : List UNSWSegment :=
-  let accessedOpt := r.accessedDate.bind fun d =>
-    if d.isValid then some (formatAccessedDateAU d) else none
+  let accessedOpt := validAccessedAU? r
   match r.doi with
   | some d =>
     let s1 :=
@@ -400,9 +402,7 @@ def appendArchiveOrOnlineTail (segs : List UNSWSegment) (r : HarvardAURecord) : 
     if t.isEmpty then none else some t
   match r.doi, r.url, archOpt with
   | none, none, some arch =>
-    let accessedOpt := r.accessedDate.bind fun d =>
-      if d.isValid then some (formatAccessedDateAU d) else none
-    match accessedOpt with
+    match validAccessedAU? r with
     | some acc => addCommaPlain segs (some (CleanText.concat [ct "accessed ", acc, ct " from ", arch]))
     | none => addCommaPlain segs (some arch)
   | _, _, _ => appendOnlineTail segs r

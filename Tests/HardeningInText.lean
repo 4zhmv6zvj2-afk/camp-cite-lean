@@ -141,38 +141,11 @@ private def checkItx13To18 : IO Unit := do
   assertTrue "ITX-20c suffix in G1.6 chapter + in-book editor"
     (bibPlain p20 "s2" == "Brown, A., III (2024) 'Dock', in J. Smith, Jr. (ed.), Harbour Studies. Harbour Press, pp. 10–22.")
 
-private def checkTitleCapitalization : IO Unit := do
-  assertTrue "Title.capitalizeClean (Alpha" ((Title.capitalizeClean (CleanText.mkClean "(Alpha")).val == "(Alpha")
-  assertTrue "Title.capitalizeClean [BETA" ((Title.capitalizeClean (CleanText.mkClean "[BETA")).val == "[Beta")
-  assertTrue "Title.capitalizeClean WORLD" ((Title.capitalizeClean (CleanText.mkClean "WORLD")).val == "World")
-  assertTrue "Title.capitalizeClean {gamma" ((Title.capitalizeClean (CleanText.mkClean "{gamma")).val == "{Gamma")
-  assertTrue "Title.capitalizeClean quotes" (
-    (Title.capitalizeClean (CleanText.mkClean "'delta")).val == "'Delta" &&
-    (Title.capitalizeClean (CleanText.mkClean "\"epsilon")).val == "\"Epsilon" &&
-    (Title.capitalizeClean (CleanText.mkClean "“zeta")).val == "“Zeta" &&
-    (Title.capitalizeClean (CleanText.mkClean "‘eta")).val == "‘Eta")
-  let wt : WorkTitle :=
-    { tokens :=
-      [.plainWord (CleanText.mkClean "Why?"),
-       .plainWord (CleanText.mkClean "(alpha"),
-       .punct (CleanText.mkClean "!"),
-       .plainWord (CleanText.mkClean "[BETA"),
-       .punct (CleanText.mkClean ":"),
-       .plainWord (CleanText.mkClean "WORLD"),
-       .plainWord (CleanText.mkClean "next"),
-       .punct (CleanText.mkClean "?"),
-       .plainWord (CleanText.mkClean "after"),
-       .plainWord (CleanText.mkClean "storm!"),
-       .plainWord (CleanText.mkClean "end")] }
-  assertTrue "WorkTitle.renderSentenceCase ?/!/open delim/colon"
-    (wt.renderSentenceCase.val == "Why? (Alpha! [Beta: world next? After storm! End")
-
 def runChecks : IO Unit := do
   checkItx01To03
   checkItx04To07
   checkItx08To12
   checkItx13To18
-  checkTitleCapitalization
-  IO.println "Tests.HardeningInText: PASS (ITX-01..20 + Title)"
+  IO.println "Tests.HardeningInText: PASS (ITX-01..20)"
 
 end Tests.HardeningInText

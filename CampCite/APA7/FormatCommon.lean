@@ -336,43 +336,6 @@ def originalWorkSegments (origDate : Option PartialDate) (origTitle : Option Wor
     | none =>
       [.plain (CleanText.concat [ct " (Original work ", verb, ct " ", yr, ct ")"])]
 
-def isAttachingPunct (c : Char) : Bool :=
-  isUnicodeWhitespace c || c == ',' || c == ';' || c == '.' || c == ':'
-
-def formatPrefix (pOpt : Option CleanText) : List APASegment :=
-  match pOpt with
-  | none => []
-  | some p =>
-    if CleanText.isBlank p then []
-    else if p.chars.getLast?.map isUnicodeWhitespace == some true then [.plain p]
-    else [.plain (CleanText.append p (ct " "))]
-
-def formatSuffix (sOpt : Option CleanText) : List APASegment :=
-  match sOpt with
-  | none => []
-  | some s =>
-    if CleanText.isBlank s then []
-    else
-      match s.chars.head? with
-      | some c =>
-        if isAttachingPunct c then [.plain s]
-        else [.plain (CleanText.append (ct " ") s)]
-      | none => []
-
-def joinNamesInText (useAmp : Bool) (names : List CleanText) : CleanText :=
-  let conj := if useAmp then ct " & " else ct " and "
-  let oxford := if useAmp then ct ", & " else ct ", and "
-  match names with
-  | [] => CleanText.empty
-  | [a] => a
-  | [a, b] => CleanText.concat [a, conj, b]
-  | a :: rest =>
-    let rec go : List CleanText → CleanText
-      | [] => CleanText.empty
-      | [last] => CleanText.append oxford last
-      | mid :: more => CleanText.concat [ct ", ", mid, go more]
-    CleanText.append a (go rest)
-
 def missingDiag (code : String) (msg : String) (id : RecordId) (sev : Severity := .error)
     (hc : isCleanChars code.toList = true := by decide)
     (hm : isCleanChars msg.toList = true := by decide) : Diagnostic :=

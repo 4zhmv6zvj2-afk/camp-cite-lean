@@ -6,13 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
-## 0.4.3 - 2026-12-29
-
 ### Added
 
 - **Per-citation date suppression (`suppressDate` on `CitationItem`):**
   - Added optional `suppressDate : Bool := false` on `CampCite.Core.CitationItem` (encoded when `true` and omitted when `false` to preserve wire `schemaVersion = 1` backward compatibility), with updated round-trip proof in `CampCite/Export/WireCoreItemProofs.lean`.
-  - Honored `suppressDate` across `CampCite.APA7` (`Ch08_InText`), `CampCite.CTR13` (`InText`), and `CampCite.HarvardAU` (`UNSW_InText`, `UNSW_Disambiguate`), omitting the primary date in parenthetical, narrative, and secondary citations (avoiding leading commas before `cited in` / `as cited in`) and preventing date-suppressed items from deduplicating or collapsing with dated items.
+  - Honored `suppressDate` across `CampCite.APA7` (`Ch08_InTextItem`, `Ch08_InText`), `CampCite.CTR13` (`InText`), and `CampCite.HarvardAU` (`UNSW_InText`, `UNSW_Disambiguate`), omitting the primary date in parenthetical, narrative, and secondary citations (avoiding leading commas before `cited in` / `as cited in`) and preventing date-suppressed items from deduplicating or collapsing with dated items.
 - **APA 7th §10.13 music recording section (`10.13_music`):**
   - Added `APASection.ch10_13_music` (`"10.13_music"`) and `Ch10_Audiovisual.formatMusic` for standalone albums (`*Album* [Album]`) and songs on albums (`Song [Song]. On *Album*.`) using release year only, authorless italic-album vs quoted-song in-text styling, stacked `[Recorded by ...]` descriptors, and `(Original work recorded YYYY)` via parameterized `originalWorkSegments`.
 - **Non-blocking generic fallback warning (`GENERIC_FALLBACK_USED`):**
@@ -22,21 +20,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - **Sentence-case title breaks and leading opening delimiters (`CampCite/Core/Title.lean`):**
   - Updated `joinTokens` to reset capitalization after sentence-ending `?` or `!` (both standalone punctuation tokens and word tokens ending with `?` or `!`) while keeping words after `:` lowercase for UNSW minimal sentence case.
-  - Updated `capitalizeClean` to preserve leading opening delimiters (`(`, `[`, `{`, `'`, `"`, `“`, `‘`) and uppercase the first character following them while lowercasing the remaining characters, with full `isCleanChars` preservation proofs.
+  - Updated `capitalizeClean` to preserve leading opening delimiters (`(`, `[`, `{`, `'`, `"`, `“`, `‘`) and uppercase the first character following them while lowercasing the remaining characters using a tail-recursive accumulator helper with full `isCleanChars` preservation proofs.
 - **Harvard AU (`CampCite.HarvardAU`) reference and in-text formatting fidelity:**
-  - Extracted shared `FormatCommon.appendArchiveOrOnlineTail` (reused in `UNSW_Theses`, `UNSW_Books`, and `UNSW_News`, removing duplicate archive logic in `UNSW_Theses.lean`) and `FormatCommon.noAuthorNewspaperTitle?` (reused in `UNSW_InText` and `UNSW_Disambiguate` so authorless newspaper articles share the maximal-case newspaper title collision key and receive `a`/`b` suffixes when same-paper/same-year).
+  - Extracted shared `FormatCommon.validAccessedAU?`, `FormatCommon.appendArchiveOrOnlineTail` (reused in `UNSW_Theses`, `UNSW_Books`, and `UNSW_News`, removing duplicate archive logic in `UNSW_Theses.lean`), and `FormatCommon.noAuthorNewspaperTitle?` (reused in `UNSW_InText` and `UNSW_Disambiguate` so authorless newspaper articles share the maximal-case newspaper title collision key and receive `a`/`b` suffixes when same-paper/same-year).
   - Updated `formatBook` to render editors as `<names> (ed.)` / `<names> (eds)` when authors are also present, separate `partLabel` with a terminal period before the contributed note, emit `genre` and formatted `version` after publisher/place, and finish with `appendArchiveOrOnlineTail`.
   - Updated `formatReport` to emit `partLabel` after title/year and emit `genre` when `formatReportNumberUNSW?` returns `none` without doubling consumed prefixes.
   - Updated `formatNewspaper` to finish with `appendArchiveOrOnlineTail` and, for unattributed articles, omit the year after the quoted article title and place `Day Month Year` (or `Year`) after the italic newspaper title; updated `renderNoAuthorHeading` to lead authorless newspaper in-text citations with the italic maximal-case newspaper title when present.
   - Updated `formatWebpage` to emit `cleanGenre? r.genre` (such as `media release`) between title/year and site name.
   - Updated `recordDateText` so `unsw_tv_program` in-text citations prepend `Day Month` before the year when available.
   - Updated `formatTvEpisode` to render italic episode title `: ` roman maximal-case series title ` Year` before genre/publisher/place/date, keeping in-text citations quoted; updated `formatOnlineVideo` to place `publisherPlace` before `online video` on creator-led entries and insert a comma before the year on title-led entries.
-- **APA 7th secondary citation `.noDate` primary handling (`CampCite/APA7/Ch08_InText.lean`):**
-  - Moved small shared in-text helpers (`isAttachingPunct`, `formatPrefix`, `formatSuffix`, `joinNamesInText`) into `CampCite/APA7/FormatCommon.lean` for headroom, omitted `n.d.` before `as cited in` when the primary record has `date == .noDate` and is non-legal in both parenthetical and narrative secondary citations (keeping `n.d.` on non-secondary citations and undated secondary sources), and omitted the leading comma when no prefix date or author precedes `as cited in`.
+- **APA 7th secondary citation `.noDate` primary handling (`CampCite/APA7/Ch08_InTextItem.lean`, `CampCite/APA7/Ch08_InText.lean`):**
+  - Split single-item rendering into `CampCite/APA7/Ch08_InTextItem.lean` (keeping `isAttachingPunct`, `formatPrefix`, `formatSuffix`, and `joinNamesInText` private to that module), omitted `n.d.` before `as cited in` when the primary record has `date == .noDate` and is non-legal in both parenthetical and narrative secondary citations (keeping `n.d.` on non-secondary citations and undated secondary sources), and omitted the leading comma when no prefix date or author precedes `as cited in`.
 - **Local oracle relative `--out` path handling (`scripts/run_local_oracle.py`):**
   - Resolved `out_path` before calling `relative_to(root)` and fell back to `out_path.as_posix()` when outside `--root`.
-- **Release metadata:**
-  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.4.3` (wire `schemaVersion` remains `1`).
 
 ## 0.4.2 - 2026-12-29
 

@@ -2966,7 +2966,9 @@
           {"id": "c_sec_par", "mode": "parenthetical", "items": [{"recordId": "sm24", "suppressDate": true, "secondaryOf": "pt24"}]},
           {"id": "c_sec_sup", "mode": "parenthetical", "items": [{"recordId": "sm24", "suppressAuthor": true, "suppressDate": true, "secondaryOf": "pt24"}]},
           {"id": "c_sec_nar", "mode": "narrative", "items": [{"recordId": "sm24", "suppressDate": true, "secondaryOf": "pt24"}]},
-          {"id": "c_mix", "mode": "parenthetical", "items": [{"recordId": "sm24"}, {"recordId": "sm24", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]}
+          {"id": "c_mix", "mode": "parenthetical", "items": [{"recordId": "sm24"}, {"recordId": "sm24", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_same_loc", "mode": "parenthetical", "items": [{"recordId": "sm24", "locator": {"kind": "single", "page": 8}}, {"recordId": "sm24", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_same_noloc", "mode": "parenthetical", "items": [{"recordId": "sm24"}, {"recordId": "sm24", "suppressDate": true}]}
         ]
       },
       "expectedVerdict": "ready",
@@ -2979,7 +2981,9 @@
         {"id": "c_sec_par", "plain": "(Smith, as cited in Patel, 2024)", "expectedItalics": []},
         {"id": "c_sec_sup", "plain": "(as cited in Patel, 2024)", "expectedItalics": []},
         {"id": "c_sec_nar", "plain": "Smith (as cited in Patel, 2024)", "expectedItalics": []},
-        {"id": "c_mix", "plain": "(Smith, 2024; Smith, p. 8)", "expectedItalics": []}
+        {"id": "c_mix", "plain": "(Smith, 2024; Smith, p. 8)", "expectedItalics": []},
+        {"id": "c_same_loc", "plain": "(Smith, 2024, p. 8; Smith, p. 8)", "expectedItalics": []},
+        {"id": "c_same_noloc", "plain": "(Smith, 2024; Smith)", "expectedItalics": []}
       ],
       "expectedBibliography": [
         {
