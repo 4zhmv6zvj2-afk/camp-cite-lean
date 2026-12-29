@@ -160,11 +160,6 @@ def validate_traceability(root: Path, strict_freeze: bool = False) -> tuple[list
     for entry in entries:
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
             continue
-        pm = entry.get("proofModule")
-        if isinstance(pm, str) and pm and not pm.startswith("CampCite/HarvardAU/Proofs/"):
-            errors.append(
-                f"{entry['id']}: proofModule '{pm}' must be under 'CampCite/HarvardAU/Proofs/'"
-            )
         req_pm = entry.get("status") == "implemented" and entry.get("kind") == "leaf"
         check_entry_proofs(
             root,

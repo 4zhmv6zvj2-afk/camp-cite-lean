@@ -56,7 +56,7 @@ def formatReportNumberUNSW? (r : HarvardAURecord) : Option CleanText :=
     let raw := stripStrayTrailingPeriod raw0
     if raw.isEmpty then none
     else if isReportNumberLabeled raw then some raw
-    else match r.genre with
+    else match cleanGenre? r.genre with
       | some g => some (CleanText.concat [g, ct " ", raw])
       | none => some (CleanText.append (ct "Report No. ") raw)
 

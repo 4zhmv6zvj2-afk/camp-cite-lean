@@ -159,7 +159,7 @@ def check_contained_rel_path(
     if not rel_str or "\x00" in rel_str or "\\" in rel_str:
         return None, f"path '{rel_str}' is empty or contains invalid separators"
     rel_path = Path(rel_str)
-    if rel_path.is_absolute() or rel_str.startswith("/"):
+    if rel_path.is_absolute() or rel_str.startswith("/") or bool(rel_path.drive) or re.match(r"^[A-Za-z]:", rel_str):
         return None, f"absolute path '{rel_str}' is forbidden"
     if ".." in rel_path.parts:
         return None, f"path traversal '..' in '{rel_str}' is forbidden"

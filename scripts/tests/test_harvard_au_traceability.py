@@ -295,16 +295,24 @@ class TestHarvardAuTraceabilityGate(unittest.TestCase):
 
     def test_rejects_traversal_absolute_symlink_and_outside_module(self) -> None:
         cases = [
-            ("traversal_proof", "proofModule", "CampCite/HarvardAU/Proofs/../../Other.lean", "traversal"),
-            ("abs_proof", "proofModule", "/etc/passwd", "absolute"),
-            ("outside_module", "module", "CampCite/APA7/Ch08_InText.lean", "CampCite/HarvardAU/"),
-            ("traversal_module", "module", "CampCite/HarvardAU/../APA7/Plan.lean", "traversal"),
+            ("traversal_proof", "implemented", "proofModule", "CampCite/HarvardAU/Proofs/../../Other.lean", ["ok"], "traversal"),
+            ("abs_proof", "implemented", "proofModule", "/etc/passwd", ["ok"], "absolute"),
+            ("nul_proof", "implemented", "proofModule", "CampCite/HarvardAU/Proofs/a\x00.lean", ["ok"], "invalid"),
+            ("backslash_proof", "implemented", "proofModule", r"CampCite\HarvardAU\Proofs\a.lean", ["ok"], "invalid"),
+            ("drive_rel_proof", "implemented", "proofModule", "C:foo.lean", ["ok"], "absolute"),
+            ("empty_names_bad_proof", "implemented", "proofModule", "CampCite/APA7/Proofs/SortOrder.lean", [], "CampCite/HarvardAU/Proofs/"),
+            ("outside_module", "implemented", "module", "CampCite/APA7/Ch08_InText.lean", ["ok"], "CampCite/HarvardAU/"),
+            ("sibling_prefix_module", "implemented", "module", "CampCite/HarvardAU2/Foo.lean", ["ok"], "CampCite/HarvardAU/"),
+            ("planned_bad_module", "planned", "module", "CampCite/APA7/Ch08_InText.lean", [], "CampCite/HarvardAU/"),
+            ("traversal_module", "implemented", "module", "CampCite/HarvardAU/../APA7/Plan.lean", ["ok"], "traversal"),
         ]
-        for label, field, bad_path, needle in cases:
+        for label, status, field, bad_path, pnames, needle in cases:
             with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 entries = _full_valid_entries()
+                entries[1]["status"] = status
                 entries[1][field] = bad_path
+                entries[1]["proofNames"] = pnames
                 _write_fixture(root, entries)
                 errors, _ = check_harvard_au_traceability.validate_traceability(root)
                 self.assertTrue(any(needle in e for e in errors), errors)

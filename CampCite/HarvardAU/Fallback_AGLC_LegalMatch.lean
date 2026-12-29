@@ -116,9 +116,11 @@ private def isCalendarYear (a b c d : Char) : Bool :=
   ((a == '1' && '5' <= b && b <= '9') || (a == '2' && b == '0'))
 
 private def rejectedYearMarkers : List (List Char) :=
-  ["s.", "s", "ss.", "ss", "sec.", "sec", "sect.", "section", "p.", "pp.", "para.", "paras.",
-   "no.", "no", "art.", "art", "article", "cl.", "cl", "ch.", "c.", "cap.", "cap",
-   "pt.", "pt", "reg.", "reg", "sch.", "sch", "sched.", "vol."].map (fun s => s.toList.reverse)
+  ["s.", "s", "ss.", "ss", "sec.", "sec", "sect.", "sect", "section",
+   "p.", "p", "pp.", "pp", "para.", "para", "paras.", "paras",
+   "no.", "no", "art.", "art", "article", "cl.", "cl", "ch.", "ch",
+   "c.", "cap.", "cap", "pt.", "pt", "reg.", "reg", "sch.", "sch",
+   "sched.", "vol.", "vol"].map (fun s => s.toList.reverse)
 
 private def isPrecededByMarker (revPrefix : List Char) : Bool :=
   let trimmed := toLowerAsciiList ((revPrefix.dropWhile isSpaceOrTab).take 16)
@@ -343,7 +345,7 @@ def courtIsEncoded (court cit : List Char) : Bool :=
   else
     let lowCit := toLowerAsciiList cit
     let lowCourt := toLowerAsciiList court
-    containsSubstr lowCit lowCourt || hasUsReports cit ||
+    containsWordBounded lowCit lowCourt || hasUsReports cit ||
     auCourtEncodedTokens.any (fun tok => containsWordBounded lowCit tok)
 
 def attachEmbeddedSuffix (y : CleanText) (suffix : Option Char) : CleanText :=

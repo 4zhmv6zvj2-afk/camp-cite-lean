@@ -74,6 +74,16 @@ private def maximalCasePart (capNow : Bool) (w : CleanText) : CleanText :=
   else if capNow || !unswMinorWords.contains low.chars then capitalizeFirstChar w
   else low
 
+private def mapDelimClean (sep : Char) (fn : Bool → CleanText → CleanText)
+    (capFirst : Bool) (t : CleanText) : CleanText :=
+  if !t.chars.contains sep then fn capFirst t
+  else
+    let parts := splitOnCharClean sep false t
+    let rec go (idx : Nat) : List CleanText → List CleanText
+      | [] => []
+      | p :: rest => fn (capFirst && idx == 0) p :: go (idx + 1) rest
+    intercalateCleanLinear (if sep == '/' then ct "/" else ct "-") (go 0 parts)
+
 private def maximalCaseHyphenWord (capNow : Bool) (w : CleanText) : CleanText :=
   if !w.chars.contains '-' then maximalCasePart capNow w
   else
@@ -89,13 +99,7 @@ private def maximalCaseHyphenWord (capNow : Bool) (w : CleanText) : CleanText :=
     intercalateCleanLinear (ct "-") (go 0 parts)
 
 private def maximalCaseWord (capNow : Bool) (w : CleanText) : CleanText :=
-  if !w.chars.contains '/' then maximalCaseHyphenWord capNow w
-  else
-    let parts := splitOnCharClean '/' false w
-    let rec go (idx : Nat) : List CleanText → List CleanText
-      | [] => []
-      | p :: rest => maximalCaseHyphenWord (if idx == 0 then capNow else false) p :: go (idx + 1) rest
-    intercalateCleanLinear (ct "/") (go 0 parts)
+  mapDelimClean '/' maximalCaseHyphenWord capNow w
 
 /-- UNSW maximal (Title) case for journal and newspaper titles. -/
 def renderContainerTitleMaximal (preserveCase : Bool) (c : ContainerTitle) : CleanText :=
@@ -117,16 +121,6 @@ private def minimalCaseSegment (capSeg : Bool) (seg : CleanText) : CleanText :=
   if isStandalonePronounI seg.chars || isAcronymOrMixedSegment seg.chars then seg
   else if capSeg then capitalizeFirstChar (Title.lowerClean seg)
   else Title.lowerClean seg
-
-private def mapDelimClean (sep : Char) (fn : Bool → CleanText → CleanText)
-    (capFirst : Bool) (t : CleanText) : CleanText :=
-  if !t.chars.contains sep then fn capFirst t
-  else
-    let parts := splitOnCharClean sep false t
-    let rec go (idx : Nat) : List CleanText → List CleanText
-      | [] => []
-      | p :: rest => fn (capFirst && idx == 0) p :: go (idx + 1) rest
-    intercalateCleanLinear (if sep == '/' then ct "/" else ct "-") (go 0 parts)
 
 private def minimalCaseWord (capFirst : Bool) (w : CleanText) : CleanText :=
   mapDelimClean '/' (mapDelimClean '-' minimalCaseSegment) capFirst w
@@ -232,6 +226,14 @@ def stripBracketsClean (t : CleanText) : CleanText :=
   | some c => Title.trimCollapseClean c
   | none => CleanText.empty
 
+def cleanGenre? (raw : Option CleanText) : Option CleanText :=
+  raw.bind fun g =>
+    let t := stripStrayTrailingPeriod (stripBracketsClean (stripStrayTrailingPeriod g))
+    if t.isEmpty then none else some t
+
+def cleanGenre (raw : Option CleanText) (defaultLabel : CleanText) : CleanText :=
+  (cleanGenre? raw).getD defaultLabel
+
 def sameEntity (a b : CleanText) : Bool :=
   if a.isEmpty || b.isEmpty then false
   else foldSortChars (stripTrailingDotClean a).chars == foldSortChars (stripTrailingDotClean b).chars
@@ -291,27 +293,29 @@ private def isSemverBody (cs : List Char) : Bool :=
     | some pre => isPrereleaseTag pre
   partsOk && preOk
 
-private def stripLeadingVersionWords : Nat → List Char → Option (List Char × List Char × Bool)
-  | 0, _ => none
-  | f + 1, cs =>
-    let lowHead := (cs.take 10).map Title.asciiToLower
-    let check (p : List Char) : Option (List Char × List Char × Bool) :=
-      if listHasPrefix lowHead p then
-        match lowHead.drop p.length with
-        | [] => some (p, [], false)
-        | c :: _ =>
-          if !isAsciiAlpha c && !isAsciiDigit c then
-            let after := cs.drop p.length
-            let hasWs := after.head?.map isUnicodeWhitespace == some true
-            let tail := after.dropWhile isUnicodeWhitespace
-            match stripLeadingVersionWords f tail with
-            | some (_, innerTail, innerWs) => some (p, innerTail, hasWs || innerWs)
-            | none => some (p, tail, hasWs)
-          else none
-      else none
-    match check "version".toList with
-    | some res => some res
-    | none => check "versions".toList
+private def stripLeadingVersionWords (fuel : Nat) (cs : List Char) :
+    Option (List Char × List Char × Bool) :=
+  let rec go (f : Nat) (cur : List Char) (firstWord : Option (List Char))
+      (hasWs : Bool) : Option (List Char × List Char × Bool) :=
+    match f with
+    | 0 => firstWord.map fun w => (w, cur, hasWs)
+    | f' + 1 =>
+      let lowHead := (cur.take 10).map Title.asciiToLower
+      let step (p : List Char) : Option (List Char × Bool × List Char) :=
+        if listHasPrefix lowHead p then
+          match lowHead.drop p.length with
+          | [] => some (p, false, [])
+          | c :: _ =>
+            if !isAsciiAlpha c && !isAsciiDigit c then
+              let after := cur.drop p.length
+              let ws := after.head?.map isUnicodeWhitespace == some true
+              some (p, ws, after.dropWhile isUnicodeWhitespace)
+            else none
+        else none
+      match (step "version".toList).orElse (fun _ => step "versions".toList) with
+      | some (p, ws, tail) => go f' tail (some (firstWord.getD p)) (hasWs || ws)
+      | none => firstWord.map fun w => (w, cur, hasWs)
+  go fuel cs none false
 
 /-- Format a software/dataset version label in UNSW lowercase form (`version 4.3.1`). -/
 def formatVersionUNSW? (v : CleanText) : Option CleanText :=

@@ -63,6 +63,12 @@ def stripTrailingCommasClean (t : CleanText) : CleanText :=
     rw [isCleanChars_reverse_eq]
     exact Title.isCleanChars_dropWhile pred _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
 
+def stripSingleTrailingDotChars (cs : List Char) : List Char :=
+  match cs.reverse with
+  | '.' :: '.' :: _ => cs
+  | '.' :: r => r.reverse
+  | _ => cs
+
 def stripStrayTrailingPeriod (t : CleanText) : CleanText :=
   let t1 := Title.trimCollapseClean t
   match t1.chars.reverse with

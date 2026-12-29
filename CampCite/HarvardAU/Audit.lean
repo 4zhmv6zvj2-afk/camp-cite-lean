@@ -76,7 +76,7 @@ def commonRecordDiags (r : HarvardAURecord) : List Diagnostic :=
   let accessedMissingDiag :=
     if !r.inTextOnly && !r.secondaryOnly && needsAccessed && r.accessedDate.isNone then
       [missingDiag "MISSING_ACCESSED_DATE"
-        "Accessed date is expected for URL-only online sources in UNSW Harvard." r.id .warning]
+        "Accessed date is expected for URL-only, arXiv-fallback, or dynamic DOI sources in UNSW Harvard." r.id .warning]
     else []
   let creatorDiag :=
     if hasBlankCreator r.creators || hasBlankCreator r.editors ||

@@ -293,6 +293,73 @@ class TestHarvardAuSecurityBounds(unittest.TestCase):
         bib = json.loads(proc.stdout)["bibliography"][0]["plain"]
         self.assertEqual(bib, "Acme 2024, ToolC, version 2.0 [Computer software].")
 
+    def test_isolated_diag_and_unsupported_sid_charges_rejected_fast(self) -> None:
+        rid = "a" * 100
+        base_rec = {
+            "id": rid,
+            "section": "unsw_book",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "T"}],
+        }
+        cases = (
+            ("invalid_loc", "parenthetical", {"recordId": rid, "locator": {"kind": "single", "page": 0}}),
+            ("invalid_prim_loc", "parenthetical", {"recordId": rid, "primaryLocator": {"kind": "single", "page": 0}}),
+            ("quote_diag", "quote", {"recordId": rid}),
+        )
+        for label, mode, item in cases:
+            payload = {
+                "schemaVersion": 1,
+                "style": "harvard_au",
+                "records": [base_rec],
+                "clusters": [{"id": f"c{j}", "mode": mode, "items": [item] * 1000} for j in range(3)],
+            }
+            with self.subTest(case=label):
+                proc, elapsed = self._run_cli(payload, timeout=4.0)
+                self.assertEqual(proc.returncode, 2, f"{label}: expected rc=2, got {proc.returncode}")
+                self.assertEqual(json.loads(proc.stderr).get("error"), "OUTPUT_TOO_LARGE")
+                self.assertLess(elapsed, 2.0, f"{label} took {elapsed:.3f}s")
+
+        unsup_payload = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [
+                {
+                    "id": f"u{i}",
+                    "section": "unsupported_" + "a" * 16000,
+                    "date": {"status": "published", "date": {"year": 2024}},
+                    "title": [{"kind": "plainWord", "text": "T"}],
+                }
+                for i in range(35)
+            ],
+            "clusters": [],
+        }
+        proc, elapsed = self._run_cli(unsup_payload, timeout=4.0)
+        self.assertEqual(proc.returncode, 2, f"unsup_sid: expected rc=2, got {proc.returncode}")
+        self.assertEqual(json.loads(proc.stderr).get("error"), "OUTPUT_TOO_LARGE")
+        self.assertLess(elapsed, 2.0, f"unsup_sid took {elapsed:.3f}s")
+
+    def test_version_2048_repeats_tail_recursive_fast(self) -> None:
+        payload = {
+            "schemaVersion": 1,
+            "style": "harvard_au",
+            "records": [
+                {
+                    "id": "sw_2048",
+                    "section": "apa_software",
+                    "creators": [{"kind": "organisation", "name": "Acme"}],
+                    "date": {"status": "published", "date": {"year": 2024}},
+                    "title": [{"kind": "properNoun", "text": "ToolV"}],
+                    "version": "version " * 2048,
+                }
+            ],
+            "clusters": [],
+        }
+        proc, elapsed = self._run_cli(payload, timeout=4.0)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        bib = json.loads(proc.stdout)["bibliography"][0]["plain"]
+        self.assertEqual(bib, "Acme 2024, ToolV, version [Computer software].")
+        self.assertLess(elapsed, 2.0, f"version 2048 repeats took {elapsed:.3f}s")
+
 
 if __name__ == "__main__":
     unittest.main()

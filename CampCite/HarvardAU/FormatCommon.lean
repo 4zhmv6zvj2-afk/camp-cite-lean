@@ -265,12 +265,6 @@ private def isFirstEditionText (t : CleanText) : Bool :=
   low == "1st ed".toList || low == "1st edn".toList ||
   low == "first edition".toList
 
-private def stripSingleTrailingDotChars (cs : List Char) : List Char :=
-  match cs.reverse with
-  | '.' :: '.' :: _ => cs
-  | '.' :: r => r.reverse
-  | _ => cs
-
 /-- UNSW edition formatting: `2nd edn` (no dot; omit 1st edition; preserve bare >=1000 years). -/
 def formatEditionUNSW? (e : CleanText) : Option CleanText :=
   let t := Title.trimCollapseClean e
@@ -331,12 +325,8 @@ def translatedTitleOpt (r : HarvardAURecord) : Option CleanText :=
     if t.isEmpty then none else some (CleanText.concat [ct "[", t, ct "]"])
 
 def resolveBracketDescriptor (r : HarvardAURecord) (defaultLabel : CleanText) : CleanText :=
-  let fromGenre := r.genre.bind fun g =>
-    let t := stripBracketsClean g
-    if t.isEmpty then none else some t
-  let fromDesc := r.descriptors.head?.bind fun d =>
-    let t := stripBracketsClean d
-    if t.isEmpty then none else some t
+  let fromGenre := cleanGenre? r.genre
+  let fromDesc := cleanGenre? r.descriptors.head?
   capitalizeFirstPreserveBrand (fromGenre.orElse (fun _ => fromDesc) |>.getD defaultLabel)
 
 /-- UNSW author + unparenthesized `Year,` head. Returns `(segments, hasCreators)`. -/

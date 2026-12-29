@@ -191,18 +191,22 @@ class TestReleaseWorkflow(unittest.TestCase):
                 self.assertRegex(ref, SHA_PIN_RE)
 
     def test_uploads_all_six_contract_json_assets(self) -> None:
-        text = RELEASE_YML.read_text(encoding="utf-8")
-        expected_contracts = (
+        jobs = _parse_workflow_jobs(RELEASE_YML.read_text(encoding="utf-8"))
+        publish = jobs["publish-draft-release"]
+        match = re.search(r"assets=\(\s*(.*?)\s*\)", publish, re.DOTALL)
+        self.assertIsNotNone(match, "publish-draft-release is missing assets=(...) block")
+        listed = {line.strip() for line in match.group(1).splitlines() if line.strip()}
+        expected_contracts = {
             "contracts/ctr13-wire-schema.json",
             "contracts/ctr13-traceability.json",
             "contracts/apa7-wire-schema.json",
             "contracts/apa7-traceability.json",
             "contracts/harvard-au-wire-schema.json",
             "contracts/harvard-au-traceability.json",
-        )
-        for asset in expected_contracts:
+        }
+        self.assertTrue(expected_contracts.issubset(listed), f"missing: {sorted(expected_contracts - listed)}")
+        for asset in sorted(expected_contracts):
             with self.subTest(asset=asset):
-                self.assertIn(asset, text)
                 self.assertTrue((ROOT / asset).is_file(), f"missing contract asset: {asset}")
 
 

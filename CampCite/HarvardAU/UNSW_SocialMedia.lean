@@ -26,9 +26,7 @@ def formatSocialMedia (r : HarvardAURecord) (suffix : Option Char) : List UNSWSe
           capitalizeFirstChar t
         else t
       some norm
-  let genreOpt := r.genre.bind fun g =>
-    let t := stripStrayTrailingPeriod g
-    if t.isEmpty then none else some t
+  let genreOpt := cleanGenre? r.genre
   let platDesc : CleanText :=
     match platOpt, genreOpt with
     | some plat, some g =>
