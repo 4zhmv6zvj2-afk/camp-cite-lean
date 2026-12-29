@@ -1604,7 +1604,7 @@
       "expectedDiagnosticCodes": []
     },
     {
-      "name": "apa_unsupported_named_and_dynamic_refusals",
+      "name": "apa_unsupported_dynamic_refusals",
       "category": "unsupported",
       "input": {
         "schemaVersion": 1,
