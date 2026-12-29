@@ -35,8 +35,11 @@ def personInTextNameAPA (withInit : Bool) (p : Person) : CleanText :=
     if p'.initials.isEmpty then p'.surname
     else if p'.surname.isEmpty then p'.initials
     else CleanText.concat [p'.surname, ct " ", p'.initials]
-  else
-    personInTextName withInit p'
+  else if withInit && !CleanText.isBlank p'.initials && !CleanText.isBlank p'.surname then
+    match p'.particle with
+    | some part => CleanText.concat [p'.initials, ct " ", part, ct " ", p'.surname]
+    | none => personInTextName true p'
+  else personInTextName false p'
 
 def contributorInTextNameAPA (withInit : Bool) : Contributor → CleanText
   | .person p => personInTextNameAPA withInit p

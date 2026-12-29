@@ -618,6 +618,8 @@ jobs:
             release-staging/release-manifest.json
             contracts/ctr13-wire-schema.json
             contracts/ctr13-traceability.json
+            contracts/apa7-wire-schema.json
+            contracts/apa7-traceability.json
             LICENSE
             THIRD_PARTY.md
           )

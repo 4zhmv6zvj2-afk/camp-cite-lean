@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.3.2 - 2026-12-29
+
+### Fixed
+
+- **APA 7th TV episode executive producers (`Ch10_Audiovisual`):**
+  - Removed the deduplication filter in `formatAvEpisode` so a contributor who is both writer/director and executive producer appears in both the lead creator slot and the `In X. Name (Executive Producer), Series.` clause per APA 7th §10.13.
+- **APA 7th dropping particles in disambiguated citations (`Ch08_Disambiguate`):**
+  - Updated `personInTextNameAPA` to retain dropping particles when lead-author initials are emitted for disambiguation (e.g., `C. de Gaulle`) while leaving `withInit = false` and `CampCite.Core.personInTextName` (`CTR13`) unchanged.
+- **APA 7th general AI tool version formatting (`Ch10_DataSoftware`):**
+  - Emitted the cleaned raw version parenthetical for `10.10_ai_tool` (e.g., `(8B-Instruct)`, `(Mar 14 version)`) without prepending `Version `, matching the September 2025 APA Style Blog guidance while keeping `software`, `app`, and `dataset` on `formatVersionAPA?`.
+- **APA 7th multi-word audiovisual/social screen names (`FormatFields`):**
+  - Preserved whitespace-containing bare handles in `normalizeHandleAPA?` without prepending `@` (e.g., `[Word Guide].`) while keeping single-token bare handles (e.g., `coastallab` -> `@coastallab`), `@handle`, and `u/`/`U/` forms unchanged.
+- **APA 7th untitled anonymous audiovisual works (`Ch10_Audiovisual`):**
+  - Emitted the bracketed descriptor terminated with a period (e.g., `[Video]. (2022). https://example.org/v`) in the title slot when an audiovisual work's title is empty across standalone and episode entries while continuing to report `MISSING_TITLE`.
+- **APA 7th social handle sort keys (`Ch09_Sort`):**
+  - Stripped leading social handle sigils (`@`, `u/`, `U/`, `r/`, `R/`) before `foldSortChars` on mononym/handle authors in `apaContributorSortKey` so handles sort alphabetically by name (e.g., `u/climate_data` under `c`, `@alpha_lab` under `a`).
+- **Release contract assets and CLI metadata:**
+  - Added `contracts/apa7-wire-schema.json` and `contracts/apa7-traceability.json` to `.github/workflows/release.yml` asset uploads.
+  - Updated `camp-cite-cli --version` to `0.3.2`.
+
 ## 0.3.1 - 2026-12-29
 
 ### Fixed

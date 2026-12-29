@@ -23,7 +23,9 @@ def normalizeHandleAPA? (h : CleanText) : Option CleanText :=
     else CleanText.ofChars? ('@' :: body)
   | 'u' :: '/' :: rest | 'U' :: '/' :: rest =>
     if rest.isEmpty then none else some t
-  | _ => some (CleanText.append (ct "@") t)
+  | _ =>
+    if t.chars.any isUnicodeWhitespace then some t
+    else some (CleanText.append (ct "@") t)
 
 def stripOuterPairClean (openC closeC : Char) (t : CleanText) : CleanText :=
   let t1 := Title.trimCollapseClean t

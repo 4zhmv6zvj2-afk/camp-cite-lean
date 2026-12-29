@@ -155,11 +155,23 @@ private def formatAvHead (r : APARecord) (suffix : Option Char)
     else
       [.plain (CleanText.concat [creatorText, ct " ", dateParen, ct " "])] ++ titleSegs
 
+private def bracketOnlyTitleSegs (r : APARecord) (defaultBracket : CleanText) :
+    List APASegment :=
+  let b := stackedBracketsText r.descriptors r.genre (some defaultBracket)
+  let bClean : CleanText :=
+    match h : b.chars with
+    | ' ' :: rest =>
+      ⟨rest, by
+        have hc := b.clean; rw [h] at hc
+        simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at hc; exact hc.2⟩
+    | _ => b
+  if bClean.isEmpty then [] else titleWithSuffixSegs [] [.plain bClean]
+
 private def formatAvStandalone (r : APARecord) (suffix : Option Char)
     (defaultBracket : CleanText) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   let titleSegs : List APASegment :=
-    if titleTxt.isEmpty then []
+    if titleTxt.isEmpty then bracketOnlyTitleSegs r defaultBracket
     else
       let tb := CleanText.concat
         [translatedTitleText r, stackedBracketsText r.descriptors r.genre (some defaultBracket)]
@@ -182,7 +194,7 @@ private def formatAvEpisode (r : APARecord) (suffix : Option Char)
     (defaultBracket : CleanText) : List APASegment :=
   let titleTxt := renderTitleSentence r.titlePreserveCase r.title
   let titleSegs : List APASegment :=
-    if titleTxt.isEmpty then []
+    if titleTxt.isEmpty then bracketOnlyTitleSegs r defaultBracket
     else
       let trans := translatedTitleText r
       let transSeg : List APASegment := if trans.isEmpty then [] else [.plain trans]
@@ -193,11 +205,7 @@ private def formatAvEpisode (r : APARecord) (suffix : Option Char)
       let brSeg : List APASegment := if brackets.isEmpty then [] else [.plain brackets]
       titleWithSuffixSegs [.plain titleTxt] (transSeg ++ partSeg ++ brSeg)
   let head := formatAvHead r suffix titleSegs
-  let avKeySet : KeySet ContributorSortKey :=
-    (avPrimaryCreators r).foldl
-      (fun s c => s.insert cmpContributorSortKey (contributorSortKey c)) .empty
-  let execProds := r.otherContributors.filter fun c =>
-    isExecProducer c && !avKeySet.contains cmpContributorSortKey (contributorSortKey c)
+  let execProds := r.otherContributors.filter isExecProducer
   let seriesPart : List APASegment := match r.containerTitle with
     | none => []
     | some c =>

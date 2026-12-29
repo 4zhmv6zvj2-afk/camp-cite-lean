@@ -87,11 +87,21 @@ def cmpVolumeSortKey (a b : VolumeSortKey) : Ordering :=
   lexOrd (cmpNat a.kind b.kind)
     (lexOrd (cmpNat a.num b.num) (cmpCharList a.text b.text))
 
+private def stripHandleSigilChars (cs : List Char) : List Char :=
+  match cs with
+  | '@' :: rest =>
+    let body := rest.dropWhile isBlankChar
+    if body.isEmpty then cs else body
+  | 'u' :: '/' :: rest | 'U' :: '/' :: rest
+  | 'r' :: '/' :: rest | 'R' :: '/' :: rest =>
+    if rest.isEmpty then cs else rest
+  | _ => cs
+
 def apaContributorSortKey : Contributor → ContributorSortKey
   | .person p =>
     let p' := Core.FormatNormalize.normalizePerson p
     if p'.isMononym then
-      { primary := foldSortChars p'.surname.chars, secondary := [], tertiary := [] }
+      { primary := foldSortChars (stripHandleSigilChars p'.surname.chars), secondary := [], tertiary := [] }
     else if p'.isStaticOrder then
       { primary := foldSortChars (FormatCommon.personRefNameAPA p').chars, secondary := [], tertiary := [] }
     else

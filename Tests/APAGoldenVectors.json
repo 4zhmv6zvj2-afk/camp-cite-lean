@@ -2322,6 +2322,317 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_tv_episode_creator_also_exec_producer",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "tv_ep_dup",
+            "section": "10.12_tv_episode",
+            "otherContributors": [
+              {"kind": "person", "surname": "Mercer", "initials": "J.", "role": {"custom": "writer"}},
+              {"kind": "person", "surname": "Mercer", "initials": "J.", "role": {"custom": "executive_producer"}}
+            ],
+            "date": {"status": "published", "date": {"year": 2023, "month": 11, "day": 12}},
+            "title": [{"kind": "plainWord", "text": "Crossing"}],
+            "partLabel": "Season 1, Episode 1",
+            "containerTitle": "Tidewater",
+            "publisher": "Beacon Television"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "tv_ep_dup"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Mercer, 2023)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "tv_ep_dup",
+          "plain": "Mercer, J. (Writer). (2023, November 12). Crossing (Season 1, Episode 1) [TV series episode]. In J. Mercer (Executive Producer), Tidewater. Beacon Television.",
+          "expectedItalics": ["Tidewater"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_disambig_dropping_particle_with_initials",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "dp1",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Gaulle", "initials": "C.", "particle": "de"}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Alpha"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "dp2",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Gaulle", "initials": "A.", "particle": "de"}],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [{"kind": "plainWord", "text": "Beta"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "dp1"}]},
+          {"id": "c2", "mode": "narrative", "items": [{"recordId": "dp2"}]},
+          {"id": "c3", "mode": "parenthetical", "items": [{"recordId": "dp1"}, {"recordId": "dp2"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(C. de Gaulle, 2020)", "expectedItalics": []},
+        {"id": "c2", "plain": "A. de Gaulle (2021)", "expectedItalics": []},
+        {"id": "c3", "plain": "(A. de Gaulle, 2021; C. de Gaulle, 2020)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "dp2",
+          "plain": "Gaulle, A. de. (2021). Beta notes. Harbour Press.",
+          "expectedItalics": ["Beta notes"]
+        },
+        {
+          "recordId": "dp1",
+          "plain": "Gaulle, C. de. (2020). Alpha notes. Harbour Press.",
+          "expectedItalics": ["Alpha notes"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_ai_tool_version_no_prefix",
+      "category": "software_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "ait_ver",
+            "section": "10.10_ai_tool",
+            "creators": [{"kind": "organisation", "name": "ExampleAI"}],
+            "date": {"status": "published", "date": {"year": 2025}},
+            "title": [{"kind": "plainWord", "text": "ExampleLLM"}],
+            "version": "8B-Instruct",
+            "publisher": "ExampleAI",
+            "url": "https://example.org/model"
+          },
+          {
+            "id": "ait_mar",
+            "section": "10.10_ai_tool",
+            "creators": [{"kind": "organisation", "name": "ExampleAI"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "ExampleGPT"}],
+            "version": "Mar 14 version",
+            "publisher": "ExampleAI",
+            "url": "https://example.org/gpt"
+          },
+          {
+            "id": "sw_ver",
+            "section": "10.10_software",
+            "creators": [{"kind": "organisation", "name": "Northbridge Analytics"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "WaveSim"}],
+            "version": "2.1.0",
+            "publisher": "Northbridge Analytics",
+            "url": "https://example.org/wavesim"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ait_mar",
+          "plain": "ExampleAI. (2024). ExampleGPT (Mar 14 version) [Large language model]. https://example.org/gpt",
+          "expectedItalics": ["ExampleGPT"]
+        },
+        {
+          "recordId": "ait_ver",
+          "plain": "ExampleAI. (2025). ExampleLLM (8B-Instruct) [Large language model]. https://example.org/model",
+          "expectedItalics": ["ExampleLLM"]
+        },
+        {
+          "recordId": "sw_ver",
+          "plain": "Northbridge Analytics. (2024). WaveSim (Version 2.1.0) [Computer software]. https://example.org/wavesim",
+          "expectedItalics": ["WaveSim"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_av_multiword_screen_name_no_at",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "vid_sn",
+            "section": "10.14_video",
+            "creators": [{"kind": "person", "surname": "Lane", "initials": "M."}],
+            "handle": "Word Guide",
+            "date": {"status": "published", "date": {"year": 2023, "month": 6, "day": 5}},
+            "title": [{"kind": "plainWord", "text": "Comma"}, {"kind": "plainWord", "text": "rules"}],
+            "containerTitle": "YouTube",
+            "url": "https://example.org/watch?v=456"
+          }
+        ],
+        "clusters": [{"id": "c1", "mode": "parenthetical", "items": [{"recordId": "vid_sn"}]}]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [{"id": "c1", "plain": "(Lane, 2023)", "expectedItalics": []}],
+      "expectedBibliography": [
+        {
+          "recordId": "vid_sn",
+          "plain": "Lane, M. [Word Guide]. (2023, June 5). Comma rules [Video]. YouTube. https://example.org/watch?v=456",
+          "expectedItalics": ["Comma rules"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_untitled_anonymous_video",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "vid_anon",
+            "section": "10.14_video",
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [],
+            "url": "https://example.org/v"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "vid_anon",
+          "plain": "[Video]. (2022). https://example.org/v",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": ["MISSING_TITLE"]
+    },
+    {
+      "name": "apa_reg_sort_social_handle_sigils",
+      "category": "social_media",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "case_r",
+            "section": "11.4",
+            "title": [
+              {"kind": "plainWord", "text": "R"},
+              {"kind": "plainWord", "text": "(Miller)"},
+              {"kind": "plainWord", "text": "v"},
+              {"kind": "plainWord", "text": "Prime"},
+              {"kind": "plainWord", "text": "Minister"}
+            ],
+            "legalCitation": "[2019] UKSC 41",
+            "court": "UK Supreme Court",
+            "date": {"status": "published", "date": {"year": 2019}}
+          },
+          {
+            "id": "mono_r",
+            "section": "10.16",
+            "creators": [{"kind": "person", "surname": "r/science_notes", "initials": "", "isMononym": true}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 1}},
+            "title": [{"kind": "plainWord", "text": "Lab"}, {"kind": "plainWord", "text": "guide"}],
+            "url": "https://example.org/science"
+          },
+          {
+            "id": "soc_u",
+            "section": "10.15",
+            "handle": "u/climate_data",
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 1}},
+            "title": [{"kind": "plainWord", "text": "Buoy"}, {"kind": "plainWord", "text": "log"}],
+            "containerTitle": "Reddit",
+            "url": "https://example.org/r/ocean/1"
+          },
+          {
+            "id": "aa_lab",
+            "section": "10.16",
+            "creators": [{"kind": "organisation", "name": "AA Lab"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Coast"}, {"kind": "plainWord", "text": "notes"}],
+            "url": "https://example.org/aa"
+          },
+          {
+            "id": "soc_at",
+            "section": "10.15",
+            "handle": "@alpha_lab",
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 2}},
+            "title": [{"kind": "plainWord", "text": "Tide"}, {"kind": "plainWord", "text": "log"}],
+            "containerTitle": "X",
+            "url": "https://example.org/alpha_lab/1"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "case_r"},
+              {"recordId": "mono_r"},
+              {"recordId": "soc_u"},
+              {"recordId": "soc_at"},
+              {"recordId": "aa_lab"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(AA Lab, 2024; @alpha_lab, 2024; u/climate_data, 2024; R (Miller) v Prime Minister, 2019; r/science_notes, 2024)",
+          "expectedItalics": ["R (Miller) v Prime Minister"]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "aa_lab",
+          "plain": "AA Lab. (2024). Coast notes. https://example.org/aa",
+          "expectedItalics": ["Coast notes"]
+        },
+        {
+          "recordId": "soc_at",
+          "plain": "@alpha_lab. (2024, May 2). Tide log [Post]. X. https://example.org/alpha_lab/1",
+          "expectedItalics": ["Tide log"]
+        },
+        {
+          "recordId": "soc_u",
+          "plain": "u/climate_data. (2024, May 1). Buoy log [Post]. Reddit. https://example.org/r/ocean/1",
+          "expectedItalics": ["Buoy log"]
+        },
+        {
+          "recordId": "case_r",
+          "plain": "R (Miller) v Prime Minister, [2019] UKSC 41.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "mono_r",
+          "plain": "r/science_notes. (2024, June 1). Lab guide. https://example.org/science",
+          "expectedItalics": ["Lab guide"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }
