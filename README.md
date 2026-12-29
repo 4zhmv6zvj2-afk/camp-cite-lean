@@ -13,9 +13,9 @@ The formatting rules for each style are written in Lean 4, a programming languag
 
 1. Lean 4 mathematically proves universal structural guarantees over valid inputs — sorting and ordering, BST lookup, suffix disambiguation, clean/normalized style runs, safe JSON wire encoding and decoding, and refusing unsupported source types instead of guessing — while per-source-type worked examples are verified end-to-end against the compiled `camp-cite-cli` binary via synthetic JSON golden vector suites (`Tests/CoreGoldenVectors.json`, `Tests/CTR13LeafVectors.json`, `Tests/APAGoldenVectors.json`, and `Tests/HarvardAUGoldenVectors.json`). It does not prove every style-book rule across all possible inputs.
 2. Each style's rules are written against its published guide (*Cite Them Right* 13th ed., APA 7th ed., and the UNSW Harvard guide) and tested locally against private official-guide example sets (kept off GitHub for copyright reasons) alongside the public synthetic cross-style bank. Latest check (2026-12-30):
-   - **UK Harvard (*Cite Them Right* 13th ed.):** `231/231` local official-guide check.
-   - **APA 7th:** `184/184` unified local official-guide check across all `33/33` implemented leaves.
-   - **UNSW Australian Harvard:** `100/100` unified local official-guide check across all `25/25` implemented leaves (16 UNSW official + 9 AGPS/Style Manual, APA 7th, and AGLC4 fallback adaptations).
+   - **UK Harvard (*Cite Them Right* 13th ed.):** `264/264` local official-guide check across all `200/200` named leaves.
+   - **APA 7th:** `192/192` unified local official-guide check across all `37/37` named leaves.
+   - **UNSW Australian Harvard:** `100/100` unified local official-guide check across all `25/25` named leaves (16 UNSW official + 9 AGPS/Style Manual, APA 7th, and AGLC4 fallback adaptations).
    - **Public synthetic cross-style bank:** `57/57` across all 3 styles.
 
 Always check your final reference list against your university's own guidelines before submitting.

@@ -26,6 +26,7 @@ import CampCite.CTR13.Sections.G17_Scientific_Technical
 import CampCite.CTR13.Sections.G18_Maps
 import CampCite.CTR13.Sections.G19a_Art_Images
 import CampCite.CTR13.Sections.G19b_Figures_Photos_Media
+import CampCite.CTR13.Sections.G19c_Design_Visual
 import CampCite.CTR13.Sections.G20_Performances
 import CampCite.CTR13.Sections.G21_Audio
 import CampCite.CTR13.Sections.G22a_Films_TV

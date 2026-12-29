@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-30
+
+### Added
+
+- **100% named source-type coverage across all three styles (CTR 13th `200/200`, APA 7th `37/37`, Harvard AU `25/25`):**
+  - Added `CampCite/CTR13/Sections/G19c_Design_Visual.lean` implementing the final 13 visual and design CTR 13th Edition source types (`G19.13a` inscriptions on monuments, `G19.13b` inscriptions on structures with 20-word ellipsis truncation, `G19.14` graffiti, `G19.15` silhouettes, `G19.16` collages, `G19.16a` digital collages, `G19.17` cinemagraphs, `G19.18` body art in books/online/on-person, `G19.19` packaging, `G19.22` mood boards, `G19.23` postcards, `G19.24` logos, and `G19.25` sewing/knitting patterns), bringing named CTR 13th coverage to `200/200` (`0` named unsupported).
+  - Kept `.explicitlyUnsupported` refusal proved and tested for unknown dynamic section codes (`isUnsupported_iff_explicitlyUnsupported` in `CampCite/CTR13/Proofs/Totality.lean` and dynamic refusal vectors in `contracts/ctr13-wire-schema.json`, `Tests/CoreGoldenVectors.json`, and `Tests/HardeningSections.lean`).
+  - Added 21 synthetic RFC-reserved golden CLI vectors in `Tests/CTR13LeafVectors.json` covering all 13 `G19c` sections and their multi-variant handbook forms, bound in `contracts/ctr13-traceability.json`.
+
+### Changed
+
+- **Proof deduplication, golden-vector migration, and tighter LOC governance (PRs #32, #33, #34):**
+  - Extracted shared strict-order and helper lemmas (`CampCite/Core/OrderProofs.lean`, `CampCite/Core/ProofHelpers.lean`), migrated concrete per-source-type worked examples to end-to-end JSON golden CLI vectors (`Tests/CTR13LeafVectors.json`, Gate 8e, fail-closed allowlisted traceability), banned `*_Examples*.lean` modules in Gate 4, and lowered the total tracked source LOC ceiling to `35,000`.
+- **100% local official-guide verification & `0.6.0` release metadata:**
+  - Updated `README.md` with dated (2026-12-30) 100% verification results across UK Harvard (*Cite Them Right* 13th ed. `264/264` across all `200/200` named leaves), unified APA 7th (`192/192` across all `37/37` named leaves), unified UNSW Australian Harvard (`100/100` across all `25/25` named leaves), and the public synthetic cross-style bank (`57/57`).
+  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.6.0` (wire `schemaVersion` remains `1`).
+
 ## 0.5.0 - 2026-12-30
 
 ### Fixed

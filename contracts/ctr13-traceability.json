@@ -16,7 +16,7 @@
   ],
   "copyrightNotice": "Structural TOC and rule metadata only; zero verbatim handbook prose or worked examples.",
   "stage2Notes": {
-    "openDecision2": "13 remaining explicitly_unsupported entries (G19.13a, G19.13b, G19.14, G19.15, G19.16, G19.16a, G19.17, G19.18, G19.19, G19.22, G19.23, G19.24, G19.25) are named constructors in CTRSection marked isUnsupported = true (proved refused diagnostic in Totality.lean).",
+    "openDecision2": "All 200 named CTR 13th constructors are implemented (0 named explicitly_unsupported); dynamic unknown section codes still parse to .explicitlyUnsupported and return a proved refused diagnostic in Totality.lean.",
     "approvedPolicies": [
       "G1.12: included in References with non-italic title in References and in-text (PDF p. 76).",
       "G32 & G33.1: confirmed includeInBibliography = true in Totality.lean (PDF pp. 147-148).",
@@ -28,7 +28,7 @@
     "frozenInterfaces": [
       "CampCite/CTR13/SectionGroups.lean, SectionCode.lean, SectionParse.lean, Section.lean (200 nested CTRSection constructors + frozen 32-field CTRRecord)",
       "CampCite/CTR13/FormatCommon.lean (shared CTR 13th primitives ready for conflict-free Stage 3 parallelism)",
-      "contracts/ctr13-traceability.json (1-to-1 parity with all 200 frozen CTRSection constructors and 13 isUnsupported flags)"
+      "contracts/ctr13-traceability.json (1-to-1 parity with all 200 frozen CTRSection constructors and 0 named isUnsupported flags (dynamic .explicitlyUnsupported fallback preserved))"
     ],
     "remainingWireProof": "COMPLETE: full decodeDocumentJson b (encodeDocumentJson d) = .ok d round-trip proof completed in CampCite/Export/JsonLeafProofs.lean, JsonProofs.lean, WireCoreProofs.lean, and WireProofs.lean.",
     "sectionFindings": [
@@ -6415,9 +6415,9 @@
       "handbookPages": [
         93
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_13a",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6431,10 +6431,14 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "viewed_date",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical memorial. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Creatorless quoted deceased name; [Monument inscription] tag and viewed date.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_13a_monument_inscription_reference"
+      ]
     },
     {
       "id": "G19.13b",
@@ -6448,9 +6452,9 @@
       "handbookPages": [
         93
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_13b",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6465,10 +6469,15 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "viewed_date",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche 20-word truncation rule. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Italic inscription truncated at 20 words with ellipsis; [Inscription] tag and viewed date.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_13b_structure_inscription_reference",
+        "g19_13b_structure_inscription_truncated_20w_reference"
+      ]
     },
     {
       "id": "G19.14",
@@ -6484,9 +6493,9 @@
         93,
         94
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_14",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6501,10 +6510,15 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "viewed_date",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche ephemeral street art. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Italic title/description, [Graffiti] tag, location, and viewed date or online availability.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_14_graffiti_viewed_reference",
+        "g19_14_graffiti_online_reference"
+      ]
     },
     {
       "id": "G19.15",
@@ -6518,9 +6532,9 @@
       "handbookPages": [
         94
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_15",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6535,10 +6549,14 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche museum artefact. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Italic title, [Silhouette] tag, location, reference number, and optional online availability.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_15_silhouette_online_reference"
+      ]
     },
     {
       "id": "G19.16",
@@ -6552,9 +6570,9 @@
       "handbookPages": [
         94
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_16",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6568,10 +6586,15 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Italic title, [Collage] tag, exhibited location/dates or online availability.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_16_collage_online_reference",
+        "g19_16_collage_exhibited_reference"
+      ]
     },
     {
       "id": "G19.16a",
@@ -6587,9 +6610,9 @@
         94,
         95
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_16a",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6603,10 +6626,14 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Italic title, [Digital collage] tag, optional location, and online availability.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_16a_digital_collage_reference"
+      ]
     },
     {
       "id": "G19.17",
@@ -6620,9 +6647,9 @@
       "handbookPages": [
         95
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_17",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6636,10 +6663,14 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "doi_or_url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Italic title, [Cinemagraph] tag, and online DOI or URL with accessed date.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_17_cinemagraph_reference"
+      ]
     },
     {
       "id": "G19.18",
@@ -6655,9 +6686,9 @@
         95,
         96
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_18",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6671,10 +6702,16 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "mixed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Out-of-scope format exclusion. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Supports book/figure, online photograph, and on-person viewed variants.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_18_body_art_book_reference",
+        "g19_18_body_art_online_reference",
+        "g19_18_body_art_on_person_reference"
+      ]
     },
     {
       "id": "G19.19",
@@ -6688,9 +6725,9 @@
       "handbookPages": [
         96
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_19",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6703,10 +6740,14 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "none",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical packaging. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Manufacturer, year seen, italic product name, and [Packaging]/medium tag.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_19_packaging_reference"
+      ]
     },
     {
       "id": "G19.20",
@@ -6801,9 +6842,9 @@
       "handbookPages": [
         97
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_22",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6817,10 +6858,15 @@
       "titleCasing": "sentence",
       "placeRule": "venue_required",
       "doiUrlRule": "url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Designer, year, italic title, [Mood board] tag, presented location/dates or online availability.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_22_mood_board_online_reference",
+        "g19_22_mood_board_presented_reference"
+      ]
     },
     {
       "id": "G19.23",
@@ -6834,9 +6880,9 @@
       "handbookPages": [
         97
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_23",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6850,10 +6896,14 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "none",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Artist, year or no date, italic title, [Postcard] tag, and publisher.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_23_postcard_reference"
+      ]
     },
     {
       "id": "G19.24",
@@ -6869,9 +6919,9 @@
         97,
         98
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_24",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6885,10 +6935,15 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Artist or organisation, date, italic logo title, [Logo] tag, and optional online availability.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_24_logo_online_reference",
+        "g19_24_logo_print_reference"
+      ]
     },
     {
       "id": "G19.25",
@@ -6902,9 +6957,9 @@
       "handbookPages": [
         98
       ],
-      "status": "explicitly_unsupported",
+      "status": "implemented",
       "constructor": ".g19 .g19_25",
-      "module": null,
+      "module": "CampCite/CTR13/Sections/G19c_Design_Visual.lean",
       "proofModule": null,
       "proofNames": [],
       "citationOrderSlots": [
@@ -6918,10 +6973,15 @@
       "titleCasing": "sentence",
       "placeRule": "omit",
       "doiUrlRule": "url_with_accessed",
-      "includeInBibliography": false,
+      "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": "Ultra-niche physical item. Approved Stage 2 decision: explicitly_unsupported (proved refused diagnostic)."
+      "notes": "Producer, year or no date, italic title with roman parenthetical pattern number, medium tag, and publisher or online availability.",
+      "goldenFile": "Tests/CTR13LeafVectors.json",
+      "goldenVectors": [
+        "g19_25_pattern_print_reference",
+        "g19_25_pattern_online_reference"
+      ]
     },
     {
       "id": "G19.1",

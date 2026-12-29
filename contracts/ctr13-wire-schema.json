@@ -8,8 +8,8 @@
     "maxStringLen": 16384,
     "maxElements": 1024
   },
-  "implementedSectionCount": 187,
-  "explicitlyUnsupportedSectionCount": 13,
+  "implementedSectionCount": 200,
+  "explicitlyUnsupportedSectionCount": 0,
   "inputTopLevelFields": [
     "schemaVersion",
     "style",
@@ -185,7 +185,7 @@
         "records": [
           {
             "id": "unsup_1",
-            "section": "G19.18",
+            "section": "G99.1",
             "date": {"status": "no_date"},
             "title": [{"kind": "plainWord", "text": "Synthetic"}]
           }

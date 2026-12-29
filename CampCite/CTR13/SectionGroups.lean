@@ -139,21 +139,8 @@ inductive CTRSection where
 
 namespace CTRSection
 
-/-- Remaining 13 explicitly unsupported CTR 13th constructors (G19.13a–G19.25). -/
+/-- All 200 named CTR 13th constructors are implemented; only dynamic unknown codes are unsupported. -/
 def isUnsupported : CTRSection → Bool
-  | .g19 .g19_13a => true
-  | .g19 .g19_13b => true
-  | .g19 .g19_14 => true
-  | .g19 .g19_15 => true
-  | .g19 .g19_16 => true
-  | .g19 .g19_16a => true
-  | .g19 .g19_17 => true
-  | .g19 .g19_18 => true
-  | .g19 .g19_19 => true
-  | .g19 .g19_22 => true
-  | .g19 .g19_23 => true
-  | .g19 .g19_24 => true
-  | .g19 .g19_25 => true
   | .explicitlyUnsupported _ => true
   | _ => false
 
@@ -171,7 +158,7 @@ def isPartWork : CTRSection → Bool
   | .g11 .g11_2 | .g11 .g11_3 => true
   | .g14 => true
   | .g17 .g17_3 => true
-  | .g19 .g19_20 => true
+  | .g19 .g19_13a | .g19 .g19_20 => true
   | .g21 .g21_7 => true
   | .g22 .g22_1d | .g22 .g22_2b | .g22 .g22_3d | .g22 .g22_3e => true
   | .g24 .g24_6 | .g24 .g24_7 => true
@@ -188,7 +175,7 @@ def isPartWorkWithContainer (sec : CTRSection) (hasContainer : Bool) : Bool :=
   if sec.isPartWork then true
   else if hasContainer then
     match sec with
-    | .g02 .g2_8 | .g17 .g17_5 | .g17 .g17_6 | .g19 .g19_5
+    | .g02 .g2_8 | .g17 .g17_5 | .g17 .g17_6 | .g19 .g19_5 | .g19 .g19_18
     | .g21 .g21_3 | .g21 .g21_4 | .g22 .g22_1b | .g27 .g27_root => true
     | _ => false
   else

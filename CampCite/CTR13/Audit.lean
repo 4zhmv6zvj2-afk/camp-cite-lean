@@ -23,6 +23,7 @@ import CampCite.CTR13.Sections.G17_Scientific_Technical
 import CampCite.CTR13.Sections.G18_Maps
 import CampCite.CTR13.Sections.G19a_Art_Images
 import CampCite.CTR13.Sections.G19b_Figures_Photos_Media
+import CampCite.CTR13.Sections.G19c_Design_Visual
 import CampCite.CTR13.Sections.G20_Performances
 import CampCite.CTR13.Sections.G21_Audio
 import CampCite.CTR13.Sections.G22a_Films_TV
@@ -162,8 +163,11 @@ def diagnoseRecord (strictAccessed : Bool) (r : CTRRecord)
       match sub with
       | .g19_1a | .g19_1b | .g19_2 | .g19_3 | .g19_4 =>
         run (Sections.G19a.requireAccessedForDoi sub) (Sections.G19a.diagnose sub nr)
-      | _ =>
+      | .g19_5 | .g19_6a | .g19_6b | .g19_6c | .g19_7 | .g19_8
+      | .g19_9 | .g19_10 | .g19_11 | .g19_12 | .g19_20 | .g19_21 =>
         run (Sections.G19b.requireAccessedForDoi sub) (Sections.G19b.diagnose sub nr)
+      | _ =>
+        run (Sections.G19c.requireAccessedForDoi sub) (Sections.G19c.diagnose sub nr)
     | .g20 sub => run (Sections.G20.requireAccessedForDoi sub) (Sections.G20.diagnose sub nr)
     | .g21 sub => run (Sections.G21.requireAccessedForDoi sub) (Sections.G21.diagnose sub nr)
     | .g22 sub =>

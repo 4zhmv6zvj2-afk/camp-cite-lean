@@ -63,15 +63,10 @@ theorem explicitlyUnsupported_emits_diagnostic (strict : Bool) (r : CTRRecord)
       d.severity = .error ∧ d.code = FormatCommon.ct "UNSUPPORTED_SECTION" := by
   simp [Audit.diagnoseRecord, Audit.unsupportedDiagnostic, h]
 
-/-- All 13 remaining explicitly unsupported CTR 13th constructors (G19.13a–G19.25) are marked unsupported. -/
-def allUnsupportedConstructors : List CTRSection :=
-  [.g19 .g19_13a, .g19 .g19_13b, .g19 .g19_14, .g19 .g19_15, .g19 .g19_16,
-   .g19 .g19_16a, .g19 .g19_17, .g19 .g19_18, .g19 .g19_19, .g19 .g19_22, .g19 .g19_23,
-   .g19 .g19_24, .g19 .g19_25]
-
-theorem all_13_unsupported_ctors_marked :
-    allUnsupportedConstructors.length = 13 ∧
-    allUnsupportedConstructors.all CTRSection.isUnsupported = true := ⟨rfl, rfl⟩
+/-- All 200 named CTR 13th constructors are supported; only dynamic `.explicitlyUnsupported` codes are refused. -/
+theorem isUnsupported_iff_explicitlyUnsupported (s : CTRSection) :
+    s.isUnsupported = true ↔ ∃ sid, s = .explicitlyUnsupported sid := by
+  cases s <;> simp [CTRSection.isUnsupported]
 
 /-- Approved CTR 13th policy: G1.12, G32, and G33.1 remain included in References. -/
 theorem g1_12_included_in_bib (r : CTRRecord)

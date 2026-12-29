@@ -23,6 +23,7 @@ import CampCite.CTR13.Sections.G17_Scientific_Technical
 import CampCite.CTR13.Sections.G18_Maps
 import CampCite.CTR13.Sections.G19a_Art_Images
 import CampCite.CTR13.Sections.G19b_Figures_Photos_Media
+import CampCite.CTR13.Sections.G19c_Design_Visual
 import CampCite.CTR13.Sections.G20_Performances
 import CampCite.CTR13.Sections.G21_Audio
 import CampCite.CTR13.Sections.G22a_Films_TV
@@ -74,7 +75,10 @@ private def dispatchReferenceSegments (listAll : Bool) (r : CTRRecord) (suffix :
   | .g19 sub =>
     match sub with
     | .g19_1a | .g19_1b | .g19_2 | .g19_3 | .g19_4 => Sections.G19a.format listAll sub r suffix
-    | _ => Sections.G19b.format listAll sub r suffix
+    | .g19_5 | .g19_6a | .g19_6b | .g19_6c | .g19_7 | .g19_8
+    | .g19_9 | .g19_10 | .g19_11 | .g19_12 | .g19_20 | .g19_21 =>
+      Sections.G19b.format listAll sub r suffix
+    | _ => Sections.G19c.format listAll sub r suffix
   | .g20 sub => Sections.G20.format listAll sub r suffix
   | .g21 sub => Sections.G21.format listAll sub r suffix
   | .g22 sub =>
