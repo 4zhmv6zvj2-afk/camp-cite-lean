@@ -271,4 +271,31 @@ theorem unsw_ex_journal_question_mark_cap :
     (renderReference exJournalQuestion none).plainChars =
     ch ["Cho, E 2024, 'Is this stable? Long-term trends', Estuary Review, no. 7."] := by decide
 
+private def exEbookReaderDoi : HarvardAURecord :=
+  { id := c "ex_ebk_doi", harvardSection := .unsw_book
+    creators := [p "Bramwell" "A."]
+    date := .published { year := 2018 }
+    title := { tokens := [.plainWord (c "Tidal"), .plainWord (c "Charts")] }
+    version := some (c "Adobe Digital Editions version")
+    accessedDate := some { year := 2020, month := some 8, day := some 20 }
+    doi := some (NormalizedUrl.mkUrl "https://doi.org/10.5555/example.ebook.2018") }
+
+private def exBookDoiNoAccessed : HarvardAURecord :=
+  { id := c "ex_bk_doi", harvardSection := .unsw_book
+    creators := [p "Bramwell" "A."]
+    date := .published { year := 2018 }
+    title := { tokens := [.plainWord (c "Tidal"), .plainWord (c "Charts")] }
+    publisher := some (c "Harbour Press"), publisherPlace := some (c "Sydney")
+    doi := some (NormalizedUrl.mkUrl "https://doi.org/10.5555/example.ebook.2018") }
+
+theorem unsw_ex_book_ebook_reader_doi_accessed :
+    (renderReference exEbookReaderDoi none).plainChars =
+      ch ["Bramwell, A 2018, Tidal charts, Adobe Digital Editions version, ",
+          "accessed 20 August 2020, DOI:10.5555/example.ebook.2018."] ∧
+    (renderReference exBookDoiNoAccessed none).plainChars =
+      ch ["Bramwell, A 2018, Tidal charts, Harbour Press, Sydney, ",
+          "DOI:10.5555/example.ebook.2018."] ∧
+    ((planDocument { records := [exBookDoiNoAccessed], clusters := [] }).diagnostics.all
+      (fun d => d.code != c "MISSING_ACCESSED_DATE")) = true := by decide
+
 end CampCite.HarvardAU.Proofs

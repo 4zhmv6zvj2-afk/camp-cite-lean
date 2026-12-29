@@ -558,7 +558,7 @@
         "harvard_au": {
           "section": "unsw_ai_chat",
           "expectedVerdict": "ready",
-          "bibSubstrings": ["HelioLabs. 2025, 'Explain culvert sizing assumptions' [Generative AI chat],", "version 2.1, 18 February, Retrieved February 20, 2025, from https://example.org/ai/share/culvert-42"],
+          "bibSubstrings": ["HelioLabs. 2025, 'Explain culvert sizing assumptions' [Generative AI chat],", "version 2.1, 18 February, Retrieved February 20, 2025, from https://example.org/ai/share/culvert-42."],
           "inTextSubstrings": ["(HelioLabs 2025)"],
           "expectedItalics": ["HelioChat"]
         }

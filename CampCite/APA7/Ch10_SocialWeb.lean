@@ -71,46 +71,12 @@ def italicPreservingEmojis (t : CleanText) : List APASegment :=
         go cIsEmoji [c] (by simp only [isCleanChars, List.all_cons, hSplit.1]; rfl) (seg :: acc) rest hSplit.2
   go false [] rfl [] t.chars t.clean
 
-private def removeFirstMatchRev (pred : Char → Bool) : List Char → List Char
-  | [] => []
-  | c :: rest => if pred c then rest else c :: removeFirstMatchRev pred rest
-
-private theorem removeFirstMatchRev_clean (pred : Char → Bool) (cs : List Char)
-    (h : isCleanChars cs = true) : isCleanChars (removeFirstMatchRev pred cs) = true := by
-  induction cs with
-  | nil => rfl
-  | cons c rest ih =>
-    simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
-    unfold removeFirstMatchRev
-    cases pred c
-    case false =>
-      simp only [Bool.false_eq_true, ↓reduceIte, isCleanChars, List.all_cons, h.1, Bool.true_and]
-      exact ih h.2
-    case true =>
-      exact h.2
-
 private def stripTrailingTruncPunct (t : CleanText) : CleanText :=
   let pred := fun c => Title.isDanglingEndPunct c || isUnicodeWhitespace c || c == '—'
   let rev := t.chars.reverse.dropWhile pred
   match CleanText.ofChars? rev.reverse with
   | some c => c
   | none => t
-
-private def stripUnclosedQuotesAtTrunc (t : CleanText) : CleanText :=
-  let straightCount := t.chars.foldl (fun n c => if c == '"' then n + 1 else n) 0
-  let t1 : CleanText :=
-    if straightCount % 2 == 1 then
-      ⟨(removeFirstMatchRev (fun c => c == '"') t.chars.reverse).reverse, by
-        rw [isCleanChars_reverse_eq]
-        exact removeFirstMatchRev_clean _ _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
-    else t
-  let openCurly := t1.chars.foldl (fun n c => if c == '“' then n + 1 else n) 0
-  let closeCurly := t1.chars.foldl (fun n c => if c == '”' then n + 1 else n) 0
-  if openCurly > closeCurly then
-    ⟨(removeFirstMatchRev (fun c => c == '“') t1.chars.reverse).reverse, by
-      rw [isCleanChars_reverse_eq]
-      exact removeFirstMatchRev_clean _ _ (by rw [isCleanChars_reverse_eq]; exact t1.clean)⟩
-  else t1
 
 /-- APA 7th §10.15: truncate social media post text to first 20 words (em dash counts as boundary) without ellipsis. -/
 def truncateWordsClean (maxWords : Nat) (t : CleanText) : CleanText :=
@@ -129,7 +95,7 @@ def truncateWordsClean (maxWords : Nat) (t : CleanText) : CleanText :=
   | none => t
   | some prefixChars =>
     let cut := (CleanText.ofChars? prefixChars).getD t
-    stripTrailingTruncPunct (stripUnclosedQuotesAtTrunc (stripTrailingTruncPunct cut))
+    stripTrailingTruncPunct cut
 
 /-- APA 7th §10.15 social media post. -/
 def formatSocial (r : APARecord) (suffix : Option Char) : List APASegment :=

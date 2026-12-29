@@ -2817,7 +2817,7 @@
       "expectedBibliography": [
         {
           "recordId": "ai1",
-          "plain": "OpenAI. 2025, ChatGPT [Large language model], Retrieved February 27, 2025, from https://example.org/chatgpt",
+          "plain": "OpenAI. 2025, ChatGPT [Large language model], Retrieved February 27, 2025, from https://example.org/chatgpt.",
           "expectedItalics": [
             "ChatGPT"
           ]
@@ -2872,7 +2872,7 @@
       "expectedBibliography": [
         {
           "recordId": "ai2",
-          "plain": "Google DeepMind. 2025, Gemini (version 2.5) [Multimodal AI model], Retrieved March 5, 2025, from https://example.org/gemini",
+          "plain": "Google DeepMind. 2025, Gemini (version 2.5) [Multimodal AI model], Retrieved March 5, 2025, from https://example.org/gemini.",
           "expectedItalics": [
             "Gemini"
           ]
@@ -3000,7 +3000,7 @@
       "expectedBibliography": [
         {
           "recordId": "ai4",
-          "plain": "Anthropic. 2025, 'Summary of tidal equations' [Generative AI chat], Claude, version 3.7, 20 February, Retrieved February 27, 2025, from https://example.org/claude/chat/99",
+          "plain": "Anthropic. 2025, 'Summary of tidal equations' [Generative AI chat], Claude, version 3.7, 20 February, Retrieved February 27, 2025, from https://example.org/claude/chat/99.",
           "expectedItalics": [
             "Claude"
           ]
@@ -6134,6 +6134,186 @@
           "recordId": "hd_b",
           "plain": "'Beta ferry update', Harbour Daily, 14 May 2024b, p. 5.",
           "expectedItalics": ["Harbour Daily"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_book_ebook_reader_doi_accessed_and_plain_doi_book",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "ebk_doi",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Bramwell", "initials": "A."}],
+            "date": {"status": "published", "date": {"year": 2018}},
+            "title": [{"kind": "plainWord", "text": "Tidal"}, {"kind": "plainWord", "text": "Charts"}],
+            "version": "Adobe Digital Editions version",
+            "accessedDate": {"year": 2020, "month": 8, "day": 20},
+            "doi": "https://doi.org/10.5555/example.ebook.2018"
+          },
+          {
+            "id": "bk_doi",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Chen", "initials": "L."}],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "Hydrology"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney",
+            "doi": "https://doi.org/10.5555/example.book.2021"
+          }
+        ],
+        "clusters": [
+          {"id": "c_ebk", "mode": "parenthetical", "items": [{"recordId": "ebk_doi"}]},
+          {"id": "c_bk", "mode": "parenthetical", "items": [{"recordId": "bk_doi"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_ebk", "plain": "(Bramwell 2018)", "expectedItalics": []},
+        {"id": "c_bk", "plain": "(Chen 2021)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ebk_doi",
+          "plain": "Bramwell, A 2018, Tidal charts, Adobe Digital Editions version, accessed 20 August 2020, DOI:10.5555/example.ebook.2018.",
+          "expectedItalics": ["Tidal charts"]
+        },
+        {
+          "recordId": "bk_doi",
+          "plain": "Chen, L 2021, Harbour hydrology, Harbour Press, Sydney, DOI:10.5555/example.book.2021.",
+          "expectedItalics": ["Harbour hydrology"]
+        }
+      ],
+      "expectedDiagnosticCodes": ["MISSING_PUBLISHER_PLACE"]
+    },
+    {
+      "name": "unsw_tv_program_vs_episode_and_title_led_online_video",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "tv_prog",
+            "section": "unsw_tv_program",
+            "date": {"status": "published", "date": {"year": 2023, "month": 8, "day": 14}},
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "Watch"}],
+            "publisher": "ABC",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "tv_ep",
+            "section": "unsw_tv_episode",
+            "date": {"status": "published", "date": {"year": 2023, "month": 9, "day": 4}},
+            "title": [{"kind": "plainWord", "text": "High"}, {"kind": "plainWord", "text": "Water"}],
+            "containerTitle": "Tidewater Stories",
+            "publisher": "SBS",
+            "publisherPlace": "Melbourne"
+          },
+          {
+            "id": "vid_tl",
+            "section": "unsw_online_video",
+            "date": {"status": "published", "date": {"year": 1925}},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "Lights"}],
+            "url": "https://example.org/watch/harbour-lights",
+            "accessedDate": {"year": 2024, "month": 6, "day": 20}
+          }
+        ],
+        "clusters": [
+          {"id": "c_p", "mode": "parenthetical", "items": [{"recordId": "tv_prog"}]},
+          {"id": "c_e", "mode": "parenthetical", "items": [{"recordId": "tv_ep"}]},
+          {"id": "c_v", "mode": "narrative", "items": [{"recordId": "vid_tl"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_p", "plain": "(Coastal Watch 14 August 2023)", "expectedItalics": ["Coastal Watch"]},
+        {"id": "c_e", "plain": "('High Water' 2023)", "expectedItalics": []},
+        {"id": "c_v", "plain": "Harbour Lights (1925)", "expectedItalics": ["Harbour Lights"]}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "tv_prog",
+          "plain": "Coastal Watch 2023, television program, ABC, Sydney, 14 August.",
+          "expectedItalics": ["Coastal Watch"]
+        },
+        {
+          "recordId": "vid_tl",
+          "plain": "Harbour Lights, 1925, online video, accessed 20 June 2024, <https://example.org/watch/harbour-lights>.",
+          "expectedItalics": ["Harbour Lights"]
+        },
+        {
+          "recordId": "tv_ep",
+          "plain": "High Water: Tidewater Stories 2023, television program, SBS, Melbourne, 4 September.",
+          "expectedItalics": ["High Water"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_intext_nd_and_same_year_suffix_spacing",
+      "category": "in_text",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "nd1",
+            "section": "unsw_webpage",
+            "creators": [{"kind": "person", "surname": "Sato", "initials": "M."}],
+            "date": {"status": "no_date"},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "lanterns"}],
+            "url": "https://example.org/lanterns",
+            "accessedDate": {"year": 2024, "month": 5, "day": 1}
+          },
+          {
+            "id": "sy_a",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Kerr", "initials": "G."}],
+            "date": {"status": "published", "date": {"year": 1972}},
+            "title": [{"kind": "plainWord", "text": "Alpha"}, {"kind": "plainWord", "text": "tides"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "sy_b",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Kerr", "initials": "G."}],
+            "date": {"status": "published", "date": {"year": 1972}},
+            "title": [{"kind": "plainWord", "text": "Beta"}, {"kind": "plainWord", "text": "tides"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {"id": "c_nd", "mode": "parenthetical", "items": [{"recordId": "nd1"}]},
+          {"id": "c_sy", "mode": "narrative", "items": [{"recordId": "sy_a"}, {"recordId": "sy_b"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_nd", "plain": "(Sato n.d.)", "expectedItalics": []},
+        {"id": "c_sy", "plain": "Kerr (1972a, 1972b)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sy_a",
+          "plain": "Kerr, G 1972a, Alpha tides, Harbour Press, Sydney.",
+          "expectedItalics": ["Alpha tides"]
+        },
+        {
+          "recordId": "sy_b",
+          "plain": "Kerr, G 1972b, Beta tides, Harbour Press, Sydney.",
+          "expectedItalics": ["Beta tides"]
+        },
+        {
+          "recordId": "nd1",
+          "plain": "Sato, M n.d., Harbour lanterns, accessed 1 May 2024, <https://example.org/lanterns>.",
+          "expectedItalics": ["Harbour lanterns"]
         }
       ],
       "expectedDiagnosticCodes": []

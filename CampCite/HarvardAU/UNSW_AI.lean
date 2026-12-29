@@ -16,12 +16,13 @@ private def finishAiEntry (segs : List UNSWSegment) (r : HarvardAURecord) : List
   | some u =>
     let accOpt := r.accessedDate.bind fun d =>
       if d.isValid then some (formatAccessedDateUS d) else none
-    match accOpt with
-    | some acc => addCommaPlain segs (some (CleanText.concat [ct "Retrieved ", acc, ct ", from ", u.raw]))
-    | none => addCommaPlain segs (some u.raw)
+    let withUrl := match accOpt with
+      | some acc => addCommaPlain segs (some (CleanText.concat [ct "Retrieved ", acc, ct ", from ", u.raw]))
+      | none => addCommaPlain segs (some u.raw)
+    ensureTerminalPeriod withUrl
   | none => ensureTerminalPeriod segs
 
-/-- UNSW Feb 2025 AI tool template: `OpenAI. 2025, *ChatGPT* [Large language model], Retrieved February 27, 2025, from https://...` -/
+/-- UNSW AI tool template: `OpenAI. 2025, *ChatGPT* [Large language model], Retrieved February 27, 2025, from https://....` -/
 def formatAiTool (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :=
   let yearDisp := formatDateWithSuffix (effectiveBibDate r) suffix
   let (head, hasCreators) := authorYearHead r yearDisp true

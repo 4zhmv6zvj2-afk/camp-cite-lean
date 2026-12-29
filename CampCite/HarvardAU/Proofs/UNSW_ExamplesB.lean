@@ -129,7 +129,7 @@ private def exAiTool : HarvardAURecord :=
 theorem unsw_ex_ai_tool_feb_2025 :
     (renderReference exAiTool none).plainChars =
     ch ["OpenAI. 2025, ChatGPT [Large language model], ",
-        "Retrieved February 27, 2025, from https://example.org/chatgpt"] := rfl
+        "Retrieved February 27, 2025, from https://example.org/chatgpt."] := by decide
 
 private def exAiChat : HarvardAURecord :=
   { id := c "ex_aic", harvardSection := .unsw_ai_chat
@@ -145,6 +145,64 @@ theorem unsw_ex_ai_chat_feb_2025 :
     (renderReference exAiChat none).plainChars =
     ch ["Anthropic. 2025, 'Summary of tidal equations' [Generative AI chat], ",
         "Claude, version 3.7, 20 February, Retrieved February 27, 2025, ",
-        "from https://example.org/claude/chat/99"] := by decide
+        "from https://example.org/claude/chat/99."] := by decide
+
+theorem unsw_ex_tv_program_intext_full_date_and_episode_italics :
+    let doc : HarvardAUDocument :=
+      { records := [exTvProgram, exTvEpisode]
+        clusters :=
+          [{ id := c "cl_p", mode := .parenthetical, items := [{ recordId := c "ex_tvp" }] },
+           { id := c "cl_e", mode := .parenthetical, items := [{ recordId := c "ex_tve" }] }] }
+    renderReference exTvEpisode none =
+      [ StyledText.italicRun (c "High Water"),
+        StyledText.plainRun (c ": Tidewater Stories 2023, television program, SBS, Melbourne, 4 September.") ] ∧
+    ((planDocument doc).renderedClusters.map (fun rc => rc.content.plainChars)) =
+      [ ch ["(Coastal Watch 14 August 2023)"],
+        ch ["('High Water' 2023)"] ] := by decide
+
+private def exOnlineVideoTitleLed : HarvardAURecord :=
+  { id := c "ex_vid_tl", harvardSection := .unsw_online_video
+    date := .published { year := 1925 }
+    title := { tokens := [.plainWord (c "Harbour"), .plainWord (c "Lights")] }
+    url := some (NormalizedUrl.mkUrl "https://example.org/watch/harbour-lights")
+    accessedDate := some { year := 2024, month := some 6, day := some 20 } }
+
+theorem unsw_ex_online_video_title_led_comma :
+    renderReference exOnlineVideoTitleLed none =
+      [ StyledText.italicRun (c "Harbour Lights"),
+        StyledText.plainRun (c ", 1925, online video, accessed 20 June 2024, <https://example.org/watch/harbour-lights>.") ] := by decide
+
+private def exNoDateWeb : HarvardAURecord :=
+  { id := c "ex_nd", harvardSection := .unsw_webpage
+    creators := [p "Sato" "M."]
+    date := .noDate
+    title := { tokens := [.plainWord (c "Harbour"), .plainWord (c "lanterns")] }
+    url := some (NormalizedUrl.mkUrl "https://example.org/lanterns")
+    accessedDate := some { year := 2024, month := some 5, day := some 1 } }
+
+private def exSameYearA : HarvardAURecord :=
+  { id := c "ex_sy_a", harvardSection := .unsw_book
+    creators := [p "Kerr" "G."]
+    date := .published { year := 1972 }
+    title := { tokens := [.plainWord (c "Alpha"), .plainWord (c "tides")] }
+    publisher := some (c "Harbour Press"), publisherPlace := some (c "Sydney") }
+
+private def exSameYearB : HarvardAURecord :=
+  { id := c "ex_sy_b", harvardSection := .unsw_book
+    creators := [p "Kerr" "G."]
+    date := .published { year := 1972 }
+    title := { tokens := [.plainWord (c "Beta"), .plainWord (c "tides")] }
+    publisher := some (c "Harbour Press"), publisherPlace := some (c "Sydney") }
+
+theorem unsw_ex_intext_nd_and_same_year_suffix_spacing :
+    let doc : HarvardAUDocument :=
+      { records := [exNoDateWeb, exSameYearA, exSameYearB]
+        clusters :=
+          [{ id := c "cl_nd", mode := .parenthetical, items := [{ recordId := c "ex_nd" }] },
+           { id := c "cl_sy", mode := .narrative,
+             items := [{ recordId := c "ex_sy_a" }, { recordId := c "ex_sy_b" }] }] }
+    ((planDocument doc).renderedClusters.map (fun rc => rc.content.plainChars)) =
+      [ ch ["(Sato n.d.)"],
+        ch ["Kerr (1972a, 1972b)"] ] := by decide
 
 end CampCite.HarvardAU.Proofs
