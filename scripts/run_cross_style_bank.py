@@ -8,9 +8,11 @@ import datetime as dt
 import hashlib
 import json
 import os
+import selectors
 import stat
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
@@ -36,28 +38,11 @@ BUCKET_LABELS = {
     "private_official_guide": "official guide",
     "private_human_verified": "human-verified (not from official guide)",
 }
-_SHARED_KEYS = (
-    "creators", "editors", "date", "title", "translatedTitle", "containerTitle",
-    "edition", "volume", "issue", "locator", "publisher", "publisherPlace",
-    "jurisdiction", "doi", "url", "accessedDate", "inTextOnly",
-)
-_CTR_KEYS = (
-    "series", "identifier", "translator", "originalLanguage", "narrator",
-    "illustrator", "reprintNote", "formatTag", "medium", "recipient",
-    "description", "venue", "eventDate", "collectionName",
-)
-_APA_AU_KEYS = (
-    "translators", "otherContributors", "hasEtAl", "titlePreserveCase", "shortTitle",
-    "containerPreserveCase", "supplement", "articleNumber", "institution", "archive",
-    "archiveId", "reportNumber", "version", "genre", "descriptors", "handle",
-    "partLabel", "conferenceName", "conferenceLocation", "legalCitation", "court",
-    "arxivId", "isDynamicWeb", "secondaryOnly",
-)
+_SHARED_KEYS = ("creators", "editors", "date", "title", "translatedTitle", "containerTitle", "edition", "volume", "issue", "locator", "publisher", "publisherPlace", "jurisdiction", "doi", "url", "accessedDate", "inTextOnly")
+_CTR_KEYS = ("series", "identifier", "translator", "originalLanguage", "narrator", "illustrator", "reprintNote", "formatTag", "medium", "recipient", "description", "venue", "eventDate", "collectionName")
+_APA_AU_KEYS = ("translators", "otherContributors", "hasEtAl", "titlePreserveCase", "shortTitle", "containerPreserveCase", "supplement", "articleNumber", "institution", "archive", "archiveId", "reportNumber", "version", "genre", "descriptors", "handle", "partLabel", "conferenceName", "conferenceLocation", "legalCitation", "court", "arxivId", "isDynamicWeb", "secondaryOnly")
 _CTR_FALLBACKS = (("description", "genre"), ("collectionName", "archive"), ("venue", "conferenceLocation"), ("publisher", "institution"))
-_STYLE_EXTRA = {
-    "apa7": ("originalDate", "originalTitle", "volumeTitle", "volumeTitlePreserveCase", "collectionTitle", "isOngoing"),
-    "harvard_au": ("conferenceDate",),
-}
+_STYLE_EXTRA = {"apa7": ("originalDate", "originalTitle", "volumeTitle", "volumeTitlePreserveCase", "collectionTitle", "isOngoing"), "harvard_au": ("conferenceDate",)}
 
 
 def resolve_cli(root: Path, cli_arg: Path | None) -> Path:
@@ -117,18 +102,16 @@ def _iter_safe_json_files(base: Path, subdir: Path) -> list[Path]:
     for dirpath, dirnames, filenames in os.walk(subdir, followlinks=False):
         dp = Path(dirpath)
         dirnames.sort()
-        for dname in dirnames:
-            if (dp / dname).is_symlink():
-                raise ValueError("private directory must not contain symlinks.")
+        if any((dp / d).is_symlink() for d in dirnames):
+            raise ValueError("private directory must not contain symlinks.")
         for fname in sorted(filenames):
             cand = dp / fname
             if cand.is_symlink():
                 raise ValueError("private directory must not contain symlinks.")
-            if not fname.endswith(".json"):
-                continue
-            if not cand.resolve().is_relative_to(base_res):
-                raise ValueError("private file escapes local-dir.")
-            files.append(cand)
+            if fname.endswith(".json"):
+                if not cand.resolve().is_relative_to(base_res):
+                    raise ValueError("private file escapes local-dir.")
+                files.append(cand)
     return files
 
 
@@ -146,16 +129,12 @@ def _read_safe_text(path: Path) -> str:
 
 def adapt_record(source: dict[str, object], card_id: str, style: str, section: str, overrides: dict[str, object] | None = None) -> dict[str, object]:
     merged = {**source, **(overrides or {})}
-    rec: dict[str, object] = {"id": card_id, "section": section}
-    for key in _SHARED_KEYS:
-        if key in merged:
-            rec[key] = merged[key]
+    rec: dict[str, object] = {"id": card_id, "section": section, **{k: merged[k] for k in _SHARED_KEYS if k in merged}}
     if style == "harvard_ctr":
         rec.update({k: merged[k] for k in _CTR_KEYS if k in merged})
-        if "identifier" not in rec:
-            alt = next((merged[k] for k in ("partLabel", "reportNumber", "legalCitation", "archiveId") if k in merged), None)
-            if alt is not None:
-                rec["identifier"] = alt
+        alt = next((merged[k] for k in ("partLabel", "reportNumber", "legalCitation", "archiveId") if k in merged), None)
+        if "identifier" not in rec and alt is not None:
+            rec["identifier"] = alt
         for dst, src in _CTR_FALLBACKS:
             if dst not in rec and src in merged:
                 rec[dst] = merged[src]
@@ -179,22 +158,67 @@ def adapt_record(source: dict[str, object], card_id: str, style: str, section: s
     return rec
 
 
+def _fail_msg(prefix: str, msg: str) -> int:
+    print(f"run_cross_style_bank: {prefix} - {msg}", file=sys.stderr)
+    return 2
+
+
 def _run_cli_json(cli_bin: Path, payload: dict[str, object]) -> tuple[dict[str, object] | None, str]:
+    raw_in, deadline = memoryview(json.dumps(payload, ensure_ascii=False).encode("utf-8")), time.monotonic() + CLI_TIMEOUT_SECONDS
     try:
-        proc = subprocess.run(
-            [str(cli_bin)], input=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            capture_output=True, env={}, timeout=CLI_TIMEOUT_SECONDS, check=False,
-        )
-    except subprocess.TimeoutExpired:
-        return None, "cli_timeout"
+        proc = subprocess.Popen([str(cli_bin)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env={})
     except OSError:
         return None, "cli_exec_error"
-    if proc.returncode != 0:
-        return None, f"cli_exit_{proc.returncode}"
-    if len(proc.stdout) > MAX_CLI_STDOUT_BYTES:
-        return None, "cli_output_too_large"
+    assert proc.stdin is not None and proc.stdout is not None
+    in_fd, out_fd, sent, buf, sel = proc.stdin.fileno(), proc.stdout.fileno(), 0, bytearray(), selectors.DefaultSelector()
+    for fd in (in_fd, out_fd):
+        os.set_blocking(fd, False)
+    sel.register(in_fd, selectors.EVENT_WRITE, "in")
+    sel.register(out_fd, selectors.EVENT_READ, "out")
+    err_code = ""
     try:
-        parsed = json.loads(proc.stdout.decode("utf-8"))
+        while sel.get_map() and not err_code:
+            rem = deadline - time.monotonic()
+            events = sel.select(rem) if rem > 0 else []
+            if not events:
+                err_code = "cli_timeout"
+                break
+            for key, _ in events:
+                if key.data == "in":
+                    try:
+                        sent += os.write(in_fd, raw_in[sent:])
+                    except BlockingIOError:
+                        continue
+                    except OSError:
+                        sent = len(raw_in)
+                    if sent >= len(raw_in):
+                        sel.unregister(in_fd)
+                        proc.stdin.close()
+                elif not (chunk := os.read(out_fd, min(65536, MAX_CLI_STDOUT_BYTES + 1 - len(buf)))):
+                    sel.unregister(out_fd)
+                else:
+                    buf.extend(chunk)
+                    if len(buf) > MAX_CLI_STDOUT_BYTES:
+                        err_code = "cli_output_too_large"
+                        break
+        if err_code:
+            proc.kill()
+            proc.wait()
+            return None, err_code
+        rc = proc.wait(timeout=max(0.1, deadline - time.monotonic()))
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+        return None, "cli_timeout"
+    finally:
+        sel.close()
+        if not proc.stdin.closed:
+            proc.stdin.close()
+        proc.stdout.close()
+    if rc != 0:
+        return None, f"cli_exit_{rc}"
+    try:
+        parsed = json.loads(buf.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
         return None, "invalid_cli_json"
     return (parsed, "") if isinstance(parsed, dict) else (None, "cli_output_not_object")
@@ -208,11 +232,13 @@ def _extract_italics(entry: object) -> list[object]:
 def _check_card_style(cli_bin: Path, card: dict[str, object], style: str, spec: dict[str, object]) -> tuple[str, str]:
     if spec.get("unsupported") is True:
         return "unsupported", str(spec.get("reason", "unsupported"))
+    if not isinstance(card.get("source"), dict):
+        raise TypeError("card source must be an object.")
     cid, section = str(card["id"]), str(spec["section"])
     overrides = spec.get("overrides") if isinstance(spec.get("overrides"), dict) else None
     req: dict[str, object] = {
         "schemaVersion": 1, "style": style,
-        "records": [adapt_record(dict(card["source"]), cid, style, section, overrides)],
+        "records": [adapt_record(card["source"], cid, style, section, overrides)],
         "clusters": spec.get("clusters", card.get("clusters", [])),
     }
     if "listAllAuthorsInRefs" in spec:
@@ -235,7 +261,9 @@ def _check_card_style(cli_bin: Path, card: dict[str, object], style: str, spec: 
 
 
 def _check_oracle_case(cli_bin: Path, case: dict[str, object]) -> tuple[str, str]:
-    plan, err = _run_cli_json(cli_bin, dict(case["input"]))
+    if not isinstance(case.get("input"), dict):
+        raise TypeError("case input must be an object.")
+    plan, err = _run_cli_json(cli_bin, case["input"])
     if plan is None:
         return "fail", err
     if plan.get("verdict") != str(case.get("expectedVerdict", "ready")):
@@ -249,16 +277,11 @@ def _check_oracle_case(cli_bin: Path, case: dict[str, object]) -> tuple[str, str
 
 
 def _new_bucket(key: str) -> dict[str, object]:
-    return {
-        "label": BUCKET_LABELS[key], "present": False, "total": 0, "passed": 0, "failed": 0, "unsupported": 0,
-        "byStyle": {s: {"passed": 0, "failed": 0, "unsupported": 0} for s in STYLES},
-        "failedIds": [], "unsupportedIds": [],
-    }
+    return {"label": BUCKET_LABELS[key], "present": False, "total": 0, "passed": 0, "failed": 0, "unsupported": 0, "byStyle": {s: {"passed": 0, "failed": 0, "unsupported": 0} for s in STYLES}, "failedIds": [], "unsupportedIds": []}
 
 
 def _record(bucket: dict[str, object], item_id: str, style: str, outcome: str, reason: str, digest: hashlib._Hash) -> None:
-    bucket["present"] = True
-    bucket["total"] = int(bucket["total"]) + 1
+    bucket["present"], bucket["total"] = True, int(bucket["total"]) + 1
     st = bucket["byStyle"][style]
     if outcome == "pass":
         bucket["passed"], st["passed"] = int(bucket["passed"]) + 1, st["passed"] + 1
@@ -290,13 +313,14 @@ def _eval_file(cli_bin: Path, path: Path, bucket: dict[str, object], digest: has
 
 def _write_attestation(out_path: Path, payload: dict[str, object]) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_WRONLY | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     fd = os.open(out_path, flags, 0o600)
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             raise ValueError("attestation path must be a regular file.")
         if hasattr(os, "fchmod"):
             os.fchmod(fd, 0o600)
+        os.ftruncate(fd, 0)
     except Exception:
         os.close(fd)
         raise
@@ -316,8 +340,7 @@ def main(argv: list[str] | None = None) -> int:
     bank_path = args.bank or (root / DEFAULT_BANK_REL)
     att_out = args.attestation_out or (root / DEFAULT_ATTESTATION_REL)
     if in_ci and (args.local_dir is not None or args.write_attestation or default_local.exists() or default_local.is_symlink() or _is_private_bank_path(bank_path, root)):
-        print("run_cross_style_bank: REFUSED - private local-oracle cross-style banks must never run in CI.", file=sys.stderr)
-        return 2
+        return _fail_msg("REFUSED", "private local-oracle cross-style banks must never run in CI.")
     try:
         cli_bin, local_dir = resolve_cli(root, args.cli), None
         _reject_unsafe_path(bank_path, "--bank")
@@ -328,14 +351,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.write_attestation:
             _reject_unsafe_path(att_out, "--attestation-out")
     except ValueError as exc:
-        print(f"run_cross_style_bank: REFUSED - {exc}", file=sys.stderr)
-        return 2
+        return _fail_msg("REFUSED", str(exc))
     if not bank_path.is_file():
-        print("run_cross_style_bank: ERROR - public synthetic bank not found.", file=sys.stderr)
-        return 2
-
-    digest = hashlib.sha256()
-    buckets = {k: _new_bucket(k) for k in BUCKET_LABELS}
+        return _fail_msg("ERROR", "public synthetic bank not found.")
+    digest, buckets = hashlib.sha256(), {k: _new_bucket(k) for k in BUCKET_LABELS}
     try:
         _eval_file(cli_bin, bank_path, buckets["public_synthetic"], digest)
         if local_dir is not None:
@@ -345,21 +364,13 @@ def main(argv: list[str] | None = None) -> int:
             for path in _iter_safe_json_files(local_dir, local_dir / HUMAN_SUBDIR):
                 _eval_file(cli_bin, path, buckets["private_human_verified"], digest)
         if args.write_attestation:
-            _write_attestation(att_out, {
-                "schemaVersion": 1, "commitSha": current_commit_sha(root),
-                "generatedAtUtc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "cliBinary": cli_bin.name, "summarySha256": digest.hexdigest(), "buckets": buckets,
-                "redactionNotice": "Contains redacted IDs, counts, reason codes, and digest only; zero verbatim handbook text.",
-            })
-    except ValueError as exc:
-        print(f"run_cross_style_bank: REFUSED - {exc}", file=sys.stderr)
-        return 2
+            _write_attestation(att_out, {"schemaVersion": 1, "commitSha": current_commit_sha(root), "generatedAtUtc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "cliBinary": cli_bin.name, "summarySha256": digest.hexdigest(), "buckets": buckets, "redactionNotice": "Contains redacted IDs, counts, reason codes, and digest only; zero verbatim handbook text."})
     except (json.JSONDecodeError, UnicodeDecodeError, TypeError, KeyError, AttributeError):
-        print("run_cross_style_bank: REFUSED - malformed bank schema or invalid JSON.", file=sys.stderr)
-        return 2
+        return _fail_msg("REFUSED", "malformed bank schema or invalid JSON.")
+    except ValueError as exc:
+        return _fail_msg("REFUSED", str(exc))
     except OSError:
-        print("run_cross_style_bank: REFUSED - failed to read or write bank file.", file=sys.stderr)
-        return 2
+        return _fail_msg("REFUSED", "failed to read or write bank file.")
 
     print("=== Cross-Style Citation Question Bank Summary ===")
     for key in ("public_synthetic", "private_official_guide", "private_human_verified"):

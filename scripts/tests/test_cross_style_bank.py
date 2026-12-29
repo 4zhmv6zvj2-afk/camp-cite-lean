@@ -96,6 +96,7 @@ class TestCrossStyleBankRunner(unittest.TestCase):
                 ("default_local_ci_1", base, {"CI": "1"}),
                 ("default_local_ci_yes", base, {"CI": "yes"}),
                 ("bank_in_local_oracle", ["--root", str(clean_root), "--bank", str(clean_local_bank), "--cli", str(cli)], {"CI": "true"}),
+                ("bank_in_local_refs", ["--root", str(clean_root), "--bank", str(clean_root / "local-references" / "secret.json"), "--cli", str(cli)], {"CI": "true"}),
             ]
             for label, argv, env in cases:
                 with self.subTest(case=label):
@@ -131,6 +132,7 @@ class TestCrossStyleBankRunner(unittest.TestCase):
                 ("local_ancestor_symlink", [*base, "--local-dir", str(link_mid / "nested")], "symlink"),
                 ("bank_traversal", ["--root", str(root), "--bank", str(root / "Tests" / ".." / "Tests" / "CrossStyleSyntheticBank.json"), "--cli", str(cli)], ".."),
                 ("bank_symlink", ["--root", str(root), "--bank", str(link_bank), "--cli", str(cli)], "symlink"),
+                ("bank_ancestor_symlink", ["--root", str(root), "--bank", str(link_mid / "secret.json"), "--cli", str(cli)], "symlink"),
                 ("att_traversal", [*base, "--write-attestation", "--attestation-out", str(root / "a" / ".." / "att.json")], ".."),
                 ("att_leaf_symlink", [*base, "--write-attestation", "--attestation-out", str(link_att)], "symlink"),
                 ("att_ancestor_symlink", [*base, "--write-attestation", "--attestation-out", str(link_mid / "att.json")], "symlink"),
@@ -193,25 +195,53 @@ class TestCrossStyleBankRunner(unittest.TestCase):
             root = Path(tmp)
             bank = root / "Tests" / "CrossStyleSyntheticBank.json"
             _write_card_bank(bank, "pub_1")
-            s_verdict, s_bad = "SECRET_VERDICT_LEAK", "SECRET_JSON_LEAK"
+            s_verdict, s_bad, s_err = "SECRET_VERDICT_LEAK", "SECRET_JSON_LEAK", "SECRET_STDERR_LEAK"
+            fixed_msg = "run_cross_style_bank: REFUSED - malformed bank schema or invalid JSON."
             cli_v = _make_stub_cli(root / "cli_v", f"print(json.dumps({{'verdict': '{s_verdict}', 'bibliography': [], 'renderedClusters': [], 'diagnostics': []}}))\n")
             rc, out, err = _run_main(["--root", str(root), "--bank", str(bank), "--cli", str(cli_v)], {})
             self.assertEqual(rc, 1)
             self.assertIn("verdict_mismatch", out)
             self.assertNotIn(s_verdict, out + err)
+
+            cli_env = _make_stub_cli(
+                root / "cli_env",
+                "import os\nsys.exit(9) if (set(os.environ) - {'__CF_USER_TEXT_ENCODING', 'LC_CTYPE'}) else None\n"
+                "req = json.loads(sys.stdin.read())\n"
+                "print(json.dumps({'verdict': 'ready', 'bibliography': [{'recordId': req['records'][0]['id'], 'plain': 'Synthetic', 'runs': [{'style': 'italic', 'text': 'Synthetic'}]}], 'renderedClusters': [{'id': 'c1', 'plain': req['style'], 'runs': [{'style': 'plain', 'text': req['style']}]}], 'diagnostics': []}))\n",
+            )
+            rc, out, err = _run_main(["--root", str(root), "--bank", str(bank), "--cli", str(cli_env)], {"TEST_SECRET_CANARY": "leak"})
+            self.assertEqual(rc, 0, out + err)
+
+            cli_big = _make_stub_cli(root / "cli_big", f"sys.stderr.write('{s_err}\\n')\nsys.stdout.write('x' * (2 * 1024 * 1024 + 64))\n")
+            rc, out, err = _run_main(["--root", str(root), "--bank", str(bank), "--cli", str(cli_big)], {})
+            self.assertEqual(rc, 1)
+            self.assertIn("cli_output_too_large", out)
+            self.assertNotIn(s_err, out + err)
+
             bad_local = root / "local-oracle" / "cross-style"
-            (bad_local / "ctr13").mkdir(parents=True)
-            (bad_local / "ctr13" / "bad.json").write_text("{" + s_bad, encoding="utf-8")
+            bad_file = bad_local / "ctr13" / "bad.json"
+            bad_file.parent.mkdir(parents=True)
             cli = _make_stub_cli(root / "cli")
+            for label, payload in (
+                ("bad_json", ("{" + s_bad).encode("utf-8")),
+                ("bad_utf8", b"\xff\xfe" + s_bad.encode("utf-8")),
+                ("bad_schema", json.dumps({"cases": [{"id": "c1", "input": s_bad}]}).encode("utf-8")),
+            ):
+                with self.subTest(case=label):
+                    bad_file.write_bytes(payload)
+                    rc, out, err = _run_main(["--root", str(root), "--bank", str(bank), "--local-dir", str(bad_local), "--cli", str(cli)], {})
+                    self.assertEqual(rc, 2)
+                    self.assertEqual(err.strip(), fixed_msg)
+                    self.assertNotIn(s_bad, out + err)
+                    self.assertNotIn("bad.json", out + err)
+
+            bad_file.write_bytes(b" " * (8 * 1024 * 1024 + 16))
             rc, out, err = _run_main(["--root", str(root), "--bank", str(bank), "--local-dir", str(bad_local), "--cli", str(cli)], {})
             self.assertEqual(rc, 2)
-            self.assertNotIn(s_bad, out + err)
-            self.assertNotIn("bad.json", out + err)
-            (bad_local / "ctr13" / "bad.json").write_text(json.dumps({"cases": [{"id": "c1", "input": s_bad}]}), encoding="utf-8")
-            rc, out, err = _run_main(["--root", str(root), "--bank", str(bank), "--local-dir", str(bad_local), "--cli", str(cli)], {})
-            self.assertEqual(rc, 2)
-            self.assertNotIn(s_bad, out + err)
-            for bad_cli in (Path("camp-cite-cli"), root, root / "missing"):
+            self.assertIn("maximum allowed size", err)
+            bad_file.unlink()
+
+            for bad_cli in (Path("camp-cite-cli"), root / "a" / ".." / "cli", root, root / "missing"):
                 with self.subTest(bad_cli=str(bad_cli)):
                     with self.assertRaises(ValueError):
                         csb.resolve_cli(root, bad_cli)
