@@ -605,7 +605,7 @@
         "harvard_au": {
           "section": "unsw_social_media",
           "expectedVerdict": "ready",
-          "bibSubstrings": ["Civic Cycle Network 2024, 'New Riverside Bike Counter Opened', X Post, 5 June,", "accessed 7 June 2024, <https://example.org/civiccyclenet/status/88>."],
+          "bibSubstrings": ["Civic Cycle Network 2024, 'New Riverside Bike Counter Opened', X post, 5 June,", "accessed 7 June 2024, <https://example.org/civiccyclenet/status/88>."],
           "inTextSubstrings": ["(Civic Cycle Network 2024)"],
           "expectedItalics": []
         }

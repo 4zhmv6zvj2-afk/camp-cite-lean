@@ -151,4 +151,49 @@ theorem unsw_ex_social_media_handle_fallback :
     ch ["@reefwatch_au 2024, 'Morning tide chart', Instagram post, ",
         "2 May, accessed 3 May 2024, <https://example.org/reel/202>."] := by decide
 
+private def exSocialCapGenre : HarvardAURecord :=
+  { id := c "ex_soc3", harvardSection := .unsw_social_media
+    creators := [.organisation { name := c "Civic Cycle Network" }]
+    date := .published { year := 2024, month := some 6, day := some 5 }
+    title := { tokens := [.plainWord (c "New"), .plainWord (c "riverside"), .plainWord (c "bike"), .plainWord (c "counter"), .plainWord (c "opened")] }
+    containerTitle := some { text := c "X" }
+    genre := some (c "Post")
+    url := some (NormalizedUrl.mkUrl "https://example.org/civiccyclenet/status/88")
+    accessedDate := some { year := 2024, month := some 6, day := some 7 } }
+
+theorem unsw_ex_social_media_capitalized_genre :
+    (renderReference exSocialCapGenre none).plainChars =
+    ch ["Civic Cycle Network 2024, 'New riverside bike counter opened', X post, ",
+        "5 June, accessed 7 June 2024, <https://example.org/civiccyclenet/status/88>."] := by decide
+
+private def exSocialMultiWordGenre : HarvardAURecord :=
+  { id := c "ex_soc4", harvardSection := .unsw_social_media
+    creators := [p "Mercer" "J."]
+    date := .published { year := 2024, month := some 6, day := some 8 }
+    title := { tokens := [.plainWord (c "Harbour"), .plainWord (c "update")] }
+    containerTitle := some { text := c "Facebook" }
+    genre := some (c "Status Update")
+    url := some (NormalizedUrl.mkUrl "https://example.org/posts/404")
+    accessedDate := some { year := 2024, month := some 6, day := some 9 } }
+
+theorem unsw_ex_social_media_multiword_genre :
+    (renderReference exSocialMultiWordGenre none).plainChars =
+    ch ["Mercer, J 2024, 'Harbour update', Facebook status update, ",
+        "8 June, accessed 9 June 2024, <https://example.org/posts/404>."] := by decide
+
+private def exSocialPrefixedGenre : HarvardAURecord :=
+  { id := c "ex_soc5", harvardSection := .unsw_social_media
+    creators := [p "Mercer" "J."]
+    date := .published { year := 2024, month := some 6, day := some 10 }
+    title := { tokens := [.plainWord (c "Wave"), .plainWord (c "chart")] }
+    containerTitle := some { text := c "Instagram" }
+    genre := some (c "Instagram Reel")
+    url := some (NormalizedUrl.mkUrl "https://example.org/reel/505")
+    accessedDate := some { year := 2024, month := some 6, day := some 11 } }
+
+theorem unsw_ex_social_media_platform_prefixed_genre :
+    (renderReference exSocialPrefixedGenre none).plainChars =
+    ch ["Mercer, J 2024, 'Wave chart', Instagram Reel, ",
+        "10 June, accessed 11 June 2024, <https://example.org/reel/505>."] := by decide
+
 end CampCite.HarvardAU.Proofs

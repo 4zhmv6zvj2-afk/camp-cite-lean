@@ -2591,11 +2591,11 @@
       "variants": [],
       "titleCasing": "sentence",
       "placeRule": "venue_required",
-      "doiUrlRule": "doi_or_url_with_accessed",
+      "doiUrlRule": "doi_no_accessed_or_url_accessed",
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "Full conference proceedings published in journals follow journal DOI behavior: permanent DOIs omit the accessed date, while URL-only entries include it."
     },
     {
       "id": "G3.4",
@@ -2630,11 +2630,11 @@
       "variants": [],
       "titleCasing": "sentence",
       "placeRule": "venue_required",
-      "doiUrlRule": "doi_or_url_with_accessed",
+      "doiUrlRule": "doi_no_accessed_or_url_accessed",
       "includeInBibliography": true,
       "inTextRule": "author_year_optional_locator",
       "crossRefs": [],
-      "notes": ""
+      "notes": "Conference papers published in journals follow journal DOI behavior: permanent DOIs omit the accessed date, while URL-only entries include it."
     },
     {
       "id": "G3.5",
