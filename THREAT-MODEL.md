@@ -70,7 +70,7 @@ Compliance relies on two distinct links that are never conflated:
 
 - `local-references/` and `local-oracle/` are gitignored from commit 1.
 - Gate 6 (`scripts/check_hygiene.py`) scans both the working tree and full git commit history for forbidden paths (`local-oracle/`, `local-references/`, `.pdf`), real home or mounted volume paths, secret prefixes/private keys, literal `U+00B7`, and non-RFC email domains.
-- Tracked Lean example suites (`CampCite/CTR13/Proofs/G*_Examples.lean`) use structurally isomorphic synthetic data with RFC-reserved `example.org` URLs only.
+- Tracked synthetic golden CLI suites (`Tests/CoreGoldenVectors.json`, `Tests/CTR13LeafVectors.json`, `Tests/APAGoldenVectors.json`, `Tests/HarvardAUGoldenVectors.json`, and `Tests/CrossStyleSyntheticBank.json`) use structurally isomorphic synthetic data with RFC-reserved `example.org` URLs only.
 
 ## 8. Private-to-public release handoff
 

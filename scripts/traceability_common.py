@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Shared helpers for CTR 13th (Gate 9) and APA 7th (Gate 9b) traceability parity checks."""
+"""Shared helpers for CTR 13th (Gate 9), APA 7th (Gate 9b), and Harvard AU (Gate 9c) traceability parity checks."""
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -148,6 +149,14 @@ def check_common_entry_fields(
     proof_names = entry.get("proofNames")
     if not isinstance(proof_names, list) or any(not isinstance(n, str) or not n.strip() for n in proof_names):
         errors.append(f"{eid}: 'proofNames' must be a list of non-empty declaration names")
+    golden_file = entry.get("goldenFile")
+    if golden_file is not None and (not isinstance(golden_file, str) or not golden_file.strip()):
+        errors.append(f"{eid}: 'goldenFile' must be null or a non-empty relative path under Tests/")
+    golden_vecs = entry.get("goldenVectors")
+    if golden_vecs is not None and (
+        not isinstance(golden_vecs, list) or any(not isinstance(v, str) or not v.strip() for v in golden_vecs)
+    ):
+        errors.append(f"{eid}: 'goldenVectors' must be null or a list of non-empty vector names")
     return eid
 
 
@@ -180,6 +189,83 @@ def check_contained_rel_path(
     return cand_resolved, None
 
 
+def entry_has_verification(entry: dict[str, object]) -> bool:
+    pnames = entry.get("proofNames")
+    gvecs = entry.get("goldenVectors")
+    has_proofs = isinstance(pnames, list) and any(isinstance(n, str) and n.strip() for n in pnames)
+    has_golden = isinstance(gvecs, list) and any(isinstance(v, str) and v.strip() for v in gvecs)
+    return has_proofs or has_golden
+
+
+def load_golden_vectors(
+    root: Path,
+    golden_file: str,
+    golden_cache: dict[str, tuple[dict[str, set[str]] | None, str | None]],
+) -> tuple[dict[str, set[str]] | None, str | None]:
+    if golden_file in golden_cache:
+        return golden_cache[golden_file]
+    g_path, g_err = check_contained_rel_path(root, golden_file, "Tests")
+    if g_err:
+        res: tuple[dict[str, set[str]] | None, str | None] = (None, f"goldenFile {g_err}")
+    elif g_path is None or not g_path.is_file():
+        res = (None, f"goldenFile '{golden_file}' does not exist")
+    else:
+        try:
+            payload = json.loads(g_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            res = (None, f"goldenFile '{golden_file}' is invalid JSON: {exc}")
+        else:
+            vectors = payload.get("vectors") if isinstance(payload, dict) else None
+            if not isinstance(vectors, list):
+                res = (None, f"goldenFile '{golden_file}' missing 'vectors' list")
+            else:
+                vec_map: dict[str, set[str]] = {}
+                for vec in vectors:
+                    if not isinstance(vec, dict) or not isinstance(vec.get("name"), str):
+                        continue
+                    inp = vec.get("input")
+                    recs = inp.get("records") if isinstance(inp, dict) else None
+                    secs: set[str] = set()
+                    if isinstance(recs, list):
+                        for rec in recs:
+                            if isinstance(rec, dict) and isinstance(rec.get("section"), str):
+                                secs.add(rec["section"])
+                    vec_map[vec["name"]] = secs
+                res = (vec_map, None)
+    golden_cache[golden_file] = res
+    return res
+
+
+def check_entry_golden_vectors(
+    root: Path,
+    entry: dict[str, object],
+    golden_cache: dict[str, tuple[dict[str, set[str]] | None, str | None]],
+    errors: list[str],
+) -> None:
+    eid = str(entry["id"])
+    golden_file = entry.get("goldenFile")
+    raw_vecs = entry.get("goldenVectors")
+    golden_vecs = [v for v in raw_vecs if isinstance(v, str) and v.strip()] if isinstance(raw_vecs, list) else []
+    has_gfile = isinstance(golden_file, str) and bool(golden_file.strip())
+    if not golden_vecs and not has_gfile:
+        return
+    if not has_gfile:
+        errors.append(f"{eid}: lists goldenVectors {golden_vecs} without a 'goldenFile'")
+        return
+    vec_map, g_err = load_golden_vectors(root, str(golden_file), golden_cache)
+    if g_err or vec_map is None:
+        errors.append(f"{eid}: {g_err}")
+        return
+    is_leaf = entry.get("kind") == "leaf"
+    for vec_name in golden_vecs:
+        if vec_name not in vec_map:
+            errors.append(f"{eid}: golden vector '{vec_name}' not found in '{golden_file}'")
+        elif is_leaf and eid not in vec_map[vec_name]:
+            errors.append(
+                f"{eid}: golden vector '{vec_name}' in '{golden_file}' has no input record with section '{eid}'"
+            )
+
+
 def check_entry_proofs(
     root: Path,
     entry: dict[str, object],
@@ -189,11 +275,13 @@ def check_entry_proofs(
     errors: list[str],
     proof_prefix: str | None = None,
     module_prefix: str | None = None,
+    golden_cache: dict[str, tuple[dict[str, set[str]] | None, str | None]] | None = None,
 ) -> None:
     eid = str(entry["id"])
     status = entry.get("status")
     module = entry.get("module")
     proof_module = entry.get("proofModule")
+    golden_file = entry.get("goldenFile")
     raw_names = entry.get("proofNames")
     proof_names = [n for n in raw_names if isinstance(n, str) and n.strip()] if isinstance(raw_names, list) else []
     if isinstance(module, str) and module:
@@ -202,16 +290,18 @@ def check_entry_proofs(
             errors.append(f"{eid}: module {mod_err}")
         elif status == "implemented" and (mod_path is None or not mod_path.is_file()):
             errors.append(f"{eid}: implemented module '{module}' does not exist")
-    if require_proof_module:
-        if not isinstance(proof_module, str) or not proof_module:
-            errors.append(f"{eid}: implemented {leaf_label} must specify 'proofModule'")
-            return
-    if not proof_names and not (isinstance(proof_module, str) and proof_module):
+    has_proof_module = isinstance(proof_module, str) and bool(proof_module.strip())
+    has_golden_file = isinstance(golden_file, str) and bool(golden_file.strip())
+    check_entry_golden_vectors(root, entry, golden_cache if golden_cache is not None else {}, errors)
+    if require_proof_module and not has_proof_module and not has_golden_file:
+        errors.append(f"{eid}: implemented {leaf_label} must specify 'proofModule' or 'goldenFile'")
         return
-    if not isinstance(proof_module, str) or not proof_module:
+    if not proof_names and not has_proof_module:
+        return
+    if not has_proof_module:
         errors.append(f"{eid}: lists proofNames {proof_names} without a 'proofModule'")
         return
-    proof_path, proof_err = check_contained_rel_path(root, proof_module, proof_prefix)
+    proof_path, proof_err = check_contained_rel_path(root, str(proof_module), proof_prefix)
     if proof_err:
         errors.append(f"{eid}: proofModule {proof_err}")
         return
@@ -220,10 +310,10 @@ def check_entry_proofs(
     if proof_path is None or not proof_path.is_file():
         errors.append(f"{eid}: proofModule '{proof_module}' does not exist")
         return
-    if proof_module not in file_cache:
-        file_cache[proof_module] = proof_path.read_text(encoding="utf-8")
+    if str(proof_module) not in file_cache:
+        file_cache[str(proof_module)] = proof_path.read_text(encoding="utf-8")
     for name in proof_names:
-        if not decl_exists(file_cache[proof_module], name):
+        if not decl_exists(file_cache[str(proof_module)], name):
             errors.append(f"{eid}: proof declaration '{name}' not found in '{proof_module}'")
 
 

@@ -115,6 +115,17 @@ class TestCoreGoldenVectorsGate(unittest.TestCase):
         self.assertGreaterEqual(n_vectors, 60)
         self.assertGreaterEqual(n_categories, 15)
 
+    def test_ctr13_leaf_golden_vectors_pass_on_real_repo(self) -> None:
+        cli_bin = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
+        if not cli_bin.exists():
+            self.skipTest("camp-cite-cli binary not built yet")
+        errors, n_vectors, n_categories = cgv.validate_vectors(
+            ROOT, cli_bin, Path("Tests") / "CTR13LeafVectors.json"
+        )
+        self.assertEqual(errors, [], f"CTR 13th leaf golden vectors failed: {errors}")
+        self.assertGreaterEqual(n_vectors, 140)
+        self.assertGreaterEqual(n_categories, 25)
+
     def test_fails_closed_when_vector_file_missing_or_invalid_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

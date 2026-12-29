@@ -41,10 +41,14 @@
       "constructor": null,
       "module": "CampCite/APA7/Ch08_InText.lean",
       "proofModule": "CampCite/APA7/Proofs/Totality.lean",
-      "proofNames": ["planDocument_clusters_allClean"],
+      "proofNames": [
+        "planDocument_clusters_allClean"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": null,
-      "crossRefs": ["8.11"],
+      "crossRefs": [
+        "8.11"
+      ],
       "notes": "Uses 'as cited in' connector in parenthetical and narrative citations."
     },
     {
@@ -57,7 +61,9 @@
       "constructor": null,
       "module": "CampCite/APA7/Ch08_InText.lean",
       "proofModule": "CampCite/APA7/Proofs/Totality.lean",
-      "proofNames": ["inTextOnly_excluded"],
+      "proofNames": [
+        "inTextOnly_excluded"
+      ],
       "ctrSectionH": "H17",
       "ctrDivergence": null,
       "crossRefs": [],
@@ -73,10 +79,14 @@
       "constructor": null,
       "module": "CampCite/APA7/Ch08_InText.lean",
       "proofModule": "CampCite/APA7/Proofs/Disambiguation.lean",
-      "proofNames": ["apa_et_al_collision_expansion"],
+      "proofNames": [
+        "apa_et_al_collision_expansion"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": "ctr_section_h_print_typos",
-      "crossRefs": ["8.18"],
+      "crossRefs": [
+        "8.18"
+      ],
       "notes": "Upright et al. from first citation for 3+ authors; & in parentheses, and in narrative."
     },
     {
@@ -89,10 +99,14 @@
       "constructor": null,
       "module": "CampCite/APA7/Ch08_InText.lean",
       "proofModule": "CampCite/APA7/Proofs/Disambiguation.lean",
-      "proofNames": ["apa_suffix_alphabetical_order"],
+      "proofNames": [
+        "apa_suffix_alphabetical_order"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": null,
-      "crossRefs": ["8.19"],
+      "crossRefs": [
+        "8.19"
+      ],
       "notes": "Sorted in reference-list order separated by semicolons; consecutive same-author years collapsed."
     },
     {
@@ -105,7 +119,9 @@
       "constructor": null,
       "module": "CampCite/APA7/Ch08_InText.lean",
       "proofModule": "CampCite/APA7/Proofs/Disambiguation.lean",
-      "proofNames": ["apa_no_author_title_shortening"],
+      "proofNames": [
+        "apa_no_author_title_shortening"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": "ctr_section_h_print_typos",
       "crossRefs": [],
@@ -121,10 +137,15 @@
       "constructor": null,
       "module": "CampCite/APA7/Ch08_Disambiguate.lean",
       "proofModule": "CampCite/APA7/Proofs/Disambiguation.lean",
-      "proofNames": ["clampEtAlCount_never_one_remaining", "apa_et_al_collision_expansion"],
+      "proofNames": [
+        "clampEtAlCount_never_one_remaining",
+        "apa_et_al_collision_expansion"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": null,
-      "crossRefs": ["8.11"],
+      "crossRefs": [
+        "8.11"
+      ],
       "notes": "Expands colliding 3+ author works via sorted neighbors; lists all authors rather than eliding 1."
     },
     {
@@ -137,10 +158,15 @@
       "constructor": null,
       "module": "CampCite/APA7/Ch08_Disambiguate.lean",
       "proofModule": "CampCite/APA7/Proofs/Disambiguation.lean",
-      "proofNames": ["suffixChar_injective", "apa_suffix_alphabetical_order"],
+      "proofNames": [
+        "suffixChar_injective",
+        "apa_suffix_alphabetical_order"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": null,
-      "crossRefs": ["9.47"],
+      "crossRefs": [
+        "9.47"
+      ],
       "notes": "Assigned strictly in alphabetical reference-list order."
     },
     {
@@ -153,7 +179,9 @@
       "constructor": null,
       "module": "CampCite/APA7/Ch08_Disambiguate.lean",
       "proofModule": "CampCite/APA7/Proofs/Disambiguation.lean",
-      "proofNames": ["apa_lead_initials_across_years"],
+      "proofNames": [
+        "apa_lead_initials_across_years"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": null,
       "crossRefs": [],
@@ -169,7 +197,9 @@
       "constructor": null,
       "module": "CampCite/APA7/Ch08_InText.lean",
       "proofModule": "CampCite/APA7/Proofs/Disambiguation.lean",
-      "proofNames": ["apa_group_abbrev_narrative_intro_and_subsequent"],
+      "proofNames": [
+        "apa_group_abbrev_narrative_intro_and_subsequent"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": "narrative_group_abbreviation",
       "crossRefs": [],
@@ -185,7 +215,9 @@
       "constructor": null,
       "module": "CampCite/APA7/FormatCommon.lean",
       "proofModule": "CampCite/APA7/Proofs/Totality.lean",
-      "proofNames": ["apa_21_author_ellipsis"],
+      "proofNames": [
+        "apa_21_author_ellipsis"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": null,
       "crossRefs": [],
@@ -208,7 +240,9 @@
       ],
       "ctrSectionH": "H0",
       "ctrDivergence": null,
-      "crossRefs": ["10.16"],
+      "crossRefs": [
+        "10.16"
+      ],
       "notes": "Proved structural non-interference when isDynamicWeb = false."
     },
     {
@@ -229,7 +263,9 @@
       ],
       "ctrSectionH": "H0",
       "ctrDivergence": null,
-      "crossRefs": ["9.47"],
+      "crossRefs": [
+        "9.47"
+      ],
       "notes": "Proved strict weak ordering and sorted output via mergeSort_sorted."
     },
     {
@@ -242,10 +278,14 @@
       "constructor": null,
       "module": "CampCite/APA7/FormatDates.lean",
       "proofModule": "CampCite/APA7/Proofs/Disambiguation.lean",
-      "proofNames": ["apa_suffix_alphabetical_order"],
+      "proofNames": [
+        "apa_suffix_alphabetical_order"
+      ],
       "ctrSectionH": "H0",
       "ctrDivergence": null,
-      "crossRefs": ["8.19"],
+      "crossRefs": [
+        "8.19"
+      ],
       "notes": "Hyphenates non-numeric statuses and year ranges."
     },
     {
@@ -257,12 +297,26 @@
       "status": "implemented",
       "constructor": ".ch10_1_journal",
       "module": "CampCite/APA7/Ch10_Periodicals.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_1_journal_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H6",
       "ctrDivergence": "ctr_section_h_print_typos",
-      "crossRefs": ["9.8"],
-      "notes": "Italic journal and volume, upright issue/supplement, Article e-numbers or bare pages, Advance online publication."
+      "crossRefs": [
+        "9.8"
+      ],
+      "notes": "Italic journal and volume, upright issue/supplement, Article e-numbers or bare pages, Advance online publication.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_1_journal_doi_supplement_and_pages",
+        "apa_10_1_journal_article_number_advance_online_translator",
+        "apa_ch8_et_al_collision_lead_initials_and_21_authors",
+        "apa_ch8_no_author_shortening_secondary_and_personal_comm",
+        "apa_reg_has_et_al_non_collision",
+        "apa_reg_vol_article_edition_normalization",
+        "apa_reg_has_et_al_bibliography",
+        "apa_reg_container_and_title_case_trailing_a",
+        "apa_reg_ch10a_abstract_illus_refwork_and_report_variants"
+      ]
     },
     {
       "id": "10.1_magazine",
@@ -273,12 +327,18 @@
       "status": "implemented",
       "constructor": ".ch10_1_magazine",
       "module": "CampCite/APA7/Ch10_Periodicals.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_1_magazine_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H6",
       "ctrDivergence": null,
-      "crossRefs": ["10.1"],
-      "notes": "Full date/month/season, italic magazine title, volume/issue/pages or bare URL."
+      "crossRefs": [
+        "10.1"
+      ],
+      "notes": "Full date/month/season, italic magazine title, volume/issue/pages or bare URL.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_1_magazine_month_and_pages"
+      ]
     },
     {
       "id": "10.1_newspaper",
@@ -289,12 +349,19 @@
       "status": "implemented",
       "constructor": ".ch10_1_newspaper",
       "module": "CampCite/APA7/Ch10_Periodicals.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_1_newspaper_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H7",
       "ctrDivergence": null,
-      "crossRefs": ["10.1"],
-      "notes": "Full date, non-italic headline, italic newspaper name, bare page numbers or URL."
+      "crossRefs": [
+        "10.1"
+      ],
+      "notes": "Full date, non-italic headline, italic newspaper name, bare page numbers or URL.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_1_newspaper_full_date_and_pages",
+        "apa_10_1_newspaper_print_and_online_punctuation"
+      ]
     },
     {
       "id": "10.1_blog",
@@ -305,12 +372,18 @@
       "status": "implemented",
       "constructor": ".ch10_1_blog",
       "module": "CampCite/APA7/Ch10_Periodicals.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_1_blog_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H15",
       "ctrDivergence": null,
-      "crossRefs": ["10.16"],
-      "notes": "Full date, non-italic post title, italic blog name, bare URL."
+      "crossRefs": [
+        "10.16"
+      ],
+      "notes": "Full date, non-italic post title, italic blog name, bare URL.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_1_blog_post_with_parent_org"
+      ]
     },
     {
       "id": "10.2",
@@ -321,12 +394,32 @@
       "status": "implemented",
       "constructor": ".ch10_2_book",
       "module": "CampCite/APA7/Ch10_Books.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_2_book_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H1",
       "ctrDivergence": "ctr_section_h_print_typos",
-      "crossRefs": ["10.3"],
-      "notes": "Omits publisher place; supports volumeTitle, Ed. & Trans. merging, parentName, and original work history."
+      "crossRefs": [
+        "10.3"
+      ],
+      "notes": "Omits publisher place; supports volumeTitle, Ed. & Trans. merging, parentName, and original work history.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_2_book_volume_title_ed_trans_orig_and_place_ignored",
+        "apa_10_2_book_edited_and_dup_org_omitted",
+        "apa_ch8_no_author_shortening_secondary_and_personal_comm",
+        "apa_reg_original_date_non_collision",
+        "apa_reg_vol_article_edition_normalization",
+        "apa_reg_same_entity_trailing_dot",
+        "apa_reg_duplicate_id_safety",
+        "apa_reg_secondary_only_no_pcomm_no_suffix",
+        "apa_reg_has_et_al_bibliography",
+        "apa_reg_container_and_title_case_trailing_a",
+        "apa_reg_disambig_dropping_particle_with_initials",
+        "apa_reg_edition_bare_ordinal",
+        "apa_ch8_secondary_nodate_primary_omits_nd",
+        "apa_ch8_suppress_date_and_no_collapse",
+        "apa_reg_ch10a_abstract_illus_refwork_and_report_variants"
+      ]
     },
     {
       "id": "10.2_reference_work",
@@ -337,12 +430,20 @@
       "status": "implemented",
       "constructor": ".ch10_2_reference_work",
       "module": "CampCite/APA7/Ch10_Books.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_2_reference_work_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H2",
       "ctrDivergence": null,
-      "crossRefs": ["10.2", "9.16"],
-      "notes": "Supports standalone reference works and 'In ...' entries with dynamic Retrieved date."
+      "crossRefs": [
+        "10.2",
+        "9.16"
+      ],
+      "notes": "Supports standalone reference works and 'In ...' entries with dynamic Retrieved date.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_2_reference_work_entry_dynamic_retrieved",
+        "apa_reg_ch10a_abstract_illus_refwork_and_report_variants"
+      ]
     },
     {
       "id": "10.3",
@@ -353,12 +454,19 @@
       "status": "implemented",
       "constructor": ".ch10_3_chapter",
       "module": "CampCite/APA7/Ch10_Chapters.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_3_chapter_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H1",
       "ctrDivergence": null,
-      "crossRefs": ["10.2"],
-      "notes": "Natural-order editors with (Ed.)/(Eds.) and p./pp. page ranges."
+      "crossRefs": [
+        "10.2"
+      ],
+      "notes": "Natural-order editors with (Ed.)/(Eds.) and p./pp. page ranges.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_3_chapter_single_and_range_pages",
+        "apa_reg_editors_21_plus_cap"
+      ]
     },
     {
       "id": "10.4",
@@ -369,12 +477,22 @@
       "status": "implemented",
       "constructor": ".ch10_4_report",
       "module": "CampCite/APA7/Ch10_Reports.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_4_report_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H10",
       "ctrDivergence": null,
-      "crossRefs": ["10.4_standard"],
-      "notes": "Supports custom/genre report number prefixes, sub-agency parentName, and duplicate publisher omission."
+      "crossRefs": [
+        "10.4_standard"
+      ],
+      "notes": "Supports custom/genre report number prefixes, sub-agency parentName, and duplicate publisher omission.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_4_report_sub_agency_parent_and_genre_prefix",
+        "apa_10_4_report_custom_working_paper_prefix",
+        "apa_reg_secondary_only_no_pcomm_no_suffix",
+        "apa_ch8_secondary_nodate_primary_omits_nd",
+        "apa_reg_ch10a_abstract_illus_refwork_and_report_variants"
+      ]
     },
     {
       "id": "10.4_standard",
@@ -385,12 +503,19 @@
       "status": "implemented",
       "constructor": ".ch10_4_standard",
       "module": "CampCite/APA7/Ch10_Reports.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_4_standard_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H10",
       "ctrDivergence": "software_standards_international_legal",
-      "crossRefs": ["10.4"],
-      "notes": "Preserves verbatim standard code in parentheses without 'Report No.' prefix."
+      "crossRefs": [
+        "10.4"
+      ],
+      "notes": "Preserves verbatim standard code in parentheses without 'Report No.' prefix.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_4_standard_verbatim_code_never_report_no",
+        "apa_reg_edition_bare_ordinal"
+      ]
     },
     {
       "id": "10.4_press_release",
@@ -401,12 +526,18 @@
       "status": "implemented",
       "constructor": ".ch10_4_press_release",
       "module": "CampCite/APA7/Ch10_Reports.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_4_press_release_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H10",
       "ctrDivergence": null,
-      "crossRefs": ["10.4"],
-      "notes": "Full date and default [Press release] bracket."
+      "crossRefs": [
+        "10.4"
+      ],
+      "notes": "Full date and default [Press release] bracket.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_4_press_release_default_bracket"
+      ]
     },
     {
       "id": "10.5_proceedings",
@@ -417,12 +548,19 @@
       "status": "implemented",
       "constructor": ".ch10_5_proceedings",
       "module": "CampCite/APA7/Ch10_Conferences.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_5_proceedings_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H8",
       "ctrDivergence": null,
-      "crossRefs": ["10.5_presentation"],
-      "notes": "Uses periodical layout when volume present without editors, else edited book layout."
+      "crossRefs": [
+        "10.5_presentation"
+      ],
+      "notes": "Uses periodical layout when volume present without editors, else edited book layout.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_5_proceedings_edited_book",
+        "apa_10_5_proceedings_periodical_branch"
+      ]
     },
     {
       "id": "10.5_presentation",
@@ -433,12 +571,18 @@
       "status": "implemented",
       "constructor": ".ch10_5_presentation",
       "module": "CampCite/APA7/Ch10_Conferences.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_5_presentation_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H8",
       "ctrDivergence": null,
-      "crossRefs": ["10.5_proceedings"],
-      "notes": "Full date/range, default [Conference presentation] bracket, Conference Name, Location."
+      "crossRefs": [
+        "10.5_proceedings"
+      ],
+      "notes": "Full date/range, default [Conference presentation] bracket, Conference Name, Location.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_5_presentation_date_range_and_location"
+      ]
     },
     {
       "id": "10.6_published",
@@ -449,12 +593,18 @@
       "status": "implemented",
       "constructor": ".ch10_6_published",
       "module": "CampCite/APA7/Ch10_Theses.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_6_published_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H9",
       "ctrDivergence": null,
-      "crossRefs": ["10.6_unpublished"],
-      "notes": "Includes optional Publication No., [Doctoral dissertation, University], Archive, and URL/DOI."
+      "crossRefs": [
+        "10.6_unpublished"
+      ],
+      "notes": "Includes optional Publication No., [Doctoral dissertation, University], Archive, and URL/DOI.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_6_thesis_published_proquest"
+      ]
     },
     {
       "id": "10.6_unpublished",
@@ -465,12 +615,18 @@
       "status": "implemented",
       "constructor": ".ch10_6_unpublished",
       "module": "CampCite/APA7/Ch10_Theses.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10a_Examples.lean",
-      "proofNames": ["apa_10_6_unpublished_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H9",
       "ctrDivergence": null,
-      "crossRefs": ["10.6_published"],
-      "notes": "Default [Unpublished doctoral dissertation] bracket followed by institution."
+      "crossRefs": [
+        "10.6_published"
+      ],
+      "notes": "Default [Unpublished doctoral dissertation] bracket followed by institution.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_6_thesis_unpublished"
+      ]
     },
     {
       "id": "10.7",
@@ -481,12 +637,18 @@
       "status": "implemented",
       "constructor": ".ch10_7_review",
       "module": "CampCite/APA7/Ch10_Preprints.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_7_review_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H6",
       "ctrDivergence": null,
-      "crossRefs": ["10.1"],
-      "notes": "Non-italic review title with bracketed review description and periodical source."
+      "crossRefs": [
+        "10.1"
+      ],
+      "notes": "Non-italic review title with bracketed review description and periodical source.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_7_book_review"
+      ]
     },
     {
       "id": "10.8_preprint",
@@ -497,12 +659,20 @@
       "status": "implemented",
       "constructor": ".ch10_8_preprint",
       "module": "CampCite/APA7/Ch10_Preprints.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_8_preprint_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H6",
       "ctrDivergence": null,
-      "crossRefs": ["10.8_manuscript"],
-      "notes": "Derives https://arxiv.org/abs/<id> automatically when arxivId is present without doi/url."
+      "crossRefs": [
+        "10.8_manuscript"
+      ],
+      "notes": "Derives https://arxiv.org/abs/<id> automatically when arxivId is present without doi/url.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_8_preprint_arxiv_derivation",
+        "apa_reg_preprint_arxiv_pdf_prefix_parity",
+        "apa_reg_ch10b_empty_arxiv_and_em_dash_case_and_truncation"
+      ]
     },
     {
       "id": "10.8_manuscript",
@@ -513,12 +683,18 @@
       "status": "implemented",
       "constructor": ".ch10_8_manuscript",
       "module": "CampCite/APA7/Ch10_Preprints.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_8_manuscript_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H9",
       "ctrDivergence": null,
-      "crossRefs": ["10.8_preprint"],
-      "notes": "Default [Unpublished manuscript] bracket followed by department/institution."
+      "crossRefs": [
+        "10.8_preprint"
+      ],
+      "notes": "Default [Unpublished manuscript] bracket followed by department/institution.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_8_unpublished_manuscript"
+      ]
     },
     {
       "id": "10.9",
@@ -529,12 +705,16 @@
       "status": "implemented",
       "constructor": ".ch10_9_dataset",
       "module": "CampCite/APA7/Ch10_DataSoftware.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_9_dataset_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H18",
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Semicolon-joined archiveId and Version in parentheses, default [Data set] bracket."
+      "notes": "Semicolon-joined archiveId and Version in parentheses, default [Data set] bracket.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_9_dataset_archive_id_and_version"
+      ]
     },
     {
       "id": "10.10_software",
@@ -545,12 +725,19 @@
       "status": "implemented",
       "constructor": ".ch10_10_software",
       "module": "CampCite/APA7/Ch10_DataSoftware.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_10_software_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H19",
       "ctrDivergence": "software_standards_international_legal",
-      "crossRefs": ["10.10_app"],
-      "notes": "Preserves verbatim software title casing; (Version ...) [Computer software]."
+      "crossRefs": [
+        "10.10_app"
+      ],
+      "notes": "Preserves verbatim software title casing; (Version ...) [Computer software].",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_10_software_verbatim_casing_and_version",
+        "apa_reg_ai_tool_version_no_prefix"
+      ]
     },
     {
       "id": "10.10_app",
@@ -561,12 +748,18 @@
       "status": "implemented",
       "constructor": ".ch10_10_app",
       "module": "CampCite/APA7/Ch10_DataSoftware.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_10_app_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H19",
       "ctrDivergence": "software_standards_international_legal",
-      "crossRefs": ["10.10_software"],
-      "notes": "Preserves verbatim mobile app title casing; (Version ...) [Mobile app]."
+      "crossRefs": [
+        "10.10_software"
+      ],
+      "notes": "Preserves verbatim mobile app title casing; (Version ...) [Mobile app].",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_10_mobile_app"
+      ]
     },
     {
       "id": "10.10_ai_chat",
@@ -577,12 +770,18 @@
       "status": "implemented",
       "constructor": ".ch10_10_ai_chat",
       "module": "CampCite/APA7/Ch10_DataSoftware.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_10_ai_chat_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H19",
       "ctrDivergence": "sept_2025_ai",
-      "crossRefs": ["10.10_ai_tool"],
-      "notes": "Full date, sentence-case italic title, [Generative AI chat], model name from containerTitle."
+      "crossRefs": [
+        "10.10_ai_tool"
+      ],
+      "notes": "Full date, sentence-case italic title, [Generative AI chat], model name from containerTitle.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_10_sept_2025_ai_chat_specific"
+      ]
     },
     {
       "id": "10.10_ai_tool",
@@ -593,12 +792,19 @@
       "status": "implemented",
       "constructor": ".ch10_10_ai_tool",
       "module": "CampCite/APA7/Ch10_DataSoftware.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_10_ai_tool_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H19",
       "ctrDivergence": "sept_2025_ai",
-      "crossRefs": ["10.10_ai_chat"],
-      "notes": "Year only, verbatim italic tool name, [Large language model], omits duplicate publisher."
+      "crossRefs": [
+        "10.10_ai_chat"
+      ],
+      "notes": "Year only, verbatim italic tool name, [Large language model], omits duplicate publisher.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_10_sept_2025_ai_tool_general_llm",
+        "apa_reg_ai_tool_version_no_prefix"
+      ]
     },
     {
       "id": "10.11_test",
@@ -609,12 +815,18 @@
       "status": "explicitly_unsupported",
       "constructor": ".ch10_11_test_scale",
       "module": null,
-      "proofModule": "CampCite/APA7/Proofs/Ch11_Examples.lean",
-      "proofNames": ["apa_10_11_test_refused"],
+      "proofModule": "CampCite/APA7/Proofs/Totality.lean",
+      "proofNames": [
+        "all_4_unsupported_ctors_marked"
+      ],
       "ctrSectionH": null,
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic."
+      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_unsupported_named_and_dynamic_refusals"
+      ]
     },
     {
       "id": "10.12_film",
@@ -625,12 +837,20 @@
       "status": "implemented",
       "constructor": ".ch10_12_film",
       "module": "CampCite/APA7/Ch10_Audiovisual.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_12_film_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H16",
       "ctrDivergence": null,
-      "crossRefs": ["10.12_tv_episode"],
-      "notes": "Per-contributor role labels (singular/plural/mixed), translated title, [Film]."
+      "crossRefs": [
+        "10.12_tv_episode"
+      ],
+      "notes": "Per-contributor role labels (singular/plural/mixed), translated title, [Film].",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_12_film_plural_directors_and_translated_title",
+        "apa_reg_has_et_al_bibliography",
+        "apa_10_12_tv_series_multi_and_single_producers"
+      ]
     },
     {
       "id": "10.12_tv_episode",
@@ -641,12 +861,22 @@
       "status": "implemented",
       "constructor": ".ch10_12_tv_episode",
       "module": "CampCite/APA7/Ch10_Audiovisual.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_12_tv_episode_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H16",
       "ctrDivergence": null,
-      "crossRefs": ["10.12_film"],
-      "notes": "Full date, mixed Writer/Director roles, (Season/Episode) [TV series episode], In Executive Producer, *Series*."
+      "crossRefs": [
+        "10.12_film"
+      ],
+      "notes": "Full date, mixed Writer/Director roles, (Season/Episode) [TV series episode], In Executive Producer, *Series*.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_12_tv_episode_mixed_roles_and_exec_producer",
+        "apa_10_12_tv_episode_same_person_multi_role_merged",
+        "apa_reg_tv_episode_creator_also_exec_producer",
+        "apa_reg_tv_episode_sole_exec_producer",
+        "apa_reg_untitled_tv_episode_with_part_label"
+      ]
     },
     {
       "id": "10.13_music",
@@ -657,16 +887,18 @@
       "status": "implemented",
       "constructor": ".ch10_13_music",
       "module": "CampCite/APA7/Ch10_Audiovisual.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": [
-        "apa_10_13_music_album_example",
-        "apa_10_13_music_song_example",
-        "apa_10_13_music_rerecorded_example"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H16",
       "ctrDivergence": null,
-      "crossRefs": ["10.13_podcast"],
-      "notes": "Standalone album (*Title* [Album]) or song on album (Title [Song]. On *Album*.), release year only, and (Original work recorded YYYY)."
+      "crossRefs": [
+        "10.13_podcast"
+      ],
+      "notes": "Standalone album (*Title* [Album]) or song on album (Title [Song]. On *Album*.), release year only, and (Original work recorded YYYY).",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_13_music_album_song_and_rerecorded"
+      ]
     },
     {
       "id": "10.13_podcast",
@@ -677,12 +909,19 @@
       "status": "implemented",
       "constructor": ".ch10_13_podcast",
       "module": "CampCite/APA7/Ch10_Audiovisual.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_13_podcast_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H16",
       "ctrDivergence": null,
-      "crossRefs": ["10.13_podcast_episode"],
-      "notes": "Host role, year range, [Audio podcast], network and bare URL."
+      "crossRefs": [
+        "10.13_podcast_episode"
+      ],
+      "notes": "Host role, year range, [Audio podcast], network and bare URL.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_13_podcast_series_and_episode",
+        "apa_reg_ongoing_podcast_range"
+      ]
     },
     {
       "id": "10.13_podcast_episode",
@@ -693,12 +932,18 @@
       "status": "implemented",
       "constructor": ".ch10_13_podcast_episode",
       "module": "CampCite/APA7/Ch10_Audiovisual.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_13_podcast_episode_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H16",
       "ctrDivergence": null,
-      "crossRefs": ["10.13_podcast"],
-      "notes": "Full date, non-italic episode title, (No. ...) [Audio podcast episode], In *Podcast*."
+      "crossRefs": [
+        "10.13_podcast"
+      ],
+      "notes": "Full date, non-italic episode title, (No. ...) [Audio podcast episode], In *Podcast*.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_13_podcast_series_and_episode"
+      ]
     },
     {
       "id": "10.14_video",
@@ -709,12 +954,20 @@
       "status": "implemented",
       "constructor": ".ch10_14_video",
       "module": "CampCite/APA7/Ch10_Audiovisual.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_14_video_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H16",
       "ctrDivergence": null,
-      "crossRefs": ["10.12_film"],
-      "notes": "Supports creator [@handle], full date, italic title, [Video], platform, bare URL."
+      "crossRefs": [
+        "10.12_film"
+      ],
+      "notes": "Supports creator [@handle], full date, italic title, [Video], platform, bare URL.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_14_online_video_with_handle",
+        "apa_reg_av_multiword_screen_name_no_at",
+        "apa_reg_untitled_anonymous_video"
+      ]
     },
     {
       "id": "10.15",
@@ -725,12 +978,23 @@
       "status": "implemented",
       "constructor": ".ch10_15_social",
       "module": "CampCite/APA7/Ch10_SocialWeb.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_15_social_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H15",
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "First 20 words verbatim with upright emoji runs, stacked brackets, Reddit u/ preservation, no-URL warning."
+      "notes": "First 20 words verbatim with upright emoji runs, stacked brackets, Reddit u/ preservation, no-URL warning.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_15_social_media_emoji_upright_stacked_brackets_and_real_name_intext",
+        "apa_10_15_social_media_20_word_truncation_reddit_and_no_url_warning",
+        "apa_reg_social_image_attached_post_dedup",
+        "apa_reg_creatorless_double_dot_cleanup",
+        "apa_reg_has_et_al_bibliography",
+        "apa_reg_sort_social_handle_sigils",
+        "apa_10_15_social_truncation_preserves_opening_quotes",
+        "apa_reg_ch10b_empty_arxiv_and_em_dash_case_and_truncation"
+      ]
     },
     {
       "id": "10.16",
@@ -741,12 +1005,20 @@
       "status": "implemented",
       "constructor": ".ch10_16_webpage",
       "module": "CampCite/APA7/Ch10_SocialWeb.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_10_16_webpage_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H14",
       "ctrDivergence": null,
-      "crossRefs": ["9.16"],
-      "notes": "Promotes publisher when creatorless and omits duplicate site name; dynamic Retrieved date only when isDynamicWeb=true."
+      "crossRefs": [
+        "9.16"
+      ],
+      "notes": "Promotes publisher when creatorless and omits duplicate site name; dynamic Retrieved date only when isDynamicWeb=true.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_10_16_webpage_promoted_publisher_and_dynamic_vs_static",
+        "apa_reg_sort_social_handle_sigils",
+        "apa_reg_ch10b_empty_arxiv_and_em_dash_case_and_truncation"
+      ]
     },
     {
       "id": "other",
@@ -757,12 +1029,16 @@
       "status": "implemented",
       "constructor": ".ch09_other",
       "module": "CampCite/APA7/Ch10_SocialWeb.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch10b_Examples.lean",
-      "proofNames": ["apa_09_other_example"],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": null,
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Formats supplied fields cleanly without inventing missing metadata."
+      "notes": "Formats supplied fields cleanly without inventing missing metadata.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_09_other_general_fallback"
+      ]
     },
     {
       "id": "11.4",
@@ -773,17 +1049,23 @@
       "status": "implemented",
       "constructor": ".ch11_4_case",
       "module": "CampCite/APA7/Ch11_Legal.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch11_Examples.lean",
-      "proofNames": [
-        "apa_11_4_case_us_example",
-        "apa_11_4_case_in_text_italic",
-        "apa_11_4_case_uk_example",
-        "apa_11_4_case_cn_example"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H13.1",
       "ctrDivergence": "software_standards_international_legal",
-      "crossRefs": ["11.5"],
-      "notes": "Roman reference with court/year deduplication; italic case name in-text."
+      "crossRefs": [
+        "11.5"
+      ],
+      "notes": "Roman reference with court/year deduplication; italic case name in-text.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_11_4_case_us_bluebook_roman_ref_italic_intext",
+        "apa_11_4_case_international_uk_hk_au_eu_dedup",
+        "apa_11_4_case_cn_cjk_translated_title_and_explicit_court",
+        "apa_reg_unreported_case_full_date",
+        "apa_reg_sort_social_handle_sigils",
+        "apa_reg_ch11_legal_edge_cases_and_boundaries"
+      ]
     },
     {
       "id": "11.5",
@@ -794,20 +1076,20 @@
       "status": "implemented",
       "constructor": ".ch11_5_legislation",
       "module": "CampCite/APA7/Ch11_Legal.lean",
-      "proofModule": "CampCite/APA7/Proofs/Ch11_Examples.lean",
-      "proofNames": [
-        "apa_11_5_legislation_us_example",
-        "apa_11_5_legislation_uk_example",
-        "apa_11_5_legislation_uk_in_text_roman_dedup_year",
-        "apa_11_5_legislation_hk_example",
-        "apa_11_5_legislation_hk_in_text_omits_nd",
-        "apa_11_5_legislation_au_example",
-        "apa_11_5_legislation_eu_example"
-      ],
+      "proofModule": null,
+      "proofNames": [],
       "ctrSectionH": "H13.2",
       "ctrDivergence": "roman_legislation_in_text",
-      "crossRefs": ["11.4"],
-      "notes": "Roman in both reference and in-text; deduplicates embedded years and omits consolidated statute n.d."
+      "crossRefs": [
+        "11.4"
+      ],
+      "notes": "Roman in both reference and in-text; deduplicates embedded years and omits consolidated statute n.d.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_11_5_legislation_us_uk_hk_cn_au_eu_adaptations",
+        "apa_reg_statute_section_1983_no_fabricated_year",
+        "apa_reg_ch11_legal_edge_cases_and_boundaries"
+      ]
     },
     {
       "id": "11.6",
@@ -818,12 +1100,18 @@
       "status": "explicitly_unsupported",
       "constructor": ".ch11_6_constitutions",
       "module": null,
-      "proofModule": "CampCite/APA7/Proofs/Ch11_Examples.lean",
-      "proofNames": ["apa_11_6_constitutions_refused"],
+      "proofModule": "CampCite/APA7/Proofs/Totality.lean",
+      "proofNames": [
+        "all_4_unsupported_ctors_marked"
+      ],
       "ctrSectionH": null,
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic."
+      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_unsupported_named_and_dynamic_refusals"
+      ]
     },
     {
       "id": "11.7",
@@ -834,12 +1122,18 @@
       "status": "explicitly_unsupported",
       "constructor": ".ch11_7_admin_reg",
       "module": null,
-      "proofModule": "CampCite/APA7/Proofs/Ch11_Examples.lean",
-      "proofNames": ["apa_11_7_admin_reg_refused"],
+      "proofModule": "CampCite/APA7/Proofs/Totality.lean",
+      "proofNames": [
+        "all_4_unsupported_ctors_marked"
+      ],
       "ctrSectionH": null,
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic."
+      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_unsupported_named_and_dynamic_refusals"
+      ]
     },
     {
       "id": "11.8",
@@ -850,12 +1144,18 @@
       "status": "explicitly_unsupported",
       "constructor": ".ch11_8_leg_history",
       "module": null,
-      "proofModule": "CampCite/APA7/Proofs/Ch11_Examples.lean",
-      "proofNames": ["apa_11_8_leg_history_refused"],
+      "proofModule": "CampCite/APA7/Proofs/Totality.lean",
+      "proofNames": [
+        "all_4_unsupported_ctors_marked"
+      ],
       "ctrSectionH": null,
       "ctrDivergence": null,
       "crossRefs": [],
-      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic."
+      "notes": "Explicitly unsupported; yields refused verdict with UNSUPPORTED_SECTION diagnostic.",
+      "goldenFile": "Tests/APAGoldenVectors.json",
+      "goldenVectors": [
+        "apa_unsupported_named_and_dynamic_refusals"
+      ]
     }
   ]
 }
