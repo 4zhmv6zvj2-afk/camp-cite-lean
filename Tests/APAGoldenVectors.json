@@ -2932,6 +2932,135 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_ch8_suppress_date_and_no_collapse",
+      "category": "in_text",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "sm24",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Smith", "initials": "J."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Bay Press"
+          },
+          {
+            "id": "pt24",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Patel", "initials": "R."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Review"}],
+            "publisher": "North Press"
+          }
+        ],
+        "clusters": [
+          {"id": "c_p8", "mode": "quote", "items": [{"recordId": "sm24", "suppressAuthor": true, "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_par_p8", "mode": "parenthetical", "items": [{"recordId": "sm24", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_nar_p8", "mode": "narrative", "items": [{"recordId": "sm24", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_par_only", "mode": "parenthetical", "items": [{"recordId": "sm24", "suppressDate": true}]},
+          {"id": "c_nar_only", "mode": "narrative", "items": [{"recordId": "sm24", "suppressDate": true}]},
+          {"id": "c_sec_par", "mode": "parenthetical", "items": [{"recordId": "sm24", "suppressDate": true, "secondaryOf": "pt24"}]},
+          {"id": "c_sec_sup", "mode": "parenthetical", "items": [{"recordId": "sm24", "suppressAuthor": true, "suppressDate": true, "secondaryOf": "pt24"}]},
+          {"id": "c_sec_nar", "mode": "narrative", "items": [{"recordId": "sm24", "suppressDate": true, "secondaryOf": "pt24"}]},
+          {"id": "c_mix", "mode": "parenthetical", "items": [{"recordId": "sm24"}, {"recordId": "sm24", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_p8", "plain": "(p. 8)", "expectedItalics": []},
+        {"id": "c_par_p8", "plain": "(Smith, p. 8)", "expectedItalics": []},
+        {"id": "c_nar_p8", "plain": "Smith (p. 8)", "expectedItalics": []},
+        {"id": "c_par_only", "plain": "(Smith)", "expectedItalics": []},
+        {"id": "c_nar_only", "plain": "Smith", "expectedItalics": []},
+        {"id": "c_sec_par", "plain": "(Smith, as cited in Patel, 2024)", "expectedItalics": []},
+        {"id": "c_sec_sup", "plain": "(as cited in Patel, 2024)", "expectedItalics": []},
+        {"id": "c_sec_nar", "plain": "Smith (as cited in Patel, 2024)", "expectedItalics": []},
+        {"id": "c_mix", "plain": "(Smith, 2024; Smith, p. 8)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "pt24",
+          "plain": "Patel, R. (2024). Review. North Press.",
+          "expectedItalics": ["Review"]
+        },
+        {
+          "recordId": "sm24",
+          "plain": "Smith, J. (2024). Coastal notes. Bay Press.",
+          "expectedItalics": ["Coastal notes"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_10_13_music_album_song_and_rerecorded",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "alb1",
+            "section": "10.13_music",
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Tidal"}, {"kind": "plainWord", "text": "Sketches"}],
+            "publisher": "Harbour Records",
+            "url": "https://example.org/music/tidal-sketches"
+          },
+          {
+            "id": "sng1",
+            "section": "10.13_music",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Evening"}, {"kind": "plainWord", "text": "Bell"}],
+            "containerTitle": "Harbour Nights",
+            "publisher": "Bay Label"
+          },
+          {
+            "id": "sng_rec",
+            "section": "10.13_music",
+            "creators": [{"kind": "person", "surname": "Vance", "initials": "L."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "originalDate": {"year": 1968},
+            "title": [{"kind": "plainWord", "text": "Northern"}, {"kind": "plainWord", "text": "Wind"}],
+            "descriptors": ["Recorded by Coastal Choir"],
+            "containerTitle": "Collected Hymns",
+            "publisher": "Northbridge Records",
+            "url": "https://example.org/music/northern-wind"
+          }
+        ],
+        "clusters": [
+          {"id": "c_alb", "mode": "parenthetical", "items": [{"recordId": "alb1"}]},
+          {"id": "c_sng", "mode": "parenthetical", "items": [{"recordId": "sng1"}]},
+          {"id": "c_rec", "mode": "parenthetical", "items": [{"recordId": "sng_rec"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_alb", "plain": "(Tidal Sketches, 2022)", "expectedItalics": ["Tidal Sketches"]},
+        {"id": "c_sng", "plain": "(\"Evening Bell,\" 2024)", "expectedItalics": []},
+        {"id": "c_rec", "plain": "(Vance, 1968/2023)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sng1",
+          "plain": "Evening bell [Song]. (2024). On Harbour nights. Bay Label.",
+          "expectedItalics": ["Harbour nights"]
+        },
+        {
+          "recordId": "alb1",
+          "plain": "Tidal sketches [Album]. (2022). Harbour Records. https://example.org/music/tidal-sketches",
+          "expectedItalics": ["Tidal sketches"]
+        },
+        {
+          "recordId": "sng_rec",
+          "plain": "Vance, L. (2023). Northern wind [Recorded by Coastal Choir] [Song]. On Collected hymns. Northbridge Records. https://example.org/music/northern-wind (Original work recorded 1968)",
+          "expectedItalics": ["Collected hymns"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

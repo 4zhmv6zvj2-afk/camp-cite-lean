@@ -167,6 +167,46 @@ theorem apa_10_12_tv_episode_example :
         "Chapter 1: The crossing (Season 1, Episode 1) [TV series episode]. ",
         "In L. Vance (Executive Producer), Tidewater. Beacon Television."] := by decide
 
+private def recMusicAlbum : APARecord :=
+  { id := c "alb1", apaSection := .ch10_13_music
+    creators := [p "Haddad" "M."]
+    date := .published { year := 2022 }
+    title := { tokens := [pw "Tidal", pw "Sketches"] }
+    publisher := some (c "Harbour Records")
+    url := some (NormalizedUrl.mkUrl "https://example.org/music/tidal-sketches") }
+
+theorem apa_10_13_music_album_example :
+    (renderReference recMusicAlbum none).plainChars =
+    ch ["Haddad, M. (2022). Tidal sketches [Album]. Harbour Records. ",
+        "https://example.org/music/tidal-sketches"] := by decide
+
+private def recMusicSong : APARecord :=
+  { id := c "sng1", apaSection := .ch10_13_music
+    creators := [p "Haddad" "M."]
+    date := .published { year := 2024 }
+    title := { tokens := [pw "Evening", pw "Bell"] }
+    containerTitle := some { text := c "Harbour Nights" }
+    publisher := some (c "Bay Label") }
+
+theorem apa_10_13_music_song_example :
+    (renderReference recMusicSong none).plainChars =
+    ch ["Haddad, M. (2024). Evening bell [Song]. On Harbour nights. Bay Label."] := by decide
+
+private def recMusicRerecorded : APARecord :=
+  { id := c "sng_r", apaSection := .ch10_13_music
+    creators := [p "Vance" "L."]
+    date := .published { year := 2023 }
+    originalDate := some { year := 1968 }
+    title := { tokens := [pw "Northern", pw "Wind"] }
+    descriptors := [c "Recorded by Coastal Choir"]
+    containerTitle := some { text := c "Collected Hymns" }
+    publisher := some (c "Northbridge Records") }
+
+theorem apa_10_13_music_rerecorded_example :
+    (renderReference recMusicRerecorded none).plainChars =
+    ch ["Vance, L. (2023). Northern wind [Recorded by Coastal Choir] [Song]. ",
+        "On Collected hymns. Northbridge Records. (Original work recorded 1968)"] := by decide
+
 private def recPodcast : APARecord :=
   { id := c "pod1", apaSection := .ch10_13_podcast
     otherContributors := [pRole "Rao" "S." "host"]

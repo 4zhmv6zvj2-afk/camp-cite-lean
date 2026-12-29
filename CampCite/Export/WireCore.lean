@@ -309,6 +309,7 @@ def encodeCitationItemFields (item : CitationItem) : List (String × Option Json
     ("locator", item.locator.map encodeLocator),
     ("primaryLocator", item.primaryLocator.map encodeLocator),
     ("suppressAuthor", if item.suppressAuthor then some (.jbool true) else none),
+    ("suppressDate", if item.suppressDate then some (.jbool true) else none),
     ("secondaryOf", item.secondaryOf.map (fun t => .jstr t.val)) ]
 
 def encodeCitationItem (item : CitationItem) : JsonVal :=
@@ -316,15 +317,16 @@ def encodeCitationItem (item : CitationItem) : JsonVal :=
 
 def decodeCitationItem (v : JsonVal) : Except WireError CitationItem := do
   let kvs ← reqObj "citationItem" v
-  checkAllowedKeys ["recordId", "prefixText", "suffixText", "locator", "primaryLocator", "suppressAuthor", "secondaryOf"] kvs
+  checkAllowedKeys ["recordId", "prefixText", "suffixText", "locator", "primaryLocator", "suppressAuthor", "suppressDate", "secondaryOf"] kvs
   let recordId ← reqCleanField kvs "recordId"
   let prefixText ← optCleanField kvs "prefixText"
   let suffixText ← optCleanField kvs "suffixText"
   let locator ← optLocatorField kvs "locator"
   let primaryLocator ← optLocatorField kvs "primaryLocator"
   let suppressAuthor ← optBoolField kvs "suppressAuthor" false
+  let suppressDate ← optBoolField kvs "suppressDate" false
   let secondaryOf ← optCleanField kvs "secondaryOf"
-  .ok { recordId, prefixText, suffixText, locator, primaryLocator, suppressAuthor, secondaryOf }
+  .ok { recordId, prefixText, suffixText, locator, primaryLocator, suppressAuthor, suppressDate, secondaryOf }
 
 def encodeClusterMode : ClusterMode → JsonVal
   | .parenthetical => .jstr "parenthetical"

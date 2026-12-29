@@ -48,6 +48,7 @@ def formatReferenceSegments (r : APARecord) (suffix : Option Char) : List APASeg
     | .ch10_10_ai_tool => Ch10_DataSoftware.formatAiTool nr suffix
     | .ch10_12_film => Ch10_Audiovisual.formatFilm nr suffix
     | .ch10_12_tv_episode => Ch10_Audiovisual.formatTvEpisode nr suffix
+    | .ch10_13_music => Ch10_Audiovisual.formatMusic nr suffix
     | .ch10_13_podcast => Ch10_Audiovisual.formatPodcast nr suffix
     | .ch10_13_podcast_episode => Ch10_Audiovisual.formatPodcastEpisode nr suffix
     | .ch10_14_video => Ch10_Audiovisual.formatVideo nr suffix

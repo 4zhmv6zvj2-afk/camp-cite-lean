@@ -5615,7 +5615,7 @@
             ],
             "publisher": "Northbridge Press",
             "publisherPlace": "Sydney",
-            "partLabel": "with an introduction by L Chen.",
+            "partLabel": "Introduction by L Chen.",
             "genre": "e-book",
             "version": "Kindle version",
             "archive": "Synthetic Archive.",
@@ -5662,7 +5662,7 @@
       "expectedBibliography": [
         {
           "recordId": "bk_arch_acc",
-          "plain": "Avery, M 2022, Coastal signals, J Kerr & E Nolan (eds), Northbridge Press, Sydney, with an introduction by L Chen, e-book, Kindle version, accessed 12 March 2025 from Synthetic Archive.",
+          "plain": "Avery, M 2022, Coastal signals, J Kerr & E Nolan (eds), Northbridge Press, Sydney. Introduction by L Chen, e-book, Kindle version, accessed 12 March 2025 from Synthetic Archive.",
           "expectedItalics": ["Coastal signals"]
         },
         {
@@ -6014,6 +6014,118 @@
           "recordId": "bk_punct",
           "plain": "Patel, R 2024, Why? (Alpha) next! [Beta] end: world, Bay Press, Sydney.",
           "expectedItalics": ["Why? (Alpha) next! [Beta] end: world"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_suppress_date_and_non_collapse",
+      "category": "in_text",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "hb21",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Harbour", "initials": "G."}],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Bay Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "pt24",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Patel", "initials": "R."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Review"}],
+            "publisher": "North Press",
+            "publisherPlace": "Melbourne"
+          }
+        ],
+        "clusters": [
+          {"id": "c_p8", "mode": "quote", "items": [{"recordId": "hb21", "suppressAuthor": true, "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_par_p8", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_nar_p8", "mode": "narrative", "items": [{"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]},
+          {"id": "c_par_only", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressDate": true}]},
+          {"id": "c_nar_only", "mode": "narrative", "items": [{"recordId": "hb21", "suppressDate": true}]},
+          {"id": "c_sec_par", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressDate": true, "secondaryOf": "pt24"}]},
+          {"id": "c_sec_sup", "mode": "parenthetical", "items": [{"recordId": "hb21", "suppressAuthor": true, "suppressDate": true, "secondaryOf": "pt24"}]},
+          {"id": "c_sec_nar", "mode": "narrative", "items": [{"recordId": "hb21", "suppressDate": true, "secondaryOf": "pt24"}]},
+          {"id": "c_mix", "mode": "parenthetical", "items": [{"recordId": "hb21"}, {"recordId": "hb21", "suppressDate": true, "locator": {"kind": "single", "page": 8}}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_p8", "plain": "(p. 8)", "expectedItalics": []},
+        {"id": "c_par_p8", "plain": "(Harbour, p. 8)", "expectedItalics": []},
+        {"id": "c_nar_p8", "plain": "Harbour (p. 8)", "expectedItalics": []},
+        {"id": "c_par_only", "plain": "(Harbour)", "expectedItalics": []},
+        {"id": "c_nar_only", "plain": "Harbour", "expectedItalics": []},
+        {"id": "c_sec_par", "plain": "(Harbour, cited in Patel 2024)", "expectedItalics": []},
+        {"id": "c_sec_sup", "plain": "(cited in Patel 2024)", "expectedItalics": []},
+        {"id": "c_sec_nar", "plain": "Harbour (cited in Patel 2024)", "expectedItalics": []},
+        {"id": "c_mix", "plain": "(Harbour 2021; Harbour, p. 8)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "hb21",
+          "plain": "Harbour, G 2021, Coastal notes, Bay Press, Sydney.",
+          "expectedItalics": ["Coastal notes"]
+        },
+        {
+          "recordId": "pt24",
+          "plain": "Patel, R 2024, Review, North Press, Melbourne.",
+          "expectedItalics": ["Review"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_newspaper_authorless_same_paper_same_year_suffix",
+      "category": "news",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "hd_a",
+            "section": "unsw_newspaper",
+            "date": {"status": "published", "date": {"year": 2024, "month": 3, "day": 10}},
+            "title": [{"kind": "plainWord", "text": "Alpha"}, {"kind": "plainWord", "text": "ferry"}, {"kind": "plainWord", "text": "update"}],
+            "containerTitle": "harbour daily",
+            "locator": {"kind": "single", "page": 2}
+          },
+          {
+            "id": "hd_b",
+            "section": "unsw_newspaper",
+            "date": {"status": "published", "date": {"year": 2024, "month": 5, "day": 14}},
+            "title": [{"kind": "plainWord", "text": "Beta"}, {"kind": "plainWord", "text": "ferry"}, {"kind": "plainWord", "text": "update"}],
+            "containerTitle": "harbour daily",
+            "locator": {"kind": "single", "page": 5}
+          }
+        ],
+        "clusters": [
+          {"id": "c_a", "mode": "parenthetical", "items": [{"recordId": "hd_a"}]},
+          {"id": "c_b", "mode": "parenthetical", "items": [{"recordId": "hd_b"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_a", "plain": "(Harbour Daily 2024a)", "expectedItalics": ["Harbour Daily"]},
+        {"id": "c_b", "plain": "(Harbour Daily 2024b)", "expectedItalics": ["Harbour Daily"]}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "hd_a",
+          "plain": "'Alpha ferry update', Harbour Daily, 10 March 2024a, p. 2.",
+          "expectedItalics": ["Harbour Daily"]
+        },
+        {
+          "recordId": "hd_b",
+          "plain": "'Beta ferry update', Harbour Daily, 14 May 2024b, p. 5.",
+          "expectedItalics": ["Harbour Daily"]
         }
       ],
       "expectedDiagnosticCodes": []

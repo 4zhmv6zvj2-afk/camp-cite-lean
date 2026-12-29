@@ -80,13 +80,7 @@ private structure CreatorRender where
   useCommaBeforeYear : Bool := false
 
 private def renderNoAuthorHeading (r : HarvardAURecord) : CreatorRender :=
-  let paperOpt :=
-    if r.harvardSection == .unsw_newspaper then
-      r.containerTitle.bind fun c =>
-        let pt := renderContainerTitleMaximal r.containerPreserveCase c
-        if pt.isEmpty then none else some pt
-    else none
-  match paperOpt with
+  match noAuthorNewspaperTitle? r with
   | some paper => { segs := [.italic paper], useCommaBeforeYear := false }
   | none =>
     let txt := renderNoAuthorTitleText r
@@ -172,14 +166,15 @@ private def combineCreatorDateLocator (cr : CreatorRender) (dateTxt : CleanText)
 
 /-- UNSW secondary citation tail: roman `, cited in <Secondary Author Year[, locator]>`. -/
 private def citedInTail (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)
-    (secId : RecordId) (loc : Option Locator) : List UNSWSegment × OrgSet :=
+    (secId : RecordId) (loc : Option Locator) (withComma : Bool := true) : List UNSWSegment × OrgSet :=
+  let pfx := if withComma then ct ", cited in " else ct "cited in "
   match idx.lookupRecord secId with
-  | none => ([.plain (CleanText.append (ct ", cited in ") secId)], seenOrgs)
+  | none => ([.plain (CleanText.append pfx secId)], seenOrgs)
   | some secRec =>
     if secRec.harvardSection.isRefused then ([], seenOrgs)
     else
       let (cr, seen') := renderCreatorsTracked idx seenOrgs true secRec
-      ([.plain (ct ", cited in ")] ++ combineCreatorDateLocator cr (recordDateText idx secRec) loc, seen')
+      ([.plain pfx] ++ combineCreatorDateLocator cr (recordDateText idx secRec) loc, seen')
 
 private def renderParentheticalItem (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)
     (item : CitationItem) : List UNSWSegment × OrgSet :=
@@ -194,11 +189,11 @@ private def renderParentheticalItem (idx : HarvardAUDocIndex) (seenOrgs : OrgSet
         let (cr, s1) :=
           if item.suppressAuthor then ({ segs := [] }, seenOrgs)
           else renderCreatorsTracked idx seenOrgs true rec
-        let primDate := recordDateText idx rec
+        let primDate := if item.suppressDate then CleanText.empty else recordDateText idx rec
         match item.secondaryOf with
         | some secId =>
           let lead := combineCreatorDateLocator cr primDate item.primaryLocator
-          let (tail, s2) := citedInTail idx s1 secId item.locator
+          let (tail, s2) := citedInTail idx s1 secId item.locator (!lead.isEmpty)
           (lead ++ tail, s2)
         | none =>
           (combineCreatorDateLocator cr primDate item.locator, s1)
@@ -217,12 +212,12 @@ private def renderNarrativeItem (idx : HarvardAUDocIndex) (seenOrgs : OrgSet)
       let (cr, s1) :=
         if item.suppressAuthor then ({ segs := [] }, seenOrgs)
         else renderCreatorsTracked idx seenOrgs false rec
-      let primDate := recordDateText idx rec
+      let primDate := if item.suppressDate then CleanText.empty else recordDateText idx rec
       let (inner, s2) : List UNSWSegment × OrgSet :=
         match item.secondaryOf with
         | some secId =>
           let leadTxt := dateWithLocator primDate item.primaryLocator
-          let (tail, s') := citedInTail idx s1 secId item.locator
+          let (tail, s') := citedInTail idx s1 secId item.locator (!leadTxt.isEmpty)
           let leadSeg := if leadTxt.isEmpty then [] else [.plain leadTxt]
           (leadSeg ++ tail, s')
         | none =>
@@ -258,6 +253,7 @@ private def hasNoAffixes (item : CitationItem) : Bool :=
 private def canCollapseSameAuthor (idx : HarvardAUDocIndex) (prev curr : CitationItem) : Bool :=
   if !hasNoAffixes prev || !hasNoAffixes curr || prev.locator.isSome then false
   else if prev.suppressAuthor != curr.suppressAuthor then false
+  else if prev.suppressDate || curr.suppressDate then false
   else
     match idx.lookupRecord prev.recordId, idx.lookupRecord curr.recordId with
     | some ra, some rb =>

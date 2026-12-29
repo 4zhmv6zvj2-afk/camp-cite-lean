@@ -121,7 +121,7 @@ def diagnoseSection (nr : APARecord) : List Diagnostic :=
   | .ch10_7_review | .ch10_8_preprint | .ch10_8_manuscript => Ch10_Preprints.diagnose nr
   | .ch10_9_dataset | .ch10_10_software | .ch10_10_app
   | .ch10_10_ai_chat | .ch10_10_ai_tool => Ch10_DataSoftware.diagnose nr
-  | .ch10_12_film | .ch10_12_tv_episode | .ch10_13_podcast
+  | .ch10_12_film | .ch10_12_tv_episode | .ch10_13_music | .ch10_13_podcast
   | .ch10_13_podcast_episode | .ch10_14_video => Ch10_Audiovisual.diagnose nr
   | .ch10_15_social => Ch10_SocialWeb.diagnoseSocial nr
   | .ch10_16_webpage | .ch09_other => Ch10_SocialWeb.diagnoseWebOrOther nr

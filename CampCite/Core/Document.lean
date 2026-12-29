@@ -18,6 +18,7 @@ structure CitationItem where
   locator : Option Locator := none
   primaryLocator : Option Locator := none
   suppressAuthor : Bool := false
+  suppressDate : Bool := false
   secondaryOf : Option RecordId := none
   deriving DecidableEq, Repr
 

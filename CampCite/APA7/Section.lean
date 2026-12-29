@@ -32,6 +32,7 @@ inductive APASection where
   | ch10_10_ai_tool
   | ch10_12_film
   | ch10_12_tv_episode
+  | ch10_13_music
   | ch10_13_podcast
   | ch10_13_podcast_episode
   | ch10_14_video
@@ -74,6 +75,7 @@ def code : APASection → String
   | .ch10_10_ai_tool => "10.10_ai_tool"
   | .ch10_12_film => "10.12_film"
   | .ch10_12_tv_episode => "10.12_tv_episode"
+  | .ch10_13_music => "10.13_music"
   | .ch10_13_podcast => "10.13_podcast"
   | .ch10_13_podcast_episode => "10.13_podcast_episode"
   | .ch10_14_video => "10.14_video"
@@ -113,6 +115,7 @@ def parse : String → Option APASection
   | "10.10_ai_tool" => some .ch10_10_ai_tool
   | "10.12_film" => some .ch10_12_film
   | "10.12_tv_episode" => some .ch10_12_tv_episode
+  | "10.13_music" => some .ch10_13_music
   | "10.13_podcast" => some .ch10_13_podcast
   | "10.13_podcast_episode" => some .ch10_13_podcast_episode
   | "10.14_video" => some .ch10_14_video
@@ -140,7 +143,7 @@ def isLegal : APASection → Bool
   | _ => false
 
 def isAudiovisual : APASection → Bool
-  | .ch10_12_film | .ch10_12_tv_episode | .ch10_13_podcast
+  | .ch10_12_film | .ch10_12_tv_episode | .ch10_13_music | .ch10_13_podcast
   | .ch10_13_podcast_episode | .ch10_14_video => true
   | _ => false
 

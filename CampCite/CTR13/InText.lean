@@ -126,9 +126,10 @@ private def yearWithLocator (ds : DateStatus) (suffix : Option Char)
     else CleanText.concat [yr, ct ", ", l.renderInText]
 
 private def citedInTail (idx : DocIndex) (seenOrgs : OrgSet)
-    (secId : RecordId) (loc : Option Locator) : List RefSegment × OrgSet :=
+    (secId : RecordId) (loc : Option Locator) (withComma : Bool := true) : List RefSegment × OrgSet :=
+  let pfx := if withComma then ct ", cited in " else ct "cited in "
   match idx.lookupRecord secId with
-  | none => ([.plain (CleanText.concat [ct ", cited in ", secId])], seenOrgs)
+  | none => ([.plain (CleanText.concat [pfx, secId])], seenOrgs)
   | some secRec =>
     if secRec.ctrSection.isUnsupported then ([], seenOrgs)
     else
@@ -136,9 +137,9 @@ private def citedInTail (idx : DocIndex) (seenOrgs : OrgSet)
       let (secCreators, seen') := creatorSegmentsTracked idx seenOrgs secRec
       let secYearLoc := yearWithLocator secRec.date secSuffix loc
       if secCreators.isEmpty then
-        ([.plain (CleanText.append (ct ", cited in ") secYearLoc)], seen')
+        ([.plain (CleanText.append pfx secYearLoc)], seen')
       else
-        ([.plain (ct ", cited in ")] ++ secCreators ++
+        ([.plain pfx] ++ secCreators ++
           [.plain (CleanText.append (ct ", ") secYearLoc)], seen')
 
 private def renderParentheticalItem (idx : DocIndex) (seenOrgs : OrgSet)
@@ -157,23 +158,23 @@ private def renderParentheticalItem (idx : DocIndex) (seenOrgs : OrgSet)
           let (primCreators, s1) :=
             if item.suppressAuthor then ([], seenOrgs)
             else creatorSegmentsTracked idx seenOrgs rec
-          let primYear := rec.date.withSuffix yrSuffix
           let lead :=
-            if primCreators.isEmpty then [.plain primYear]
-            else primCreators ++ [.plain (CleanText.append (ct ", ") primYear)]
-          let (tail, s2) := citedInTail idx s1 secId item.locator
+            if item.suppressDate then primCreators
+            else if primCreators.isEmpty then [.plain (rec.date.withSuffix yrSuffix)]
+            else primCreators ++ [.plain (CleanText.append (ct ", ") (rec.date.withSuffix yrSuffix))]
+          let (tail, s2) := citedInTail idx s1 secId item.locator (!lead.isEmpty)
           (lead ++ tail, s2)
         | none =>
           let (creators, s1) :=
             if item.suppressAuthor then ([], seenOrgs)
             else creatorSegmentsTracked idx seenOrgs rec
-          if !creators.isEmpty && titleEmbedsYear rec yrSuffix then
-            match item.locator with
-            | some l =>
-              if l.isValid then
-                (creators ++ [.plain (CleanText.append (ct ", ") l.renderInText)], s1)
-              else (creators, s1)
-            | none => (creators, s1)
+          if item.suppressDate || (!creators.isEmpty && titleEmbedsYear rec yrSuffix) then
+            let locSeg := match item.locator with
+              | some l => if l.isValid then [.plain l.renderInText] else []
+              | none => []
+            if creators.isEmpty then (locSeg, s1)
+            else if locSeg.isEmpty then (creators, s1)
+            else (creators ++ [.plain (ct ", ")] ++ locSeg, s1)
           else
             let yrLoc := yearWithLocator rec.date yrSuffix item.locator
             if creators.isEmpty then ([.plain yrLoc], s1)
@@ -194,7 +195,7 @@ private def renderNarrativeItem (idx : DocIndex) (seenOrgs : OrgSet)
       let (creators, s1) :=
         if item.suppressAuthor then ([], seenOrgs)
         else creatorSegmentsTracked idx seenOrgs rec
-      if item.secondaryOf.isNone && !creators.isEmpty && titleEmbedsYear rec yrSuffix then
+      if item.secondaryOf.isNone && (item.suppressDate || (!creators.isEmpty && titleEmbedsYear rec yrSuffix)) then
         let locPart : List RefSegment := match item.locator with
           | some l => if l.isValid then [.plain l.renderInText] else []
           | none => []
@@ -205,8 +206,8 @@ private def renderNarrativeItem (idx : DocIndex) (seenOrgs : OrgSet)
         let (inner, s2) : List RefSegment × OrgSet :=
           match item.secondaryOf with
           | some secId =>
-            let (tail, s') := citedInTail idx s1 secId item.locator
-            ([.plain (rec.date.withSuffix yrSuffix)] ++ tail, s')
+            let (tail, s') := citedInTail idx s1 secId item.locator (!item.suppressDate)
+            (if item.suppressDate then tail else [.plain (rec.date.withSuffix yrSuffix)] ++ tail, s')
           | none =>
             ([.plain (yearWithLocator rec.date yrSuffix item.locator)], s1)
         let parenPart : List RefSegment :=
@@ -265,6 +266,7 @@ private def isPlainClusterItem (item : CitationItem) : Bool :=
   item.secondaryOf.isNone &&
   item.locator.isNone &&
   !item.suppressAuthor &&
+  !item.suppressDate &&
   (match item.prefixText with | some p => CleanText.isBlank p | none => true) &&
   (match item.suffixText with | some s => CleanText.isBlank s | none => true)
 

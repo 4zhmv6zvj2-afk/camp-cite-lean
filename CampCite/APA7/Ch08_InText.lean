@@ -16,43 +16,6 @@ namespace InText
 
 private abbrev OrgSet := KeySet (List Char)
 
-private def isAttachingPunct (c : Char) : Bool :=
-  isUnicodeWhitespace c || c == ',' || c == ';' || c == '.' || c == ':'
-
-private def formatPrefix (pOpt : Option CleanText) : List APASegment :=
-  match pOpt with
-  | none => []
-  | some p =>
-    if CleanText.isBlank p then []
-    else if p.chars.getLast?.map isUnicodeWhitespace == some true then [.plain p]
-    else [.plain (CleanText.append p (ct " "))]
-
-private def formatSuffix (sOpt : Option CleanText) : List APASegment :=
-  match sOpt with
-  | none => []
-  | some s =>
-    if CleanText.isBlank s then []
-    else
-      match s.chars.head? with
-      | some c =>
-        if isAttachingPunct c then [.plain s]
-        else [.plain (CleanText.append (ct " ") s)]
-      | none => []
-
-private def joinNamesInText (useAmp : Bool) (names : List CleanText) : CleanText :=
-  let conj := if useAmp then ct " & " else ct " and "
-  let oxford := if useAmp then ct ", & " else ct ", and "
-  match names with
-  | [] => CleanText.empty
-  | [a] => a
-  | [a, b] => CleanText.concat [a, conj, b]
-  | a :: rest =>
-    let rec go : List CleanText → CleanText
-      | [] => CleanText.empty
-      | [last] => CleanText.append oxford last
-      | mid :: more => CleanText.concat [ct ", ", mid, go more]
-    CleanText.append a (go rest)
-
 /-- APA 7th §8.21: parenthetical `(Org [ABBR], 2020)` vs narrative `Org (ABBR, 2020)` or `Org (ABBR)`, then `ABBR`. -/
 private def orgInTextDisplay (idx : APADocIndex) (seenOrgs : OrgSet) (isNarrative isSingle : Bool)
     (o : Organisation) : CleanText × Option CleanText × OrgSet :=
@@ -161,8 +124,11 @@ private def recordDateTextOpt (idx : APADocIndex) (r : APARecord) : Option Clean
   else if r.apaSection.isLegal then Ch11_Legal.legalInTextDate r (idx.suffixFor r.id)
   else some (FormatDates.inTextDate r.date r.originalDate (idx.suffixFor r.id) r.isOngoing)
 
-private def secondaryPrimaryDateOpt (idx : APADocIndex) (r : APARecord) : Option CleanText :=
-  if r.date == .noDate && !r.apaSection.isLegal then none else recordDateTextOpt idx r
+private def itemDateOpt (idx : APADocIndex) (item : CitationItem) (r : APARecord)
+    (isSecondary : Bool) : Option CleanText :=
+  if item.suppressDate then none
+  else if isSecondary && r.date == .noDate && !r.apaSection.isLegal then none
+  else recordDateTextOpt idx r
 
 private def dateWithLocatorOpt (dateOpt : Option CleanText) (loc : Option Locator) : Option CleanText :=
   let locTxt : Option CleanText := match loc with
@@ -215,11 +181,11 @@ private def renderParentheticalItem (idx : APADocIndex) (seenOrgs : OrgSet)
           else renderCreatorsTracked idx seenOrgs true false rec
         match item.secondaryOf with
         | some secId =>
-          let lead := combineCreatorAndTailOpt cr (secondaryPrimaryDateOpt idx rec)
+          let lead := combineCreatorAndTailOpt cr (itemDateOpt idx item rec true)
           let (tail, s2) := asCitedInTail idx s1 secId item.locator (!lead.isEmpty)
           (lead ++ tail, s2)
         | none =>
-          (combineCreatorAndTailOpt cr (dateWithLocatorOpt (recordDateTextOpt idx rec) item.locator), s1)
+          (combineCreatorAndTailOpt cr (dateWithLocatorOpt (itemDateOpt idx item rec false) item.locator), s1)
   if core.isEmpty then ([], seen')
   else (pre ++ core ++ suf, seen')
 
@@ -241,12 +207,12 @@ private def renderNarrativeItem (idx : APADocIndex) (seenOrgs : OrgSet)
       let (inner, s2) : List APASegment × OrgSet :=
         match item.secondaryOf with
         | some secId =>
-          let pDate := secondaryPrimaryDateOpt idx rec
+          let pDate := itemDateOpt idx item rec true
           let (tail, s') := asCitedInTail idx s1 secId item.locator pDate.isSome
           let lead := match pDate with | some d => [.plain d] | none => []
           (lead ++ tail, s')
         | none =>
-          match dateWithLocatorOpt (recordDateTextOpt idx rec) item.locator with
+          match dateWithLocatorOpt (itemDateOpt idx item rec false) item.locator with
           | some t => ([.plain t], s1)
           | none => ([], s1)
       let parenBody := abbrPre ++ pre ++ inner ++ suf
@@ -279,6 +245,7 @@ private def hasNoAffixes (item : CitationItem) : Bool :=
 private def sameClusterItem (a b : CitationItem) : Bool :=
   a.recordId == b.recordId && a.secondaryOf == b.secondaryOf &&
   a.locator == b.locator && a.suppressAuthor == b.suppressAuthor &&
+  a.suppressDate == b.suppressDate &&
   Core.FormatNormalize.optTrimNonBlank a.prefixText == Core.FormatNormalize.optTrimNonBlank b.prefixText &&
   Core.FormatNormalize.optTrimNonBlank a.suffixText == Core.FormatNormalize.optTrimNonBlank b.suffixText
 
@@ -300,6 +267,7 @@ private def dedupSortedClusterItems : List CitationItem → List CitationItem
 private def canCollapseSameAuthor (idx : APADocIndex) (prev curr : CitationItem) : Bool :=
   if !hasNoAffixes prev || !hasNoAffixes curr || prev.locator.isSome then false
   else if prev.suppressAuthor != curr.suppressAuthor then false
+  else if prev.suppressDate || curr.suppressDate then false
   else
     match idx.lookupRecord prev.recordId, idx.lookupRecord curr.recordId with
     | some ra, some rb =>

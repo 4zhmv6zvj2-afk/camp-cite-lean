@@ -242,6 +242,42 @@ def formatPodcastEpisode (r : APARecord) (suffix : Option Char) : List APASegmen
 def formatVideo (r : APARecord) (suffix : Option Char) : List APASegment :=
   formatAvStandalone r suffix (ct "Video")
 
+/-- APA 7th §10.13: standalone album (`*Title* [Album]`) or song on album (`Title [Song]. On *Album*.`). -/
+def formatMusic (r : APARecord) (suffix : Option Char) : List APASegment :=
+  let albumOpt := r.containerTitle.bind fun c =>
+    let atxt := renderContainerSentence r.containerPreserveCase c
+    if atxt.isEmpty then none else some atxt
+  match albumOpt with
+  | none =>
+    let titleTxt := renderTitleSentence r.titlePreserveCase r.title
+    let titleSegs : List APASegment :=
+      if titleTxt.isEmpty then bracketOnlyTitleSegs r (ct "Album")
+      else
+        let tb := CleanText.concat
+          [translatedTitleText r, stackedBracketsText r.descriptors r.genre (some (ct "Album"))]
+        let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
+        titleWithSuffixSegs [.italic titleTxt] tbSeg
+    let head := formatAvHead r suffix titleSegs
+    let pubPart := publisherSegs r (r.publisher.orElse (fun _ => r.institution))
+    let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+    let orig := originalWorkSegments r.originalDate r.originalTitle true (ct "recorded")
+    head ++ pubPart ++ avail ++ orig
+  | some albumTitle =>
+    let titleTxt := renderTitleSentence r.titlePreserveCase r.title
+    let titleSegs : List APASegment :=
+      if titleTxt.isEmpty then bracketOnlyTitleSegs r (ct "Song")
+      else
+        let tb := CleanText.concat
+          [translatedTitleText r, stackedBracketsText r.descriptors r.genre (some (ct "Song"))]
+        let tbSeg : List APASegment := if tb.isEmpty then [] else [.plain tb]
+        titleWithSuffixSegs [.plain titleTxt] tbSeg
+    let head := formatAvHead r suffix titleSegs
+    let onSeg := [.plain (ct " ")] ++ appendTerminalPeriodSegs [.plain (ct "On "), .italic albumTitle]
+    let pubPart := publisherSegs r (r.publisher.orElse (fun _ => r.institution))
+    let avail := availabilitySegments r.doi r.url r.accessedDate r.isDynamicWeb
+    let orig := originalWorkSegments r.originalDate r.originalTitle false (ct "recorded")
+    head ++ onSeg ++ pubPart ++ avail ++ orig
+
 def diagnose (r : APARecord) : List Diagnostic :=
   if r.title.isEmpty then
     [missingDiag "MISSING_TITLE" "Required audiovisual work title is missing." r.id]

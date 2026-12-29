@@ -122,6 +122,7 @@ theorem formatReferenceSegments_ignores_accessedDate_when_not_dynamic
       Ch10_DataSoftware.formatDataset, Ch10_DataSoftware.formatSoftware,
       Ch10_DataSoftware.formatApp, Ch10_DataSoftware.formatAiChat, Ch10_DataSoftware.formatAiTool,
       Ch10_Audiovisual.formatFilm, Ch10_Audiovisual.formatTvEpisode,
+      Ch10_Audiovisual.formatMusic,
       Ch10_Audiovisual.formatPodcast, Ch10_Audiovisual.formatPodcastEpisode,
       Ch10_Audiovisual.formatVideo,
       Ch10_SocialWeb.formatSocial, Ch10_SocialWeb.formatWebpage, Ch10_SocialWeb.formatOther,

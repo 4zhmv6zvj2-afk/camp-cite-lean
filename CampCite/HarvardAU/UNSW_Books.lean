@@ -32,7 +32,11 @@ def formatBook (r : HarvardAURecord) (suffix : Option Char) : List UNSWSegment :
     | some trNames => addCommaPlain s4 (some (CleanText.append (ct "trans. ") trNames))
     | none => s4
   let s6 := appendPublisherPlace s5 r.publisher r.publisherPlace
-  let s7 := addCommaPlain s6 (r.partLabel.map stripStrayTrailingPeriod)
+  let s7 := match r.partLabel.map stripStrayTrailingPeriod with
+    | some pl =>
+      if pl.isEmpty then s6
+      else appendSpaceSegs (ensureTerminalPeriod s6) [.plain pl]
+    | none => s6
   let s8 := addCommaPlain s7 (cleanGenre? r.genre)
   let s9 := addCommaPlain s8 (r.version.bind formatVersionUNSW?)
   ensureTerminalPeriod (appendArchiveOrOnlineTail s9 r)
