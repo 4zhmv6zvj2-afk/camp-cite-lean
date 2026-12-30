@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.6.2 - 2026-12-30
+
+### Fixed
+
+- **APA 7th trailing delimiter-dot normalization (PR #41):**
+  - Replaced `stripTrailingDotNoiseRev` and `finishCollapseDot` in `CampCite/APA7/FormatText.lean` with `isTrailingNoiseChar` and recursive `collapseDotRunRev` (with `collapseDotRunRev_clean` preserving `isCleanChars`): encountering a trailing comma, colon, semicolon, or whitespace resets `keepDot` to `false` so trailing delimiter-dot noise drops cleanly without adding a spurious period, while a preceding abbreviation period resets `keepDot` to `true` and terminal `?`/`!` punctuation is preserved.
+  - Added the bound synthetic golden CLI regression vector `apa_reg_parent_agency_trailing_punct` in `Tests/APAGoldenVectors.json` and registered it in `contracts/apa7-traceability.json`.
+
+### Changed
+
+- **Golden CLI regression vectors for PR #38 rematch fixes (PR #40):**
+  - Added 4 synthetic golden CLI regression vectors (`apa_rsi_contributor_subfields_and_endash` in `Tests/APAGoldenVectors.json`, `ctr13_rsi_sacred_text_empty_title` and `ctr13_rsi_mixed_trailing_punct_and_abbrevs` in `Tests/CoreGoldenVectors.json`, and `unsw_rsi_kana_and_hangul_given_names` in `Tests/HarvardAUGoldenVectors.json`), bringing total golden CLI vectors to `427/427`.
+  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.6.2` (wire `schemaVersion` remains `1`).
+
 ## 0.6.1 - 2026-12-30
 
 ### Fixed
