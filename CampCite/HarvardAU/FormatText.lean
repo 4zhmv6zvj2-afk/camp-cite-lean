@@ -147,8 +147,19 @@ private def firstLetterUpper? (cs : List Char) : Option CleanText :=
   | none => none
   | some c => CleanText.ofChars? [unicodeToUpper c]
 
+private def isCjkIdeographOrSyllable (c : Char) : Bool :=
+  let n := c.toNat
+  (0x3040 <= n && n <= 0x30FF) ||
+  (0x3400 <= n && n <= 0x4DBF) ||
+  (0x4E00 <= n && n <= 0x9FFF) ||
+  (0xAC00 <= n && n <= 0xD7AF) ||
+  (0xF900 <= n && n <= 0xFAFF)
+
 private def expandWordToInitials (w : CleanText) : List CleanText :=
-  if w.chars.any isDashChar then
+  if w.chars.any isCjkIdeographOrSyllable then
+    let cleaned := stripStrayTrailingPeriod w
+    if cleaned.isEmpty then [] else [cleaned]
+  else if w.chars.any isDashChar then
     let norm := normalizeToAsciiHyphens w
     let parts := splitOnCharClean '-' true norm
     let letters := parts.filterMap fun p => firstLetterUpper? p.chars

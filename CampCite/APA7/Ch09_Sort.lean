@@ -90,7 +90,7 @@ def cmpVolumeSortKey (a b : VolumeSortKey) : Ordering :=
 
 def apaContributorSortKey : Contributor → ContributorSortKey
   | .person p =>
-    let p' := Core.FormatNormalize.normalizePerson p
+    let p' := FormatCommon.normalizePersonAPA p
     if p'.isMononym then
       { primary := foldSortChars (FormatMeta.stripHandleSigilChars p'.surname.chars), secondary := [], tertiary := [] }
     else if p'.isStaticOrder then
@@ -98,7 +98,7 @@ def apaContributorSortKey : Contributor → ContributorSortKey
     else
       contributorSortKey (.person p')
   | .organisation o =>
-    contributorSortKey (.organisation (Core.FormatNormalize.normalizeOrg o))
+    contributorSortKey (.organisation (FormatCommon.normalizeOrgAPA o))
 
 def recordTitleSortChars (r : APARecord) : List Char :=
   if r.apaSection.isLegal then
@@ -107,7 +107,7 @@ def recordTitleSortChars (r : APARecord) : List Char :=
     else
       let vt := Ch11_Legal.legalTitleVerbatim r
       if !vt.isEmpty then foldTitleSortChars vt.chars
-      else match r.legalCitation with
+      else match r.legalCitation.bind FormatMeta.nonEmptyField? with
         | some lc => foldTitleSortChars lc.chars
         | none => []
   else

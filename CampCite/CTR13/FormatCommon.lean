@@ -73,8 +73,8 @@ def joinNamesAnd (names : List CleanText) : CleanText :=
     CleanText.append a (go rest)
 
 def endsWithTerminalPunct (cs : List Char) : Bool :=
-  match cs.getLast? with
-  | some '.' | some '?' | some '!' => true
+  match cs.reverse.dropWhile (fun c => c == '"' || c == '”') with
+  | '.' :: _ | '?' :: _ | '!' :: _ => true
   | _ => false
 
 def needsPerPersonRoles : List Contributor → Bool
@@ -163,7 +163,8 @@ def formatInBookEditors (es : List Contributor) : Option CleanText :=
     some (CleanText.append joined suf)
 
 def formatInTextCreators (withLeadInitial : Bool) (cs : List Contributor) : List RefSegment :=
-  match cs with
+  let norm := cs.map FormatNormalize.normalizeContributor
+  match norm with
   | [] => []
   | [c] => [.plain (contributorInTextName withLeadInitial c)]
   | [c1, c2] =>
@@ -363,7 +364,10 @@ def italicWorkHead (listAll : Bool) (r : CTRRecord) (suffix : Option Char) (titl
   let yr := yearParen r.date suffix
   let titleSeg : List RefSegment := if title.isEmpty then [] else [.italic title]
   if r.creators.isEmpty then
-    titleSeg ++ [.plain (CleanText.append (ct " ") yr)]
+    if titleSeg.isEmpty then [.plain yr]
+    else titleSeg ++ [.plain (CleanText.append (ct " ") yr)]
+  else if titleSeg.isEmpty then
+    formatRefCreators listAll r.creators ++ [.plain (CleanText.append (ct " ") yr)]
   else
     formatRefCreators listAll r.creators ++
     [.plain (CleanText.concat [ct " ", yr, ct " "])] ++

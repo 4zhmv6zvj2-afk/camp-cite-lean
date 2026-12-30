@@ -111,11 +111,13 @@ theorem missing_journal_emits_error_g02 (strict : Bool) (r : CTRRecord)
             message := FormatCommon.ct "Required journal title is missing." }, ?_, rfl, rfl⟩
   rcases hSec with h1 | h2
   . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields,
-      Core.FormatNormalize.optTrimContainer, FormatCommon.isMissingContainer,
-      Sections.G02.diagnose, FormatCommon.missingDiag, h1, hNone, CTRSection.isUnsupported]
+      FormatNormalize.optCleanContainer, Core.FormatNormalize.optTrimContainer,
+      FormatCommon.isMissingContainer, Sections.G02.diagnose, FormatCommon.missingDiag,
+      h1, hNone, CTRSection.isUnsupported]
   . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields,
-      Core.FormatNormalize.optTrimContainer, FormatCommon.isMissingContainer,
-      Sections.G02.diagnose, FormatCommon.missingDiag, h2, hNone, CTRSection.isUnsupported]
+      FormatNormalize.optCleanContainer, Core.FormatNormalize.optTrimContainer,
+      FormatCommon.isMissingContainer, Sections.G02.diagnose, FormatCommon.missingDiag,
+      h2, hNone, CTRSection.isUnsupported]
 
 theorem missing_accessed_url_only_emits_diagnostic (strict : Bool) (sub : G01Sub)
     (r : CTRRecord) (u : NormalizedUrl)

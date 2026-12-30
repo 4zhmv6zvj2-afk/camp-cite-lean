@@ -22,12 +22,16 @@ private def titleTerminalDot (r : CTRRecord) : List RefSegment :=
 private def creatorYearHead (listAll : Bool) (r : CTRRecord) (suffix : Option Char) :
     List RefSegment :=
   let yr := yearParen r.date suffix
+  let titleSeg := bookTitleSegs r
   if r.creators.isEmpty then
-    bookTitleSegs r ++ [.plain (CleanText.append (ct " ") yr)]
+    if titleSeg.isEmpty then [.plain yr]
+    else titleSeg ++ [.plain (CleanText.append (ct " ") yr)]
+  else if titleSeg.isEmpty then
+    formatRefCreators listAll r.creators ++ [.plain (CleanText.append (ct " ") yr)]
   else
     formatRefCreators listAll r.creators ++
     [.plain (CleanText.concat [ct " ", yr, ct " "])] ++
-    bookTitleSegs r
+    titleSeg
 
 private def editionWithVols (ed : Option CleanText) (vol : Option CleanText) : List RefSegment :=
   match ed, vol with

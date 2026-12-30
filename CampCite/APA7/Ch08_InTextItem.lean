@@ -56,7 +56,7 @@ private def joinNamesInText (useAmp : Bool) (names : List CleanText) : CleanText
 /-- APA 7th §8.21: parenthetical `(Org [ABBR], 2020)` vs narrative `Org (ABBR, 2020)` or `Org (ABBR)`, then `ABBR`. -/
 private def orgInTextDisplay (idx : APADocIndex) (seenOrgs : OrgSet) (isNarrative isSingle : Bool)
     (o : Organisation) : CleanText × Option CleanText × OrgSet :=
-  let o' := Core.FormatNormalize.normalizeOrg o
+  let o' := FormatCommon.normalizeOrgAPA o
   if o'.name.isEmpty then (CleanText.empty, none, seenOrgs)
   else
     match o'.shortName with

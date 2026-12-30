@@ -25,11 +25,11 @@ def normalizedCreators (r : APARecord) : List Contributor :=
 def leadPerson? (r : APARecord) : Option Person :=
   match normalizedCreators r with
   | .person p :: _ =>
-    if p.isMononym || p.isStaticOrder then none else some p
+    if p.isMononym || p.isStaticOrder then none else some (FormatCommon.normalizePersonAPA p)
   | _ => none
 
 def personInTextNameAPA (withInit : Bool) (p : Person) : CleanText :=
-  let p' := Core.FormatNormalize.normalizePerson p
+  let p' := FormatCommon.normalizePersonAPA p
   if p'.isMononym then p'.surname
   else if p'.isStaticOrder then
     if p'.initials.isEmpty then p'.surname
@@ -43,7 +43,7 @@ def personInTextNameAPA (withInit : Bool) (p : Person) : CleanText :=
 
 def contributorInTextNameAPA (withInit : Bool) : Contributor → CleanText
   | .person p => personInTextNameAPA withInit p
-  | .organisation o => (Core.FormatNormalize.normalizeOrg o).name
+  | .organisation o => (FormatCommon.normalizeOrgAPA o).name
 
 def suffixChar (idx : Nat) : Char :=
   Core.suffixChar idx
@@ -60,14 +60,14 @@ def normalizeInitialsKey (cs : List Char) : List Char :=
 
 def sameContributorIdentity : Contributor → Contributor → Bool
   | .person a, .person b =>
-    let pa := Core.FormatNormalize.normalizePerson a
-    let pb := Core.FormatNormalize.normalizePerson b
+    let pa := FormatCommon.normalizePersonAPA a
+    let pb := FormatCommon.normalizePersonAPA b
     pa.surname == pb.surname && pa.initials == pb.initials &&
     pa.particle == pb.particle && pa.suffix == pb.suffix &&
     pa.isStaticOrder == pb.isStaticOrder && pa.isMononym == pb.isMononym
   | .organisation a, .organisation b =>
-    normalizeOrgKey (Core.FormatNormalize.normalizeOrg a).name ==
-    normalizeOrgKey (Core.FormatNormalize.normalizeOrg b).name
+    normalizeOrgKey (FormatCommon.normalizeOrgAPA a).name ==
+    normalizeOrgKey (FormatCommon.normalizeOrgAPA b).name
   | _, _ => false
 
 def sameContributorList (ca cb : List Contributor) : Bool :=
@@ -119,7 +119,7 @@ private def buildCollidingOrgShortNames (records : List APARecord) : BST (List C
       (normalizedCreators r).filterMap fun c =>
         match c with
         | .organisation o =>
-          let o' := Core.FormatNormalize.normalizeOrg o
+          let o' := FormatCommon.normalizeOrgAPA o
           if o'.name.isEmpty then none
           else o'.shortName.bind fun sn =>
             let snKey := normalizeOrgKey sn

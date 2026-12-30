@@ -114,13 +114,13 @@ def capitalizeClean (t : CleanText) : CleanText :=
 
 def isClosingOrAttachedPunct (cs : List Char) : Bool :=
   match cs with
-  | [':'] | [','] | [';'] | ['.'] | ['?'] | ['!'] | [')'] | [']'] | ['\'']
-  | ['”'] | ['’'] | ['-'] | ['—'] => true
+  | [':'] | [','] | [';'] | ['.'] | ['?'] | ['!'] | [')'] | [']']
+  | ['”'] | ['’'] | ['-'] | ['—'] | ['.', '.', '.'] | ['…'] => true
   | _ => false
 
 def isOpeningPunct (cs : List Char) : Bool :=
   match cs with
-  | ['('] | ['['] | ['\''] | ['“'] | ['‘'] | ['—'] => true
+  | ['('] | ['['] | ['“'] | ['‘'] | ['—'] => true
   | _ => false
 
 private def spaceClean : CleanText := CleanText.mkClean " "
@@ -279,6 +279,10 @@ def isStraightDoubleQuote : TitleToken → Bool
   | .punct p => p.chars == ['"']
   | _ => false
 
+def isStraightSingleQuote : TitleToken → Bool
+  | .punct p => p.chars == ['\'']
+  | _ => false
+
 private def isSentenceEndToken : TitleToken → Bool
   | .punct p => p.chars == ['?'] || p.chars == ['!']
   | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
@@ -288,14 +292,15 @@ private def isSentenceEndToken : TitleToken → Bool
 
 private def joinTokens (renderTok : Bool → TitleToken → CleanText)
     (toks : List TitleToken) : CleanText :=
-  let rec collect (firstWord hasPrev prevOpen inDQuote : Bool)
+  let rec collect (firstWord hasPrev prevOpen inDQuote inSQuote : Bool)
       (revAcc : List CleanText) : List TitleToken → List CleanText
     | [] => revAcc
     | tok :: rest =>
       let piece := renderTok firstWord tok
       let isDQ := isStraightDoubleQuote tok
+      let isSQ := isStraightSingleQuote tok
       let addSpace :=
-        if isDQ && inDQuote then false
+        if (isDQ && inDQuote) || (isSQ && inSQuote) then false
         else hasPrev && needsLeadingSpace prevOpen tok
       let revAcc' :=
         if addSpace then piece :: spaceClean :: revAcc
@@ -307,12 +312,14 @@ private def joinTokens (renderTok : Bool → TitleToken → CleanText)
           | _ => false
       let nextOpen :=
         if isDQ then !inDQuote
+        else if isSQ then !inSQuote
         else match tok with
           | .punct p => isOpeningPunct p.chars
           | _ => false
       let nextInDQ := if isDQ then !inDQuote else inDQuote
-      collect nextFirst true nextOpen nextInDQ revAcc' rest
-  let revPieces := collect true false false false [] (toks.filterMap normalizeToken)
+      let nextInSQ := if isSQ then !inSQuote else inSQuote
+      collect nextFirst true nextOpen nextInDQ nextInSQ revAcc' rest
+  let revPieces := collect true false false false false [] (toks.filterMap normalizeToken)
   revPieces.foldl (fun acc x => CleanText.append x acc) CleanText.empty
 
 end Title

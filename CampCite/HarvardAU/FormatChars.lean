@@ -50,29 +50,26 @@ def stripTrailingDotClean (t : CleanText) : CleanText :=
   | _ => t
 
 def stripTrailingCommasAndDotsClean (t : CleanText) : CleanText :=
-  let pred := fun c => c == ',' || c == '.' || isUnicodeWhitespace c
-  let rev := t.chars.reverse.dropWhile pred
-  ⟨rev.reverse, by
-    rw [isCleanChars_reverse_eq]
-    exact Title.isCleanChars_dropWhile pred _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
+  Core.FormatNormalize.stripTrailingWhere (fun c => c == ',' || c == '.' || isUnicodeWhitespace c) t
 
 def stripTrailingCommasClean (t : CleanText) : CleanText :=
-  let pred := fun c => c == ',' || isUnicodeWhitespace c
-  let rev := t.chars.reverse.dropWhile pred
-  ⟨rev.reverse, by
-    rw [isCleanChars_reverse_eq]
-    exact Title.isCleanChars_dropWhile pred _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
+  Core.FormatNormalize.stripTrailingWhere (fun c => c == ',' || isUnicodeWhitespace c) t
+
+def stripTrailingDotsClean (t : CleanText) : CleanText :=
+  Core.FormatNormalize.stripTrailingWhere (fun c => c == '.' || isUnicodeWhitespace c) t
 
 def stripSingleTrailingDotChars (cs : List Char) : List Char :=
   match cs.reverse with
-  | '.' :: '.' :: _ => cs
+  | '.' :: '.' :: '.' :: _ => cs
+  | '.' :: '.' :: r => (r.dropWhile (fun c => c == '.' || isUnicodeWhitespace c)).reverse
   | '.' :: r => r.reverse
   | _ => cs
 
 def stripStrayTrailingPeriod (t : CleanText) : CleanText :=
   let t1 := Title.trimCollapseClean t
   match t1.chars.reverse with
-  | '.' :: '.' :: _ => t1
+  | '.' :: '.' :: '.' :: _ => t1
+  | '.' :: '.' :: _ => stripTrailingDotsClean t1
   | '.' :: _ => stripTrailingDotClean t1
   | _ => t1
 

@@ -43,7 +43,9 @@ def personInTextNameUNSW (withInit parenthetical : Bool) (p : Person) : CleanTex
     let inits := formatInitialsSpaced p'.initials
     if inits.isEmpty then p'.surname
     else if parenthetical then
-      CleanText.concat [p'.surname, ct ", ", inits]
+      match p'.particle with
+      | some part => CleanText.concat [p'.surname, ct ", ", inits, ct " ", part]
+      | none => CleanText.concat [p'.surname, ct ", ", inits]
     else
       match p'.particle with
       | some part => CleanText.concat [inits, ct " ", part, ct " ", p'.surname]

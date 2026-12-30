@@ -45,9 +45,12 @@ def isHearingRecord (r : APARecord) : Bool :=
    (r.containerTitle.bind (fun c => nonEmptyField? c.text)).isSome ||
    (r.genre.bind nonEmptyField?).isSome)
 
+private def cleanLegalCit (r : APARecord) : CleanText :=
+  (r.legalCitation.bind nonEmptyField?).getD CleanText.empty
+
 def constitutionBaseText (r : APARecord) : CleanText :=
   let title := legalTitleVerbatim r
-  let cit := r.legalCitation.getD CleanText.empty
+  let cit := cleanLegalCit r
   let citOut := stripNonAbbrevTrailingDot (legislationCitationWithLocator cit r.locator)
   if !title.isEmpty && !citOut.isEmpty then
     CleanText.concat [title, ct " ", citOut]
@@ -66,13 +69,13 @@ def legalInTextLabel (r : APARecord) : CleanText :=
     let fromTitle := stripNonAbbrevTrailingDot
       (if r.titlePreserveCase then renderTitleSentence true r.title else renderTitleCase r.title)
     if !fromTitle.isEmpty then fromTitle
-    else match r.legalCitation with
+    else match r.legalCitation.bind nonEmptyField? with
       | some lc => stripNonAbbrevTrailingDot lc
       | none => ct "Untitled"
   else
     let fromTitle := legalTitleVerbatim r
     if !fromTitle.isEmpty then fromTitle
-    else match r.legalCitation with
+    else match r.legalCitation.bind nonEmptyField? with
       | some lc => stripNonAbbrevTrailingDot lc
       | none => ct "Untitled"
 
@@ -87,7 +90,7 @@ private def embeddedYearPriority (r : APARecord) (cit title : CleanText) : Optio
     | none => extractEmbeddedYear title
 
 def legalSortYear (r : APARecord) : Option Nat :=
-  let cit := r.legalCitation.getD CleanText.empty
+  let cit := cleanLegalCit r
   let title := legalTitleVerbatim r
   (embeddedYearPriority r cit title).bind (fun y => extractEmbeddedYearNat y.chars)
 
@@ -100,11 +103,11 @@ def legalInTextDate (r : APARecord) (suffix : Option Char) : Option CleanText :=
       if r.apaSection == .ch11_6_constitutions then
         if suffix.isSome then some (FormatDates.dateWithSuffix .noDate suffix) else none
       else
-        let cit := r.legalCitation.getD CleanText.empty
+        let cit := cleanLegalCit r
         match embeddedYearPriority r cit (legalTitleVerbatim r) with
         | some y => some (FormatDates.attachSuffix y false suffix)
         | none =>
-          if r.legalCitation.isSome then
+          if !cit.isEmpty then
             if suffix.isSome then some (FormatDates.dateWithSuffix .noDate suffix) else none
           else some (FormatDates.dateWithSuffix .noDate suffix)
     | ds => some (FormatDates.dateWithSuffix ds suffix)
@@ -134,6 +137,8 @@ private def assembleLegalBody (title cit sep : CleanText)
   let withFirstParen :=
     if requireHead && headBase.isEmpty then CleanText.empty
     else if filteredParen.isEmpty then headBase
+    else if headBase.isEmpty then
+      CleanText.concat [ct "(", CleanText.intercalate (ct " ") filteredParen, ct ")"]
     else CleanText.concat [headBase, ct " (", CleanText.intercalate (ct " ") filteredParen, ct ")"]
   let withExtraParen :=
     if withFirstParen.isEmpty || extraParen.isEmpty then withFirstParen
@@ -171,7 +176,7 @@ private def legalDatedYear (r : APARecord) (cit citOut title : CleanText)
 /-- APA §11.4 case law: roman reference with US Bluebook + UK/HK/CN/AU/EU/CA adaptations. -/
 def formatCase (r : APARecord) (suffix : Option Char) : List APASegment :=
   let caseName := legalTitleVerbatim r
-  let cit := r.legalCitation.getD CleanText.empty
+  let cit := cleanLegalCit r
   let unreported := isUnreportedCaseCitation cit.chars
   let keepFullDate := unreported && match r.date with
     | .published d | .advanceOnline d => d.month.isSome
@@ -192,7 +197,7 @@ def formatCase (r : APARecord) (suffix : Option Char) : List APASegment :=
 /-- APA §11.5 legislation: roman reference with US Bluebook + UK/HK/CN/AU/EU/CA adaptations. -/
 def formatLegislation (r : APARecord) (suffix : Option Char) : List APASegment :=
   let title := legalTitleVerbatim r
-  let cit := r.legalCitation.getD CleanText.empty
+  let cit := cleanLegalCit r
   let citOut := legislationCitationWithLocator cit r.locator
   let combined := CleanText.concat [title, ct " ", cit]
   let isUsCode := isUsCodeCitation cit.chars
@@ -219,7 +224,7 @@ def formatLegislation (r : APARecord) (suffix : Option Char) : List APASegment :
 /-- APA §11.6 federal and state constitutions: roman reference, omits `(n.d.)`. -/
 def formatConstitution (r : APARecord) (suffix : Option Char) : List APASegment :=
   let title := legalTitleVerbatim r
-  let cit := r.legalCitation.getD CleanText.empty
+  let cit := cleanLegalCit r
   let citOut := stripNonAbbrevTrailingDot (legislationCitationWithLocator cit r.locator)
   let statusNote : CleanText :=
     match (match r.genre with | some g => some g | none => r.partLabel).bind nonEmptyField? with
@@ -235,12 +240,17 @@ def formatConstitution (r : APARecord) (suffix : Option Char) : List APASegment 
        textContainsYear statusNote.chars yrTxt.chars then
       CleanText.empty
     else yrTxt
-  assembleLegalReference title citOut (ct " ") [statusNote, finalYr] r
+  let parenItem : CleanText :=
+    if !statusNote.isEmpty && !finalYr.isEmpty then
+      CleanText.concat [statusNote, ct ", ", finalYr]
+    else if !statusNote.isEmpty then statusNote
+    else finalYr
+  assembleLegalReference title citOut (ct " ") [parenItem] r
 
 private def formatLegalTitledBody (r : APARecord) (suffix : Option Char)
     (useFullDate includeJur includeGenreExtra : Bool) : List APASegment :=
   let title := legalTitleVerbatim r
-  let cit := r.legalCitation.getD CleanText.empty
+  let cit := cleanLegalCit r
   let citOut := stripNonAbbrevTrailingDot (legislationCitationWithLocator cit r.locator)
   let rawYr := legalDatedYear r cit citOut title useFullDate suffix
   let jurTxt :=
@@ -269,7 +279,7 @@ private def formatLegHearingBody (r : APARecord) (suffix : Option Char) : List A
     match r.containerTitle.bind (fun c => nonEmptyField? (stripTrailingCommasClean c.text)) with
     | some c => stripNonAbbrevTrailingDot c
     | none => CleanText.empty
-  let cit := r.legalCitation.getD CleanText.empty
+  let cit := cleanLegalCit r
   let citOut := stripNonAbbrevTrailingDot (legislationCitationWithLocator cit r.locator)
   let yrTxt : CleanText :=
     match r.date with
@@ -299,7 +309,10 @@ private def formatLegHearingBody (r : APARecord) (suffix : Option Char) : List A
     if tailStr.isEmpty then appendTerminalPeriodSegs titleSegs
     else titleSegs ++ [.plain (appendPeriodSafe tailStr)]
   else
-    let fullStr := CleanText.append (CleanText.intercalate (ct ", ") midParts) parenStr
+    let midStr := CleanText.intercalate (ct ", ") midParts
+    let fullStr :=
+      if midStr.isEmpty then stripLeadingSpaceClean parenStr
+      else CleanText.append midStr parenStr
     if fullStr.isEmpty then [] else [.plain (appendPeriodSafe fullStr)]
 
 /-- APA §11.8 legislative materials: hearings/testimony (italic title) vs unenacted bills (roman). -/

@@ -83,7 +83,9 @@ private def formatWholeJournalIssue (listAll : Bool) (r : CTRRecord) (suffix : O
   let dm := eventDayMonth r
   if r.creators.isEmpty then
     let titleOpt := if issueTitle.isEmpty then none else some issueTitle
-    journalOrPlaceholder r ++ [.plain (CleanText.append (ct " ") yr)] ++
+    let jSeg := journalOrPlaceholder r
+    let yrLead := if jSeg.isEmpty then ct "" else ct " "
+    jSeg ++ [.plain (CleanText.append yrLead yr)] ++
     commaTail [vi, titleOpt, dm] ++
     availabilitySegments r.doi r.url r.accessedDate true
   else
@@ -133,12 +135,14 @@ private def formatNewspaper (listAll : Bool) (r : CTRRecord) (suffix : Option Ch
   let dm := eventDayMonth r
   let edSeg := parenClause r.edition
   let locOpt := r.locator.map (fun l => l.renderInRef)
+  let jSeg := journalOrPlaceholder r
   if r.title.isEmpty then
     let parts := commaParts [dm, locOpt]
     let tail : List RefSegment :=
       if parts.isEmpty then [.plain (ct ".")]
       else [.plain (CleanText.concat [ct " ", CleanText.intercalate (ct ", ") parts, ct "."])]
-    journalOrPlaceholder r ++ [.plain (CleanText.append (ct " ") yr)] ++ edSeg ++ tail ++
+    let yrLead := if jSeg.isEmpty then ct "" else ct " "
+    jSeg ++ [.plain (CleanText.append yrLead yr)] ++ edSeg ++ tail ++
     availabilitySegments r.doi r.url r.accessedDate true
   else if r.creators.isEmpty then
     let artTitle := r.title.renderSentenceCase
@@ -152,18 +156,29 @@ private def formatNewspaper (listAll : Bool) (r : CTRRecord) (suffix : Option Ch
     let tail : List RefSegment :=
       if parts.isEmpty then [.plain (ct ".")]
       else [.plain (CleanText.concat [CleanText.intercalate (ct ", ") parts, ct "."])]
-    journalOrPlaceholder r ++ [.plain (CleanText.concat [ct " ", yr, ct " '", artTitle, ct "'"])] ++
+    let yrLead := if jSeg.isEmpty then ct "" else ct " "
+    jSeg ++ [.plain (CleanText.concat [yrLead, yr, ct " '", artTitle, ct "'"])] ++
     mid ++ tail ++ optPlainClause r.description ++
     availabilitySegments r.doi r.url r.accessedDate true
   else
     let artTitle := r.title.renderSentenceCase
     let transSeg := translatedTitleSeg r.translatedTitle
+    let parts := commaParts [dm, locOpt]
     let sep : List RefSegment :=
-      if transSeg.isEmpty then [.plain (ct ", ")]
-      else transSeg ++ [.plain (ct ". ")]
+      if transSeg.isEmpty then [.plain (ct ", ")] else transSeg ++ [.plain (ct ". ")]
+    let bodyTail : List RefSegment :=
+      if !jSeg.isEmpty then
+        sep ++ jSeg ++ edSeg ++ commaTail [dm, locOpt]
+      else if !edSeg.isEmpty then
+        transSeg ++ edSeg ++ commaTail [dm, locOpt]
+      else if !parts.isEmpty then
+        let body := CleanText.intercalate (ct ", ") parts
+        sep ++ [.plain (CleanText.append body (periodOrEmpty body))]
+      else
+        transSeg ++ [.plain (ct ".")]
     formatRefCreators listAll r.creators ++
     [.plain (CleanText.concat [ct " ", yr, ct " '", artTitle, ct "'"])] ++
-    sep ++ journalOrPlaceholder r ++ edSeg ++ commaTail [dm, locOpt] ++
+    bodyTail ++
     optPlainClause r.description ++
     availabilitySegments r.doi r.url r.accessedDate true
 

@@ -183,9 +183,13 @@ def titleWithSuffixSegs (titleSegs suffixSegs : List APASegment) : List APASegme
 
 def normalizePersonAPA (p : Person) : Person :=
   let p' := Core.FormatNormalize.normalizePerson p
+  let inits0 := stripTrailingCommasAndCollapseDots p'.initials
+  let inits :=
+    if p'.isStaticOrder || p'.isMononym then inits0
+    else spaceDottedInitialsClean inits0
   { p' with
     surname := stripTrailingCommasAndCollapseDots p'.surname
-    initials := stripTrailingCommasAndCollapseDots p'.initials }
+    initials := inits }
 
 def normalizeOrgAPA (o : Organisation) : Organisation :=
   let o' := Core.FormatNormalize.normalizeOrg o
