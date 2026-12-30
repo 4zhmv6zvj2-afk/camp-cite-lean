@@ -418,7 +418,8 @@
         "apa_reg_edition_bare_ordinal",
         "apa_ch8_secondary_nodate_primary_omits_nd",
         "apa_ch8_suppress_date_and_no_collapse",
-        "apa_reg_ch10a_abstract_illus_refwork_and_report_variants"
+        "apa_reg_ch10a_abstract_illus_refwork_and_report_variants",
+        "apa_reg_parent_agency_trailing_punct"
       ]
     },
     {

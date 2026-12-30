@@ -17,47 +17,44 @@ theorem isCleanChars_reverse_eq (cs : List Char) :
     isCleanChars cs.reverse = isCleanChars cs := by
   simp [isCleanChars, List.all_reverse]
 
+private def isTrailingNoiseChar (c : Char) : Bool :=
+  c == ',' || c == ':' || c == ';' || isUnicodeWhitespace c
+
 private def stripTrailingNoiseRev (stripDot : Bool) (cs : List Char) : List Char :=
-  cs.dropWhile fun c =>
-    c == ',' || c == ':' || c == ';' || isUnicodeWhitespace c || (stripDot && c == '.')
+  cs.dropWhile fun c => isTrailingNoiseChar c || (stripDot && c == '.')
 
-private def stripTrailingDotNoiseRev (cs : List Char) : List Char :=
-  cs.dropWhile fun c =>
-    c == '.' || c == ',' || c == ':' || c == ';' || isUnicodeWhitespace c
-
-private theorem stripTrailingDotNoiseRev_clean (cs : List Char) (h : isCleanChars cs = true) :
-    isCleanChars (stripTrailingDotNoiseRev cs) = true :=
-  Title.isCleanChars_dropWhile _ cs h
-
-private def finishCollapseDot (rest : List Char) : List Char :=
-  match stripTrailingDotNoiseRev rest with
-  | [] => ['.']
+private def collapseDotRunRev (keepDot : Bool) : List Char → List Char
+  | [] => if keepDot then ['.'] else []
   | c :: r =>
-    if c == '?' || c == '!' then c :: r
-    else '.' :: c :: r
+    if c == '.' then collapseDotRunRev true r
+    else if isTrailingNoiseChar c then collapseDotRunRev false r
+    else if keepDot && c != '?' && c != '!' then '.' :: c :: r
+    else c :: r
 
-private theorem finishCollapseDot_clean (rest : List Char) (h : isCleanChars rest = true) :
-    isCleanChars (finishCollapseDot rest) = true := by
-  unfold finishCollapseDot
-  have hRest := stripTrailingDotNoiseRev_clean rest h
-  have hDot : (!isForbiddenControl '.') = true := by decide
-  match hS : stripTrailingDotNoiseRev rest with
-  | [] =>
-    simp only [isCleanChars, List.all_cons, List.all_nil, hDot, Bool.and_self]
-  | c :: r =>
-    rw [hS] at hRest
-    dsimp only
+private theorem collapseDotRunRev_clean (keepDot : Bool) (cs : List Char)
+    (h : isCleanChars cs = true) :
+    isCleanChars (collapseDotRunRev keepDot cs) = true := by
+  induction cs generalizing keepDot with
+  | nil => cases keepDot <;> decide
+  | cons c r ih =>
+    have hDot : (!isForbiddenControl '.') = true := by decide
+    simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
+    unfold collapseDotRunRev
     split
-    case isTrue => exact hRest
-    case isFalse => simp only [isCleanChars, List.all_cons, hDot, Bool.true_and]; exact hRest
+    . exact ih true h.2
+    . split
+      . exact ih false h.2
+      . split
+        . simp only [isCleanChars, List.all_cons, hDot, h.1, h.2, Bool.and_self]
+        . simp only [isCleanChars, List.all_cons, h.1, h.2, Bool.and_self]
 
 private def collapseTermRev (cs : List Char) : List Char :=
   match cs with
   | [] => []
   | [c] => if c == '.' then ['.'] else [c]
   | c1 :: c2 :: rest =>
-    if c1 == '.' then finishCollapseDot (c2 :: rest)
-    else if isClosingDoubleQuote c1 && c2 == '.' then c1 :: finishCollapseDot rest
+    if c1 == '.' then collapseDotRunRev true (c2 :: rest)
+    else if isClosingDoubleQuote c1 && c2 == '.' then c1 :: collapseDotRunRev true rest
     else cs
 
 private theorem collapseTermRev_clean (cs : List Char) (h : isCleanChars cs = true) :
@@ -75,12 +72,12 @@ private theorem collapseTermRev_clean (cs : List Char) (h : isCleanChars cs = tr
     simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
     split
     case isTrue =>
-      exact finishCollapseDot_clean (c2 :: rest) (by simp only [isCleanChars, List.all_cons, h.2.1, h.2.2, Bool.and_self])
+      exact collapseDotRunRev_clean true (c2 :: rest) (by simp only [isCleanChars, List.all_cons, h.2.1, h.2.2, Bool.and_self])
     case isFalse =>
       split
       case isTrue =>
         simp only [isCleanChars, List.all_cons, h.1, Bool.true_and]
-        exact finishCollapseDot_clean rest h.2.2
+        exact collapseDotRunRev_clean true rest h.2.2
       case isFalse =>
         simp only [isCleanChars, List.all_cons, h.1, h.2.1, h.2.2, Bool.and_self]
 
