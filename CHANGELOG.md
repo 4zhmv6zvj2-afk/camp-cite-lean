@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.6.1 - 2026-12-30
+
+### Fixed
+
+- **Real-world metadata normalization, punctuation, and CLI budget hardening (PR #38):**
+  - Tightened pre-flight output-size estimation in `CampCite/CLI/Main.lean` to account for `r.locator` and summed `title + legalCitation + locator` on APA 7th `11.6` constitutions, `r.identifier` on CTR 13th `G15`, multi-diagnostic `r.id` echoes across all three styles, and `SELF_SECONDARY_REFERENCE` diagnostics.
+  - Fixed standalone straight single-quote `punct` token spacing (`inSQuote` pairing) and attached `...`/`…` ellipsis punctuation without spurious leading spaces across all three styles (`CampCite/Core/Title.lean`, `CampCite/APA7/FormatText.lean`).
+  - Hardened CTR 13th formatting across messy inputs: missing-container `G2.7` newspapers, empty-title `G1.1`/`G1.12` books and sacred texts, closing double-quote terminal punctuation, `G10.5` Act title stray dots, creatorless in-text title dots, `G19.13b` 20-word truncation (`—` breaks and trailing-punctuation stripping), and consistent trailing `,`/`:`/`;`/duplicate-dot normalization across bibliography, in-text, disambiguation, and sorting.
+  - Hardened APA 7th formatting: whitespace-only `legalCitation` handling across `Ch11_Legal.lean` and `Ch09_Sort.lean`, constitution status-note/year comma separation, empty-title `11.8` hearing spacing, trailing `:`/`;` normalization across contributor/metadata fields, and dotted-initial spacing (`A.B.` -> `A. B.`) preserving hyphenated/en-dashed initials.
+  - Hardened Australian Harvard (UNSW) formatting: preserved CJK/Kana/Hangul multi-character given names in `expandWordToInitials`, included name particles in parenthetical lead-initial disambiguation, collapsed stray double dots (`..`) while preserving triple-dot ellipses (`...`), and stripped trailing `,`/`:`/`;` before parsing editions.
+  - Added 5 synthetic golden CLI regression vectors (`422/422` total passing) and bumped `lakefile.toml` and `camp-cite-cli --version` to `0.6.1` (wire `schemaVersion` remains `1`).
+
 ## 0.6.0 - 2026-12-30
 
 ### Added
