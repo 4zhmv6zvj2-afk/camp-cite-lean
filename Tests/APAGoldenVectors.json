@@ -4914,6 +4914,85 @@
         {"recordId": "o_sub", "plain": "Harbour Board. (2024). Annual report. Coastal Ministry; Seawall Press.", "expectedItalics": ["Annual report"]}
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_reg_parent_agency_trailing_punct",
+      "category": "edge_cases",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "o_comma_dot",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Alpha Board", "parentName": "Coastal Ministry,."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "report"}],
+            "publisher": "Seawall Press.."
+          },
+          {
+            "id": "o_semi_dot",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Beta Board", "parentName": "Coastal Ministry;."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "report"}],
+            "publisher": "Seawall Press,."
+          },
+          {
+            "id": "o_colon_dot",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Delta Board", "parentName": "Coastal Ministry:."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "report"}],
+            "publisher": "Seawall Press."
+          },
+          {
+            "id": "o_space_dot",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Gamma Board", "parentName": "Coastal Ministry, ."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "report"}],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "o_ltd_dot",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Harbour Board", "parentName": "Coastal Ministry Ltd."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "report"}],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "o_ltd_dots",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Inlet Board", "parentName": "Coastal Ministry Ltd.."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "report"}],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "o_ltd_comma_dot",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Jetty Board", "parentName": "Coastal Ministry Ltd.,."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "report"}],
+            "publisher": "Seawall Press"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {"recordId": "o_comma_dot", "plain": "Alpha Board. (2024). Annual report. Coastal Ministry; Seawall Press.", "expectedItalics": ["Annual report"]},
+        {"recordId": "o_semi_dot", "plain": "Beta Board. (2024). Annual report. Coastal Ministry; Seawall Press.", "expectedItalics": ["Annual report"]},
+        {"recordId": "o_colon_dot", "plain": "Delta Board. (2024). Annual report. Coastal Ministry; Seawall Press.", "expectedItalics": ["Annual report"]},
+        {"recordId": "o_space_dot", "plain": "Gamma Board. (2024). Annual report. Coastal Ministry; Seawall Press.", "expectedItalics": ["Annual report"]},
+        {"recordId": "o_ltd_dot", "plain": "Harbour Board. (2024). Annual report. Coastal Ministry Ltd.; Seawall Press.", "expectedItalics": ["Annual report"]},
+        {"recordId": "o_ltd_dots", "plain": "Inlet Board. (2024). Annual report. Coastal Ministry Ltd.; Seawall Press.", "expectedItalics": ["Annual report"]},
+        {"recordId": "o_ltd_comma_dot", "plain": "Jetty Board. (2024). Annual report. Coastal Ministry Ltd.; Seawall Press.", "expectedItalics": ["Annual report"]}
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }
