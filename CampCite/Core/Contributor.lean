@@ -128,9 +128,6 @@ private def foldNormAux (seenNonSpace pendingSpace : Bool) (acc : List Char) :
 def foldSortChars (cs : List Char) : List Char :=
   foldNormAux false false [] cs
 
-def foldSortText (s : String) : String :=
-  String.ofList (foldSortChars s.toList)
-
 /-- Strip leading English articles (`a `, `an `, `the `) for CTR Section F title collation. -/
 def foldTitleSortChars (cs : List Char) : List Char :=
   let base := foldSortChars cs
@@ -226,9 +223,5 @@ def contributorInTextName (withInitials : Bool) : Contributor → CleanText
 def contributorRefName : Contributor → CleanText
   | .person p => personRefName p
   | .organisation o => if CleanText.isBlank o.name then CleanText.empty else o.name
-
-def isPersonalAuthor : Contributor → Bool
-  | .person _ => true
-  | .organisation _ => false
 
 end CampCite.Core

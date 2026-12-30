@@ -42,14 +42,8 @@ def listHasPrefix : List Char → List Char → Bool
   | [], _ :: _ => false
   | x :: xs, y :: ys => x == y && listHasPrefix xs ys
 
-def startsWithPrefix (s pre : String) : Bool :=
-  listHasPrefix s.toList pre.toList
-
 def endsWithDotChars (cs : List Char) : Bool :=
   cs.getLast? == some '.'
-
-def endsWithDot (s : String) : Bool :=
-  endsWithDotChars s.toList
 
 def stripHttpSchemeChars : List Char → Option (List Char)
   | 'h' :: 't' :: 't' :: 'p' :: 's' :: ':' :: '/' :: '/' :: rest => some rest
@@ -172,9 +166,6 @@ def hasHttpSchemeChars (cs : List Char) : Bool :=
       let auth := rest.takeWhile (fun c => c != '/' && c != '?' && c != '#')
       validAuthorityChars auth
 
-def hasHttpScheme (s : String) : Bool :=
-  hasHttpSchemeChars s.toList
-
 def isDoiUrlChars (cs : List Char) : Bool :=
   listHasPrefix cs "https://doi.org/".toList || listHasPrefix cs "http://doi.org/".toList ||
   listHasPrefix cs "https://dx.doi.org/".toList || listHasPrefix cs "http://dx.doi.org/".toList
@@ -229,9 +220,6 @@ def empty : CleanText := ⟨[], rfl⟩
 
 def isEmpty (t : CleanText) : Bool :=
   t.chars.isEmpty
-
-def isWhitespaceChar (c : Char) : Bool :=
-  isUnicodeWhitespace c
 
 def isBlank (t : CleanText) : Bool :=
   t.chars.all isBlankChar
