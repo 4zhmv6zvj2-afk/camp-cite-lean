@@ -189,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument(
         "--strict-freeze", action="store_true",
-        help="Fail on planned, candidate_unsupported, or unproved implemented leaves.",
+        help="Fail on planned entries, candidate_unsupported entries, or implemented Section G leaves that lack goldenFile/goldenVectors.",
     )
     args = parser.parse_args(argv)
     errors, stats = validate_traceability(args.root.resolve(), strict_freeze=args.strict_freeze)
