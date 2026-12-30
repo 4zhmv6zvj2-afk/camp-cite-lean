@@ -127,6 +127,96 @@ class TestTestIntegrityGate(unittest.TestCase):
                 "    def test_noop(self):\n        self.assert_noop(self.id())\n",
                 "has no assertions",
             ),
+            (
+                "duplicate_test_method",
+                "import unittest\nclass T(unittest.TestCase):\n"
+                "    def test_dup(self):\n        self.assertTrue(bool(self))\n"
+                "    def test_dup(self):\n        self.assertTrue(bool(self))\n",
+                "duplicate test",
+            ),
+            (
+                "bare_comparison_stmt",
+                "import unittest\nclass T(unittest.TestCase):\n"
+                "    def test_bare(self):\n        self.id() == 'x'\n        self.assertTrue(bool(self))\n",
+                "bare comparison",
+            ),
+            (
+                "uncalled_mock_assert",
+                "import unittest\nclass T(unittest.TestCase):\n"
+                "    def test_mock(self):\n        m = object()\n        m.assert_called_once\n        self.assertTrue(bool(self))\n",
+                "uncalled mock assertion",
+            ),
+            (
+                "vacuous_len_ge_zero",
+                "def test_len(xs):\n    assert len(xs) >= 0\n",
+                "len(...) >= 0",
+            ),
+            (
+                "vacuous_empty_str_in",
+                "import unittest\nclass T(unittest.TestCase):\n"
+                "    def test_in(self):\n        self.assertIn('', self.id())\n",
+                "empty-string",
+            ),
+            (
+                "complementary_or_assert",
+                "def test_or(a, b):\n    assert a == b or a != b\n",
+                "complementary",
+            ),
+            (
+                "unreachable_after_return",
+                "import unittest\nclass T(unittest.TestCase):\n"
+                "    def test_ret(self):\n        return\n        self.assertTrue(bool(self))\n",
+                "unreachable statement",
+            ),
+            (
+                "conditional_only_assert",
+                "import unittest\nclass T(unittest.TestCase):\n"
+                "    def test_cond(self):\n        if self.id():\n            self.assertTrue(bool(self))\n",
+                "unguarded conditional/loop",
+            ),
+            (
+                "vacuous_dynamic_loop_assert",
+                "def test_loop(items):\n    for x in items:\n        assert x > 0\n",
+                "unguarded conditional/loop",
+            ),
+            (
+                "reassigned_empty_list_loop",
+                "def test_reassigned():\n    xs = [1]\n    xs = []\n    for x in xs:\n        assert x > 0\n",
+                "unguarded conditional/loop",
+            ),
+            (
+                "early_return_before_assert",
+                "def test_early(cond, x):\n    if cond:\n        return\n    assert x > 0\n",
+                "unguarded conditional/loop",
+            ),
+            (
+                "try_except_swallowed_assert",
+                "def test_try(x):\n    try:\n        int(x)\n        assert x == '1'\n    except ValueError:\n        pass\n",
+                "unguarded conditional/loop",
+            ),
+            (
+                "conditional_helper_indirection",
+                "import unittest\nclass T(unittest.TestCase):\n"
+                "    def _maybe(self, cond):\n        if cond:\n            self.assertTrue(bool(self))\n"
+                "    def test_h(self):\n        self._maybe(bool(self))\n",
+                "unguarded conditional/loop",
+            ),
+            (
+                "starred_empty_loop",
+                "def test_star(empty):\n    for x in [*empty]:\n        assert x > 0\n",
+                "unguarded conditional/loop",
+            ),
+            (
+                "unreachable_after_break",
+                "def test_brk():\n    for x in [1]:\n        break\n        assert x > 0\n",
+                "unreachable statement",
+            ),
+            (
+                "duplicate_test_class",
+                "import unittest\nclass TestDup(unittest.TestCase):\n    def test_a(self):\n        self.assertTrue(bool(self))\n"
+                "class TestDup(unittest.TestCase):\n    def test_b(self):\n        self.assertTrue(bool(self))\n",
+                "duplicate test class",
+            ),
         )
         for label, src, needle in cases:
             with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
@@ -146,6 +236,9 @@ class TestTestIntegrityGate(unittest.TestCase):
             "    def test_via_helper(self):\n"
             "        msg = 'self.skipTest(1) self.assertTrue(True)'\n"
             "        self._check(len(msg), 38)\n"
+            "        self.assertFalse('' in [msg])\n"
+            "        with self.assertRaises(TypeError):\n"
+            "            msg < 1\n"
         )
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
