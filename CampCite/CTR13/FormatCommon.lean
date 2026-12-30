@@ -19,12 +19,6 @@ namespace FormatCommon
 def ct (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
   CleanText.mkClean s h
 
-def segPlain (s : String) (h : isCleanChars s.toList = true := by decide) : RefSegment :=
-  .plain (ct s h)
-
-def segItalic (t : CleanText) : RefSegment :=
-  .italic t
-
 def terminalTrailingPunct (segs : List RefSegment) : Option Char :=
   match segs.getLast? with
   | some (.doi _) => none

@@ -170,20 +170,6 @@ def cmpBibSortKey (k1 k2 : BibSortKey) : Ordering :=
         (lexOrd (ctrCompareKey k1.fullSortKey k2.fullSortKey)
           (cmpCharList k1.recordIdChars k2.recordIdChars))))
 
-def ctrCompareRecordWithSuffix (records : List CTRRecord) (clusters : List CitationCluster)
-    (r1 r2 : CTRRecord) : Ordering :=
-  cmpBibSortKey
-    (makeBibSortKey (assignYearSuffix records clusters r1) r1)
-    (makeBibSortKey (assignYearSuffix records clusters r2) r2)
-
-def sortRecordsWithSuffix (records : List CTRRecord) (clusters : List CitationCluster)
-    (rs : List CTRRecord) : List CTRRecord :=
-  mergeSort (ctrCompareRecordWithSuffix records clusters) rs
-
-def sortedIncludedWithSuffix (records : List CTRRecord) (clusters : List CitationCluster) :
-    List CTRRecord :=
-  sortRecordsWithSuffix records clusters (records.filter includeInBibliography)
-
 -- ---------------------------------------------------------------------------
 -- O((N + M) log (N + M)) precomputed document index
 -- ---------------------------------------------------------------------------
