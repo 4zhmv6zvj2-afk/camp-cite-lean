@@ -71,7 +71,7 @@ private theorem stripLeadingSingleDot_clean (cs : List Char) (h : isCleanChars c
     exact h.2
   . exact h
 
-private theorem isCleanChars_reverse_eq (cs : List Char) :
+theorem isCleanChars_reverse_eq (cs : List Char) :
     isCleanChars cs.reverse = isCleanChars cs := by
   simp [isCleanChars, List.all_reverse]
 

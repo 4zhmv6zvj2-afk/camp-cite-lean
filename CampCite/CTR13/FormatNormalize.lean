@@ -20,16 +20,20 @@ private def isMetaNoiseChar (c : Char) : Bool :=
 private def isMetaNoiseOrDot (c : Char) : Bool :=
   c == '.' || isMetaNoiseChar c
 
-private theorem isCleanChars_reverse_eq (cs : List Char) :
-    isCleanChars cs.reverse = isCleanChars cs := by
-  simp [isCleanChars, List.all_reverse]
-
 private def stripDotsRev (keepSingleDot collapseDoubleDot : Bool) : List Char → List Char
   | '.' :: '.' :: '.' :: r => '.' :: '.' :: '.' :: r
   | '.' :: '.' :: r =>
     let u := r.dropWhile isMetaNoiseOrDot
     if collapseDoubleDot then '.' :: u else u
-  | '.' :: r => if keepSingleDot then '.' :: r else r.dropWhile isMetaNoiseOrDot
+  | '.' :: r =>
+    if keepSingleDot then
+      match r with
+      | c :: _ =>
+        if isMetaNoiseChar c then
+          if collapseDoubleDot then r.dropWhile isMetaNoiseChar else r.dropWhile isMetaNoiseOrDot
+        else '.' :: r
+      | [] => []
+    else r.dropWhile isMetaNoiseOrDot
   | cs => cs
 
 private theorem stripDotsRev_clean (keepSingleDot collapseDoubleDot : Bool) (cs : List Char)
@@ -45,18 +49,25 @@ private theorem stripDotsRev_clean (keepSingleDot collapseDoubleDot : Bool) (cs 
     . exact hU
   . simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
     split
-    . simp only [isCleanChars, List.all_cons, h.1, h.2, Bool.and_self]
+    . split
+      . split
+        . split
+          . exact Title.isCleanChars_dropWhile isMetaNoiseChar _ h.2
+          . exact Title.isCleanChars_dropWhile isMetaNoiseOrDot _ h.2
+        . simp only [isCleanChars, List.all_cons, h.1, h.2, Bool.and_self]
+      . rfl
     . exact Title.isCleanChars_dropWhile isMetaNoiseOrDot _ h.2
   . exact h
 
 private def stripMetaClean (keepSingleDot collapseDoubleDot : Bool) (t : CleanText) : CleanText :=
   let t1 := Core.FormatNormalize.stripTrailingWhere isMetaNoiseChar (Title.trimCollapseClean t)
   ⟨(stripDotsRev keepSingleDot collapseDoubleDot t1.chars.reverse).reverse, by
-    rw [isCleanChars_reverse_eq]
-    exact stripDotsRev_clean keepSingleDot collapseDoubleDot _ (by rw [isCleanChars_reverse_eq]; exact t1.clean)⟩
+    rw [Core.FormatNormalize.isCleanChars_reverse_eq]
+    exact stripDotsRev_clean keepSingleDot collapseDoubleDot _
+      (by rw [Core.FormatNormalize.isCleanChars_reverse_eq]; exact t1.clean)⟩
 
-def stripMetaKeepSingleDotClean (t : CleanText) : CleanText := stripMetaClean true false t
-def stripMetaCollapseDoubleDotClean (t : CleanText) : CleanText := stripMetaClean true true t
+private def stripMetaKeepSingleDotClean (t : CleanText) : CleanText := stripMetaClean true false t
+private def stripMetaCollapseDoubleDotClean (t : CleanText) : CleanText := stripMetaClean true true t
 def stripMetaAndDotsClean (t : CleanText) : CleanText := stripMetaClean false false t
 
 private def cleanTextOpt (f : CleanText → CleanText) (v : Option CleanText) : Option CleanText :=
@@ -64,10 +75,10 @@ private def cleanTextOpt (f : CleanText → CleanText) (v : Option CleanText) : 
     let t' := f t
     if t'.isEmpty then none else some t'
 
-def optCleanMeta (v : Option CleanText) : Option CleanText :=
+private def optCleanMeta (v : Option CleanText) : Option CleanText :=
   cleanTextOpt stripMetaKeepSingleDotClean v
 
-def optCleanMetaNoDot (v : Option CleanText) : Option CleanText :=
+private def optCleanMetaNoDot (v : Option CleanText) : Option CleanText :=
   cleanTextOpt stripMetaAndDotsClean v
 
 def optCleanContainer (c : Option ContainerTitle) : Option ContainerTitle :=

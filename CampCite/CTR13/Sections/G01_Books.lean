@@ -172,7 +172,10 @@ private def formatSacredText (listAll : Bool) (r : CTRRecord) (suffix : Option C
   let titleTxt := r.title.renderSentenceCase
   let head : List RefSegment :=
     if r.creators.isEmpty then
-      [.plain (CleanText.concat [titleTxt, ct " ", yr])]
+      if titleTxt.isEmpty then [.plain yr]
+      else [.plain (CleanText.concat [titleTxt, ct " ", yr])]
+    else if titleTxt.isEmpty then
+      formatRefCreators listAll r.creators ++ [.plain (CleanText.append (ct " ") yr)]
     else
       formatRefCreators listAll r.creators ++
       [.plain (CleanText.concat [ct " ", yr, ct " ", titleTxt, periodOrEmpty titleTxt])]
