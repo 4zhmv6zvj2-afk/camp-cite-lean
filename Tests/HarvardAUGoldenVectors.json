@@ -6934,6 +6934,52 @@
         {"recordId": "au_cjk", "plain": "佐藤, 花子 2023, Coastal study, Harbour Press, Sydney.", "expectedItalics": ["Coastal study"]}
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_rsi_kana_and_hangul_given_names",
+      "category": "edge_cases",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "h_hira",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "さとう", "initials": "はなこ"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Note"}, {"kind": "plainWord", "text": "one"}],
+            "publisher": "Seawall Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "h_kata",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "タナカ", "initials": "タロウ"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Note"}, {"kind": "plainWord", "text": "two"}],
+            "publisher": "Seawall Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "h_hang",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "김", "initials": "민수"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Note"}, {"kind": "plainWord", "text": "three"}],
+            "publisher": "Seawall Press",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {"recordId": "h_hira", "plain": "さとう, はなこ 2024, Note one, Seawall Press, Sydney.", "expectedItalics": ["Note one"]},
+        {"recordId": "h_kata", "plain": "タナカ, タロウ 2024, Note two, Seawall Press, Sydney.", "expectedItalics": ["Note two"]},
+        {"recordId": "h_hang", "plain": "김, 민수 2024, Note three, Seawall Press, Sydney.", "expectedItalics": ["Note three"]}
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

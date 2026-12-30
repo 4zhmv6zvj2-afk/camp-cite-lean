@@ -6192,6 +6192,83 @@
         {"recordId": "r_news_anon", "plain": "(2023) 'Harbour update'.", "expectedItalics": []}
       ],
       "expectedDiagnosticCodes": ["MISSING_TITLE", "MISSING_CONTAINER_TITLE", "MISSING_CONTAINER_TITLE"]
+    },
+    {
+      "name": "ctr13_rsi_sacred_text_empty_title",
+      "category": "edge_cases",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "s_anon",
+            "section": "G1.12",
+            "date": {"status": "published", "date": {"year": 2025}},
+            "title": []
+          },
+          {
+            "id": "s_auth",
+            "section": "G1.12",
+            "creators": [{"kind": "person", "surname": "Barrow", "initials": "L.M."}],
+            "date": {"status": "published", "date": {"year": 2025}},
+            "title": []
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {"recordId": "s_anon", "plain": "(2025)", "expectedItalics": []},
+        {"recordId": "s_auth", "plain": "Barrow, L.M. (2025)", "expectedItalics": []}
+      ],
+      "expectedDiagnosticCodes": ["MISSING_TITLE", "MISSING_TITLE"]
+    },
+    {
+      "name": "ctr13_rsi_mixed_trailing_punct_and_abbrevs",
+      "category": "edge_cases",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "m_comma_dot",
+            "section": "G1.1",
+            "creators": [{"kind": "person", "surname": "Kestrel,.", "initials": "A.B.;."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "River"}, {"kind": "plainWord", "text": "law"}],
+            "edition": "2nd edn.",
+            "publisher": "Seawall Press Ltd."
+          },
+          {
+            "id": "m_colon_dot",
+            "section": "G1.1",
+            "creators": [{"kind": "person", "surname": "Lark:.", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Tidal"}, {"kind": "plainWord", "text": "notes"}],
+            "publisher": "Quay Press"
+          },
+          {
+            "id": "m_bare_dot",
+            "section": "G1.1",
+            "creators": [{"kind": "person", "surname": "Firth", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Bay"}, {"kind": "plainWord", "text": "charts"}],
+            "publisher": "."
+          }
+        ],
+        "clusters": [
+          {"id": "cl_k", "mode": "parenthetical", "items": [{"recordId": "m_comma_dot"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "cl_k", "plain": "(Kestrel, 2024)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {"recordId": "m_bare_dot", "plain": "Firth, E. (2024) Bay charts.", "expectedItalics": ["Bay charts"]},
+        {"recordId": "m_comma_dot", "plain": "Kestrel, A.B. (2024) River law. 2nd edn. Seawall Press Ltd.", "expectedItalics": ["River law"]},
+        {"recordId": "m_colon_dot", "plain": "Lark, M. (2024) Tidal notes. Quay Press.", "expectedItalics": ["Tidal notes"]}
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }
