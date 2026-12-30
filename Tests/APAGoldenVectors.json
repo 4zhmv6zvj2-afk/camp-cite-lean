@@ -4860,6 +4860,60 @@
         {"recordId": "a_h1", "plain": "(testimony of B. Alder).", "expectedItalics": []}
       ],
       "expectedDiagnosticCodes": ["MISSING_LEGISLATIVE_TITLE"]
+    },
+    {
+      "name": "apa_rsi_contributor_subfields_and_endash",
+      "category": "edge_cases",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "p_sub",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Berg", "initials": "J.–L.", "particle": "van der:", "suffix": "Jr.;"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Delta"}, {"kind": "plainWord", "text": "study"}],
+            "publisher": "Seawall Press",
+            "doi": "https://doi.org/10.5555/example"
+          },
+          {
+            "id": "p_noise",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Cove", "initials": "R.", "particle": " ; ", "suffix": ","}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Shore"}, {"kind": "plainWord", "text": "map"}],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "o_sub",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Harbour Board", "shortName": "HB:", "parentName": "Coastal Ministry,:"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "report"}],
+            "publisher": "Seawall Press"
+          }
+        ],
+        "clusters": [
+          {"id": "cl_p", "mode": "narrative", "items": [{"recordId": "p_sub"}]},
+          {"id": "cl_n", "mode": "narrative", "items": [{"recordId": "p_noise"}]},
+          {"id": "cl_o1", "mode": "parenthetical", "items": [{"recordId": "o_sub"}]},
+          {"id": "cl_o2", "mode": "parenthetical", "items": [{"recordId": "o_sub"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "cl_p", "plain": "Berg (2024)", "expectedItalics": []},
+        {"id": "cl_n", "plain": "Cove (2024)", "expectedItalics": []},
+        {"id": "cl_o1", "plain": "(Harbour Board [HB], 2024)", "expectedItalics": []},
+        {"id": "cl_o2", "plain": "(HB, 2024)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {"recordId": "p_sub", "plain": "Berg, J.–L. van der, Jr. (2024). Delta study. Seawall Press. https://doi.org/10.5555/example", "expectedItalics": ["Delta study"]},
+        {"recordId": "p_noise", "plain": "Cove, R. (2024). Shore map. Seawall Press.", "expectedItalics": ["Shore map"]},
+        {"recordId": "o_sub", "plain": "Harbour Board. (2024). Annual report. Coastal Ministry; Seawall Press.", "expectedItalics": ["Annual report"]}
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }
