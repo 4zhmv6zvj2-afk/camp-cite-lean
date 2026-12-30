@@ -4738,6 +4738,128 @@
         "MISSING_REGULATION_TITLE",
         "MISSING_LEGISLATIVE_TITLE"
       ]
+    },
+    {
+      "name": "apa_rsi_punct_colon_semi_and_const_edge_cases",
+      "category": "edge_cases",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "a_sq",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Barrow", "initials": "L. M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "On"},
+              {"kind": "punct", "text": "'"},
+              {"kind": "plainWord", "text": "tidal"},
+              {"kind": "punct", "text": "'"},
+              {"kind": "plainWord", "text": "models"}
+            ],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "a_meta",
+            "section": "10.2",
+            "creators": [{"kind": "person", "surname": "Kestrel:", "initials": "C.D.;"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Marine"},
+              {"kind": "plainWord", "text": "law"}
+            ],
+            "edition": "3rd ed.:",
+            "publisher": "Seawall Press:"
+          },
+          {
+            "id": "a_jour",
+            "section": "10.1",
+            "creators": [{"kind": "person", "surname": "Lark;", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Estuary"},
+              {"kind": "plainWord", "text": "tides"}
+            ],
+            "containerTitle": "Coastal Journal;",
+            "volume": "8:",
+            "issue": "4;"
+          },
+          {
+            "id": "a_cblank",
+            "section": "11.6",
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [
+              {"kind": "plainWord", "text": "Sample"},
+              {"kind": "plainWord", "text": "Constitution"}
+            ],
+            "legalCitation": "   "
+          },
+          {
+            "id": "a_c1",
+            "section": "11.6",
+            "date": {"status": "no_date"},
+            "title": [
+              {"kind": "properNoun", "text": "U.S."},
+              {"kind": "properNoun", "text": "Const."}
+            ],
+            "legalCitation": "amend. XVIII"
+          },
+          {
+            "id": "a_c2",
+            "section": "11.6",
+            "date": {"status": "no_date"},
+            "title": [
+              {"kind": "properNoun", "text": "U.S."},
+              {"kind": "properNoun", "text": "Const."}
+            ],
+            "legalCitation": "amend. XVIII",
+            "genre": "repealed 1933"
+          }
+        ],
+        "clusters": [
+          {"id": "cl_meta", "mode": "parenthetical", "items": [{"recordId": "a_meta"}]},
+          {"id": "cl_cblank", "mode": "parenthetical", "items": [{"recordId": "a_cblank"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "cl_meta", "plain": "(Kestrel, 2024)", "expectedItalics": []},
+        {"id": "cl_cblank", "plain": "(Sample Constitution, 2023)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {"recordId": "a_sq", "plain": "Barrow, L. M. (2024). On 'tidal' models. Seawall Press.", "expectedItalics": ["On 'tidal' models"]},
+        {"recordId": "a_meta", "plain": "Kestrel, C. D. (2024). Marine law (3rd ed.). Seawall Press.", "expectedItalics": ["Marine law"]},
+        {"recordId": "a_jour", "plain": "Lark, M. (2024). Estuary tides. Coastal Journal, 8(4).", "expectedItalics": ["Coastal Journal", "8"]},
+        {"recordId": "a_cblank", "plain": "Sample Constitution (2023).", "expectedItalics": []},
+        {"recordId": "a_c1", "plain": "U.S. Const. amend. XVIII (n.d.-a).", "expectedItalics": []},
+        {"recordId": "a_c2", "plain": "U.S. Const. amend. XVIII (repealed 1933, n.d.-b).", "expectedItalics": []}
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "apa_rsi_hearing_empty_title_no_leading_space",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "apa7",
+        "records": [
+          {
+            "id": "a_h1",
+            "section": "11.8",
+            "creators": [{"kind": "person", "surname": "Alder", "initials": "B."}],
+            "date": {"status": "no_date"},
+            "title": []
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {"recordId": "a_h1", "plain": "(testimony of B. Alder).", "expectedItalics": []}
+      ],
+      "expectedDiagnosticCodes": ["MISSING_LEGISLATIVE_TITLE"]
     }
   ]
 }

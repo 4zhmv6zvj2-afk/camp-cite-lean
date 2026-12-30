@@ -5991,6 +5991,207 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ctr13_rsi_punct_truncation_and_messy_meta",
+      "category": "edge_cases",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "r_squote",
+            "section": "G1.1",
+            "creators": [{"kind": "person", "surname": "Barrow", "initials": "L.M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "On"},
+              {"kind": "punct", "text": "'"},
+              {"kind": "plainWord", "text": "tidal"},
+              {"kind": "punct", "text": "'"},
+              {"kind": "plainWord", "text": "models"}
+            ],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "r_ell1",
+            "section": "G1.1",
+            "creators": [{"kind": "person", "surname": "Dune", "initials": "E."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Wait"},
+              {"kind": "plainWord", "text": "for"},
+              {"kind": "plainWord", "text": "it"},
+              {"kind": "punct", "text": "..."}
+            ],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "r_ell2",
+            "section": "G1.1",
+            "creators": [{"kind": "person", "surname": "Firth", "initials": "R."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Hold"},
+              {"kind": "plainWord", "text": "on"},
+              {"kind": "punct", "text": "…"}
+            ],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "r_qdot",
+            "section": "G1.1",
+            "creators": [{"kind": "person", "surname": "Gale", "initials": "N."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "punct", "text": "\""},
+              {"kind": "plainWord", "text": "Tidal"},
+              {"kind": "plainWord", "text": "patterns."},
+              {"kind": "punct", "text": "\""}
+            ],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "r_act",
+            "section": "G10.5",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "properNoun", "text": "Harbour"},
+              {"kind": "properNoun", "text": "Act"},
+              {"kind": "properNoun", "text": "2024."}
+            ],
+            "identifier": "c. 7"
+          },
+          {
+            "id": "r_meta",
+            "section": "G2.1",
+            "creators": [{"kind": "person", "surname": "Kestrel,", "initials": "C.D.,"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Marine"},
+              {"kind": "plainWord", "text": "law"}
+            ],
+            "containerTitle": "Estuary Review..",
+            "volume": "14.",
+            "issue": "2,",
+            "locator": {"kind": "numericRange", "start": 10, "finish": 25}
+          },
+          {
+            "id": "r_ins1",
+            "section": "G19.13b",
+            "creators": [{"kind": "organisation", "name": "Quay Trust"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "w1"}, {"kind": "plainWord", "text": "w2"},
+              {"kind": "plainWord", "text": "w3"}, {"kind": "plainWord", "text": "w4"},
+              {"kind": "plainWord", "text": "w5"}, {"kind": "plainWord", "text": "w6"},
+              {"kind": "plainWord", "text": "w7"}, {"kind": "plainWord", "text": "w8"},
+              {"kind": "plainWord", "text": "w9"}, {"kind": "plainWord", "text": "w10"},
+              {"kind": "plainWord", "text": "w11"}, {"kind": "plainWord", "text": "w12"},
+              {"kind": "plainWord", "text": "w13"}, {"kind": "plainWord", "text": "w14"},
+              {"kind": "plainWord", "text": "w15"}, {"kind": "plainWord", "text": "w16"},
+              {"kind": "plainWord", "text": "w17"}, {"kind": "plainWord", "text": "w18"},
+              {"kind": "plainWord", "text": "w19"}, {"kind": "plainWord", "text": "twenty,"},
+              {"kind": "plainWord", "text": "extra"}
+            ],
+            "venue": "Old Pier, Bristol"
+          },
+          {
+            "id": "r_ins2",
+            "section": "G19.13b",
+            "creators": [{"kind": "organisation", "name": "Reef Trust"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "w1"}, {"kind": "plainWord", "text": "w2"},
+              {"kind": "plainWord", "text": "w3"}, {"kind": "plainWord", "text": "w4"},
+              {"kind": "plainWord", "text": "w5"}, {"kind": "plainWord", "text": "w6"},
+              {"kind": "plainWord", "text": "w7"}, {"kind": "plainWord", "text": "w8"},
+              {"kind": "plainWord", "text": "w9"}, {"kind": "plainWord", "text": "w10"},
+              {"kind": "plainWord", "text": "w11"}, {"kind": "plainWord", "text": "w12"},
+              {"kind": "plainWord", "text": "w13"}, {"kind": "plainWord", "text": "w14"},
+              {"kind": "plainWord", "text": "w15"}, {"kind": "plainWord", "text": "w16"},
+              {"kind": "plainWord", "text": "w17"}, {"kind": "plainWord", "text": "w18"},
+              {"kind": "plainWord", "text": "w19"}, {"kind": "plainWord", "text": "twenty—extra"}
+            ],
+            "venue": "Old Pier, Bristol"
+          },
+          {
+            "id": "r_itdot",
+            "section": "G1.1",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Tidal"},
+              {"kind": "plainWord", "text": "patterns."}
+            ],
+            "publisher": "Seawall Press"
+          }
+        ],
+        "clusters": [
+          {"id": "cl_meta", "mode": "parenthetical", "items": [{"recordId": "r_meta"}]},
+          {"id": "cl_itdot", "mode": "parenthetical", "items": [{"recordId": "r_itdot"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "cl_meta", "plain": "(Kestrel, 2024)", "expectedItalics": []},
+        {"id": "cl_itdot", "plain": "(Tidal patterns, 2024)", "expectedItalics": ["Tidal patterns"]}
+      ],
+      "expectedBibliography": [
+        {"recordId": "r_squote", "plain": "Barrow, L.M. (2024) On 'tidal' models. Seawall Press.", "expectedItalics": ["On 'tidal' models"]},
+        {"recordId": "r_ell1", "plain": "Dune, E. (2024) Wait for it... Seawall Press.", "expectedItalics": ["Wait for it..."]},
+        {"recordId": "r_ell2", "plain": "Firth, R. (2024) Hold on…. Seawall Press.", "expectedItalics": ["Hold on…"]},
+        {"recordId": "r_qdot", "plain": "Gale, N. (2024) \"Tidal patterns.\" Seawall Press.", "expectedItalics": ["\"Tidal patterns.\""]},
+        {"recordId": "r_act", "plain": "Harbour Act 2024, c. 7.", "expectedItalics": ["Harbour Act 2024, c. 7"]},
+        {"recordId": "r_meta", "plain": "Kestrel, C.D. (2024) 'Marine law', Estuary Review, 14(2), pp. 10–25.", "expectedItalics": ["Estuary Review"]},
+        {"recordId": "r_ins1", "plain": "Quay Trust (2024) W1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 twenty… [Inscription]. Old Pier, Bristol.", "expectedItalics": ["W1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 twenty…"]},
+        {"recordId": "r_ins2", "plain": "Reef Trust (2024) W1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 twenty… [Inscription]. Old Pier, Bristol.", "expectedItalics": ["W1 w2 w3 w4 w5 w6 w7 w8 w9 w10 w11 w12 w13 w14 w15 w16 w17 w18 w19 twenty…"]},
+        {"recordId": "r_itdot", "plain": "Tidal patterns. (2024) Seawall Press.", "expectedItalics": ["Tidal patterns."]}
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ctr13_rsi_missing_fields_clean_spacing",
+      "category": "edge_cases",
+      "input": {
+        "schemaVersion": 1,
+        "records": [
+          {
+            "id": "r_emp",
+            "section": "G1.1",
+            "creators": [{"kind": "person", "surname": "Barrow", "initials": "L.M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [],
+            "publisher": "Seawall Press"
+          },
+          {
+            "id": "r_news_auth",
+            "section": "G2.7",
+            "creators": [{"kind": "person", "surname": "Cove", "initials": "T."}],
+            "date": {"status": "published", "date": {"year": 2023, "month": 5, "day": 14}},
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "update"}
+            ]
+          },
+          {
+            "id": "r_news_anon",
+            "section": "G2.7",
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [
+              {"kind": "plainWord", "text": "Harbour"},
+              {"kind": "plainWord", "text": "update"}
+            ]
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {"recordId": "r_emp", "plain": "Barrow, L.M. (2024) Seawall Press.", "expectedItalics": []},
+        {"recordId": "r_news_auth", "plain": "Cove, T. (2023) 'Harbour update', 14 May.", "expectedItalics": []},
+        {"recordId": "r_news_anon", "plain": "(2023) 'Harbour update'.", "expectedItalics": []}
+      ],
+      "expectedDiagnosticCodes": ["MISSING_TITLE", "MISSING_CONTAINER_TITLE", "MISSING_CONTAINER_TITLE"]
     }
   ]
 }

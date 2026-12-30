@@ -181,17 +181,29 @@ def titleWithSuffixSegs (titleSegs suffixSegs : List APASegment) : List APASegme
     else stripTitleDotBeforeSuffixSegs titleSegs
   appendTerminalPeriodSegs (cleanTitle ++ suffixSegs)
 
+private def optCleanTrailAPA (f : CleanText → CleanText) (v : Option CleanText) : Option CleanText :=
+  v.bind fun t =>
+    let t' := f t
+    if t'.isEmpty then none else some t'
+
 def normalizePersonAPA (p : Person) : Person :=
   let p' := Core.FormatNormalize.normalizePerson p
+  let inits0 := stripTrailingCommasAndCollapseDots p'.initials
+  let inits :=
+    if p'.isStaticOrder || p'.isMononym then inits0
+    else spaceDottedInitialsClean inits0
   { p' with
     surname := stripTrailingCommasAndCollapseDots p'.surname
-    initials := stripTrailingCommasAndCollapseDots p'.initials }
+    initials := inits
+    particle := optCleanTrailAPA stripTrailingCommasClean p'.particle
+    suffix := optCleanTrailAPA stripTrailingCommasClean p'.suffix }
 
 def normalizeOrgAPA (o : Organisation) : Organisation :=
   let o' := Core.FormatNormalize.normalizeOrg o
   { o' with
     name := stripTrailingCommasAndCollapseDots o'.name
-    parentName := o'.parentName.map stripTrailingCommasAndCollapseDots }
+    shortName := optCleanTrailAPA stripTrailingCommasClean o'.shortName
+    parentName := optCleanTrailAPA stripTrailingCommasAndCollapseDots o'.parentName }
 
 def personRefNameAPA (p : Person) : CleanText :=
   let p' := normalizePersonAPA p

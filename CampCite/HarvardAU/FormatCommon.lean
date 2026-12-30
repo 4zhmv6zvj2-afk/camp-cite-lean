@@ -267,9 +267,13 @@ private def isFirstEditionText (t : CleanText) : Bool :=
   low == "1st ed".toList || low == "1st edn".toList ||
   low == "first edition".toList
 
+private def isEditionNoiseChar (c : Char) : Bool :=
+  c == ',' || c == ':' || c == ';' || isUnicodeWhitespace c
+
 /-- UNSW edition formatting: `2nd edn` (no dot; omit 1st edition; preserve bare >=1000 years). -/
 def formatEditionUNSW? (e : CleanText) : Option CleanText :=
-  let t := Title.trimCollapseClean e
+  let t0 := Core.FormatNormalize.stripTrailingWhere isEditionNoiseChar (Title.trimCollapseClean e)
+  let t := Core.FormatNormalize.stripTrailingWhere isEditionNoiseChar (stripStrayTrailingPeriod t0)
   if t.isEmpty || isFirstEditionText t then none
   else
     let digits := t.chars.takeWhile isAsciiDigit

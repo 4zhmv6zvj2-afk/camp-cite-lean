@@ -13,7 +13,7 @@ def includeInBibliography (r : CTRRecord) : Bool :=
 
 def leadPerson? (r : CTRRecord) : Option Person :=
   match r.creators with
-  | .person p :: _ => some p
+  | .person p :: _ => some (FormatNormalize.normalizePerson p)
   | _ => none
 
 /-- Lead-author initial disambiguation across all non-unsupported records (including inTextOnly). -/

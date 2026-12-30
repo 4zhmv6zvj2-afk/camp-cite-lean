@@ -60,13 +60,19 @@ private def ensureOnPrefix (t : CleanText) : CleanText :=
   if listHasPrefix (foldSortChars t.chars) "on ".toList then t
   else CleanText.append (ct "On ") t
 
+private def isTruncWordBreak (c : Char) : Bool :=
+  isUnicodeWhitespace c || c == '—'
+
+private def isTrailingTruncPunct (c : Char) : Bool :=
+  isUnicodeWhitespace c || c == ',' || c == ':' || c == ';' || c == '.' || c == '—'
+
 private def takeWordsAux (limit words : Nat) (inWord : Bool) (revAcc : List Char) :
     List Char → List Char × Bool
   | [] => (revAcc.reverse, false)
   | c :: rest =>
-    if isUnicodeWhitespace c then
+    if isTruncWordBreak c then
       if inWord && words == limit then
-        if rest.any (fun ch => !isUnicodeWhitespace ch) then
+        if rest.any (fun ch => !isTruncWordBreak ch) then
           (revAcc.reverse, true)
         else
           (revAcc.reverse, false)
@@ -100,7 +106,8 @@ private theorem takeWordsAux_clean (limit words : Nat) (inWord : Bool)
 private def truncateWordsClean (limit : Nat) (t : CleanText) : CleanText :=
   let res := takeWordsAux limit 0 false [] t.chars
   if res.2 then
-    let pref : CleanText := ⟨res.1, takeWordsAux_clean limit 0 false [] t.chars rfl t.clean⟩
+    let raw : CleanText := ⟨res.1, takeWordsAux_clean limit 0 false [] t.chars rfl t.clean⟩
+    let pref := Core.FormatNormalize.stripTrailingWhere isTrailingTruncPunct raw
     CleanText.append pref (ct "…")
   else t
 

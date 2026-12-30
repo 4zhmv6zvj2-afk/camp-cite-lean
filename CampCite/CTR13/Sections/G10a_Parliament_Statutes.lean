@@ -75,7 +75,9 @@ private def formatActWithJurisdiction (r : CTRRecord) : List RefSegment :=
   let title := r.title.renderSentenceCase
   -- CTR 13th G10.5/G10.10: year is inside the Act title; chapter/number stays italic, jurisdiction is plain.
   let fullTitle := match nonEmpty r.identifier with
-    | some id => CleanText.concat [title, ct ", ", id]
+    | some id =>
+      let base := FormatNormalize.stripMetaAndDotsClean title
+      if base.isEmpty then id else CleanText.concat [base, ct ", ", id]
     | none => title
   let titleSeg : List RefSegment := if fullTitle.isEmpty then [] else [.italic fullTitle]
   let jurSeg : List RefSegment := match nonEmpty r.jurisdiction with

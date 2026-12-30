@@ -18,10 +18,12 @@ theorem isCleanChars_reverse_eq (cs : List Char) :
   simp [isCleanChars, List.all_reverse]
 
 private def stripTrailingNoiseRev (stripDot : Bool) (cs : List Char) : List Char :=
-  cs.dropWhile fun c => c == ',' || isUnicodeWhitespace c || (stripDot && c == '.')
+  cs.dropWhile fun c =>
+    c == ',' || c == ':' || c == ';' || isUnicodeWhitespace c || (stripDot && c == '.')
 
 private def stripTrailingDotNoiseRev (cs : List Char) : List Char :=
-  cs.dropWhile fun c => c == '.' || c == ',' || isUnicodeWhitespace c
+  cs.dropWhile fun c =>
+    c == '.' || c == ',' || c == ':' || c == ';' || isUnicodeWhitespace c
 
 private theorem stripTrailingDotNoiseRev_clean (cs : List Char) (h : isCleanChars cs = true) :
     isCleanChars (stripTrailingDotNoiseRev cs) = true :=
@@ -148,6 +150,41 @@ def capitalizeFirstChar (t : CleanText) : CleanText :=
         simp only [isCleanChars, List.all_cons, hUp, hClean.2, Bool.and_self]⟩
     else t
 
+private def isInitialLetterChar (c : Char) : Bool :=
+  isAsciiAlpha c ||
+  (c.toNat >= 0xC0 && c != '–' && c != '—' && c != '‐' && c != '‑' && c != '’' && c != '”')
+
+private def spaceDottedInitialsChars : List Char → List Char
+  | [] => []
+  | [c] => [c]
+  | c1 :: c2 :: rest =>
+    if c1 == '.' && isInitialLetterChar c2 then
+      c1 :: ' ' :: spaceDottedInitialsChars (c2 :: rest)
+    else
+      c1 :: spaceDottedInitialsChars (c2 :: rest)
+
+private theorem spaceDottedInitialsChars_clean (cs : List Char) (h : isCleanChars cs = true) :
+    isCleanChars (spaceDottedInitialsChars cs) = true := by
+  match cs with
+  | [] => rfl
+  | [c] => exact h
+  | c1 :: c2 :: rest =>
+    simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
+    have hTail : isCleanChars (c2 :: rest) = true := by
+      simp only [isCleanChars, List.all_cons, h.2.1, h.2.2, Bool.and_self]
+    have ih := spaceDottedInitialsChars_clean (c2 :: rest) hTail
+    unfold spaceDottedInitialsChars
+    split
+    . have hSp : (!isForbiddenControl ' ') = true := by decide
+      simp only [isCleanChars, List.all_cons, h.1, hSp, Bool.true_and]
+      exact ih
+    . simp only [isCleanChars, List.all_cons, h.1, Bool.true_and]
+      exact ih
+termination_by cs.length
+
+def spaceDottedInitialsClean (t : CleanText) : CleanText :=
+  ⟨spaceDottedInitialsChars t.chars, spaceDottedInitialsChars_clean t.chars t.clean⟩
+
 def splitOnCharClean (sep : Char) (dropEmpty : Bool) (t : CleanText) : List CleanText :=
   let rec go (cur : List Char) (hCur : isCleanChars cur = true) (acc : List CleanText) :
       (cs : List Char) → isCleanChars cs = true → List CleanText
@@ -258,7 +295,7 @@ private def isTrailingSingleLetter (w : CleanText) (rest : List TitleToken) : Bo
   | _ => false
 
 private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToken) : CleanText :=
-  let rec collect (capNext afterEmDash hasPrev prevOpen inDQuote : Bool)
+  let rec collect (capNext afterEmDash hasPrev prevOpen inDQuote inSQuote : Bool)
       (prev2 prev1 : Option (List Char)) (revAcc : List CleanText) :
       List TitleToken → List CleanText
     | [] => revAcc
@@ -274,8 +311,9 @@ private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToke
           | _ => false)
       let piece := renderTokAPA titleCase preserveCase capNow tok
       let isDQ := Title.isStraightDoubleQuote tok
+      let isSQ := Title.isStraightSingleQuote tok
       let addSpace :=
-        if isDQ && inDQuote then false
+        if (isDQ && inDQuote) || (isSQ && inSQuote) then false
         else hasPrev && Title.needsLeadingSpace prevOpen tok
       let revAcc' :=
         if addSpace then piece :: ct " " :: revAcc
@@ -302,12 +340,14 @@ private def joinTokensAPA (titleCase preserveCase : Bool) (toks : List TitleToke
           (prev1, some (w.chars.map Title.asciiToLower))
       let nextOpen :=
         if isDQ then !inDQuote
+        else if isSQ then !inSQuote
         else match tok with
           | .punct p => Title.isOpeningPunct p.chars
           | _ => false
       let nextInDQ := if isDQ then !inDQuote else inDQuote
-      collect nextCap nextAfterEmDash true nextOpen nextInDQ nextPrev2 nextPrev1 revAcc' rest
-  let revPieces := collect true false false false false none none [] (toks.filterMap Title.normalizeToken)
+      let nextInSQ := if isSQ then !inSQuote else inSQuote
+      collect nextCap nextAfterEmDash true nextOpen nextInDQ nextInSQ nextPrev2 nextPrev1 revAcc' rest
+  let revPieces := collect true false false false false false none none [] (toks.filterMap Title.normalizeToken)
   revPieces.foldl (fun acc x => CleanText.append x acc) CleanText.empty
 
 def renderTitleSentence (preserveCase : Bool) (wt : WorkTitle) : CleanText :=

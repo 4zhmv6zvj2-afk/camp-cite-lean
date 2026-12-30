@@ -1,5 +1,6 @@
 import CampCite.Core
 import CampCite.CTR13.Section
+import CampCite.CTR13.FormatNormalize
 
 namespace CampCite.CTR13
 
@@ -51,14 +52,14 @@ def effectiveCreatorlessHeading (r : CTRRecord) : CreatorlessHeading :=
   else
     let containerOpt : Option CleanText :=
       if r.ctrSection.isContainerLedWhenCreatorless then
-        match r.containerTitle with
-        | some c => if CleanText.isBlank c.render then none else some c.render
+        match FormatNormalize.optCleanContainer r.containerTitle with
+        | some c => some c.render
         | none => none
       else none
     match containerOpt with
     | some c => .container c
     | none =>
-      let titleTxt := r.title.renderSentenceCase
+      let titleTxt := FormatNormalize.stripMetaAndDotsClean r.title.renderSentenceCase
       if !r.title.isEmpty && !CleanText.isBlank titleTxt then
         .title titleTxt (isPartWorkRecord r) r.ctrSection.isNonItalicWork
       else
@@ -87,7 +88,8 @@ def etAlSortMarker : ContributorSortKey :=
 
 /-- In-text creator sort key: surname-first, article-stripped, omitting hidden co-author initials/names. -/
 def inTextCreatorSortKey (withLeadInit : Bool) (r : CTRRecord) : List ContributorSortKey :=
-  match r.creators with
+  let cs := r.creators.map FormatNormalize.normalizeContributor
+  match cs with
   | [] => [creatorlessSortKey r]
   | [c1] => [contributorInTextSortKey withLeadInit c1]
   | [c1, c2] => [contributorInTextSortKey withLeadInit c1, contributorInTextSortKey false c2]
@@ -100,7 +102,8 @@ def inTextCreatorSortKey (withLeadInit : Bool) (r : CTRRecord) : List Contributo
 
 /-- Bibliography group creator key: full lead author (surname + initials + particle), co-author surnames / et al. -/
 def bibCreatorGroupKey (r : CTRRecord) : List ContributorSortKey :=
-  match r.creators with
+  let cs := r.creators.map FormatNormalize.normalizeContributor
+  match cs with
   | [] => [creatorlessSortKey r]
   | [c1] => [contributorSortKey c1]
   | [c1, c2] => [contributorSortKey c1, contributorInTextSortKey false c2]
@@ -115,7 +118,7 @@ def makeSortKey (r : CTRRecord) : SortKey :=
   let titleFold := foldTitleSortChars r.title.renderSentenceCase.chars
   let creators :=
     if r.creators.isEmpty then [creatorlessSortKey r]
-    else r.creators.map contributorSortKey
+    else r.creators.map (fun c => contributorSortKey (FormatNormalize.normalizeContributor c))
   { creatorKeys := creators
     dateRank := r.date.sortKey
     titleKey := titleFold }

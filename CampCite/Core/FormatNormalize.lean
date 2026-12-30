@@ -71,6 +71,16 @@ private theorem stripLeadingSingleDot_clean (cs : List Char) (h : isCleanChars c
     exact h.2
   . exact h
 
+theorem isCleanChars_reverse_eq (cs : List Char) :
+    isCleanChars cs.reverse = isCleanChars cs := by
+  simp [isCleanChars, List.all_reverse]
+
+def stripTrailingWhere (pred : Char → Bool) (t : CleanText) : CleanText :=
+  let rev := t.chars.reverse.dropWhile pred
+  ⟨rev.reverse, by
+    rw [isCleanChars_reverse_eq]
+    exact Title.isCleanChars_dropWhile pred _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
+
 def stripLeadingSingleDotClean (t : CleanText) : CleanText :=
   ⟨stripLeadingSingleDot t.chars, stripLeadingSingleDot_clean t.chars t.clean⟩
 

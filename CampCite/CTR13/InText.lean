@@ -281,7 +281,9 @@ private def sameAuthorIdentity (ra rb : CTRRecord) : Bool :=
     | .none, _ | _, .none => false
     | ha, hb => ha == hb
   else
-    !ra.creators.isEmpty && ra.creators == rb.creators
+    let ca := ra.creators.filterMap FormatNormalize.normalizeContributor?
+    let cb := rb.creators.filterMap FormatNormalize.normalizeContributor?
+    !ca.isEmpty && ca == cb
 
 -- CTR 13th p. 29: collapse consecutive same-author items without dropping lead-initial disambiguation.
 private def sameAuthorSep? (idx : DocIndex) (prev curr : CitationItem)

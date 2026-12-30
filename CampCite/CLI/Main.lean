@@ -72,14 +72,15 @@ private def contributorsJsonBytes (cs : List Contributor) : Nat :=
 private def ctrRecordInTextJsonBytes (r : CampCite.CTR13.CTRRecord) : Nat :=
   let creatorLen := contributorsJsonBytes r.creators
   let titleLen := estWorkTitleJsonBytes r.title
+  let idLen := estOptTextBytes r.identifier
+  let titleWorkLen := if r.ctrSection == .g15 then titleLen + idLen else max titleLen idLen
   let contLen := (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0
   let urlLen := (r.url.map (fun u => estJsonTextBytes u.raw)).getD 0
   let doiLen := (r.doi.map (fun d => estJsonTextBytes d.raw)).getD 0
-  2 * max creatorLen (max titleLen (max contLen (max urlLen doiLen))) + 128
+  2 * max creatorLen (max titleWorkLen (max contLen (max urlLen doiLen))) + 128
 
 private def ctrRecordBibJsonBytes (r : CampCite.CTR13.CTRRecord) : Nat :=
   let body :=
-    estJsonTextBytes r.id +
     contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
     estWorkTitleJsonBytes r.title + estOptTextBytes r.translatedTitle +
     (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0 +
@@ -95,7 +96,7 @@ private def ctrRecordBibJsonBytes (r : CampCite.CTR13.CTRRecord) : Nat :=
     (r.locator.map (fun l => estJsonTextBytes l.renderInText)).getD 0 +
     (r.url.map (fun u => estJsonTextBytes u.raw)).getD 0 +
     (r.doi.map (fun d => estJsonTextBytes d.raw)).getD 0
-  2 * body + 192
+  10 * estJsonTextBytes r.id + 2 * body + 192
 
 private def apaRecordInTextJsonBytes (r : CampCite.APA7.APARecord) : Nat :=
   let creatorLen := contributorsJsonBytes r.creators
@@ -106,17 +107,20 @@ private def apaRecordInTextJsonBytes (r : CampCite.APA7.APARecord) : Nat :=
   let legalLen := estOptTextBytes r.legalCitation
   let titleLen := estWorkTitleJsonBytes r.title
   let shortLen := (r.shortTitle.map estWorkTitleJsonBytes).getD 0
+  let locLen := (r.locator.map (fun l => estJsonTextBytes l.renderInText)).getD 0
   let urlLen := (r.url.map (fun u => estJsonTextBytes u.raw)).getD 0
   let doiLen := (r.doi.map (fun d => estJsonTextBytes d.raw)).getD 0
   let genreLen := estOptTextBytes r.genre
   let authMax := max (max creatorLen otherLen) (max editorLen (max pubLen handleLen))
-  let workMax := max (max titleLen shortLen) (max legalLen (max urlLen doiLen))
+  let workCore :=
+    if r.apaSection == .ch11_6_constitutions then titleLen + legalLen + locLen
+    else max titleLen (max legalLen locLen)
+  let workMax := max (max workCore shortLen) (max urlLen doiLen)
   2 * (max authMax workMax + genreLen) + 128
 
 private def apaRecordBibJsonBytes (r : CampCite.APA7.APARecord) : Nat :=
   let descLen := r.descriptors.foldl (fun acc t => acc + estJsonTextBytes t + 2) 0
   let body :=
-    estJsonTextBytes r.id +
     contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
     contributorsJsonBytes r.translators + contributorsJsonBytes r.otherContributors +
     estCustomRolesJsonBytes r.creators + estCustomRolesJsonBytes r.editors +
@@ -144,7 +148,7 @@ private def apaRecordBibJsonBytes (r : CampCite.APA7.APARecord) : Nat :=
     match r.apaSection with
     | .ch10_15_social => estWorkTitleEmojiSplitBytes r.title
     | _ => 0
-  2 * body + emojiOverhead + 192
+  10 * estJsonTextBytes r.id + 2 * body + emojiOverhead + 192
 
 private def harvardAURecordInTextJsonBytes (r : CampCite.HarvardAU.HarvardAURecord) : Nat :=
   let creatorLen := contributorsJsonBytes r.creators + estCustomRolesJsonBytes r.creators
@@ -172,7 +176,7 @@ private def harvardAURecordBibJsonBytes (r : CampCite.HarvardAU.HarvardAURecord)
     | .explicitlyUnsupported sid => estJsonTextBytes sid
     | _ => 0
   let body :=
-    estJsonTextBytes r.id + unsupLen +
+    unsupLen +
     contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
     contributorsJsonBytes r.translators + contributorsJsonBytes r.otherContributors +
     estCustomRolesJsonBytes r.creators + estCustomRolesJsonBytes r.editors +
@@ -197,7 +201,7 @@ private def harvardAURecordBibJsonBytes (r : CampCite.HarvardAU.HarvardAURecord)
     estOptTextBytes r.arxivId +
     (r.locator.map (fun l => estJsonTextBytes l.renderInText)).getD 0 +
     urlLen + doiLen
-  2 * body + 256
+  10 * estJsonTextBytes r.id + 2 * body + 256
 
 private def itemExtraJsonBytes (isQuote : Bool) (it : CitationItem) : Nat :=
   let body :=
@@ -216,7 +220,8 @@ private def itemExtraJsonBytes (isQuote : Bool) (it : CitationItem) : Nat :=
     | some l => l.isValid
     | none => false
   let quoteDiag := if isQuote && !hasValidLoc then ridLen + 192 else 0
-  2 * body + 96 + invalidLoc + invalidPrimLoc + quoteDiag
+  let selfSecDiag := if it.secondaryOf == some it.recordId then ridLen + 160 else 0
+  2 * body + 96 + invalidLoc + invalidPrimLoc + quoteDiag + selfSecDiag
 
 private def unknownIdJsonBytes (rid : RecordId) : Nat :=
   4 * estJsonTextBytes rid + 256

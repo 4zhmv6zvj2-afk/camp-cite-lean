@@ -6829,6 +6829,111 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "unsw_rsi_cjk_particle_dots_and_edition",
+      "category": "edge_cases",
+      "input": {
+        "schemaVersion": 1,
+        "style": "harvard_au",
+        "records": [
+          {
+            "id": "au_p1",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Berg", "initials": "J.", "particle": "van der"}],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "one"}],
+            "publisher": "Seawall Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "au_p2",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Berg", "initials": "M.", "particle": "van der"}],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "two"}],
+            "publisher": "Seawall Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "au_lat",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Clair", "initials": "Émile"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "On"},
+              {"kind": "punct", "text": "'"},
+              {"kind": "plainWord", "text": "tidal"},
+              {"kind": "punct", "text": "'"},
+              {"kind": "plainWord", "text": "models"}
+            ],
+            "edition": "4th edn;,",
+            "publisher": "Seawall Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "au_ed",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "Dune", "initials": "AB"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [
+              {"kind": "plainWord", "text": "Wait"},
+              {"kind": "plainWord", "text": "for"},
+              {"kind": "plainWord", "text": "it"},
+              {"kind": "punct", "text": "..."}
+            ],
+            "edition": "2.,",
+            "publisher": "Seawall Press",
+            "publisherPlace": "Sydney"
+          },
+          {
+            "id": "au_dd",
+            "section": "unsw_journal",
+            "creators": [{"kind": "person", "surname": "Firth", "initials": "CD"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Marine"}, {"kind": "plainWord", "text": "law"}],
+            "containerTitle": "Estuary Review..",
+            "volume": "12",
+            "issue": "3",
+            "locator": {"kind": "numericRange", "start": 10, "finish": 25}
+          },
+          {
+            "id": "au_ell3",
+            "section": "unsw_journal",
+            "creators": [{"kind": "person", "surname": "Gale", "initials": "EF"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Tide"}, {"kind": "plainWord", "text": "log"}],
+            "containerTitle": "Field Notes...",
+            "volume": "5"
+          },
+          {
+            "id": "au_cjk",
+            "section": "unsw_book",
+            "creators": [{"kind": "person", "surname": "佐藤", "initials": "花子"}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "study"}],
+            "publisher": "Harbour Press",
+            "publisherPlace": "Sydney"
+          }
+        ],
+        "clusters": [
+          {"id": "cl_part", "mode": "parenthetical", "items": [{"recordId": "au_p1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "cl_part", "plain": "(Berg, J van der 2022)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {"recordId": "au_p1", "plain": "Berg, J van der 2022, Harbour one, Seawall Press, Sydney.", "expectedItalics": ["Harbour one"]},
+        {"recordId": "au_p2", "plain": "Berg, M van der 2022, Harbour two, Seawall Press, Sydney.", "expectedItalics": ["Harbour two"]},
+        {"recordId": "au_lat", "plain": "Clair, É 2024, On 'tidal' models, 4th edn, Seawall Press, Sydney.", "expectedItalics": ["On 'tidal' models"]},
+        {"recordId": "au_ed", "plain": "Dune, AB 2024, Wait for it..., 2nd edn, Seawall Press, Sydney.", "expectedItalics": ["Wait for it..."]},
+        {"recordId": "au_dd", "plain": "Firth, CD 2024, 'Marine law', Estuary Review, vol. 12, no. 3, pp. 10-25.", "expectedItalics": ["Estuary Review"]},
+        {"recordId": "au_ell3", "plain": "Gale, EF 2024, 'Tide log', Field Notes..., vol. 5.", "expectedItalics": ["Field Notes..."]},
+        {"recordId": "au_cjk", "plain": "佐藤, 花子 2023, Coastal study, Harbour Press, Sydney.", "expectedItalics": ["Coastal study"]}
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }
