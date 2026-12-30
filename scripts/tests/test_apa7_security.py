@@ -15,8 +15,7 @@ CLI_BIN = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
 
 class TestApa7SecurityBounds(unittest.TestCase):
     def _run_cli(self, payload: dict, timeout: float = 5.0) -> tuple[subprocess.CompletedProcess[str], float]:
-        if not CLI_BIN.exists():
-            self.skipTest(f"CLI binary not built at {CLI_BIN}")
+        self.assertTrue(CLI_BIN.is_file(), f"CLI binary missing at {CLI_BIN}; run 'lake build' first")
         raw = json.dumps(payload, ensure_ascii=False)
         t0 = time.monotonic()
         proc = subprocess.run(
@@ -87,8 +86,10 @@ class TestApa7SecurityBounds(unittest.TestCase):
                 plan = json.loads(proc.stdout)
                 codes = {d.get("code") for d in plan.get("diagnostics", [])}
                 self.assertIn("INVALID_ARXIV_ID", codes)
-                bib_text = json.dumps(plan.get("bibliography", []))
-                self.assertNotIn("arxiv.org", bib_text)
+                bib = plan.get("bibliography", [])
+                self.assertEqual(len(bib), 1, f"expected 1 bibliography entry for {bad_id}")
+                self.assertIn("Study", bib[0].get("plain", ""))
+                self.assertNotIn("arxiv.org", json.dumps(bib))
 
     def test_large_bib_fields_and_season_rejected_output_too_large(self) -> None:
         bib_payload = {
@@ -272,8 +273,10 @@ class TestApa7SecurityBounds(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, proc.stderr)
                 plan = json.loads(proc.stdout)
                 self.assertEqual(plan.get("verdict"), "ready")
-                bib_text = json.dumps(plan.get("bibliography", []))
-                self.assertNotIn(f"({rn})", bib_text)
+                bib = plan.get("bibliography", [])
+                self.assertEqual(len(bib), 1, f"expected 1 bibliography entry for reportNumber={rn}")
+                self.assertIn("Survey", bib[0].get("plain", ""))
+                self.assertNotIn(f"({rn})", json.dumps(bib))
 
 
 if __name__ == "__main__":

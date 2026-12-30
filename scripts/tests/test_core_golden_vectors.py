@@ -86,8 +86,7 @@ def _write_repo(tmp: Path, payload: object) -> tuple[Path, Path]:
 class TestCoreGoldenVectorsGate(unittest.TestCase):
     def test_passes_on_real_repo(self) -> None:
         cli_bin = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
-        if not cli_bin.exists():
-            self.skipTest("camp-cite-cli binary not built yet")
+        self.assertTrue(cli_bin.is_file(), f"camp-cite-cli binary missing at {cli_bin}; run 'lake build' first")
         errors, n_vectors, n_categories = cgv.validate_vectors(ROOT, cli_bin)
         self.assertEqual(errors, [], f"Real repo golden vectors failed: {errors}")
         self.assertGreaterEqual(n_vectors, 25)
@@ -95,8 +94,7 @@ class TestCoreGoldenVectorsGate(unittest.TestCase):
 
     def test_apa_golden_vectors_pass_on_real_repo(self) -> None:
         cli_bin = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
-        if not cli_bin.exists():
-            self.skipTest("camp-cite-cli binary not built yet")
+        self.assertTrue(cli_bin.is_file(), f"camp-cite-cli binary missing at {cli_bin}; run 'lake build' first")
         errors, n_vectors, n_categories = cgv.validate_vectors(
             ROOT, cli_bin, Path("Tests") / "APAGoldenVectors.json"
         )
@@ -106,8 +104,7 @@ class TestCoreGoldenVectorsGate(unittest.TestCase):
 
     def test_harvard_au_golden_vectors_pass_on_real_repo(self) -> None:
         cli_bin = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
-        if not cli_bin.exists():
-            self.skipTest("camp-cite-cli binary not built yet")
+        self.assertTrue(cli_bin.is_file(), f"camp-cite-cli binary missing at {cli_bin}; run 'lake build' first")
         errors, n_vectors, n_categories = cgv.validate_vectors(
             ROOT, cli_bin, Path("Tests") / "HarvardAUGoldenVectors.json"
         )
@@ -117,8 +114,7 @@ class TestCoreGoldenVectorsGate(unittest.TestCase):
 
     def test_ctr13_leaf_golden_vectors_pass_on_real_repo(self) -> None:
         cli_bin = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
-        if not cli_bin.exists():
-            self.skipTest("camp-cite-cli binary not built yet")
+        self.assertTrue(cli_bin.is_file(), f"camp-cite-cli binary missing at {cli_bin}; run 'lake build' first")
         errors, n_vectors, n_categories = cgv.validate_vectors(
             ROOT, cli_bin, Path("Tests") / "CTR13LeafVectors.json"
         )

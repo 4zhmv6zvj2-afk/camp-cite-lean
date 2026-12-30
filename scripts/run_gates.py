@@ -231,6 +231,8 @@ def _build_steps(py: str) -> list[tuple[str, list[str], str]]:
          "Remove real home/volume paths, secrets, U+00B7 middle dots, non-RFC emails, or PDF/local-oracle files."),
         ("Gate 7: Negative gate self-tests", [py, "-m", "unittest", "discover", "-s", "scripts/tests", "-v"],
          "Inspect failing gate self-tests under scripts/tests/ and keep every ban enforced."),
+        ("Gate 7b: Test integrity (no skips or tautologies)", [py, "scripts/check_test_integrity.py"],
+         "Remove silent skipTest/@skip calls, tautological constant/self assertions, assertion-less test_* functions, trivial Lean True proofs, or empty golden expectations."),
         ("Gate 8: Wire contract schema & golden CLI vectors", [py, "scripts/check_wire_contract.py"],
          "Fix mismatches between CampCite/Export/WireCodec*.lean and contracts/*-wire-schema.json."),
         ("Gate 8b: Core golden CLI regression vectors", [py, "scripts/check_core_golden_vectors.py"],
@@ -323,6 +325,9 @@ def main(argv: list[str] | None = None) -> int:
         results, "Gate 9c:", "check_harvard_au_traceability:", "check_harvard_au_traceability passed"
     )
     release_line = _extract_line(results, "Gate 10:", "check_release_version:", "check_release_version passed")
+    integrity_line = _extract_line(
+        results, "Gate 7b:", "check_test_integrity:", "check_test_integrity passed"
+    )
     try:
         stamp_path = write_gate_stamp(ROOT, len(results), audit_line, env=env)
     except RuntimeError as exc:
@@ -334,6 +339,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\n=== Plain-English Proof Summary ===")
     print(f"- Overall status: ALL {len(results)}/{len(results)} gates passed in {wall_time:.2f}s (sequential sum: {total_time:.2f}s).")
     print(f"- Axiom & purity audit: {audit_line}")
+    print(f"- Test integrity audit: {integrity_line}")
     print(f"- Sections covered: {trace_line}")
     print(f"- APA 7th coverage: {apa_trace_line}")
     print(f"- Harvard AU coverage: {au_trace_line}")

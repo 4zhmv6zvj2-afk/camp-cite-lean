@@ -188,7 +188,14 @@ class TestCrossStyleBankRunner(unittest.TestCase):
             self.assertNotIn(s_off, att_raw)
             self.assertNotIn(s_hum, att_raw)
             labels = {b["label"] for b in json.loads(att_raw)["buckets"].values()}
-            self.assertEqual(labels, set(csb.BUCKET_LABELS.values()))
+            self.assertEqual(
+                labels,
+                {
+                    "public synthetic cross-style bank",
+                    "official guide",
+                    "human-verified (not from official guide)",
+                },
+            )
 
     def test_verdict_and_malformed_json_redaction_and_cli_validation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -254,11 +261,9 @@ class TestCrossStyleBankRunner(unittest.TestCase):
     def test_cli_env_override_and_real_synthetic_bank(self) -> None:
         env_cli = os.environ.get("CAMP_CITE_CLI_PATH", "").strip()
         cli_bin = Path(env_cli) if env_cli else (ROOT / ".lake" / "build" / "bin" / "camp-cite-cli")
-        if not cli_bin.exists():
-            self.skipTest("camp-cite-cli binary not built yet")
+        self.assertTrue(cli_bin.is_file(), f"camp-cite-cli binary missing at {cli_bin}; run 'lake build' first")
         bank = ROOT / "Tests" / "CrossStyleSyntheticBank.json"
-        if not bank.exists():
-            self.skipTest("CrossStyleSyntheticBank.json not created yet")
+        self.assertTrue(bank.is_file(), f"CrossStyleSyntheticBank.json missing at {bank}")
         with mock.patch.dict(os.environ, {"CAMP_CITE_CLI_PATH": str(cli_bin)}, clear=False):
             self.assertEqual(csb.resolve_cli(ROOT, None), cli_bin.resolve())
         with tempfile.TemporaryDirectory() as td:
