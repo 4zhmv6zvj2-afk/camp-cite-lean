@@ -236,9 +236,6 @@ def diagnoseClusterWithLookup (lookup : RecordId → Option CTRRecord) (c : Cita
     missingPrimary ++ missingSecondary ++ invalidLocator ++ quoteLocator
   emptyClusterDiag ++ itemDiags
 
-def diagnoseCluster (records : List CTRRecord) (c : CitationCluster) : List Diagnostic :=
-  diagnoseClusterWithLookup (lookupRecord? records) c
-
 def hasDuplicateIds (records : List CTRRecord) : List Diagnostic :=
   let sorted := mergeSort (fun a b => cmpCharList a.chars b.chars) (records.map CTRRecord.id)
   let rec go : List RecordId → List Diagnostic
@@ -263,10 +260,6 @@ def diagnoseDocumentWithIndex (idx : DocIndex) (doc : CitationDocument) : List D
   doc.records.flatMap (fun r => diagnoseRecord doc.strictAccessedDate r doc.forceAccessedWithDoi) ++
   doc.clusters.flatMap (diagnoseClusterWithLookup idx.lookupRecord) ++
   overflowSuffixDiags idx
-
-def diagnoseDocument (doc : CitationDocument) : List Diagnostic :=
-  let idx := buildDocIndex doc.records doc.clusters
-  diagnoseDocumentWithIndex idx doc
 
 def computeVerdict (doc : CitationDocument) (diags : List Diagnostic) : Verdict :=
   if doc.records.any (fun r => r.ctrSection.isUnsupported) then
