@@ -4977,6 +4977,14 @@
             "date": {"status": "published", "date": {"year": 2024}},
             "title": [{"kind": "plainWord", "text": "Annual"}, {"kind": "plainWord", "text": "report"}],
             "publisher": "Seawall Press"
+          },
+          {
+            "id": "o_quote_comma_dot",
+            "section": "10.2",
+            "creators": [{"kind": "organisation", "name": "Kelp Board", "parentName": "U.S.,."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Notes"}, {"kind": "plainWord", "text": "on"}, {"kind": "quotedSpan", "text": "\"Quote,.\""}],
+            "publisher": "Seawall Press"
           }
         ],
         "clusters": []
@@ -4990,7 +4998,8 @@
         {"recordId": "o_space_dot", "plain": "Gamma Board. (2024). Annual report. Coastal Ministry; Seawall Press.", "expectedItalics": ["Annual report"]},
         {"recordId": "o_ltd_dot", "plain": "Harbour Board. (2024). Annual report. Coastal Ministry Ltd.; Seawall Press.", "expectedItalics": ["Annual report"]},
         {"recordId": "o_ltd_dots", "plain": "Inlet Board. (2024). Annual report. Coastal Ministry Ltd.; Seawall Press.", "expectedItalics": ["Annual report"]},
-        {"recordId": "o_ltd_comma_dot", "plain": "Jetty Board. (2024). Annual report. Coastal Ministry Ltd.; Seawall Press.", "expectedItalics": ["Annual report"]}
+        {"recordId": "o_ltd_comma_dot", "plain": "Jetty Board. (2024). Annual report. Coastal Ministry Ltd.; Seawall Press.", "expectedItalics": ["Annual report"]},
+        {"recordId": "o_quote_comma_dot", "plain": "Kelp Board. (2024). Notes on \"Quote.\" U.S.; Seawall Press.", "expectedItalics": ["Notes on \"Quote.\""]}
       ],
       "expectedDiagnosticCodes": []
     }
