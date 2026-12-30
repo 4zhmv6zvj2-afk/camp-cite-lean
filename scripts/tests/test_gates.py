@@ -216,8 +216,10 @@ class TestHygieneGate(unittest.TestCase):
 class TestEnvironmentAuditGate(unittest.TestCase):
     def _audit_snippet(self, snippet: str, expected_substr: str) -> None:
         audit_bin = ROOT / ".lake" / "build" / "bin" / "audit-axioms"
-        if not audit_bin.exists():
-            self.skipTest("audit-axioms binary not built yet")
+        self.assertTrue(
+            audit_bin.is_file(),
+            f"audit-axioms binary missing at {audit_bin}; run 'lake build' first",
+        )
         env = _elan_env()
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)

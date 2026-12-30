@@ -81,7 +81,9 @@ private def checkItx08To12 : IO Unit := do
   assertTrue "ITX-09 INVALID_LOCATOR + QUOTE_MISSING_LOCATOR" (hasDiag p9 "INVALID_LOCATOR" && hasDiag p9 "QUOTE_MISSING_LOCATOR")
   assertTrue "ITX-09 roman en-dash" (clPlain p9 "c_rom" == "(Okafor, 2024, pp. iv–ix)")
   assertTrue "ITX-09 list range pp." (clPlain p9 "c_lst" == "(Okafor, 2024, pp. 12–15)")
-  assertTrue "ITX-10 EMPTY_CLUSTER & empty text" (hasDiag p9 "EMPTY_CLUSTER" && clPlain p9 "c_emp" == "")
+  assertTrue "ITX-10 EMPTY_CLUSTER & empty text"
+    (hasDiag p9 "EMPTY_CLUSTER" &&
+      p9.renderedClusters.any (fun c => c.id.val == "c_emp" && c.content.plainText == ""))
   -- ITX-11 & ITX-12: org shortName introduction + prefix/suffix spacing + multi-item narrative
   let raw11 := "{\"records\":[{\"id\":\"org1\",\"section\":\"G1.1\",\"creators\":[{\"kind\":\"organisation\",\"name\":\"Nordic Maritime Council\",\"shortName\":\"NMC\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Plan\"}]},{\"id\":\"o20\",\"section\":\"G1.1\",\"creators\":[{\"kind\":\"person\",\"surname\":\"Okafor\",\"initials\":\"T.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2020}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"A\"}]},{\"id\":\"o24\",\"section\":\"G1.1\",\"creators\":[{\"kind\":\"person\",\"surname\":\"Okafor\",\"initials\":\"T.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"B\"}]}],\"clusters\":[{\"id\":\"co1\",\"mode\":\"parenthetical\",\"items\":[{\"recordId\":\"org1\"}]},{\"id\":\"co2\",\"mode\":\"parenthetical\",\"items\":[{\"recordId\":\"org1\"}]},{\"id\":\"cps\",\"mode\":\"parenthetical\",\"items\":[{\"recordId\":\"o20\",\"prefixText\":\"see\",\"suffixText\":\"for details\"}]},{\"id\":\"cnar\",\"mode\":\"narrative\",\"items\":[{\"recordId\":\"o20\"},{\"recordId\":\"o24\"}]}]}"
   let p11 ← planFromJson "ITX-11/12" raw11

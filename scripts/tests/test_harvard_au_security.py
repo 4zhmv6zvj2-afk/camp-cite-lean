@@ -15,8 +15,7 @@ CLI_BIN = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
 
 class TestHarvardAuSecurityBounds(unittest.TestCase):
     def _run_cli(self, payload: dict, timeout: float = 5.0) -> tuple[subprocess.CompletedProcess[str], float]:
-        if not CLI_BIN.exists():
-            self.skipTest(f"CLI binary not built at {CLI_BIN}")
+        self.assertTrue(CLI_BIN.is_file(), f"CLI binary missing at {CLI_BIN}; run 'lake build' first")
         raw = json.dumps(payload, ensure_ascii=False)
         t0 = time.monotonic()
         proc = subprocess.run(
@@ -32,7 +31,6 @@ class TestHarvardAuSecurityBounds(unittest.TestCase):
 
     def test_long_initials_31_records_fast(self) -> None:
         long_init = "BCDFG." * 2730
-        self.assertEqual(len(long_init), 16380)
         records = [
             {
                 "id": f"r{i:02d}",

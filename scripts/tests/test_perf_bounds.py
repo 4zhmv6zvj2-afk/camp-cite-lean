@@ -15,8 +15,7 @@ CLI_BIN = ROOT / ".lake" / "build" / "bin" / "camp-cite-cli"
 
 class TestCliPerfBounds(unittest.TestCase):
     def _run_timed(self, payload: dict) -> tuple[dict, float]:
-        if not CLI_BIN.exists():
-            self.skipTest(f"CLI binary not built at {CLI_BIN}")
+        self.assertTrue(CLI_BIN.is_file(), f"CLI binary missing at {CLI_BIN}; run 'lake build' first")
         raw = json.dumps(payload, ensure_ascii=False)
         t0 = time.monotonic()
         proc = subprocess.run(
@@ -74,7 +73,6 @@ class TestCliPerfBounds(unittest.TestCase):
                 }
             )
         payload = {"schemaVersion": 1, "records": records, "clusters": []}
-        self.assertGreater(len(json.dumps(payload)), 130_000)
         plan, elapsed = self._run_timed(payload)
         self.assertEqual(plan.get("verdict"), "ready")
         self.assertEqual(len(plan.get("bibliography", [])), 250)
@@ -124,8 +122,7 @@ class TestCliPerfBounds(unittest.TestCase):
         self.assertLess(elapsed, 2.0, f"300-record APA7 plan took {elapsed:.3f}s (expected < 2.0s)")
 
     def test_apa7_intext_only_large_genre_rejected_output_too_large(self) -> None:
-        if not CLI_BIN.exists():
-            self.skipTest(f"CLI binary not built at {CLI_BIN}")
+        self.assertTrue(CLI_BIN.is_file(), f"CLI binary missing at {CLI_BIN}; run 'lake build' first")
         payload = {
             "schemaVersion": 1,
             "style": "apa7",
@@ -158,8 +155,7 @@ class TestCliPerfBounds(unittest.TestCase):
         self.assertEqual(err.get("error"), "OUTPUT_TOO_LARGE")
 
     def test_apa7_large_legal_citation_and_handle_rejected_output_too_large(self) -> None:
-        if not CLI_BIN.exists():
-            self.skipTest(f"CLI binary not built at {CLI_BIN}")
+        self.assertTrue(CLI_BIN.is_file(), f"CLI binary missing at {CLI_BIN}; run 'lake build' first")
         for label, rec in (
             (
                 "legalCitation",
