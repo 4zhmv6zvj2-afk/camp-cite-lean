@@ -17,7 +17,7 @@ Verification is split into three distinct layers matching the two-problem bounda
 ## 3. Local verbatim handbook oracle (Link 1, human checkpoint)
 
 - Stored exclusively under gitignored `local-oracle/` and `local-references/`.
-- `scripts/run_local_oracle.py` refuses to run when `CI=true` or `GITHUB_ACTIONS=true`, never echoes verbatim handbook text, and writes a redacted attestation (`local-oracle/attestation.json` with commit SHA, edition, pass/fail count, and hashed summary).
+- `scripts/run_local_oracle.py` refuses to run when any of `CI`, `GITHUB_ACTIONS`, `BUILDKITE`, `GITLAB_CI`, or `CIRCLECI` is set to `1`, `true`, or `yes` (case-insensitive), never echoes verbatim handbook text, and writes a redacted attestation (`local-oracle/attestation.json` with commit SHA, edition, pass/fail count, and hashed summary).
 - Treated as a separate maintainer checkpoint alongside green CI (full gates on Linux; non-docs pull requests also run cross-platform CLI smoke jobs).
 
 ## 3b. Cross-style question bank (3-bucket classification)
