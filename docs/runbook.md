@@ -20,7 +20,7 @@
 ## Release checklist (Stage 3+)
 
 1. **Prepare `main`:** Confirm `main` is clean, Python 3.12+ is available on `PATH` (or via `uv`), Linux CI (`Gates (ubuntu-24.04)`) is green, `lakefile.toml` `version = "X.Y.Z"` matches the latest dated `## X.Y.Z - YYYY-MM-DD` section in `CHANGELOG.md`, and `contracts/*.json` carry valid `schemaVersion` values.
-2. **Generate a fresh gate stamp:** Run `python3 scripts/run_gates.py` on clean `main`. This runs all 12 gate steps (including Gate 10) and writes untracked `gate-stamp.json` (mode `0600`, 60-minute TTL) inside `git rev-parse --git-dir`. Verify with:
+2. **Generate a fresh gate stamp:** Run `python3 scripts/run_gates.py` on clean `main`. This runs all 19 gate steps (including Gate 10) and writes untracked `gate-stamp.json` (mode `0600`, 60-minute TTL) inside `git rev-parse --git-dir`. Verify with:
    ```sh
    python3 scripts/check_release_version.py --tag vX.Y.Z --check-stamp
    ```

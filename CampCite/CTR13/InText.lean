@@ -254,18 +254,9 @@ private def cmpClusterItemKey (a b : ClusterItemKey) : Ordering :=
           (cmpCharList a.recordIdChars b.recordIdChars)))
 
 /-- Section E multi-work cluster ordering: chronological oldest-first, alphabetical within year, suffix `a` before `b`. -/
-def compareClusterItem (records : List CTRRecord) (clusters : List CitationCluster)
-    (a b : CitationItem) : Ordering :=
-  let idx := buildDocIndex records clusters
-  cmpClusterItemKey (makeClusterItemKey idx a) (makeClusterItemKey idx b)
-
 def sortClusterItemsWithIndex (idx : DocIndex) (items : List CitationItem) : List CitationItem :=
   let keyed := items.map fun it => (makeClusterItemKey idx it, it)
   (mergeSort (fun a b => cmpClusterItemKey a.1 b.1) keyed).map Prod.snd
-
-def sortClusterItems (records : List CTRRecord) (clusters : List CitationCluster)
-    (items : List CitationItem) : List CitationItem :=
-  sortClusterItemsWithIndex (buildDocIndex records clusters) items
 
 private def isPlainClusterItem (item : CitationItem) : Bool :=
   item.secondaryOf.isNone &&
