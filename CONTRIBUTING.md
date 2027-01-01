@@ -23,7 +23,7 @@ The runner builds with `warningAsError = true` (set in `lakefile.toml`), runs `l
 ## Pull-request workflow
 
 1. Branch off `main`.
-2. Keep changes scoped to one focused task (do not wire into `essay-writer-public` from this repository).
+2. Keep changes scoped to one focused task (do not wire into `essay-writer` from this repository).
 3. Run `python3 scripts/run_gates.py` locally and confirm every gate passes.
 4. Complete an independent code review and security diff review.
 5. Push through `.githooks/pre-push` (it scrubs `GIT_*` env vars, skips delete-only pushes, and always runs the full gate suite).
