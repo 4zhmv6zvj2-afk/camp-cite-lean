@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.6.3 - 2027-01-01
+
+### Added
+
+- **Native Linux arm64 CI and draft release builds (PR #48):**
+  - Added native `ubuntu-24.04-arm` build, smoke, and draft release packaging support in `.github/workflows/ci.yml` and `.github/workflows/release.yml`, with matching updates in `docs/runbook.md` and `scripts/tests/test_release_workflow.py`.
+- **Non-tautological fail-capable test integrity Gate 7b (PRs #43, #44):**
+  - Added `scripts/check_test_integrity.py`, `scripts/test_integrity_lean.py`, `scripts/test_integrity_py_checks.py`, `scripts/test_integrity_py_exprs.py`, and `scripts/tests/test_test_integrity.py`, wired into `scripts/run_gates.py`, and tightened existing Lean and Python test suites to reject vacuous, tautological, or silently skipping checks.
+
+### Changed
+
+- **Unused Core and CTR 13th helper pruning (PRs #46, #47):**
+  - Removed unused string wrappers in `CampCite/Core/CleanText.lean` and `CampCite/Core/Contributor.lean`, and unused helper definitions in `CampCite/CTR13/Audit.lean`, `CampCite/CTR13/Disambiguate.lean`, `CampCite/CTR13/FormatCommon.lean`, and `CampCite/CTR13/InText.lean`.
+- **Gate documentation alignment and `0.6.3` release metadata (PR #45):**
+  - Aligned `AGENTS.md`, `docs/gates.md`, `docs/runbook.md`, `docs/testing.md`, and `scripts/check_traceability.py` `--strict-freeze` help with the live gate rules.
+  - Bumped `lakefile.toml` and `camp-cite-cli --version` to `0.6.3` (wire `schemaVersion` remains `1`).
+
 ## 0.6.2 - 2026-12-30
 
 ### Fixed
