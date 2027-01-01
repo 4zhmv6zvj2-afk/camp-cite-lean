@@ -1,5 +1,6 @@
 import CampCite.Core.CleanText
 import CampCite.Core.Title
+import CampCite.Core.TextHelpers
 import CampCite.Core.Contributor
 
 namespace CampCite.Core
@@ -71,15 +72,9 @@ private theorem stripLeadingSingleDot_clean (cs : List Char) (h : isCleanChars c
     exact h.2
   . exact h
 
-theorem isCleanChars_reverse_eq (cs : List Char) :
-    isCleanChars cs.reverse = isCleanChars cs := by
-  simp [isCleanChars, List.all_reverse]
+abbrev isCleanChars_reverse_eq := Core.isCleanChars_reverse_eq
 
-def stripTrailingWhere (pred : Char → Bool) (t : CleanText) : CleanText :=
-  let rev := t.chars.reverse.dropWhile pred
-  ⟨rev.reverse, by
-    rw [isCleanChars_reverse_eq]
-    exact Title.isCleanChars_dropWhile pred _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
+abbrev stripTrailingWhere := Core.stripTrailingWhere
 
 def stripLeadingSingleDotClean (t : CleanText) : CleanText :=
   ⟨stripLeadingSingleDot t.chars, stripLeadingSingleDot_clean t.chars t.clean⟩

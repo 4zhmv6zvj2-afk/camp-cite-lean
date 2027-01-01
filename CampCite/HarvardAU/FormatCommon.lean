@@ -118,14 +118,7 @@ def normalizeOrgUNSW (o : Organisation) : Organisation :=
 def personRefNameUNSW (p : Person) : CleanText :=
   let p' := normalizePersonUNSW p
   if p'.isMononym then p'.surname
-  else if p'.isStaticOrder then
-    let base :=
-      if p'.initials.isEmpty then p'.surname
-      else if p'.surname.isEmpty then p'.initials
-      else CleanText.concat [p'.surname, ct " ", p'.initials]
-    match p'.suffix with
-    | none => base
-    | some suf => CleanText.concat [base, ct ", ", suf]
+  else if p'.isStaticOrder then personStaticOrderName p'
   else
     let inits := formatInitialsStacked p'.initials
     if p'.surname.isEmpty then inits
@@ -146,14 +139,7 @@ def personRefNameUNSW (p : Person) : CleanText :=
 def personNaturalNameUNSW (p : Person) : CleanText :=
   let p' := normalizePersonUNSW p
   if p'.isMononym then p'.surname
-  else if p'.isStaticOrder then
-    let base :=
-      if p'.initials.isEmpty then p'.surname
-      else if p'.surname.isEmpty then p'.initials
-      else CleanText.concat [p'.surname, ct " ", p'.initials]
-    match p'.suffix with
-    | none => base
-    | some suf => CleanText.concat [base, ct " ", suf]
+  else if p'.isStaticOrder then personStaticOrderName p' (ct " ")
   else
     let inits := formatInitialsStacked p'.initials
     let parts :=
@@ -236,25 +222,6 @@ def isRecordItalicTitleInText (r : HarvardAURecord) : Bool :=
   else
     r.harvardSection.isItalicTitleInText
 
-private def maxEditionDigits : Nat := 18
-
-private def parseAsciiNat? : List Char → Option Nat
-  | [] => none
-  | cs =>
-    if cs.length > maxEditionDigits then none
-    else
-      cs.foldlM (fun acc c =>
-        if isAsciiDigit c then some (acc * 10 + (c.toNat - '0'.toNat)) else none) 0
-
-private def ordinalSuffix (n : Nat) : CleanText :=
-  let rem100 := n % 100
-  if rem100 == 11 || rem100 == 12 || rem100 == 13 then ct "th"
-  else match n % 10 with
-    | 1 => ct "st"
-    | 2 => ct "nd"
-    | 3 => ct "rd"
-    | _ => ct "th"
-
 private def isEditionSuffixWord (cs : List Char) : Bool :=
   let low := cs.map Title.asciiToLower
   low == "edn".toList || low == "edn.".toList ||
@@ -267,18 +234,15 @@ private def isFirstEditionText (t : CleanText) : Bool :=
   low == "1st ed".toList || low == "1st edn".toList ||
   low == "first edition".toList
 
-private def isEditionNoiseChar (c : Char) : Bool :=
-  c == ',' || c == ':' || c == ';' || isUnicodeWhitespace c
-
 /-- UNSW edition formatting: `2nd edn` (no dot; omit 1st edition; preserve bare >=1000 years). -/
 def formatEditionUNSW? (e : CleanText) : Option CleanText :=
-  let t0 := Core.FormatNormalize.stripTrailingWhere isEditionNoiseChar (Title.trimCollapseClean e)
-  let t := Core.FormatNormalize.stripTrailingWhere isEditionNoiseChar (stripStrayTrailingPeriod t0)
+  let t0 := stripTrailingWhere isTrailingNoiseChar (Title.trimCollapseClean e)
+  let t := stripTrailingWhere isTrailingNoiseChar (stripStrayTrailingPeriod t0)
   if t.isEmpty || isFirstEditionText t then none
   else
     let digits := t.chars.takeWhile isAsciiDigit
     let rest := t.chars.drop digits.length
-    match parseAsciiNat? digits with
+    match parseAsciiNat? digits (some 18) with
     | some n =>
       if n == 0 then none
       else
@@ -415,11 +379,6 @@ def appendArchiveOrOnlineTail (segs : List UNSWSegment) (r : HarvardAURecord) : 
 
 def finishEntry (segs : List UNSWSegment) (r : HarvardAURecord) : List UNSWSegment :=
   ensureTerminalPeriod (appendOnlineTail segs r)
-
-def missingDiag (code msg : String) (id : RecordId) (sev : Severity := .error)
-    (hc : isCleanChars code.toList = true := by decide)
-    (hm : isCleanChars msg.toList = true := by decide) : Diagnostic :=
-  { code := ct code hc, severity := sev, recordId := some id, message := ct msg hm }
 
 end FormatCommon
 

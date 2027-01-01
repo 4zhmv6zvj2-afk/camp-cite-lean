@@ -7,37 +7,11 @@ namespace CampCite.HarvardAU.FormatText
 open CampCite.Core
 
 def capitalizeFirstChar (t : CleanText) : CleanText :=
-  match h : t.chars with
-  | [] => t
-  | c :: cs =>
-    let u := unicodeToUpper c
-    if u == c then t
-    else
-      ⟨u :: cs, by
-        have hClean := t.clean
-        rw [h] at hClean
-        simp only [isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at hClean
-        have hu : isForbiddenControl u = false := unicodeToUpper_clean c hClean.1
-        simp only [isCleanChars, List.all_cons, hu, hClean.2, Bool.not_false, Bool.and_self]⟩
-
-private def isAllUpperWord (cs : List Char) : Bool :=
-  let letters := cs.filter isAsciiAlpha
-  !letters.isEmpty && letters.all isAsciiUpper
-
-private def hasInternalUpper (cs : List Char) : Bool :=
-  match cs with
-  | [] | [_] => false
-  | _ :: rest => rest.any isAsciiUpper
+  mapFirstCharClean unicodeToUpper unicodeToUpper_clean t
 
 def capitalizeFirstPreserveBrand (t : CleanText) : CleanText :=
   let firstWord := t.chars.takeWhile (fun c => !isUnicodeWhitespace c)
   if hasInternalUpper firstWord then t else capitalizeFirstChar t
-
-private def isAcronymOrMixedSegment (cs : List Char) : Bool :=
-  let uppers := cs.filter isAsciiUpper
-  match cs with
-  | [] => false
-  | c :: rest => uppers.length >= 2 || (rest.any isAsciiUpper && !isAsciiUpper c)
 
 private def isStandalonePronounI (cs : List Char) : Bool :=
   let trimmed := (cs.dropWhile (fun c => c == '\'' || c == '"')).reverse.dropWhile
@@ -118,7 +92,7 @@ def renderContainerTitleMaximal (preserveCase : Bool) (c : ContainerTitle) : Cle
     intercalateCleanLinear (ct " ") (mapWords true words)
 
 private def minimalCaseSegment (capSeg : Bool) (seg : CleanText) : CleanText :=
-  if isStandalonePronounI seg.chars || isAcronymOrMixedSegment seg.chars then seg
+  if isStandalonePronounI seg.chars || isAcronymOrMixed seg.chars then seg
   else if capSeg then capitalizeFirstChar (Title.lowerClean seg)
   else Title.lowerClean seg
 

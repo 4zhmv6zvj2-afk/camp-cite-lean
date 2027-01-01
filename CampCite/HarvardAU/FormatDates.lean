@@ -64,17 +64,7 @@ def formatAccessedDateAU (d : PartialDate) : CleanText :=
 
 /-- US retrieval date format for UNSW Feb 2025 AI template: `February 27, 2025`, `February 2025`, or `2025`. -/
 def formatAccessedDateUS (d : PartialDate) : CleanText :=
-  let yr := CleanText.ofNat d.year
-  match d.month, d.day with
-  | some m, some day =>
-    let mn := PartialDate.monthNameClean m
-    if mn.isEmpty then yr
-    else CleanText.concat [mn, ct " ", CleanText.ofNat day, ct ", ", yr]
-  | some m, none =>
-    let mn := PartialDate.monthNameClean m
-    if mn.isEmpty then yr
-    else CleanText.concat [mn, ct " ", yr]
-  | none, _ => yr
+  PartialDate.formatMonthDayYear d
 
 /-- UNSW day-month span: `7 March`, `12-14 May`, `30 April-2 May`, or `May`. -/
 def formatDayMonthAU (d : PartialDate) : Option CleanText :=

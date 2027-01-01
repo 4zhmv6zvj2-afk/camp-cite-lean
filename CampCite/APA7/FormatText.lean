@@ -5,24 +5,6 @@ namespace CampCite.APA7.FormatCommon
 
 open CampCite.Core
 
-def isClosingDoubleQuote (c : Char) : Bool :=
-  c == '"' || c == '”'
-
-def endsWithClosingDoubleQuote (t : CleanText) : Bool :=
-  match t.chars.getLast? with
-  | some c => isClosingDoubleQuote c
-  | none => false
-
-theorem isCleanChars_reverse_eq (cs : List Char) :
-    isCleanChars cs.reverse = isCleanChars cs := by
-  simp [isCleanChars, List.all_reverse]
-
-private def isTrailingNoiseChar (c : Char) : Bool :=
-  c == ',' || c == ':' || c == ';' || isUnicodeWhitespace c
-
-private def stripTrailingNoiseRev (stripDot : Bool) (cs : List Char) : List Char :=
-  cs.dropWhile fun c => isTrailingNoiseChar c || (stripDot && c == '.')
-
 private def collapseDotRunRev (keepDot : Bool) : List Char → List Char
   | [] => if keepDot then ['.'] else []
   | c :: r =>
@@ -88,64 +70,17 @@ def collapseTerminalPunctClean (t : CleanText) : CleanText :=
     rw [isCleanChars_reverse_eq]
     exact t.clean⟩
 
-def stripTrailingDotClean (t : CleanText) : CleanText :=
-  match hRev : t.chars.reverse with
-  | '.' :: rest =>
-    ⟨rest.reverse, by
-      have h1 : isCleanChars t.chars.reverse = true := by
-        rw [isCleanChars_reverse_eq]; exact t.clean
-      rw [hRev] at h1
-      simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h1
-      rw [isCleanChars_reverse_eq]; exact h1.2⟩
-  | _ => t
-
 def stripTrailingCommasClean (t : CleanText) : CleanText :=
-  let rev := stripTrailingNoiseRev false t.chars.reverse
-  ⟨rev.reverse, by
-    rw [isCleanChars_reverse_eq]
-    exact Title.isCleanChars_dropWhile _ _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
+  stripTrailingWhere isTrailingNoiseChar t
 
 def stripTrailingCommasAndDotsClean (t : CleanText) : CleanText :=
-  let rev := stripTrailingNoiseRev true t.chars.reverse
-  ⟨rev.reverse, by
-    rw [isCleanChars_reverse_eq]
-    exact Title.isCleanChars_dropWhile _ _ (by rw [isCleanChars_reverse_eq]; exact t.clean)⟩
+  stripTrailingWhere (fun c => isTrailingNoiseChar c || c == '.') t
 
 def stripTrailingCommasAndCollapseDots (t : CleanText) : CleanText :=
   collapseTerminalPunctClean (stripTrailingCommasClean t)
 
-def hasUpperAscii (cs : List Char) : Bool :=
-  cs.any fun c => 'A' <= c && c <= 'Z'
-
-private def isAsciiAlpha (c : Char) : Bool :=
-  ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
-
-private def isAsciiUpper (c : Char) : Bool :=
-  'A' <= c && c <= 'Z'
-
-private def isAllUpperWord (cs : List Char) : Bool :=
-  let letters := cs.filter isAsciiAlpha
-  !letters.isEmpty && letters.all isAsciiUpper
-
-private def hasInternalUpper (cs : List Char) : Bool :=
-  match cs with
-  | [] | [_] => false
-  | _ :: rest => rest.any isAsciiUpper
-
 def capitalizeFirstChar (t : CleanText) : CleanText :=
-  match h : t.chars with
-  | [] => t
-  | c :: cs =>
-    if 'a' <= c && c <= 'z' then
-      ⟨Title.asciiToUpper c :: cs, by
-        have hClean := t.clean
-        rw [h] at hClean
-        simp only [isCleanChars, List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at hClean
-        have hUp : (!isForbiddenControl (Title.asciiToUpper c)) = true := by
-          unfold Title.asciiToUpper
-          split <;> first | rfl | (rw [hClean.1]; rfl)
-        simp only [isCleanChars, List.all_cons, hUp, hClean.2, Bool.and_self]⟩
-    else t
+  capitalizeFirstAsciiClean t
 
 private def isInitialLetterChar (c : Char) : Bool :=
   isAsciiAlpha c ||
@@ -181,30 +116,6 @@ termination_by cs.length
 
 def spaceDottedInitialsClean (t : CleanText) : CleanText :=
   ⟨spaceDottedInitialsChars t.chars, spaceDottedInitialsChars_clean t.chars t.clean⟩
-
-def splitOnCharClean (sep : Char) (dropEmpty : Bool) (t : CleanText) : List CleanText :=
-  let rec go (cur : List Char) (hCur : isCleanChars cur = true) (acc : List CleanText) :
-      (cs : List Char) → isCleanChars cs = true → List CleanText
-    | [], _ =>
-      let acc' :=
-        if dropEmpty && cur.isEmpty then acc
-        else ⟨cur.reverse, by rw [isCleanChars_reverse_eq]; exact hCur⟩ :: acc
-      acc'.reverse
-    | c :: rest, hAll =>
-      have hSplit : (!isForbiddenControl c) = true ∧ isCleanChars rest = true := by
-        simpa only [isCleanChars, List.all_cons, Bool.and_eq_true] using hAll
-      if c == sep then
-        let acc' :=
-          if dropEmpty && cur.isEmpty then acc
-          else ⟨cur.reverse, by rw [isCleanChars_reverse_eq]; exact hCur⟩ :: acc
-        go [] rfl acc' rest hSplit.2
-      else
-        go (c :: cur) (by simp only [isCleanChars, List.all_cons, hSplit.1, Bool.true_and]; exact hCur)
-          acc rest hSplit.2
-  go [] rfl [] t.chars t.clean
-
-def splitWordsClean (t : CleanText) : List CleanText :=
-  splitOnCharClean ' ' true t
 
 /-- APA 7th §6.17: sentence case capitalizes first word, proper nouns/acronyms, and word after subtitle punctuation. -/
 private def isSubtitleBreakChar (c : Char) : Bool :=
@@ -395,13 +306,6 @@ def renderContainerTitle (preserveCase : Bool) (c : ContainerTitle) : CleanText 
         let rendered := containerCaseWord (capNext || isLast || nextCap) w
         rendered :: mapWords (some (w.chars.map Title.asciiToLower)) nextCap ws
     CleanText.intercalate (ct " ") (mapWords none true words)
-
-private def isAcronymOrMixed (cs : List Char) : Bool :=
-  let uppers := cs.filter (fun c => 'A' <= c && c <= 'Z')
-  match cs with
-  | [] => false
-  | c :: rest =>
-    uppers.length >= 2 || (rest.any (fun x => 'A' <= x && x <= 'Z') && !('A' <= c && c <= 'Z'))
 
 def renderTextSentence (preserveCase : Bool) (t : CleanText) : CleanText :=
   let trimmed := stripTrailingCommasAndDotsClean (collapseTerminalPunctClean (Title.trimCollapseClean t))
