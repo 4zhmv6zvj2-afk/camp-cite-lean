@@ -67,7 +67,7 @@ def joinNamesAnd (names : List CleanText) : CleanText :=
     CleanText.append a (go rest)
 
 def endsWithTerminalPunct (cs : List Char) : Bool :=
-  match cs.reverse.dropWhile (fun c => c == '"' || c == '”') with
+  match cs.reverse.dropWhile isClosingDoubleQuote with
   | '.' :: _ | '?' :: _ | '!' :: _ => true
   | _ => false
 
@@ -366,11 +366,6 @@ def italicWorkHead (listAll : Bool) (r : CTRRecord) (suffix : Option Char) (titl
     formatRefCreators listAll r.creators ++
     [.plain (CleanText.concat [ct " ", yr, ct " "])] ++
     titleSeg
-
-def missingDiag (code : String) (msg : String) (id : RecordId) (sev : Severity := .error)
-    (hc : isCleanChars code.toList = true := by decide)
-    (hm : isCleanChars msg.toList = true := by decide) : Diagnostic :=
-  { code := ct code hc, severity := sev, recordId := some id, message := ct msg hm }
 
 end FormatCommon
 

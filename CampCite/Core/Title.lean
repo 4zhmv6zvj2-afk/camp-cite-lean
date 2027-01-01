@@ -41,7 +41,7 @@ private theorem asciiToLower_preserves_clean (c : Char) (h : isForbiddenControl 
   unfold asciiToLower
   split <;> first | rfl | exact h
 
-private theorem asciiToUpper_preserves_clean (c : Char) (h : isForbiddenControl c = false) :
+theorem asciiToUpper_preserves_clean (c : Char) (h : isForbiddenControl c = false) :
     isForbiddenControl (asciiToUpper c) = false := by
   unfold asciiToUpper
   split <;> first | rfl | exact h

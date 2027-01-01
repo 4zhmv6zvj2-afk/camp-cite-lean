@@ -5,21 +5,6 @@ namespace CampCite.HarvardAU.FormatText
 
 open CampCite.Core
 
-theorem isCleanChars_reverse_eq (cs : List Char) :
-    isCleanChars cs.reverse = isCleanChars cs := by
-  simp [isCleanChars, List.all_reverse]
-
-theorem isCleanChars_drop (n : Nat) (cs : List Char)
-    (h : isCleanChars cs = true) : isCleanChars (cs.drop n) = true := by
-  induction n generalizing cs with
-  | zero => exact h
-  | succ k ih =>
-    cases cs with
-    | nil => rfl
-    | cons _ rest =>
-      simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
-      exact ih rest h.2
-
 private theorem isCleanChars_flatMap_chars (xs : List CleanText) :
     isCleanChars (xs.flatMap CleanText.chars) = true := by
   induction xs with
@@ -38,25 +23,14 @@ private def intersperseClean (sep : CleanText) : List CleanText → List CleanTe
 def intercalateCleanLinear (sep : CleanText) (xs : List CleanText) : CleanText :=
   concatCleanLinear (intersperseClean sep xs)
 
-def stripTrailingDotClean (t : CleanText) : CleanText :=
-  match hRev : t.chars.reverse with
-  | '.' :: rest =>
-    ⟨rest.reverse, by
-      have h1 : isCleanChars t.chars.reverse = true := by
-        rw [isCleanChars_reverse_eq]; exact t.clean
-      rw [hRev] at h1
-      simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h1
-      rw [isCleanChars_reverse_eq]; exact h1.2⟩
-  | _ => t
-
 def stripTrailingCommasAndDotsClean (t : CleanText) : CleanText :=
-  Core.FormatNormalize.stripTrailingWhere (fun c => c == ',' || c == '.' || isUnicodeWhitespace c) t
+  stripTrailingWhere (fun c => c == ',' || c == '.' || isUnicodeWhitespace c) t
 
 def stripTrailingCommasClean (t : CleanText) : CleanText :=
-  Core.FormatNormalize.stripTrailingWhere (fun c => c == ',' || isUnicodeWhitespace c) t
+  stripTrailingWhere (fun c => c == ',' || isUnicodeWhitespace c) t
 
 def stripTrailingDotsClean (t : CleanText) : CleanText :=
-  Core.FormatNormalize.stripTrailingWhere (fun c => c == '.' || isUnicodeWhitespace c) t
+  stripTrailingWhere (fun c => c == '.' || isUnicodeWhitespace c) t
 
 def stripSingleTrailingDotChars (cs : List Char) : List Char :=
   match cs.reverse with
@@ -72,11 +46,6 @@ def stripStrayTrailingPeriod (t : CleanText) : CleanText :=
   | '.' :: '.' :: _ => stripTrailingDotsClean t1
   | '.' :: _ => stripTrailingDotClean t1
   | _ => t1
-
-def isAsciiUpper (c : Char) : Bool := 'A' <= c && c <= 'Z'
-def isAsciiLower (c : Char) : Bool := 'a' <= c && c <= 'z'
-def isAsciiAlpha (c : Char) : Bool := isAsciiUpper c || isAsciiLower c
-def isAsciiDigit (c : Char) : Bool := '0' <= c && c <= '9'
 
 def isLetterChar (c : Char) : Bool :=
   isAsciiAlpha c || c.toNat >= 0xC0
@@ -104,30 +73,6 @@ private theorem map_toAsciiHyphen_clean (cs : List Char) (h : isCleanChars cs = 
 
 def normalizeToAsciiHyphens (t : CleanText) : CleanText :=
   ⟨t.chars.map toAsciiHyphenChar, map_toAsciiHyphen_clean t.chars t.clean⟩
-
-def splitOnCharClean (sep : Char) (dropEmpty : Bool) (t : CleanText) : List CleanText :=
-  let rec go (cur : List Char) (hCur : isCleanChars cur = true) (acc : List CleanText) :
-      (cs : List Char) → isCleanChars cs = true → List CleanText
-    | [], _ =>
-      let acc' :=
-        if dropEmpty && cur.isEmpty then acc
-        else ⟨cur.reverse, by rw [isCleanChars_reverse_eq]; exact hCur⟩ :: acc
-      acc'.reverse
-    | c :: rest, hAll =>
-      have hSplit : (!isForbiddenControl c) = true ∧ isCleanChars rest = true := by
-        simpa only [isCleanChars, List.all_cons, Bool.and_eq_true] using hAll
-      if c == sep then
-        let acc' :=
-          if dropEmpty && cur.isEmpty then acc
-          else ⟨cur.reverse, by rw [isCleanChars_reverse_eq]; exact hCur⟩ :: acc
-        go [] rfl acc' rest hSplit.2
-      else
-        go (c :: cur) (by simp only [isCleanChars, List.all_cons, hSplit.1, Bool.true_and]; exact hCur)
-          acc rest hSplit.2
-  go [] rfl [] t.chars t.clean
-
-def splitWordsClean (t : CleanText) : List CleanText :=
-  splitOnCharClean ' ' true (Title.trimCollapseClean t)
 
 /-- Uppercase ASCII, Latin-1, and Latin Extended-A lowercase code points. -/
 def unicodeToUpper (c : Char) : Char :=

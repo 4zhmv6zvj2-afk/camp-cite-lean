@@ -74,7 +74,7 @@ def sameContributorList (ca cb : List Contributor) : Bool :=
   ca.length == cb.length && (ca.zip cb).all (fun p => sameContributorIdentity p.1 p.2)
 
 private def preserveMixedWord : TitleToken → TitleToken
-  | .plainWord w => if FormatCommon.hasUpperAscii w.chars then .properNoun w else .plainWord w
+  | .plainWord w => if hasUpperAscii w.chars then .properNoun w else .plainWord w
   | tok => tok
 
 def renderNoAuthorTitleText (r : APARecord) : CleanText :=
@@ -82,7 +82,7 @@ def renderNoAuthorTitleText (r : APARecord) : CleanText :=
     | some st => if st.isEmpty then FormatMeta.shortenNoAuthorTitle r.title else st
     | none => FormatMeta.shortenNoAuthorTitle r.title
   let wt' := if r.titlePreserveCase then { tokens := wt.tokens.map preserveMixedWord } else wt
-  FormatCommon.stripTrailingDotClean
+  stripTrailingDotClean
     (FormatCommon.collapseTerminalPunctClean (FormatCommon.renderTitleCase wt'))
 
 def reviewGenreBracket? (r : APARecord) : Option CleanText :=

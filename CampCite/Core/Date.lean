@@ -93,6 +93,20 @@ def formatAccessed (d : PartialDate) : CleanText :=
     else CleanText.concat [mn, sp, yr]
   | _, _ => yr
 
+def formatMonthDayYear (d : PartialDate) : CleanText :=
+  let sp := CleanText.mkClean " "
+  let yr := CleanText.ofNat d.year
+  match d.month, d.day with
+  | some m, some day =>
+    let mn := monthNameClean m
+    if mn.isEmpty then yr
+    else CleanText.concat [mn, sp, CleanText.ofNat day, CleanText.mkClean ", ", yr]
+  | some m, none =>
+    let mn := monthNameClean m
+    if mn.isEmpty then yr
+    else CleanText.concat [mn, sp, yr]
+  | none, _ => yr
+
 end PartialDate
 
 inductive DateStatus where

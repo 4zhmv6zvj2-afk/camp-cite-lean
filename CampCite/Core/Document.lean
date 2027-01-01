@@ -41,6 +41,14 @@ structure Diagnostic where
   message : CleanText
   deriving DecidableEq, Repr
 
+def missingDiag (code : String) (msg : String) (id : RecordId) (sev : Severity := .error)
+    (hc : isCleanChars code.toList = true := by decide)
+    (hm : isCleanChars msg.toList = true := by decide) : Diagnostic :=
+  { code := CleanText.mkClean code hc
+    severity := sev
+    recordId := some id
+    message := CleanText.mkClean msg hm }
+
 inductive Verdict where
   | ready
   | needsInput

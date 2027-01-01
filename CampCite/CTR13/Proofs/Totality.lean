@@ -97,9 +97,9 @@ theorem missing_title_emits_error_g02 (strict : Bool) (r : CTRRecord)
       d.severity = .error ∧ d.code = FormatCommon.ct "MISSING_TITLE" := by
   rcases hSec with h1 | h2
   . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields, Sections.G02.diagnose,
-      FormatCommon.missingDiag, h1, hEmp, CTRSection.isUnsupported]
+      missingDiag, FormatCommon.ct, h1, hEmp, CTRSection.isUnsupported]
   . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields, Sections.G02.diagnose,
-      FormatCommon.missingDiag, h2, hEmp, CTRSection.isUnsupported]
+      missingDiag, FormatCommon.ct, h2, hEmp, CTRSection.isUnsupported]
 
 theorem missing_journal_emits_error_g02 (strict : Bool) (r : CTRRecord)
     (hSec : r.ctrSection = .g02 .g2_1 ∨ r.ctrSection = .g02 .g2_2) (hNone : r.containerTitle = none) :
@@ -112,11 +112,11 @@ theorem missing_journal_emits_error_g02 (strict : Bool) (r : CTRRecord)
   rcases hSec with h1 | h2
   . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields,
       FormatNormalize.optCleanContainer, Core.FormatNormalize.optTrimContainer,
-      FormatCommon.isMissingContainer, Sections.G02.diagnose, FormatCommon.missingDiag,
+      FormatCommon.isMissingContainer, Sections.G02.diagnose, missingDiag, FormatCommon.ct,
       h1, hNone, CTRSection.isUnsupported]
   . simp [Audit.diagnoseRecord, FormatNormalize.normalizeOptionalFields,
       FormatNormalize.optCleanContainer, Core.FormatNormalize.optTrimContainer,
-      FormatCommon.isMissingContainer, Sections.G02.diagnose, FormatCommon.missingDiag,
+      FormatCommon.isMissingContainer, Sections.G02.diagnose, missingDiag, FormatCommon.ct,
       h2, hNone, CTRSection.isUnsupported]
 
 theorem missing_accessed_url_only_emits_diagnostic (strict : Bool) (sub : G01Sub)
