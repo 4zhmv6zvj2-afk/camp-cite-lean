@@ -352,8 +352,20 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.resolve-tag.outputs.tag_commit }}
           persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Checkout verified tag commit
+        env:
+          TAG_COMMIT: ${{ needs.resolve-tag.outputs.tag_commit }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "ERROR: invalid tag_commit '$TAG_COMMIT'." >&2
+            exit 1
+          fi
+          git checkout --detach "$TAG_COMMIT"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
