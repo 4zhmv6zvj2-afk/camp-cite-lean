@@ -15,7 +15,7 @@ This document defines the security boundaries, trust assumptions, and mitigation
 ## 2. Assets
 
 1. **Formal proof integrity:** Lean 4 kernel proofs restricted to `{propext, Quot.sound, Classical.choice}`, with zero escape hatches (`sorry`, `native_decide`, `partial`, `opaque`, `unsafe`, `@[extern]`, `@[implemented_by]`, `@[csimp]`, `panic!`) in `CampCite/` and proof modules.
-2. **Traceability & wire contracts:** `contracts/ctr13-traceability.json` (200 frozen `CTRSection` constructors: all 200 named constructors implemented, 0 named `explicitlyUnsupported`), `contracts/apa7-traceability.json` (37 frozen `APASection` constructors: 37 implemented Ch. 10–11 leaves, 0 named `explicitlyUnsupported`), `contracts/harvard-au-traceability.json` (25 frozen `HarvardAUSection` constructors: 25 implemented leaves, 0 `explicitlyUnsupported`), `contracts/ctr13-wire-schema.json`, `contracts/apa7-wire-schema.json`, and `contracts/harvard-au-wire-schema.json`.
+2. **Traceability & wire contracts:** `contracts/ctr13-traceability.json` (200 frozen `CTRSection` constructors: all 200 named constructors implemented, 0 named `explicitlyUnsupported`), `contracts/apa7-traceability.json` (37 frozen `APASection` constructors: 37 implemented leaves, including `.ch09_other` in Chapter 9 with the rest in Chapters 10–11, 0 named `explicitlyUnsupported`), `contracts/harvard-au-traceability.json` (25 frozen `HarvardAUSection` constructors: 25 implemented leaves, 0 `explicitlyUnsupported`), `contracts/ctr13-wire-schema.json`, `contracts/apa7-wire-schema.json`, and `contracts/harvard-au-wire-schema.json`.
 3. **Copyright and IP hygiene:** Clean git history free of *Cite Them Right* (13th ed.) PDFs, verbatim handbook prose/examples, secrets, real user/volume paths, and non-RFC personal data.
 4. **Release integrity:** Annotated `vX.Y.Z` tags on `main`, 4-platform binaries (`macos-arm64`, `linux-x64`, `linux-arm64`, `windows-x64`), `SHA256SUMS.txt`, `release-manifest.json`, and GitHub Release immutability.
 5. **Host safety on user workstations:** Bounded memory, CPU, and I/O when `camp-cite-cli` processes untrusted JSON on `stdin`.
@@ -43,7 +43,7 @@ Additional wire-surface mitigations:
 
 - **Zero `Lean.Data.Json`:** Avoids `partial` parsers, `IO`/`unsafe` compiler libraries, and ~110 MB `libLean.a` linkage.
 - **Strict schema decoding:** Rejects duplicate object keys (`duplicateKey`), unknown fields (`unknownField`), invalid UTF-8, and malformed `\uXXXX` escapes (`invalidEscape`).
-- **Post-unescape text & URL hygiene:** Every decoded string passes `CleanText` (`noControlOrBiDi`, blocking C0 `U+0000`-`U+001F`, DEL/C1 `U+007F`-`U+009F`, and Unicode BiDi controls `U+202A`-`U+202E`, `U+2066`-`U+2069`, `U+200E`-`U+200F`, `U+061C`) and `NormalizedUrl` validation before entering `CampCite.CTR13`, `CampCite.APA7`, or `CampCite.HarvardAU`.
+- **Post-unescape text & URL hygiene:** Every decoded string passes `CleanText` (`isForbiddenControl`, blocking C0 `U+0000`-`U+001F`, DEL/C1 `U+007F`-`U+009F`, and Unicode BiDi controls `U+202A`-`U+202E`, `U+2066`-`U+2069`, `U+200E`-`U+200F`, `U+061C`) and `NormalizedUrl` validation before entering `CampCite.CTR13`, `CampCite.APA7`, or `CampCite.HarvardAU`.
 - **Bounded structured errors:** Malformed inputs and unexpected CLI flags exit with status `2` and emit a typed JSON `WireError` on `stderr`, never partial bibliography output on `stdout`.
 - **Proved wire invariants:** Bounded round-trip soundness (`decodeDocumentJson` / `decodeAPADocumentJson` / `decodeStyleRequestJson`), publisher-place non-interference (`WireNonInterference.lean`, `WireAPA7Proofs.lean`), and static `accessedDate` non-interference (`isDynamicWeb = false` in `WireAPA7Proofs.lean`) are kernel-checked and verified against golden valid and rejection vectors in Gate 8 (`scripts/check_wire_contract.py`).
 
@@ -72,9 +72,9 @@ Compliance relies on two distinct links that are never conflated:
 - Gate 6 (`scripts/check_hygiene.py`) scans both the working tree and full git commit history for forbidden paths (`local-oracle/`, `local-references/`, `.pdf`), real home or mounted volume paths, secret prefixes/private keys, literal `U+00B7`, and non-RFC email domains.
 - Tracked synthetic golden CLI suites (`Tests/CoreGoldenVectors.json`, `Tests/CTR13LeafVectors.json`, `Tests/APAGoldenVectors.json`, `Tests/HarvardAUGoldenVectors.json`, and `Tests/CrossStyleSyntheticBank.json`) use structurally isomorphic synthetic data with synthetic RFC-reserved `example.org` and `10.5555/example.*` DOI URLs.
 
-## 8. Private-to-public release handoff
+## 8. Release handoff to `essay-writer-public`
 
-Stages 0-3 remain in a private repository (`4zhmv6zvj2-afk/camp-cite-lean`) with zero wiring into `essay-writer-public`. Because copyright hygiene is enforced from commit 1, Stage 4 handoff supports two clean paths without exposing private credentials to public CI:
+Stages 0-3 run in the public repository `4zhmv6zvj2-afk/camp-cite-lean` with zero wiring into `essay-writer-public`. Because copyright hygiene is enforced from commit 1, Stage 4 handoff supports two clean paths without exposing private handbook credentials to CI:
 
-1. **Public repository / release mirror at `v1.0.0`:** Enable GitHub Private Vulnerability Reporting and branch protection on `main` before making the repository public; `essay-writer-public` then pins an immutable `vX.Y.Z` tag, commit SHA, and artifact SHA-256.
+1. **Immutable release pins from this repository:** `essay-writer-public` pins an immutable `vX.Y.Z` tag, commit SHA, and artifact SHA-256 from published releases on `4zhmv6zvj2-afk/camp-cite-lean` (with GitHub Private Vulnerability Reporting and branch protection on `main` as ongoing controls).
 2. **Maintainer-synced vendored artifact:** Commit a verified release artifact alongside `release-manifest.json`, `SHA256SUMS.txt`, and `THIRD_PARTY.md` (including `libgmp` LGPL compliance review if Way 1 native binaries ship) via a signed-off sync PR in `essay-writer-public`.

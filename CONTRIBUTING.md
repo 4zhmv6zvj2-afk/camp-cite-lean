@@ -27,12 +27,12 @@ The runner builds with `warningAsError = true` (set in `lakefile.toml`), runs `l
 3. Run `python3 scripts/run_gates.py` locally and confirm every gate passes.
 4. Complete an independent code review and security diff review.
 5. Push through `.githooks/pre-push` (it scrubs `GIT_*` env vars, skips delete-only pushes, and always runs the full gate suite).
-6. Wait for green Linux CI (`Gates (ubuntu-24.04)`) before merging.
+6. Wait for green CI (full gates on `ubuntu-24.04`; on non-docs pull requests, the CLI smoke jobs on macOS arm64, Linux arm64, and Windows as well) before merging.
 
 ## CI and release policy
 
-- `main` and pull request CI run the full gate suite on `ubuntu-24.04` to keep builds reproducible and runner usage minimal. Pull requests also run the existing CLI smoke jobs on macOS arm64 (`macos-latest`), Linux arm64 (`ubuntu-24.04-arm`), and Windows (`windows-latest`), which build `camp-cite-cli` and verify the wire contract on each platform.
+- `main` and pull request CI run the full gate suite on `ubuntu-24.04` to keep builds reproducible and runner usage minimal. Non-docs pull requests also run the existing CLI smoke jobs on macOS arm64 (`macos-latest`), Linux arm64 (`ubuntu-24.04-arm`), and Windows (`windows-latest`), which build `camp-cite-cli` and verify the wire contract on each platform; docs-only pull requests skip those smoke jobs.
 - Pull requests changing strictly `docs/*` or root `*.md` run only `check_file_sizes.py`, `check_hygiene.py`, and `check_release_version.py` without installing or building Lean; non-PR events (`push` to `main`, `workflow_dispatch`, and any future tag trigger), empty, failed, or mismatched diffs, and all other paths fail closed to the full gate suite, and `.github/workflows/release.yml` remains uncached and clean-build.
-- All GitHub Actions are pinned to full 40-char commit SHAs with `persist-credentials: false` and `permissions: contents: read`.
+- GitHub Actions are pinned to full 40-char commit SHAs with `persist-credentials: false`; most jobs use `permissions: contents: read`, except `.github/workflows/release.yml` `publish-draft-release` (`contents: write` under `environment: release`) and `.github/workflows/zizmor.yml` `zizmor` (`contents: read`, `security-events: write`, `actions: read`).
 - Both `elan` and the Lean toolchain archive are verified against hardcoded SHA-256 checksums in `.github/workflows/ci.yml`.
 - Releases (Stage 3+) are manual `workflow_dispatch` runs from `main` with annotated `vX.Y.Z` tags and privilege-separated build/publish jobs.
