@@ -18,7 +18,7 @@ Verification is split into three distinct layers matching the two-problem bounda
 
 - Stored exclusively under gitignored `local-oracle/` and `local-references/`.
 - `scripts/run_local_oracle.py` refuses to run when any of `CI`, `GITHUB_ACTIONS`, `BUILDKITE`, `GITLAB_CI`, or `CIRCLECI` is set to `1`, `true`, or `yes` (case-insensitive), never echoes verbatim handbook text, and writes a redacted attestation (`local-oracle/attestation.json` with commit SHA, edition, pass/fail count, and hashed summary).
-- Treated as a separate maintainer checkpoint alongside green CI (full gates on Linux; non-docs pull requests also run cross-platform CLI smoke jobs).
+- Treated as a separate maintainer checkpoint alongside green CI (non-docs pull requests run the full gate suite on Linux plus cross-platform CLI smoke jobs; docs-only pull requests run the shorter docs-only gate subset).
 
 ## 3b. Cross-style question bank (3-bucket classification)
 
