@@ -17,12 +17,6 @@ def stripArxivPrefix (t : CleanText) : CleanText :=
       "arxiv:", "arxiv "].map String.toList)
     (Title.trimCollapseClean t) false
 
-private def isAsciiAlnum (c : Char) : Bool :=
-  ('0' <= c && c <= '9') || ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
-
-private def isAsciiDigit (c : Char) : Bool :=
-  '0' <= c && c <= '9'
-
 private def hasDoubleSlash : List Char → Bool
   | '/' :: '/' :: _ => true
   | _ :: rest => hasDoubleSlash rest

@@ -52,17 +52,7 @@ def dateWithSuffix (ds : DateStatus) (suffix : Option Char) (isOngoing : Bool :=
   attachSuffix (dateBaseText ds isOngoing) (needsHyphenSuffix ds isOngoing) suffix
 
 def formatMonthDayYear (d : PartialDate) : CleanText :=
-  let yr := CleanText.ofNat d.year
-  match d.month, d.day with
-  | some m, some day =>
-    let mn := PartialDate.monthNameClean m
-    if mn.isEmpty then yr
-    else CleanText.concat [mn, ct " ", CleanText.ofNat day, ct ", ", yr]
-  | some m, none =>
-    let mn := PartialDate.monthNameClean m
-    if mn.isEmpty then yr
-    else CleanText.concat [mn, ct " ", yr]
-  | none, _ => yr
+  PartialDate.formatMonthDayYear d
 
 private def fmtMonthDay (m : Nat) (dayOpt : Option Nat) : Option CleanText :=
   let mn := PartialDate.monthNameClean m
@@ -73,13 +63,13 @@ private def fmtMonthDay (m : Nat) (dayOpt : Option Nat) : Option CleanText :=
     | none => some mn
 
 private def splitSeasonParts (t : CleanText) : List CleanText :=
-  (FormatCommon.splitOnCharClean '-' true t).flatMap (FormatCommon.splitOnCharClean '–' true)
+  (splitOnCharClean '-' true t).flatMap (splitOnCharClean '–' true)
 
 private def capitalizeSeasonPart (part : CleanText) : Option CleanText :=
   match Core.FormatNormalize.optTrimNonBlank (some part) with
   | none => none
   | some p =>
-    let words := (FormatCommon.splitWordsClean p).map Title.capitalizeClean
+    let words := (splitWordsClean p).map Title.capitalizeClean
     if words.isEmpty then none else some (CleanText.intercalate (ct " ") words)
 
 private def normalizeSeasonClean (s : CleanText) : Option CleanText :=

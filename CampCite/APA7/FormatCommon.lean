@@ -17,17 +17,6 @@ inductive APASegment where
 
 namespace FormatCommon
 
-private theorem isCleanChars_drop (n : Nat) (cs : List Char)
-    (h : isCleanChars cs = true) : isCleanChars (cs.drop n) = true := by
-  induction n generalizing cs with
-  | zero => exact h
-  | succ k ih =>
-    cases cs with
-    | nil => rfl
-    | cons c rest =>
-      simp only [isCleanChars, List.all_cons, Bool.and_eq_true] at h
-      exact ih rest h.2
-
 private def insertBeforeLastClean (ins : Char) (hIns : isForbiddenControl ins = false)
     (t : CleanText) : CleanText :=
   match hRev : t.chars.reverse with
@@ -89,14 +78,9 @@ def appendCommaInsideQuote (t : CleanText) : CleanText :=
 /-- APA 7th §9.35: canonicalize DOI prefix to `https://doi.org/`. -/
 def normalizeDoiClean (raw : CleanText) : CleanText :=
   let low := raw.chars.map Title.asciiToLower
-  let dropN :=
-    if listHasPrefix low "https://doi.org/".toList then some 16
-    else if listHasPrefix low "https://dx.doi.org/".toList then some 19
-    else if listHasPrefix low "http://dx.doi.org/".toList then some 18
-    else if listHasPrefix low "http://doi.org/".toList then some 15
-    else none
-  match dropN with
-  | some n =>
+  match stripDoiPrefixChars low with
+  | some rest =>
+    let n := low.length - rest.length
     let suf : CleanText := ⟨raw.chars.drop n, isCleanChars_drop n raw.chars raw.clean⟩
     CleanText.append (ct "https://doi.org/") suf
   | none => raw
@@ -208,30 +192,14 @@ def normalizeOrgAPA (o : Organisation) : Organisation :=
 def personRefNameAPA (p : Person) : CleanText :=
   let p' := normalizePersonAPA p
   if p'.isMononym then p'.surname
-  else if p'.isStaticOrder then
-    let base :=
-      if p'.initials.isEmpty then p'.surname
-      else if p'.surname.isEmpty then p'.initials
-      else CleanText.concat [p'.surname, ct " ", p'.initials]
-    match p'.suffix with
-    | none => base
-    | some suf => CleanText.concat [base, ct ", ", suf]
-  else
-    personRefName p'
+  else if p'.isStaticOrder then personStaticOrderName p'
+  else personRefName p'
 
 def personNaturalNameAPA (p : Person) : CleanText :=
   let p' := normalizePersonAPA p
   if p'.isMononym then p'.surname
-  else if p'.isStaticOrder then
-    let base :=
-      if p'.initials.isEmpty then p'.surname
-      else if p'.surname.isEmpty then p'.initials
-      else CleanText.concat [p'.surname, ct " ", p'.initials]
-    match p'.suffix with
-    | none => base
-    | some suf => CleanText.concat [base, ct ", ", suf]
-  else
-    personInitialsFirst p'
+  else if p'.isStaticOrder then personStaticOrderName p'
+  else personInitialsFirst p'
 
 def contributorRefNameAPA : Contributor → CleanText
   | .person p => personRefNameAPA p
@@ -347,11 +315,6 @@ def originalWorkSegments (origDate : Option PartialDate) (origTitle : Option Wor
          .plain (CleanText.concat [ct ", ", yr, ct ")"])]
     | none =>
       [.plain (CleanText.concat [ct " (Original work ", verb, ct " ", yr, ct ")"])]
-
-def missingDiag (code : String) (msg : String) (id : RecordId) (sev : Severity := .error)
-    (hc : isCleanChars code.toList = true := by decide)
-    (hm : isCleanChars msg.toList = true := by decide) : Diagnostic :=
-  { code := ct code hc, severity := sev, recordId := some id, message := ct msg hm }
 
 end FormatCommon
 

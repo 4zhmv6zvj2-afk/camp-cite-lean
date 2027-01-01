@@ -58,11 +58,6 @@ inductive USLegalKind where
   | statute
   deriving DecidableEq, Repr
 
-def containsSublist : List Char → List Char → Bool
-  | _, [] => true
-  | [], _ :: _ => false
-  | h :: t, needle => listHasPrefix (h :: t) needle || containsSublist t needle
-
 private def hasNeedleFolded (haystack : List Char) (needle : String) : Bool :=
   containsSublist (foldSortChars haystack) needle.toList
 

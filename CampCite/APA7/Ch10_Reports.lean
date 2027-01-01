@@ -23,15 +23,12 @@ private def reportContainedMarkers : List (List Char) :=
    "monograph no.", "monograph no", "paper no.", "paper no",
    "series no.", "series no"].map String.toList
 
-private def isAsciiAlphaChar (c : Char) : Bool :=
-  ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
-
 private def hasWordPrefix (cs pref : List Char) : Bool :=
   let low := cs.map Title.asciiToLower
   if listHasPrefix low pref then
     match low.drop pref.length with
     | [] => true
-    | c :: _ => !isAsciiAlphaChar c
+    | c :: _ => !isAsciiAlpha c
   else false
 
 private def hasContainedMarkerWithId (cs pat : List Char) : Bool :=
@@ -44,9 +41,8 @@ private def hasContainedMarkerWithId (cs pat : List Char) : Bool :=
         match (c :: rest).drop pat.length with
         | [] => false
         | next :: tail =>
-          !isAsciiAlphaChar next &&
-          (next :: tail).any (fun x => isAsciiAlphaChar x || ('0' <= x && x <= '9'))
-      hit || go (isAsciiAlphaChar c) rest
+          !isAsciiAlpha next && (next :: tail).any isAsciiAlnum
+      hit || go (isAsciiAlpha c) rest
   go false low
 
 private def hasAgencyPrefixedReportMarker (cs : List Char) : Bool :=

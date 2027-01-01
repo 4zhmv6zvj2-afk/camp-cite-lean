@@ -220,6 +220,16 @@ def contributorInTextName (withInitials : Bool) : Contributor → CleanText
   | .person p => personInTextName withInitials p
   | .organisation o => if CleanText.isBlank o.name then CleanText.empty else o.name
 
+def personStaticOrderName (p : Person)
+    (suffixSep : CleanText := CleanText.mkClean ", ") : CleanText :=
+  let base :=
+    if p.initials.isEmpty then p.surname
+    else if p.surname.isEmpty then p.initials
+    else CleanText.concat [p.surname, CleanText.mkClean " ", p.initials]
+  match p.suffix with
+  | none => base
+  | some suf => CleanText.concat [base, suffixSep, suf]
+
 def contributorRefName : Contributor → CleanText
   | .person p => personRefName p
   | .organisation o => if CleanText.isBlank o.name then CleanText.empty else o.name

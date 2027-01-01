@@ -35,15 +35,6 @@ private def bareHandlePlatforms : List (List Char) :=
   ["reddit", "quora", "stack overflow", "stackoverflow", "hacker news",
    "github", "gitlab", "forum", "discourse"].map String.toList
 
-private def containsAsciiSublist (hay needle : List Char) : Bool :=
-  match needle with
-  | [] => true
-  | _ =>
-    let rec go : List Char → Bool
-      | [] => false
-      | c :: cs => listHasPrefix (c :: cs) needle || go cs
-    go hay
-
 def normalizeHandleAPA? (h : CleanText) (prependAt : Bool := true) : Option CleanText :=
   let t := Title.trimCollapseClean h
   match t.chars with
@@ -68,7 +59,7 @@ def normalizeHandleForRecordAPA? (r : APARecord) (h : CleanText) : Option CleanT
     | none => []
   let isForum :=
     r.apaSection == .ch10_15_social &&
-    (bareHandlePlatforms.contains platLow || containsAsciiSublist genreLow "forum".toList)
+    (bareHandlePlatforms.contains platLow || containsSublist genreLow "forum".toList)
   normalizeHandleAPA? h (!isForum)
 
 def stripOuterPairClean (openC closeC : Char) (t : CleanText) : CleanText :=
@@ -165,22 +156,6 @@ def formatBookVolume? (v : CleanText) : Option CleanText :=
       if isPlural then some (CleanText.append (ct "Vols. ") body)
       else some (CleanText.append (ct "Vol. ") body)
 
-private def parseAsciiNat? : List Char → Option Nat
-  | [] => none
-  | cs =>
-    cs.foldlM (fun acc c =>
-      if '0' <= c && c <= '9' then some (acc * 10 + (c.toNat - '0'.toNat))
-      else none) 0
-
-private def ordinalSuffixEd (n : Nat) : CleanText :=
-  let rem100 := n % 100
-  if rem100 == 11 || rem100 == 12 || rem100 == 13 then ct "th ed."
-  else match n % 10 with
-    | 1 => ct "st ed."
-    | 2 => ct "nd ed."
-    | 3 => ct "rd ed."
-    | _ => ct "th ed."
-
 private def normalizeUkEdnClean (t : CleanText) : CleanText :=
   let lowRev := t.chars.reverse.map Title.asciiToLower
   let dropCount :=
@@ -198,7 +173,7 @@ private def normalizeUkEdnClean (t : CleanText) : CleanText :=
     | none => t
 
 private def parseBareOrdinalNat? (cs : List Char) : Option Nat :=
-  let digits := cs.takeWhile (fun c => '0' <= c && c <= '9')
+  let digits := cs.takeWhile isAsciiDigit
   let suf := (cs.drop digits.length).map Title.asciiToLower
   match parseAsciiNat? digits with
   | some n =>
@@ -214,10 +189,10 @@ def formatEditionAPA? (e : CleanText) : Option CleanText :=
     match parseAsciiNat? t.chars with
     | some n =>
       if n == 0 then none
-      else some (CleanText.append (CleanText.ofNat n) (ordinalSuffixEd n))
+      else some (CleanText.concat [CleanText.ofNat n, ordinalSuffix n, ct " ed."])
     | none =>
       match parseBareOrdinalNat? t.chars with
-      | some n => some (CleanText.append (CleanText.ofNat n) (ordinalSuffixEd n))
+      | some n => some (CleanText.concat [CleanText.ofNat n, ordinalSuffix n, ct " ed."])
       | none => some (normalizeUkEdnClean t)
 
 def cleanVersionBody? (v : CleanText) : Option CleanText :=
