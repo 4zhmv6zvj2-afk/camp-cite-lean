@@ -154,12 +154,13 @@ class TestReleaseWorkflow(unittest.TestCase):
             "validate",
             "build-macos",
             "build-linux",
+            "build-linux-arm64",
             "build-windows",
             "publish-draft-release",
         }
         self.assertEqual(set(jobs), expected_jobs)
         self.assertEqual(_extract_needs(jobs["resolve-tag"]), [])
-        for parallel_job in ("validate", "build-macos", "build-linux", "build-windows"):
+        for parallel_job in ("validate", "build-macos", "build-linux", "build-linux-arm64", "build-windows"):
             with self.subTest(job=parallel_job):
                 self.assertEqual(_extract_needs(jobs[parallel_job]), ["resolve-tag"])
                 self.assertEqual(_extract_contents_permission(jobs[parallel_job]), "read")
@@ -168,7 +169,7 @@ class TestReleaseWorkflow(unittest.TestCase):
         self.assertIn('rel.get("draft") is False', jobs["resolve-tag"])
         self.assertEqual(
             _extract_needs(jobs["publish-draft-release"]),
-            ["resolve-tag", "validate", "build-macos", "build-linux", "build-windows"],
+            ["resolve-tag", "validate", "build-macos", "build-linux", "build-linux-arm64", "build-windows"],
         )
         self.assertEqual(_extract_contents_permission(jobs["publish-draft-release"]), "write")
         publish = jobs["publish-draft-release"]
@@ -218,6 +219,8 @@ class TestReleaseWorkflow(unittest.TestCase):
             "contracts/harvard-au-traceability.json",
         }
         self.assertTrue(expected_contracts.issubset(listed), f"missing: {sorted(expected_contracts - listed)}")
+        self.assertIn("release-staging/camp-cite-cli-linux-arm64", listed)
+        self.assertIn("release-staging/SHA256SUMS-linux-arm64.txt", listed)
         for asset in sorted(expected_contracts):
             with self.subTest(asset=asset):
                 self.assertTrue((ROOT / asset).is_file(), f"missing contract asset: {asset}")
@@ -225,13 +228,15 @@ class TestReleaseWorkflow(unittest.TestCase):
     def test_ci_smoke_macos_skips_push_keeps_pr_and_dispatch(self) -> None:
         text = CI_YML.read_text(encoding="utf-8")
         jobs = _parse_workflow_jobs(text)
-        smoke = jobs["smoke-macos"]
-        if_match = re.search(r"^    if:\s*(.+)$", smoke, re.MULTILINE)
-        self.assertIsNotNone(if_match, "smoke-macos is missing job-level if condition")
-        cond = if_match.group(1).strip()
-        self.assertIn("github.event_name != 'push'", cond)
-        self.assertIn("needs.changes.outputs.docs_only != 'true'", cond)
-        self.assertNotIn("github.event_name == 'pull_request'", cond)
+        for smoke_job in ("smoke-macos", "smoke-linux-arm64"):
+            with self.subTest(job=smoke_job):
+                smoke = jobs[smoke_job]
+                if_match = re.search(r"^    if:\s*(.+)$", smoke, re.MULTILINE)
+                self.assertIsNotNone(if_match, f"{smoke_job} is missing job-level if condition")
+                cond = if_match.group(1).strip()
+                self.assertIn("github.event_name != 'push'", cond)
+                self.assertIn("needs.changes.outputs.docs_only != 'true'", cond)
+                self.assertNotIn("github.event_name == 'pull_request'", cond)
         self.assertIn("name: Gates (ubuntu-24.04)", jobs["gates"])
         self.assertIn("fetch-depth: 0", jobs["gates"])
         self.assertIn("cancel-in-progress: true", text)

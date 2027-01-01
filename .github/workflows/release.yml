@@ -19,10 +19,12 @@ env:
   ELAN_VERSION: v4.5.0
   ELAN_MACOS_ARM64_SHA256: 168e74a381e01c4d6d322f04dc72ab08fec416cbfb3aaa7805f209231f61acf6
   ELAN_LINUX_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+  ELAN_LINUX_ARM64_SHA256: bcbd317af7c5b6a14c55cbaa601045f4bd2513ec36ae38cc0764bd894e270695
   ELAN_WINDOWS_SHA256: 299606d5465efeb44be5601366c4867e668ca0bad96cf3d4e25654f8e271853c
   LEAN_VERSION: v4.37.1
   LEAN_MACOS_ARM64_SHA256: 9a8b6e4ada5a92736a48dbb841fe7ce8a87a716adaa1b55cf84734e6c73f409d
   LEAN_LINUX_SHA256: dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
+  LEAN_LINUX_ARM64_SHA256: 58a922df91f3ffb084639f0cacc2cf370716c520a41d26c2a4da7e22fc31078f
   LEAN_WINDOWS_SHA256: 9d68c16e1b2c98cc7ffd6540ffaa1c4bc58cb0690263a7d7c892fe9d329df463
 
 jobs:
@@ -331,6 +333,81 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  build-linux-arm64:
+    name: Build Linux arm64 (ubuntu-24.04-arm)
+    needs: resolve-tag
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - name: Assert Linux aarch64 host
+        run: |
+          set -euo pipefail
+          arch=$(uname -m)
+          if [ "$arch" != "aarch64" ]; then
+            echo "ERROR: expected aarch64 runner, got '$arch'." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve-tag.outputs.tag_commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install hash-pinned Linux arm64 elan and Lean toolchain
+        run: |
+          set -euo pipefail
+          tmpdir=$(mktemp -d)
+          trap 'rm -rf "$tmpdir"' EXIT
+
+          curl -fsSL "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-aarch64-unknown-linux-gnu.tar.gz" \
+            -o "$tmpdir/elan.tar.gz"
+          echo "${ELAN_LINUX_ARM64_SHA256}  $tmpdir/elan.tar.gz" | sha256sum -c -
+          tar -xzf "$tmpdir/elan.tar.gz" -C "$tmpdir"
+          "$tmpdir/elan-init" -y --no-modify-path --default-toolchain none
+
+          curl -fsSL "https://github.com/leanprover/lean4/releases/download/${LEAN_VERSION}/lean-${LEAN_VERSION#v}-linux_aarch64.tar.zst" \
+            -o "$tmpdir/lean.tar.zst"
+          echo "${LEAN_LINUX_ARM64_SHA256}  $tmpdir/lean.tar.zst" | sha256sum -c -
+          mkdir -p "$tmpdir/lean" "$HOME/.elan/toolchains"
+          tar --use-compress-program=zstd -xf "$tmpdir/lean.tar.zst" -C "$tmpdir/lean" --strip-components=1
+          mv "$tmpdir/lean" "$HOME/.elan/toolchains/leanprover--lean4---${LEAN_VERSION}"
+          "$HOME/.elan/bin/elan" default "leanprover/lean4:${LEAN_VERSION}"
+
+      - name: Verify Lean toolchain on PATH
+        run: |
+          set -euo pipefail
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" --version
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Build, verify, strip, and checksum camp-cite-cli
+        run: |
+          set -euo pipefail
+          lake build camp-cite-cli
+          python3 scripts/check_wire_contract.py
+          mkdir -p dist
+          cp .lake/build/bin/camp-cite-cli dist/camp-cite-cli-linux-arm64
+          strip dist/camp-cite-cli-linux-arm64
+          python3 scripts/check_wire_contract.py --cli dist/camp-cite-cli-linux-arm64
+          ldd dist/camp-cite-cli-linux-arm64 || true
+          (cd dist && sha256sum camp-cite-cli-linux-arm64 > SHA256SUMS-linux-arm64.txt)
+          cat dist/SHA256SUMS-linux-arm64.txt
+
+      - name: Upload Linux arm64 artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: camp-cite-linux-arm64
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
   build-windows:
     name: Build Windows x64 (windows-latest)
     needs: resolve-tag
@@ -442,7 +519,7 @@ jobs:
 
   publish-draft-release:
     name: Publish draft GitHub Release
-    needs: [resolve-tag, validate, build-macos, build-linux, build-windows]
+    needs: [resolve-tag, validate, build-macos, build-linux, build-linux-arm64, build-windows]
     runs-on: ubuntu-24.04
     environment: release
     permissions:
@@ -458,7 +535,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Download all 3 platform build artifacts
+      - name: Download all 4 platform build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: release-staging
@@ -469,11 +546,11 @@ jobs:
         run: |
           set -euo pipefail
           cd release-staging
-          for sumfile in SHA256SUMS-macos-arm64.txt SHA256SUMS-linux-x64.txt SHA256SUMS-windows-x64.txt; do
+          for sumfile in SHA256SUMS-macos-arm64.txt SHA256SUMS-linux-x64.txt SHA256SUMS-linux-arm64.txt SHA256SUMS-windows-x64.txt; do
             test -f "$sumfile"
             sha256sum -c "$sumfile"
           done
-          LC_ALL=C sort -k2 SHA256SUMS-macos-arm64.txt SHA256SUMS-linux-x64.txt SHA256SUMS-windows-x64.txt > SHA256SUMS.txt
+          LC_ALL=C sort -k2 SHA256SUMS-macos-arm64.txt SHA256SUMS-linux-x64.txt SHA256SUMS-linux-arm64.txt SHA256SUMS-windows-x64.txt > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
 
       - name: Verify remote annotated tag and refuse modifying published releases
@@ -532,6 +609,7 @@ jobs:
           platform_binaries = {
               "macos-arm64": "camp-cite-cli-macos-arm64",
               "linux-x64": "camp-cite-cli-linux-x64",
+              "linux-arm64": "camp-cite-cli-linux-arm64",
               "windows-x64": "camp-cite-cli-windows-x64.exe",
           }
           platforms = {}
@@ -574,6 +652,10 @@ jobs:
                       "elan": os.environ["ELAN_LINUX_SHA256"],
                       "lean": os.environ["LEAN_LINUX_SHA256"],
                   },
+                  "linux-arm64": {
+                      "elan": os.environ["ELAN_LINUX_ARM64_SHA256"],
+                      "lean": os.environ["LEAN_LINUX_ARM64_SHA256"],
+                  },
                   "windows-x64": {
                       "elan": os.environ["ELAN_WINDOWS_SHA256"],
                       "lean": os.environ["LEAN_WINDOWS_SHA256"],
@@ -605,7 +687,7 @@ jobs:
           cat > "$notes_file" <<EOF
           Draft release \`${RELEASE_TAG}\` for commit \`${TAG_COMMIT}\`.
 
-          - Platforms: Apple Silicon macOS (\`arm64\`), Linux (\`x64\`), Windows (\`x64\`). Intel macOS is unsupported.
+          - Platforms: Apple Silicon macOS (\`arm64\`), Linux (\`x64\`, \`arm64\`), Windows (\`x64\`). Intel macOS is unsupported.
           - Traceability: ${TRACEABILITY_SUMMARY}
           - Verification: inspect \`release-manifest.json\`, \`SHA256SUMS.txt\`, \`THIRD_PARTY.md\`, and local verbatim oracle attestation before publishing.
           EOF
@@ -613,9 +695,11 @@ jobs:
           assets=(
             release-staging/camp-cite-cli-macos-arm64
             release-staging/camp-cite-cli-linux-x64
+            release-staging/camp-cite-cli-linux-arm64
             release-staging/camp-cite-cli-windows-x64.exe
             release-staging/SHA256SUMS-macos-arm64.txt
             release-staging/SHA256SUMS-linux-x64.txt
+            release-staging/SHA256SUMS-linux-arm64.txt
             release-staging/SHA256SUMS-windows-x64.txt
             release-staging/SHA256SUMS.txt
             release-staging/release-manifest.json
