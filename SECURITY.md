@@ -9,7 +9,7 @@ Report security issues via GitHub Private Vulnerability Reporting on this reposi
 - Zero external Lake packages are permitted in `lakefile.toml` during Stages 0-3.
 - All GitHub Actions in `.github/workflows/` are pinned to full 40-character commit SHAs with `persist-credentials: false` and minimal `permissions`.
 - `elan` and the Lean toolchain archive are verified against hardcoded SHA-256 checksums before execution in CI.
-- `CampCite.Core`, `CampCite.CTR13`, and `CampCite.Export` forbid `IO`, `Lean.*`, and compile-time metaprogramming escape hatches (`#eval`, `initialize`, `elab`, `macro`, `set_option`).
+- `CampCite.Core`, `CampCite.CTR13`, `CampCite.APA7`, `CampCite.HarvardAU`, and `CampCite.Export` forbid `IO`, `Lean.*`, and compile-time metaprogramming escape hatches (`#eval`, `initialize`, `elab`, `macro`, `set_option`).
 - `Tools.AuditAxioms` is offline dev/CI tooling only and is never linked into shipping binaries.
 
 ## Data and copyright boundaries

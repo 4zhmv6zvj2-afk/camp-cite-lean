@@ -31,7 +31,7 @@ The runner builds with `warningAsError = true` (set in `lakefile.toml`), runs `l
 
 ## CI and release policy
 
-- PR and `main` CI run Linux-only on `ubuntu-24.04` to keep builds reproducible and runner usage minimal. Do not add `macos-*` or `windows-*` jobs to PR CI.
+- `main` and pull request CI run the full gate suite on `ubuntu-24.04` to keep builds reproducible and runner usage minimal. Pull requests also run the existing CLI smoke jobs on macOS arm64 (`macos-latest`), Linux arm64 (`ubuntu-24.04-arm`), and Windows (`windows-latest`), which build `camp-cite-cli` and verify the wire contract on each platform.
 - Pull requests changing strictly `docs/*` or root `*.md` run only `check_file_sizes.py`, `check_hygiene.py`, and `check_release_version.py` without installing or building Lean; non-PR events (`push` to `main`, `workflow_dispatch`, and any future tag trigger), empty, failed, or mismatched diffs, and all other paths fail closed to the full gate suite, and `.github/workflows/release.yml` remains uncached and clean-build.
 - All GitHub Actions are pinned to full 40-char commit SHAs with `persist-credentials: false` and `permissions: contents: read`.
 - Both `elan` and the Lean toolchain archive are verified against hardcoded SHA-256 checksums in `.github/workflows/ci.yml`.

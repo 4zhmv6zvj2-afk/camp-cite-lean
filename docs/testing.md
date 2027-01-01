@@ -6,7 +6,7 @@ Verification is split into three distinct layers matching the two-problem bounda
 
 - Pure theorems over `CampCite.Core`, `CampCite.CTR13`, `CampCite.APA7`, `CampCite.HarvardAU`, and `CampCite.Export` checked by Lean's kernel with `warningAsError = true` in `lakefile.toml`.
 - Verified post-build by `Tools/AuditAxioms.lean` so no proof or private helper (`_private.*`) introduces extra axioms, `sorry`, `native_decide`, or compiler escape hatches.
-- `CampCite/Core/Smoke.lean`, `CampCite/CTR13/Smoke.lean`, `Tests/Smoke.lean`, and `Tests/WireVectors.lean` exercise the build, wire codecs, test driver, and Environment auditor end to end.
+- `CampCite/Core/Smoke.lean`, `CampCite/CTR13/Smoke.lean`, `Tests/Smoke.lean`, and `Tests/WireVectors.lean` exercise the build, wire codecs, and test driver end to end; Gate 3 runs the Environment auditor separately.
 
 ## 2. End-to-end synthetic golden CLI vectors
 
