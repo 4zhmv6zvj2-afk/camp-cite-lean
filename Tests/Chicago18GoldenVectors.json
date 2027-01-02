@@ -1788,7 +1788,7 @@
                 "text": "publishing"
               }
             ],
-            "containerTitle": "Atlantic Review",
+            "containerTitle": "Harbour Review",
             "url": "https://example.org/mag/scholarly-publishing"
           },
           {
@@ -1971,9 +1971,9 @@
         },
         {
           "recordId": "mag1",
-          "plain": "Osei, Amara. \"Notes on Scholarly Publishing.\" Atlantic Review, April 12, 2024. https://example.org/mag/scholarly-publishing.",
+          "plain": "Osei, Amara. \"Notes on Scholarly Publishing.\" Harbour Review, April 12, 2024. https://example.org/mag/scholarly-publishing.",
           "expectedItalics": [
-            "Atlantic Review"
+            "Harbour Review"
           ]
         },
         {
@@ -1989,9 +1989,9 @@
         {
           "number": 1,
           "clusterId": "c1",
-          "plain": "Amara Osei, \"Notes on Scholarly Publishing,\" Atlantic Review, April 12, 2024, https://example.org/mag/scholarly-publishing.",
+          "plain": "Amara Osei, \"Notes on Scholarly Publishing,\" Harbour Review, April 12, 2024, https://example.org/mag/scholarly-publishing.",
           "expectedItalics": [
-            "Atlantic Review"
+            "Harbour Review"
           ]
         },
         {
@@ -2057,7 +2057,7 @@
                 "text": "publishing"
               }
             ],
-            "containerTitle": "Atlantic Review",
+            "containerTitle": "Harbour Review",
             "url": "https://example.org/mag/scholarly-publishing"
           },
           {
@@ -2220,9 +2220,9 @@
         },
         {
           "recordId": "mag1",
-          "plain": "Osei, Amara. 2024. \"Notes on Scholarly Publishing.\" Atlantic Review, April 12. https://example.org/mag/scholarly-publishing.",
+          "plain": "Osei, Amara. 2024. \"Notes on Scholarly Publishing.\" Harbour Review, April 12. https://example.org/mag/scholarly-publishing.",
           "expectedItalics": [
-            "Atlantic Review"
+            "Harbour Review"
           ]
         },
         {
@@ -2339,7 +2339,7 @@
               }
             ],
             "handle": "@nbramwell",
-            "platform": "Bluesky",
+            "platform": "MicroPost",
             "date": {
               "status": "published",
               "date": {
@@ -2437,7 +2437,7 @@
       "expectedBibliography": [
         {
           "recordId": "soc1",
-          "plain": "Bramwell, Nora (@nbramwell). \"New Release of Open Citation Schema.\" Bluesky, August 20, 2024. https://example.org/posts/42.",
+          "plain": "Bramwell, Nora (@nbramwell). \"New Release of Open Citation Schema.\" MicroPost, August 20, 2024. https://example.org/posts/42.",
           "expectedItalics": []
         },
         {
@@ -2472,7 +2472,7 @@
         {
           "number": 3,
           "clusterId": "c3",
-          "plain": "Nora Bramwell (@nbramwell), \"New Release of Open Citation Schema,\" Bluesky, August 20, 2024, https://example.org/posts/42.",
+          "plain": "Nora Bramwell (@nbramwell), \"New Release of Open Citation Schema,\" MicroPost, August 20, 2024, https://example.org/posts/42.",
           "expectedItalics": []
         }
       ]
@@ -2573,7 +2573,7 @@
               }
             ],
             "handle": "@nbramwell",
-            "platform": "Bluesky",
+            "platform": "MicroPost",
             "date": {
               "status": "published",
               "date": {
@@ -2662,7 +2662,7 @@
       "expectedBibliography": [
         {
           "recordId": "soc1",
-          "plain": "Bramwell, Nora (@nbramwell). 2024. \"New Release of Open Citation Schema.\" Bluesky, August 20. https://example.org/posts/42.",
+          "plain": "Bramwell, Nora (@nbramwell). 2024. \"New Release of Open Citation Schema.\" MicroPost, August 20. https://example.org/posts/42.",
           "expectedItalics": []
         },
         {
@@ -2714,10 +2714,10 @@
             "creators": [
               {
                 "kind": "organisation",
-                "name": "ChatGPT"
+                "name": "HelioChat"
               }
             ],
-            "publisher": "OpenAI",
+            "publisher": "HelioLabs",
             "date": {
               "status": "published",
               "date": {
@@ -2747,11 +2747,11 @@
             "creators": [
               {
                 "kind": "organisation",
-                "name": "Claude"
+                "name": "LumenAssist"
               }
             ],
-            "publisher": "Anthropic",
-            "version": "3.5 Sonnet",
+            "publisher": "Lumen Systems",
+            "version": "3.5 Studio",
             "date": {
               "status": "published",
               "date": {
@@ -2837,7 +2837,7 @@
       "expectedBibliography": [
         {
           "recordId": "ai_shared",
-          "plain": "Anthropic. Claude (3.5 Sonnet). Response to \"Outline Proof Strategy.\" June 2, 2024. https://example.org/share/ai-session-1.",
+          "plain": "Lumen Systems. LumenAssist (3.5 Studio). Response to \"Outline Proof Strategy.\" June 2, 2024. https://example.org/share/ai-session-1.",
           "expectedItalics": []
         }
       ],
@@ -2852,13 +2852,13 @@
         {
           "number": 2,
           "clusterId": "c2",
-          "plain": "ChatGPT, response to \"Explain Formal Verification,\" OpenAI, May 15, 2024.",
+          "plain": "HelioChat, response to \"Explain Formal Verification,\" HelioLabs, May 15, 2024.",
           "expectedItalics": []
         },
         {
           "number": 3,
           "clusterId": "c3",
-          "plain": "Claude, response to \"Outline Proof Strategy\" (3.5 Sonnet), Anthropic, June 2, 2024, https://example.org/share/ai-session-1.",
+          "plain": "LumenAssist, response to \"Outline Proof Strategy\" (3.5 Studio), Lumen Systems, June 2, 2024, https://example.org/share/ai-session-1.",
           "expectedItalics": []
         }
       ]
@@ -2897,10 +2897,10 @@
             "creators": [
               {
                 "kind": "organisation",
-                "name": "ChatGPT"
+                "name": "HelioChat"
               }
             ],
-            "publisher": "OpenAI",
+            "publisher": "HelioLabs",
             "date": {
               "status": "published",
               "date": {
@@ -2930,11 +2930,11 @@
             "creators": [
               {
                 "kind": "organisation",
-                "name": "Claude"
+                "name": "LumenAssist"
               }
             ],
-            "publisher": "Anthropic",
-            "version": "3.5 Sonnet",
+            "publisher": "Lumen Systems",
+            "version": "3.5 Studio",
             "date": {
               "status": "published",
               "date": {
@@ -2999,19 +2999,19 @@
         },
         {
           "id": "c2",
-          "plain": "(ChatGPT, response to \"Explain Formal Verification,\" OpenAI, May 15, 2024)",
+          "plain": "(HelioChat, response to \"Explain Formal Verification,\" HelioLabs, May 15, 2024)",
           "expectedItalics": []
         },
         {
           "id": "c3",
-          "plain": "(Claude 2024)",
+          "plain": "(LumenAssist 2024)",
           "expectedItalics": []
         }
       ],
       "expectedBibliography": [
         {
           "recordId": "ai_shared",
-          "plain": "Anthropic. 2024. Claude (3.5 Sonnet). Response to \"Outline Proof Strategy.\" June 2. https://example.org/share/ai-session-1.",
+          "plain": "Lumen Systems. 2024. LumenAssist (3.5 Studio). Response to \"Outline Proof Strategy.\" June 2. https://example.org/share/ai-session-1.",
           "expectedItalics": []
         }
       ],
@@ -3865,7 +3865,7 @@
                 "text": "beta"
               }
             ],
-            "legalCitation": "347 U.S. 483",
+            "legalCitation": "512 Ex. Rep. 210",
             "date": {
               "status": "published",
               "date": {
@@ -3890,7 +3890,7 @@
                 "text": "act"
               }
             ],
-            "legalCitation": "42 U.S.C. 1983",
+            "legalCitation": "18 Ex. Code 405",
             "date": {
               "status": "published",
               "date": {
@@ -3938,7 +3938,7 @@
                 "recordId": "case1",
                 "locator": {
                   "kind": "single",
-                  "page": 495
+                  "page": 224
                 }
               }
             ]
@@ -3997,7 +3997,7 @@
       "expectedBibliography": [
         {
           "recordId": "case1",
-          "plain": "Alpha v. Beta, 347 U.S. 483 (1954).",
+          "plain": "Alpha v. Beta, 512 Ex. Rep. 210 (1954).",
           "expectedItalics": [
             "Alpha v. Beta"
           ]
@@ -4011,7 +4011,7 @@
         },
         {
           "recordId": "stat1",
-          "plain": "Open Records Act, 42 U.S.C. 1983 (2020).",
+          "plain": "Open Records Act, 18 Ex. Code 405 (2020).",
           "expectedItalics": []
         }
       ],
@@ -4020,7 +4020,7 @@
         {
           "number": 1,
           "clusterId": "c1",
-          "plain": "Alpha v. Beta, 347 U.S. 483, 495 (1954).",
+          "plain": "Alpha v. Beta, 512 Ex. Rep. 210, 224 (1954).",
           "expectedItalics": [
             "Alpha v. Beta"
           ]
@@ -4028,7 +4028,7 @@
         {
           "number": 2,
           "clusterId": "c2",
-          "plain": "Open Records Act, 42 U.S.C. 1983 (2020).",
+          "plain": "Open Records Act, 18 Ex. Code 405 (2020).",
           "expectedItalics": []
         },
         {
@@ -4065,7 +4065,7 @@
                 "text": "beta"
               }
             ],
-            "legalCitation": "347 U.S. 483",
+            "legalCitation": "512 Ex. Rep. 210",
             "date": {
               "status": "published",
               "date": {
@@ -4090,7 +4090,7 @@
                 "text": "act"
               }
             ],
-            "legalCitation": "42 U.S.C. 1983",
+            "legalCitation": "18 Ex. Code 405",
             "date": {
               "status": "published",
               "date": {
@@ -4138,7 +4138,7 @@
                 "recordId": "case1",
                 "locator": {
                   "kind": "single",
-                  "page": 495
+                  "page": 224
                 }
               }
             ]
@@ -4171,7 +4171,7 @@
       "expectedClusters": [
         {
           "id": "c1",
-          "plain": "(Alpha v. Beta 1954, 495)",
+          "plain": "(Alpha v. Beta 1954, 224)",
           "expectedItalics": [
             "Alpha v. Beta"
           ]
@@ -4190,7 +4190,7 @@
       "expectedBibliography": [
         {
           "recordId": "case1",
-          "plain": "Alpha v. Beta. 1954. 347 U.S. 483.",
+          "plain": "Alpha v. Beta. 1954. 512 Ex. Rep. 210.",
           "expectedItalics": [
             "Alpha v. Beta"
           ]
@@ -4204,7 +4204,7 @@
         },
         {
           "recordId": "stat1",
-          "plain": "Open Records Act. 2020. 42 U.S.C. 1983.",
+          "plain": "Open Records Act. 2020. 18 Ex. Code 405.",
           "expectedItalics": []
         }
       ],

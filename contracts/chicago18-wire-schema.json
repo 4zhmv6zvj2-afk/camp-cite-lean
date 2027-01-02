@@ -578,10 +578,10 @@
             "creators": [
               {
                 "kind": "organisation",
-                "name": "ChatGPT"
+                "name": "HelioChat"
               }
             ],
-            "publisher": "OpenAI",
+            "publisher": "HelioLabs",
             "date": {
               "status": "published",
               "date": {
@@ -611,11 +611,11 @@
             "creators": [
               {
                 "kind": "organisation",
-                "name": "Claude"
+                "name": "LumenAssist"
               }
             ],
-            "publisher": "Anthropic",
-            "version": "3.5 Sonnet",
+            "publisher": "Lumen Systems",
+            "version": "3.5 Studio",
             "date": {
               "status": "published",
               "date": {
@@ -674,11 +674,11 @@
       "expectedVerdict": "ready",
       "expectedClusters": {
         "c1": "Mary Lee (email message to author, May 14, 2024)",
-        "c2": "(ChatGPT, response to \"Explain Formal Verification,\" OpenAI, May 15, 2024)",
-        "c3": "(Claude 2024)"
+        "c2": "(HelioChat, response to \"Explain Formal Verification,\" HelioLabs, May 15, 2024)",
+        "c3": "(LumenAssist 2024)"
       },
       "expectedBibliography": {
-        "ai_shared": "Anthropic. 2024. Claude (3.5 Sonnet). Response to \"Outline Proof Strategy.\" June 2. https://example.org/share/ai-session-1."
+        "ai_shared": "Lumen Systems. 2024. LumenAssist (3.5 Studio). Response to \"Outline Proof Strategy.\" June 2. https://example.org/share/ai-session-1."
       },
       "expectedDiagnosticCodes": []
     },
