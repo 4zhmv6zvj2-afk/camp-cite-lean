@@ -18,10 +18,6 @@ private structure IndexedItem where
   locNorm : Option CleanText
   suffixNorm : Option CleanText
 
-private def optCleanChars : Option CleanText → List Char
-  | none => []
-  | some t => t.chars
-
 private def cmpOptClean (a b : Option CleanText) : Ordering :=
   match a, b with
   | none, none => .eq
@@ -85,31 +81,34 @@ private def formatBracketText (entry : IndexedItem) : CleanText :=
   concatCleanLinear [ct "[", withSuf, ct "]"]
 
 private def narrativeLeadSegments (r : IEEERecord) : List IEEESegment :=
-  let nr := FormatNormalize.normalizeRecord r
+  let authNames :=
+    (r.creators.filterMap Core.FormatNormalize.normalizeContributor?).map contributorNarrativeName
+      |>.filter (fun n => !n.isEmpty)
   let names :=
-    let authNames := nr.creators.map contributorNarrativeName |>.filter (fun n => !n.isEmpty)
     if !authNames.isEmpty then authNames
-    else nr.editors.map contributorNarrativeName |>.filter (fun n => !n.isEmpty)
+    else
+      (r.editors.filterMap Core.FormatNormalize.normalizeContributor?).map contributorNarrativeName
+        |>.filter (fun n => !n.isEmpty)
   match names with
   | [a] =>
-    if nr.hasEtAl then [.plain (CleanText.append a (ct " et al."))]
+    if r.hasEtAl then [.plain (CleanText.append a (ct " et al."))]
     else [.plain a]
   | [a, b] =>
-    if nr.hasEtAl then [.plain (CleanText.append a (ct " et al."))]
+    if r.hasEtAl then [.plain (CleanText.append a (ct " et al."))]
     else [.plain (concatCleanLinear [a, ct " and ", b])]
   | first :: _ :: _ :: _ =>
     [.plain (CleanText.append first (ct " et al."))]
   | [] =>
-    if nr.ieeeSection == .secII_H_case then
-      let caseTitle := renderTitleCaseIEEE nr.titlePreserveCase nr.title
+    if r.ieeeSection == .secII_H_case then
+      let caseTitle := renderTitleCaseIEEE r.titlePreserveCase r.title
       if !caseTitle.isEmpty then [.italic caseTitle]
       else []
     else
-      let titleOpt := nr.shortTitle.map (renderTitleCaseIEEE nr.titlePreserveCase)
+      let titleOpt := r.shortTitle.map (renderTitleCaseIEEE r.titlePreserveCase)
         |>.bind (fun t => if t.isEmpty then none else some t)
       let fallback := match titleOpt with
         | some t => t
-        | none => renderTitleCaseIEEE nr.titlePreserveCase nr.title
+        | none => renderTitleCaseIEEE r.titlePreserveCase r.title
       if fallback.isEmpty then [] else [.plain fallback]
 
 private def renderNarrativeItem (idx : IEEEDocIndex) (entry : IndexedItem) : List IEEESegment :=

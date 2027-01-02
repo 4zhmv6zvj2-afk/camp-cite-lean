@@ -23,17 +23,16 @@ def monthAbbrevIEEE (m : Nat) : CleanText :=
   | 12 => ct "Dec."
   | _ => CleanText.empty
 
-def formatPartialYearIEEE (d : PartialDate) : CleanText :=
+private def formatPartialYearRangeIEEE (d : PartialDate) : CleanText :=
   let startTxt := CleanText.ofNat d.year
-  let base := match d.endYear with
-    | none => startTxt
-    | some ey =>
-      if ey == d.year then startTxt
-      else concatCleanLinear [startTxt, enDashClean, CleanText.ofNat ey]
-  if d.circa then CleanText.append (ct "ca. ") base else base
+  match d.endYear with
+  | none => startTxt
+  | some ey =>
+    if ey == d.year then startTxt
+    else concatCleanLinear [startTxt, enDashClean, CleanText.ofNat ey]
 
 def formatPartialDateIEEE (d : PartialDate) : CleanText :=
-  let yr := formatPartialYearIEEE d
+  let yr := formatPartialYearRangeIEEE d
   let base := match d.month with
     | none => yr
     | some m =>
@@ -75,17 +74,10 @@ def formatPartialDateIEEE (d : PartialDate) : CleanText :=
           match endMnOpt with
           | some emn => concatCleanLinear [mn, ct "/", emn, ct " ", yr]
           | none => concatCleanLinear [mn, ct " ", yr]
-  if d.circa && d.month.isSome then CleanText.append (ct "ca. ") base else base
+  if d.circa then CleanText.append (ct "ca. ") base else base
 
 def formatAccessedDateIEEE (d : PartialDate) : CleanText :=
   formatPartialDateIEEE d
-
-def formatDateInParensIEEE (ds : DateStatus) : CleanText :=
-  match ds with
-  | .noDate => ct "(n.d.)"
-  | .published d => concatCleanLinear [ct "(", formatPartialDateIEEE d, ct ")"]
-  | .advanceOnline d => concatCleanLinear [ct "(early access, ", formatPartialDateIEEE d, ct ")"]
-  | .inPress | .forthcoming => ct "(to be published)"
 
 def formatDateStatusIEEE (ds : DateStatus) (pubStatus : Option IEEEPubStatus) :
     CleanText × Bool :=

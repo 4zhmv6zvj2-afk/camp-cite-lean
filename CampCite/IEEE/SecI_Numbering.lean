@@ -62,20 +62,6 @@ private def collectClusterOccs (lookup : RecordId → Option IEEERecord)
       goClusters pos' revAcc' rest
   goClusters 0 [] clusters
 
-private def dedupFirstByKeyAux (prev : RecordId × Nat) (revAcc : List (RecordId × Nat)) :
-    List (RecordId × Nat) → List (RecordId × Nat)
-  | [] => (prev :: revAcc).reverse
-  | cur :: rest =>
-    if cur.1 == prev.1 then
-      dedupFirstByKeyAux prev revAcc rest
-    else
-      dedupFirstByKeyAux cur (prev :: revAcc) rest
-
-def dedupFirstByKey (sorted : List (RecordId × Nat)) : List (RecordId × Nat) :=
-  match sorted with
-  | [] => []
-  | first :: rest => dedupFirstByKeyAux first [] rest
-
 private def assignNumbersFrom (k : Nat) : List IEEERecord → List (Nat × IEEERecord)
   | [] => []
   | r :: rest => (k, r) :: assignNumbersFrom (k + 1) rest
@@ -93,7 +79,7 @@ def buildIEEEDocIndex (doc : IEEEDocument) : IEEEDocIndex :=
   let occsById := mergeSort
     (fun (a b : RecordId × Nat) => lexOrd (cmpCharList a.1.chars b.1.chars) (cmpNat a.2 b.2))
     rawOccs
-  let firstOccs := dedupFirstByKey occsById
+  let firstOccs := Core.dedupFirstByKey Prod.fst occsById
   let citedOrder := mergeSort (fun (a b : RecordId × Nat) => cmpNat a.2 b.2) firstOccs
   let citedIds := citedOrder.map Prod.fst
   let citedIdTree := bstOfSorted (mergeSort (fun (a b : RecordId) => cmpCharList a.chars b.chars) citedIds)

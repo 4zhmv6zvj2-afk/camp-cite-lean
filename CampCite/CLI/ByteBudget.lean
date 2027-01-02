@@ -264,8 +264,10 @@ private def itemExtraJsonBytes (isQuote : Bool) (it : CitationItem) : Nat :=
     | none => false
   let quoteDiag := if isQuote && !hasValidLoc then ridLen + 192 else 0
   let selfSecDiag := if it.secondaryOf == some it.recordId then ridLen + 160 else 0
-  let unsupSecDiag := if it.secondaryOf.isSome then ridLen + 192 else 0
-  2 * body + 96 + invalidLoc + invalidPrimLoc + quoteDiag + selfSecDiag + unsupSecDiag
+  2 * body + 96 + invalidLoc + invalidPrimLoc + quoteDiag + selfSecDiag
+
+private def ieeeSecondaryDiagBytes (it : CitationItem) : Nat :=
+  if it.secondaryOf.isSome then estJsonTextBytes it.recordId + 192 else 0
 
 private def unknownIdJsonBytes (rid : RecordId) : Nat :=
   4 * estJsonTextBytes rid + 256
@@ -279,7 +281,8 @@ private def dedupMaxWeight : List (RecordId × Nat) → List (RecordId × Nat)
 termination_by xs => xs.length
 
 private def exceedsEstimatedOutputPairs (pairs : List (RecordId × Nat)) (bibBytes : Nat)
-    (clusters : List CitationCluster) (maxEstBytes : Nat) : Bool :=
+    (clusters : List CitationCluster) (maxEstBytes : Nat)
+    (chargeUnsupSec : Bool := false) : Bool :=
   let sorted := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs
   let tree := bstOfSorted (dedupMaxWeight sorted)
   let weightOf (rid : RecordId) : Nat :=
@@ -293,7 +296,9 @@ private def exceedsEstimatedOutputPairs (pairs : List (RecordId × Nat)) (bibByt
       let secW := match it.secondaryOf with
         | some sid => weightOf sid
         | none => 0
-      acc2 + weightOf it.recordId + secW + itemExtraJsonBytes isQuote it) (acc + clusterBase)) bibBytes
+      let ieeeSecExtra := if chargeUnsupSec then ieeeSecondaryDiagBytes it else 0
+      acc2 + weightOf it.recordId + secW + itemExtraJsonBytes isQuote it + ieeeSecExtra)
+      (acc + clusterBase)) bibBytes
   totalEst > maxEstBytes
 
 def exceedsEstimatedOutput (req : StyleRequest) (maxEstBytes : Nat) : Bool :=
@@ -313,6 +318,6 @@ def exceedsEstimatedOutput (req : StyleRequest) (maxEstBytes : Nat) : Bool :=
   | .ieee doc =>
     let bibBytes := doc.records.foldl (fun acc r => acc + ieeeRecordBibJsonBytes r) 0
     exceedsEstimatedOutputPairs (doc.records.map fun r => (r.id, ieeeRecordInTextJsonBytes r))
-      bibBytes doc.clusters maxEstBytes
+      bibBytes doc.clusters maxEstBytes true
 
 end CampCite.CLI

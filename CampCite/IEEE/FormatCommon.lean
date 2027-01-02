@@ -46,7 +46,7 @@ def endsWithTerminalPunct (segs : List IEEESegment) : Bool :=
 
 private def endsWithCommaPunct (segs : List IEEESegment) : Bool :=
   match lastNonSpaceRevChars segs with
-  | ',' :: _ | '"' :: ',' :: _ => true
+  | ',' :: _ | '"' :: ',' :: _ | '"' :: '?' :: _ | '"' :: '!' :: _ => true
   | _ => false
 
 def appendSpaceSegs (segs piece : List IEEESegment) : List IEEESegment :=
@@ -74,11 +74,6 @@ def addCommaPlain (segs : List IEEESegment) (opt : Option CleanText) : List IEEE
   match opt with
   | none => segs
   | some t => if t.isEmpty then segs else appendCommaSegs segs [.plain t]
-
-def addCommaItalic (segs : List IEEESegment) (opt : Option CleanText) : List IEEESegment :=
-  match opt with
-  | none => segs
-  | some t => if t.isEmpty then segs else appendCommaSegs segs [.italic t]
 
 private def trimSingleSeg (s : IEEESegment) : List IEEESegment :=
   let trimmed := stripTrailingCommasClean (segText s)

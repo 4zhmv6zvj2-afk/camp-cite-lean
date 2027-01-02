@@ -29,9 +29,6 @@ def stripTrailingCommasClean (t : CleanText) : CleanText :=
 def stripTrailingDotsClean (t : CleanText) : CleanText :=
   stripTrailingWhere (fun c => c == '.' || isUnicodeWhitespace c) t
 
-def stripTrailingCommasAndDotsClean (t : CleanText) : CleanText :=
-  stripTrailingWhere (fun c => c == ',' || c == '.' || isUnicodeWhitespace c) t
-
 def stripStrayTrailingPeriod (t : CleanText) : CleanText :=
   let t1 := Title.trimCollapseClean t
   match t1.chars.reverse with
@@ -92,40 +89,6 @@ def unicodeToUpper (c : Char) : Char :=
           (0x17A <= n && n <= 0x17E && n % 2 == 0) then
     Char.ofNat (n - 1)
   else c
-
-private theorem isForbiddenControl_of_upper_bounds (m : Nat)
-    (hm : (0x41 <= m ∧ m <= 0x5A) ∨ (0xC0 <= m ∧ m <= 0xFE) ∨ (0x100 <= m ∧ m <= 0x17E)) :
-    isForbiddenControl (Char.ofNat m) = false := by
-  have hv : (Char.ofNat m).toNat = m := by
-    have hvalid : Nat.isValidChar m := by unfold Nat.isValidChar; omega
-    simp [Char.ofNat, Char.ofNatAux, hvalid, Char.toNat]
-  unfold isForbiddenControl
-  rw [hv]
-  simp only [Bool.or_eq_false_iff, Bool.and_eq_false_iff, decide_eq_false_iff_not, beq_eq_false_iff_ne]
-  omega
-
-theorem unicodeToUpper_clean (c : Char) (h : isForbiddenControl c = false) :
-    isForbiddenControl (unicodeToUpper c) = false := by
-  unfold unicodeToUpper
-  dsimp only
-  split
-  . next h1 =>
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
-    exact isForbiddenControl_of_upper_bounds (c.toNat - 32) (by omega)
-  . split
-    . next h2 =>
-      simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h2
-      exact isForbiddenControl_of_upper_bounds (c.toNat - 32) (by omega)
-    . split
-      . exact isForbiddenControl_of_upper_bounds 0x178 (by omega)
-      . split
-        . next h4 =>
-          simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h4
-          exact isForbiddenControl_of_upper_bounds (c.toNat - 1) (by omega)
-        . exact h
-
-def capitalizeFirstChar (t : CleanText) : CleanText :=
-  mapFirstCharClean unicodeToUpper unicodeToUpper_clean t
 
 private def isStackedInitialsToken (cs : List Char) : Bool :=
   let n := cs.length
@@ -189,12 +152,7 @@ def normalizeOrgIEEE (o : Organisation) : Organisation :=
 def personIEEE (p : Person) : CleanText :=
   let p' := normalizePersonIEEE p
   if p'.isMononym then p'.surname
-  else if p'.isStaticOrder then
-    let parts :=
-      ([if p'.surname.isEmpty then none else some p'.surname,
-        if p'.initials.isEmpty then none else some p'.initials,
-        p'.suffix]).filterMap id
-    intercalateCleanLinear (ct " ") parts
+  else if p'.isStaticOrder then personStaticOrderName p' (ct " ")
   else
     let inits := formatInitialsIEEE p'.initials
     let parts :=
@@ -230,15 +188,10 @@ def endsWithQuestionOrBang (t : CleanText) : Bool :=
 def quoteWithComma (t : CleanText) : CleanText :=
   let body := stripTrailingCommasClean (stripStrayTrailingPeriod t)
   if body.isEmpty then CleanText.empty
-  else concatCleanLinear [ct "\"", body, ct ",\""]
-
-def quoteWithPeriod (t : CleanText) : CleanText :=
-  let body := stripTrailingCommasClean (stripStrayTrailingPeriod t)
-  if body.isEmpty then CleanText.empty
   else if endsWithQuestionOrBang body then
     concatCleanLinear [ct "\"", body, ct "\""]
   else
-    concatCleanLinear [ct "\"", body, ct ".\""]
+    concatCleanLinear [ct "\"", body, ct ",\""]
 
 private def preservePlainWord : TitleToken → TitleToken
   | .plainWord w => .properNoun w

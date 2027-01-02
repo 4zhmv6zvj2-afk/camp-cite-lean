@@ -237,6 +237,21 @@
             "accessedDate": {"year": 2025, "month": 2, "day": 28},
             "doi": "https://doi.org/10.5555/example.ol.2024",
             "url": "https://example.org/ol/49/9/101"
+          },
+          {
+            "id": "p_circa_q",
+            "section": "II.M",
+            "creators": [{"kind": "person", "surname": "Sato", "initials": "K."}],
+            "date": {"status": "published", "date": {"year": 2020, "month": 5, "circa": true}},
+            "title": [
+              {"kind": "plainWord", "text": "Can"},
+              {"kind": "plainWord", "text": "adaptive"},
+              {"kind": "plainWord", "text": "optics"},
+              {"kind": "plainWord", "text": "stabilize"},
+              {"kind": "plainWord", "text": "beams"},
+              {"kind": "punct", "text": "?"}
+            ],
+            "containerTitle": "Opt. Lett."
           }
         ],
         "clusters": [
@@ -265,7 +280,8 @@
         "p_lang": "[1] E. P. Richter, \"Acoustic wave modes,\" (in German), J. Acoust. Meas., vol. 53, p. 42, 2019.",
         "p_tbp": "[2] P. Kopyt et al., \"Conductive thin layers,\" IEEE J. Solid-State Circuits, to be published, doi: 10.5555/example.jssc.2025.",
         "p_sub": "[3] C. K. Kim, \"Plasma shielding bounds,\" submitted for publication.",
-        "p_full_tail": "[4] A. Osei, \"Photonic switches,\" Opt. Lett., vol. 49, no. 9, pp. 101–109, May 2024. Accessed: Feb. 28, 2025. doi: 10.5555/example.ol.2024. [Online]. Available: https://example.org/ol/49/9/101"
+        "p_full_tail": "[4] A. Osei, \"Photonic switches,\" Opt. Lett., vol. 49, no. 9, pp. 101–109, May 2024. Accessed: Feb. 28, 2025. doi: 10.5555/example.ol.2024. [Online]. Available: https://example.org/ol/49/9/101",
+        "p_circa_q": "[5] K. Sato, \"Can adaptive optics stabilize beams?\" Opt. Lett., ca. May 2020."
       },
       "expectedDiagnosticCodes": []
     },
