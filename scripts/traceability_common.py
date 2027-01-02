@@ -209,7 +209,7 @@ def check_entry_proofs(
     module_prefix: str | None = None,
     golden_cache: GoldenCache | None = None,
     allowed_golden_files: tuple[str, ...] | None = None,
-    expected_style: str | None = None,
+    expected_style: str | frozenset[str] | None = None,
 ) -> None:
     eid = str(entry["id"])
     status = entry.get("status")

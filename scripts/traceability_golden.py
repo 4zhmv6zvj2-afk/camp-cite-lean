@@ -79,10 +79,18 @@ def load_golden_vectors(
     return res
 
 
-def _style_matches(actual: str | None, expected: str) -> bool:
+def _style_matches(actual: str | None, expected: str | frozenset[str]) -> bool:
+    if isinstance(expected, frozenset):
+        return any(_style_matches(actual, item) for item in expected)
     if expected == "harvard_ctr":
         return actual is None or actual == "harvard_ctr"
     return actual == expected
+
+
+def _format_expected_style(expected: str | frozenset[str]) -> str:
+    if isinstance(expected, frozenset):
+        return f"one of {sorted(expected)!r}"
+    return f"'{expected}'"
 
 
 def check_entry_golden_vectors(
@@ -92,7 +100,7 @@ def check_entry_golden_vectors(
     errors: list[str],
     check_path: PathChecker,
     allowed_golden_files: tuple[str, ...] | None = None,
-    expected_style: str | None = None,
+    expected_style: str | frozenset[str] | None = None,
 ) -> None:
     eid = str(entry["id"])
     golden_file = entry.get("goldenFile")
@@ -127,7 +135,7 @@ def check_entry_golden_vectors(
         if expected_style is not None and not _style_matches(vec_style, expected_style):
             errors.append(
                 f"{eid}: golden vector '{vec_name}' in '{gfile_str}' has style {vec_style!r}, "
-                f"expected '{expected_style}'"
+                f"expected {_format_expected_style(expected_style)}"
             )
         if is_leaf and eid not in vec_secs:
             errors.append(

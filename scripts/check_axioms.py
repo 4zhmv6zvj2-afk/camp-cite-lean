@@ -9,12 +9,20 @@ import subprocess
 import sys
 from pathlib import Path
 
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import style_registry  # noqa: E402
+
+DEFAULT_PURE_PREFIXES = ",".join(style_registry.PURE_PREFIXES)
+
 
 def run_audit(
     root: Path,
     modules: str = "CampCite,Tests.Smoke,Tests.WireVectors",
     check_prefixes: str = "CampCite,Tests",
-    pure_prefixes: str = "CampCite.Core,CampCite.CTR13,CampCite.APA7,CampCite.HarvardAU,CampCite.IEEE,CampCite.Export",
+    pure_prefixes: str = DEFAULT_PURE_PREFIXES,
     allow_std: str = "",
     verbose: bool = False,
 ) -> subprocess.CompletedProcess[str]:
@@ -42,9 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
     parser.add_argument("--modules", default="CampCite,Tests.Smoke,Tests.WireVectors")
     parser.add_argument("--check-prefixes", default="CampCite,Tests")
-    parser.add_argument(
-        "--pure-prefixes", default="CampCite.Core,CampCite.CTR13,CampCite.APA7,CampCite.HarvardAU,CampCite.IEEE,CampCite.Export"
-    )
+    parser.add_argument("--pure-prefixes", default=DEFAULT_PURE_PREFIXES)
     parser.add_argument("--allow-std", default="")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)

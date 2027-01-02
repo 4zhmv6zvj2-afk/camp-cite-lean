@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 import tempfile
@@ -24,6 +25,9 @@ import check_harvard_au_traceability  # noqa: E402
 import check_ieee_traceability  # noqa: E402
 import check_traceability  # noqa: E402
 import run_gates  # noqa: E402
+import style_registry  # noqa: E402
+import traceability_common  # noqa: E402
+import traceability_golden  # noqa: E402
 import test_apa7_traceability as t_apa  # noqa: E402
 import test_harvard_au_traceability as t_au  # noqa: E402
 import test_ieee_traceability as t_ieee  # noqa: E402
@@ -128,12 +132,9 @@ class TestTraceabilityGoldenVectors(unittest.TestCase):
                     executed.add(cmd[cmd.index("--vectors") + 1])
                 else:
                     executed.add("Tests/CoreGoldenVectors.json")
-        for mod in (
-            check_traceability,
-            check_apa7_traceability,
-            check_harvard_au_traceability,
-            check_ieee_traceability,
-        ):
+        self.assertEqual(executed, {p.as_posix() for p in style_registry.GOLDEN_VECTOR_FILES})
+        for spec in style_registry.STYLE_SPECS:
+            mod = importlib.import_module(Path(spec.traceability_script).stem)
             self.assertTrue(hasattr(mod, "ALLOWED_GOLDEN_FILES"), mod.__name__)
             for rel in mod.ALLOWED_GOLDEN_FILES:
                 self.assertIn(rel, executed, f"{mod.__name__} allowlists unexecuted file {rel}")
@@ -341,6 +342,29 @@ class TestTraceabilityGoldenVectors(unittest.TestCase):
                 write_golden_file(root, gfile, [(vname, [sec])], style=style)
                 strict_errors, _ = validator.validate_traceability(root, strict_freeze=True)
                 self.assertTrue(any(sec in e for e in strict_errors), strict_errors)
+
+    def test_expected_style_frozenset_accepts_member_styles_and_rejects_others(self) -> None:
+        allowed = frozenset({"chicago_nb", "chicago_ad"})
+        for style, should_pass in (("chicago_nb", True), ("chicago_ad", True), ("apa7", False), (None, False)):
+            with self.subTest(style=style), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                rel = "Tests/Chicago18GoldenVectors.json"
+                write_golden_file(root, rel, [("vec_ch14", ["14.1"])], style=style)
+                entry = {"id": "14.1", "kind": "leaf", "goldenFile": rel, "goldenVectors": ["vec_ch14"]}
+                errs: list[str] = []
+                traceability_golden.check_entry_golden_vectors(
+                    root,
+                    entry,
+                    {},
+                    errs,
+                    traceability_common.check_contained_rel_path,
+                    allowed_golden_files=(rel,),
+                    expected_style=allowed,
+                )
+                if should_pass:
+                    self.assertEqual(errs, [], errs)
+                else:
+                    self.assertTrue(any("has style" in e and "expected" in e for e in errs), errs)
 
 
 if __name__ == "__main__":

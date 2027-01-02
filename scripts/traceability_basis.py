@@ -46,7 +46,7 @@ class BasisTraceabilityConfig:
     proof_prefix: str
     module_prefix: str
     allowed_golden_files: tuple[str, ...]
-    expected_style: str
+    expected_style: str | frozenset[str] | None
     valid_bases: frozenset[str]
     required_bases: frozenset[str]
     lean_basis_map: tuple[tuple[str, str], ...]

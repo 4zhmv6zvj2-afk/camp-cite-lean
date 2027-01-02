@@ -16,7 +16,13 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import style_registry  # noqa: E402
+
+ROOT = SCRIPTS_DIR.parent
 MIN_PYTHON = (3, 12)
 _OS_SYMLINK_PREFIXES = (Path("/var"), Path("/tmp"), Path("/etc"))
 
@@ -212,6 +218,7 @@ def _fail_summary(label: str) -> int:
 
 
 def _build_steps(py: str) -> list[tuple[str, list[str], str]]:
+    siblings = ", ".join(style_registry.STYLE_COMPARTMENTS)
     return [
         ("Gate 1: Pre-build syntax scan", [py, "scripts/check_prebuild_syntax.py"],
          "Remove banned compile-time directives (#eval, #run, set_option, elab, macro, initialize) from CampCite/."),
@@ -224,7 +231,7 @@ def _build_steps(py: str) -> list[tuple[str, list[str], str]]:
         ("Gate 3: Compiled Environment axiom & purity audit", [py, "scripts/check_axioms.py", "--verbose"],
          "Remove extra axioms, escape hatches (sorry/native_decide/partial/opaque/extern/csimp/panic), or pure-compartment IO."),
         ("Gate 4: Compartment DAG, deps & orphan check", [py, "scripts/check_compartments.py"],
-         "Restore one-way imports (CLI -> Export -> {CTR13, APA7, HarvardAU, IEEE} -> Core, zero CTR13/APA7/HarvardAU/IEEE cross-imports), remove Lean.*/unapproved Std.* imports, and avoid orphans."),
+         f"Restore one-way imports (CLI -> Export -> {{{siblings}}} -> Core, zero sibling style cross-imports), remove Lean.*/unapproved Std.* imports, and avoid orphans."),
         ("Gate 5: File sizes & LOC ceiling", [py, "scripts/check_file_sizes.py"],
          "Split oversized files by section/module rather than golfing; keep AGENTS.md <= 2 KB."),
         ("Gate 6: Hygiene & git history check", [py, "scripts/check_hygiene.py"],
@@ -238,26 +245,24 @@ def _build_steps(py: str) -> list[tuple[str, list[str], str]]:
         *[
             (
                 f"Gate {code}: {label}",
-                [py, "scripts/check_core_golden_vectors.py", *([] if rel is None else ["--vectors", rel])],
-                f"Inspect failing vector(s) in {rel or 'Tests/CoreGoldenVectors.json'} and re-run python3 scripts/check_core_golden_vectors.py"
-                + ("" if rel is None else f" --vectors {rel}") + ".",
+                [
+                    py,
+                    "scripts/check_core_golden_vectors.py",
+                    *([] if rel == "Tests/CoreGoldenVectors.json" else ["--vectors", rel]),
+                ],
+                f"Inspect failing vector(s) in {rel} and re-run python3 scripts/check_core_golden_vectors.py"
+                + ("" if rel == "Tests/CoreGoldenVectors.json" else f" --vectors {rel}") + ".",
             )
-            for code, label, rel in (
-                ("8b", "Core golden CLI regression vectors", None),
-                ("8c", "APA 7th golden CLI regression vectors", "Tests/APAGoldenVectors.json"),
-                ("8d", "Harvard AU golden CLI regression vectors", "Tests/HarvardAUGoldenVectors.json"),
-                ("8e", "CTR 13th leaf golden CLI vectors", "Tests/CTR13LeafVectors.json"),
-                ("8f", "IEEE golden CLI regression vectors", "Tests/IEEEGoldenVectors.json"),
-            )
+            for code, label, _title, rel in style_registry.golden_vector_gates()
         ],
-        ("Gate 9: CTR 13th traceability ledger parity", [py, "scripts/check_traceability.py", "--strict-freeze"],
-         "Align contracts/ctr13-traceability.json with CampCite/CTR13/Section*.lean, Proofs/*.lean, and Tests/*.json."),
-        ("Gate 9b: APA 7th traceability ledger parity", [py, "scripts/check_apa7_traceability.py", "--strict-freeze"],
-         "Align contracts/apa7-traceability.json with CampCite/APA7/Section.lean, Proofs/*.lean, and Tests/APAGoldenVectors.json."),
-        ("Gate 9c: Harvard AU traceability ledger parity", [py, "scripts/check_harvard_au_traceability.py", "--strict-freeze"],
-         "Align contracts/harvard-au-traceability.json with CampCite/HarvardAU/Section.lean, Proofs/*.lean, and Tests/HarvardAUGoldenVectors.json."),
-        ("Gate 9d: IEEE traceability ledger parity", [py, "scripts/check_ieee_traceability.py", "--strict-freeze"],
-         "Align contracts/ieee-traceability.json with CampCite/IEEE/Section.lean, Proofs/*.lean, and Tests/IEEEGoldenVectors.json."),
+        *[
+            (
+                f"Gate {spec.traceability_gate_code}: {spec.display_name} traceability ledger parity",
+                [py, spec.traceability_script, "--strict-freeze"],
+                f"Align {spec.traceability_ledger} with CampCite/{spec.compartment}/Section*.lean, Proofs/*.lean, and Tests/*.json.",
+            )
+            for spec in style_registry.STYLE_SPECS
+        ],
         ("Gate 10: Release version, changelog & contract parity", [py, "scripts/check_release_version.py"],
          "Align lakefile.toml version, CHANGELOG.md dated release heading, and contracts/*.json schemaVersion."),
     ]
@@ -313,18 +318,20 @@ def main(argv: list[str] | None = None) -> int:
     wire_line = _extract_line(results, "Gate 8:", "check_wire_contract:", "check_wire_contract passed")
     golden_lines = [
         (title, _extract_line(results, f"Gate {code}:", "check_core_golden_vectors", f"{title} passed"))
-        for code, title in (
-            ("8b", "Core golden CLI vectors"),
-            ("8c", "APA 7th golden CLI vectors"),
-            ("8d", "Harvard AU golden CLI vectors"),
-            ("8e", "CTR 13th leaf golden CLI vectors"),
-            ("8f", "IEEE golden CLI vectors"),
-        )
+        for code, _label, title, _rel in style_registry.golden_vector_gates()
     ]
-    trace_line = _extract_line(results, "Gate 9:", "check_traceability:", "check_traceability passed")
-    apa_trace_line = _extract_line(results, "Gate 9b:", "check_apa7_traceability:", "check_apa7_traceability passed")
-    au_trace_line = _extract_line(results, "Gate 9c:", "check_harvard_au_traceability:", "check_harvard_au_traceability passed")
-    ieee_trace_line = _extract_line(results, "Gate 9d:", "check_ieee_traceability:", "check_ieee_traceability passed")
+    trace_lines = [
+        (
+            spec.traceability_summary_label,
+            _extract_line(
+                results,
+                f"Gate {spec.traceability_gate_code}:",
+                spec.traceability_line_prefix,
+                f"{spec.traceability_line_prefix.rstrip(':')} passed",
+            ),
+        )
+        for spec in style_registry.STYLE_SPECS
+    ]
     release_line = _extract_line(results, "Gate 10:", "check_release_version:", "check_release_version passed")
     integrity_line = _extract_line(results, "Gate 7b:", "check_test_integrity:", "check_test_integrity passed")
     try:
@@ -339,10 +346,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"- Overall status: ALL {len(results)}/{len(results)} gates passed in {wall_time:.2f}s (sequential sum: {total_time:.2f}s).")
     print(f"- Axiom & purity audit: {audit_line}")
     print(f"- Test integrity audit: {integrity_line}")
-    print(f"- Sections covered: {trace_line}")
-    print(f"- APA 7th coverage: {apa_trace_line}")
-    print(f"- Harvard AU coverage: {au_trace_line}")
-    print(f"- IEEE coverage: {ieee_trace_line}")
+    for label, line in trace_lines:
+        print(f"- {label}: {line}")
     print(f"- Wire contract & CLI vectors: {wire_line}")
     for title, line in golden_lines:
         print(f"- {title}: {line}")

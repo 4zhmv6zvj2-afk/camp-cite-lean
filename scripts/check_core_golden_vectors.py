@@ -6,9 +6,20 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from notes_checks import (  # noqa: E402
+    check_golden_plan_notes,
+    validate_expected_notes_shape,
+    validate_expected_superscripts_field,
+)
+
+ROOT = SCRIPTS_DIR.parent
 VECTORS_REL = Path("Tests") / "CoreGoldenVectors.json"
 VALID_VERDICTS = {"ready", "needs_input", "refused"}
 VALID_STYLES = {"plain", "italic", "bold", "superscript", "small_caps"}
@@ -44,6 +55,7 @@ def _validate_expected_entries(
             errors.append(
                 f"vector '{vec_name}': {label}[{i}] must provide string list 'expectedItalics'"
             )
+        validate_expected_superscripts_field(item, f"vector '{vec_name}': {label}[{i}]", errors)
 
 
 def _validate_vector_shape(vec: object, idx: int, seen_names: set[str]) -> list[str]:
@@ -71,13 +83,21 @@ def _validate_vector_shape(vec: object, idx: int, seen_names: set[str]) -> list[
     _validate_expected_entries(
         vec.get("expectedBibliography"), "expectedBibliography", "recordId", name, errors
     )
+    if "expectedNotes" in vec:
+        validate_expected_notes_shape(vec.get("expectedNotes"), name, errors, require_italics=True)
     diag_codes = vec.get("expectedDiagnosticCodes")
     if not isinstance(diag_codes, list) or any(not isinstance(c, str) for c in diag_codes):
         errors.append(f"vector '{name}': 'expectedDiagnosticCodes' must be a list of strings")
     return errors
 
 
-def _check_runs(context: str, actual: dict[str, object], expected_italics: list[str], errors: list[str]) -> None:
+def _check_runs(
+    context: str,
+    actual: dict[str, object],
+    expected_italics: list[str],
+    errors: list[str],
+    expected_superscripts: list[str] | None = None,
+) -> None:
     runs = actual.get("runs")
     plain = actual.get("plain")
     if not isinstance(runs, list):
@@ -85,6 +105,7 @@ def _check_runs(context: str, actual: dict[str, object], expected_italics: list[
         return
     parts: list[str] = []
     actual_italics: list[str] = []
+    actual_superscripts: list[str] = []
     for i, run in enumerate(runs):
         if not isinstance(run, dict):
             errors.append(f"{context}: runs[{i}] must be an object")
@@ -100,6 +121,8 @@ def _check_runs(context: str, actual: dict[str, object], expected_italics: list[
         parts.append(text)
         if style == "italic":
             actual_italics.append(text)
+        elif style == "superscript":
+            actual_superscripts.append(text)
     joined = "".join(parts)
     if joined != plain:
         errors.append(
@@ -108,6 +131,10 @@ def _check_runs(context: str, actual: dict[str, object], expected_italics: list[
     if actual_italics != expected_italics:
         errors.append(
             f"{context}: italic runs mismatch\n  expected: {expected_italics!r}\n  actual:   {actual_italics!r}"
+        )
+    if expected_superscripts is not None and actual_superscripts != expected_superscripts:
+        errors.append(
+            f"{context}: superscript runs mismatch\n  expected: {expected_superscripts!r}\n  actual:   {actual_superscripts!r}"
         )
 
 
@@ -139,7 +166,9 @@ def _check_entries(
             errors.append(
                 f"{ctx}: plain text mismatch\n  expected: {exp['plain']!r}\n  actual:   {actual.get('plain')!r}"
             )
-        _check_runs(ctx, actual, list(exp["expectedItalics"]), errors)
+        raw_sups = exp.get("expectedSuperscripts")
+        exp_sups = list(raw_sups) if isinstance(raw_sups, list) else None
+        _check_runs(ctx, actual, list(exp["expectedItalics"]), errors, exp_sups)
 
 
 def validate_vectors(
@@ -205,6 +234,7 @@ def validate_vectors(
         _check_entries(
             name, "bibliography", "recordId", plan.get("bibliography"), vec["expectedBibliography"], errors
         )
+        check_golden_plan_notes(name, plan, vec.get("expectedNotes"), errors, _check_runs)
         diags = plan.get("diagnostics")
         if not isinstance(diags, list) or any(not isinstance(d, dict) or not isinstance(d.get("code"), str) for d in diags):
             errors.append(f"vector '{name}': CLI output 'diagnostics' must be a list of objects with string 'code'")

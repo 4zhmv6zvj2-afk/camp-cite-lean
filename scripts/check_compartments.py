@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the compartment DAG (Core, CTR13/APA7/HarvardAU/IEEE siblings, Export, CLI), zero Lean.* imports, allowlisted Std, zero orphans, zero external deps, and no *_Examples*.lean modules."""
+"""Enforce the compartment DAG (Core, style siblings, Export, CLI), zero Lean.* imports, allowlisted Std, zero orphans, zero external deps, and no *_Examples*.lean modules."""
 
 from __future__ import annotations
 
@@ -8,21 +8,19 @@ import re
 import sys
 from pathlib import Path
 
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import style_registry  # noqa: E402
+
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.'`]+)", re.MULTILINE)
 REQUIRE_RE = re.compile(r"^\s*\[\[require\]\]|\brequire\s+", re.MULTILINE)
 
 # Stage 0: empty allowlist beyond Init; expand explicitly with maintainer review.
 ALLOWED_STD_PREFIXES: tuple[str, ...] = ()
 
-COMPARTMENT_ALLOWED: dict[str, tuple[str, ...]] = {
-    "Core": ("CampCite.Core",),
-    "CTR13": ("CampCite.Core", "CampCite.CTR13"),
-    "APA7": ("CampCite.Core", "CampCite.APA7"),
-    "HarvardAU": ("CampCite.Core", "CampCite.HarvardAU"),
-    "IEEE": ("CampCite.Core", "CampCite.IEEE"),
-    "Export": ("CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.IEEE", "CampCite.Export"),
-    "CLI": ("CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.IEEE", "CampCite.Export", "CampCite.CLI"),
-}
+COMPARTMENT_ALLOWED: dict[str, tuple[str, ...]] = style_registry.compartment_allowed()
 
 
 def strip_comments(source: str) -> str:
@@ -64,7 +62,7 @@ def module_name_for(path: Path, root: Path) -> str:
 def compartment_of(mod_name: str) -> str | None:
     if mod_name == "CampCite":
         return "ROOT"
-    for comp in ("Core", "CTR13", "APA7", "HarvardAU", "IEEE", "Export", "CLI"):
+    for comp in style_registry.ALL_COMPARTMENTS:
         prefix = f"CampCite.{comp}"
         if mod_name == prefix or mod_name.startswith(prefix + "."):
             return comp
@@ -136,9 +134,9 @@ def check_repo(root: Path) -> tuple[list[str], int]:
         graph[mod] = imports
         comp = compartment_of(mod)
         if comp is None:
+            layout = ", ".join(style_registry.ALL_COMPARTMENTS)
             errors.append(
-                f"{rel}: module '{mod}' is outside the "
-                "compartment layout (Core, CTR13, APA7, HarvardAU, IEEE, Export, CLI)."
+                f"{rel}: module '{mod}' is outside the compartment layout ({layout})."
             )
             continue
         for imp in imports:
@@ -193,20 +191,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
     args = parser.parse_args(argv)
     errors, count = check_repo(args.root.resolve())
+    siblings = ", ".join(style_registry.STYLE_COMPARTMENTS)
     if errors:
         print(f"check_compartments: FAIL ({len(errors)} violation(s))")
         for err in errors:
             print(f"  - {err}")
         print(
-            "Fix: keep imports strictly one-way (CLI -> Export -> {CTR13, APA7, HarvardAU, IEEE} -> Core, "
-            "zero cross-imports between CTR13, APA7, HarvardAU, and IEEE), "
+            f"Fix: keep imports strictly one-way (CLI -> Export -> {{{siblings}}} -> Core, "
+            f"zero cross-imports between style siblings {{{siblings}}}), "
             "avoid Lean.* and unapproved Std.* imports, avoid *_Examples*.lean modules under CampCite/, "
             "and import every CampCite/ file from CampCite.lean."
         )
         return 1
     print(
-        f"check_compartments: PASS ({count} CampCite modules, 4-sibling compartment DAG intact, "
-        "0 orphans, 0 external deps)"
+        f"check_compartments: PASS ({count} CampCite modules, {len(style_registry.STYLE_COMPARTMENTS)}-sibling "
+        "compartment DAG intact, 0 orphans, 0 external deps)"
     )
     return 0
 
