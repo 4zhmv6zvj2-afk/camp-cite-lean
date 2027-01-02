@@ -108,22 +108,10 @@ def displayDoiVancouver (u : NormalizedUrl) : CleanText :=
   if dropN == 0 then u.raw
   else ⟨u.raw.chars.drop dropN, isCleanChars_drop dropN u.raw.chars u.raw.clean⟩
 
-private def stripIdPrefixCI (prefixes : List (List Char)) (t : CleanText) : Option CleanText :=
-  let t1 := stripStrayTrailingPeriod (Title.trimCollapseClean t)
-  let low := t1.chars.map Title.asciiToLower
-  let rest := match prefixes.find? (fun p => listHasPrefix low p) with
-    | some p => (t1.chars.drop p.length).dropWhile isUnicodeWhitespace
-    | none => t1.chars
-  match CleanText.ofChars? rest with
-  | some c =>
-    let c' := stripStrayTrailingPeriod (Title.trimCollapseClean c)
-    if c'.isEmpty then none else some c'
-  | none => none
-
 def formatPmidPmcid? (pmidOpt pmcidOpt : Option CleanText) : Option CleanText :=
-  let pmid := pmidOpt.bind (stripIdPrefixCI (["pubmed pmid:", "pmid:"].map String.toList))
+  let pmid := pmidOpt.bind (stripPrefixesCI (["pubmed pmid:", "pmid:"].map String.toList))
     |>.map (CleanText.append (ct "PMID: "))
-  let pmcid := pmcidOpt.bind (stripIdPrefixCI
+  let pmcid := pmcidOpt.bind (stripPrefixesCI
     (["pubmed central pmcid:", "pmcid:"].map String.toList))
     |>.map (CleanText.append (ct "PMCID: "))
   match pmid, pmcid with
@@ -155,15 +143,19 @@ def appendIdentifiersTail (body : CleanText) (r : VancouverRecord) : CleanText :
     else appendPeriod sDoi idPiece
   | none => sDoi
 
+def appendCitedBracket (base : CleanText) (r : VancouverRecord)
+    (sepFn : CleanText → CleanText → CleanText := appendSpace) : CleanText :=
+  match formatCitedBracketVancouver r.updatedDate r.accessedDate with
+  | some br => sepFn base br
+  | none => base
+
+def formatDateWithCited (r : VancouverRecord) (includeCited : Bool := true) : CleanText :=
+  let dateTxt := formatDateStatusVancouver r.date
+  if includeCited then appendCitedBracket dateTxt r else dateTxt
+
 /-- NLM Citing Medicine Ch. 1/23 journal date/volume/issue/part/suppl/page collation. -/
 def formatJournalCollation (r : VancouverRecord) (includeCited : Bool) : CleanText :=
-  let dateTxt := formatDateStatusVancouver r.date
-  let dateWithCited :=
-    if includeCited then
-      match formatCitedBracketVancouver r.updatedDate r.accessedDate with
-      | some br => appendSpace dateTxt br
-      | none => dateTxt
-    else dateTxt
+  let dateWithCited := formatDateWithCited r includeCited
   let volOpt := r.volume.bind cleanVolumeNum?
   let issOpt := r.issue.bind cleanIssueNum?
   let partOpt := r.partLabel.bind cleanPartLabel?
@@ -202,13 +194,7 @@ def formatPublicationBlock (r : VancouverRecord) (placeFallback pubFallback : Op
     (includeCited : Bool) : CleanText :=
   let ppOpt := formatPlacePublisherVancouver (r.publisherPlace <|> placeFallback)
     (r.publisher <|> pubFallback)
-  let dateTxt := formatDateStatusVancouver r.date
-  let dateFull :=
-    if includeCited then
-      match formatCitedBracketVancouver r.updatedDate r.accessedDate with
-      | some br => appendSpace dateTxt br
-      | none => dateTxt
-    else dateTxt
+  let dateFull := formatDateWithCited r includeCited
   match ppOpt with
   | some pp => appendSemicolon pp dateFull
   | none => dateFull
@@ -223,5 +209,69 @@ def appendSeriesAndExtent (body : CleanText) (r : VancouverRecord) : CleanText :
     if sClean.isEmpty then s1
     else appendPeriod s1 (concatCleanLinear [ct "(", sClean, ct ")"])
   | none => s1
+
+def appendBookTail (s0 : CleanText) (r : VancouverRecord) (includeCited : Bool) : CleanText :=
+  let s1 := appendOptPeriod s0 (r.edition.bind formatEditionVancouver?)
+  let s2 := appendOptPeriod s1 (formatTranslatorsVancouver false r.translators)
+  let s3 := appendPeriod s2 (formatPublicationBlock r none r.institution includeCited)
+  let s4 := appendOptPeriod s3 (formatOptBookPagesVancouver r.locator)
+  let s5 := appendSeriesAndExtent s4 r
+  appendIdentifiersTail s5 r
+
+def formatBookCommon (r : VancouverRecord) (isOnline : Bool) : CleanText :=
+  let lead :=
+    let auth := joinContributorsVancouver r.hasEtAl r.creators
+    if !auth.isEmpty then auth
+    else (formatEditorsVancouver r.hasEtAl r.editors).getD CleanText.empty
+  let mediumOpt := if isOnline then r.medium <|> some (ct "Internet") else r.medium
+  let title := formatTitleWithMedium r mediumOpt
+  let s0 := appendPeriod lead title
+  let s1 :=
+    if !r.creators.isEmpty then appendOptPeriod s0 (formatEditorsVancouver false r.editors)
+    else s0
+  appendBookTail s1 r isOnline
+
+def formatInContainerHead (r : VancouverRecord) (mediumOpt : Option CleanText) : CleanText :=
+  let edPart := formatEditorsVancouver false r.editors
+  let contTitle := match r.containerTitle with
+    | some c =>
+      let base := stripStrayTrailingPeriod c.text
+      match mediumOpt.bind bracketTag? with
+      | some tag => appendSpace base tag
+      | none => base
+    | none => CleanText.empty
+  match edPart with
+  | some ed => appendPeriod (CleanText.append (ct "In: ") ed) contTitle
+  | none => if contTitle.isEmpty then CleanText.empty else CleanText.append (ct "In: ") contTitle
+
+def formatBookChapterCommon (r : VancouverRecord) (isOnline : Bool) : CleanText :=
+  let auth := joinContributorsVancouver r.hasEtAl r.creators
+  let chapTitle := formatTitleWithMedium r none
+  let s0 := appendPeriod auth chapTitle
+  let mediumOpt := if isOnline then r.medium <|> some (ct "Internet") else r.medium
+  let s1 := appendPeriod s0 (formatInContainerHead r mediumOpt)
+  appendBookTail s1 r isOnline
+
+def diagnoseKindTitleUrl (kindLabel : CleanText) (allowDoi : Bool)
+    (r : VancouverRecord) : List Diagnostic :=
+  let titleDiag : List Diagnostic :=
+    if r.title.isEmpty then
+      [{ code := ct "MISSING_TITLE"
+         severity := .error
+         recordId := some r.id
+         message := CleanText.append kindLabel (ct " record requires a non-empty title.") }]
+    else []
+  let urlMissing := if allowDoi then r.url.isNone && r.doi.isNone else r.url.isNone
+  let urlSuffix :=
+    if allowDoi then ct " record is missing a URL or DOI."
+    else ct " record is missing a URL."
+  let urlDiag : List Diagnostic :=
+    if urlMissing then
+      [{ code := ct "MISSING_URL"
+         severity := .warning
+         recordId := some r.id
+         message := CleanText.append kindLabel urlSuffix }]
+    else []
+  titleDiag ++ urlDiag
 
 end CampCite.Vancouver.FormatCommon

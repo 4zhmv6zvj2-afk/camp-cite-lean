@@ -120,17 +120,32 @@ def isPersonalCommItem (idx : VancouverDocIndex) (it : CitationItem) : Bool :=
   | some r => r.vancouverSection.isPersonalComm
   | none => false
 
+private def formatPersonalCommCreator? : Contributor → Option CleanText
+  | .person p =>
+    let rawSurname := Title.trimCollapseClean p.surname
+    if rawSurname.isEmpty then none
+    else
+      let p' : Person :=
+        { p with
+          surname := stripTrailingCommasClean rawSurname
+          initials := stripTrailingCommasClean (Title.trimCollapseClean p.initials)
+          particle := Core.FormatNormalize.optTrimNonBlank p.particle
+          suffix := Core.FormatNormalize.optTrimNonBlank p.suffix }
+      some (personVancouverFromNormalized p')
+  | .organisation o =>
+    let name := stripTrailingCommasClean (Title.trimCollapseClean o.name)
+    if name.isEmpty then none else some name
+
 def formatPersonalCommBody (r : VancouverRecord) (includeAuthor : Bool) : CleanText :=
-  let nr := FormatNormalize.normalizeRecord r
   let authOpt :=
     if includeAuthor then
-      let a := joinContributorsVancouver nr.hasEtAl nr.creators
+      let a := joinNamesVancouver r.hasEtAl (r.creators.filterMap formatPersonalCommCreator?)
       if a.isEmpty then none else some a
     else none
-  let dateOpt := match nr.date with
+  let dateOpt := match r.date with
     | .noDate => none
     | ds => some (formatDateStatusVancouver ds)
-  let noteOpt := nr.note.map stripStrayTrailingPeriod
+  let noteOpt := (Core.FormatNormalize.optTrimNonBlank r.note).map stripStrayTrailingPeriod
     |>.bind (fun t => if t.isEmpty then none else some t)
   let parts := ([authOpt, some (ct "personal communication"), dateOpt, noteOpt]).filterMap id
   intercalateCleanLinear (ct ", ") parts
@@ -150,14 +165,10 @@ def formatPersonalCommItem (idx : VancouverDocIndex) (it : CitationItem)
   | some s => concatCleanLinear [withPref, ct ", ", s]
 
 def narrativeLeadText (r : VancouverRecord) : CleanText :=
-  let authNames :=
-    (r.creators.filterMap Core.FormatNormalize.normalizeContributor?).map contributorNarrativeName
-      |>.filter (fun n => !n.isEmpty)
+  let authNames := (r.creators.map contributorNarrativeName).filter (fun n => !n.isEmpty)
   let names :=
     if !authNames.isEmpty then authNames
-    else
-      (r.editors.filterMap Core.FormatNormalize.normalizeContributor?).map contributorNarrativeName
-        |>.filter (fun n => !n.isEmpty)
+    else (r.editors.map contributorNarrativeName).filter (fun n => !n.isEmpty)
   match names with
   | [a] => if r.hasEtAl then CleanText.append a (ct " et al.") else a
   | [a, b] =>

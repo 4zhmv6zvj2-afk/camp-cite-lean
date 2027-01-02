@@ -103,19 +103,13 @@ def formatInitialsVancouver (raw : CleanText) : CleanText :=
   concatCleanLinear ((splitWordsClean raw).flatMap expandWordToInitials)
 
 def normalizePersonVancouver (p : Person) : Person :=
-  let p' := Core.FormatNormalize.normalizePerson p
-  { p' with
-    surname := stripTrailingCommasClean p'.surname
-    initials := stripTrailingCommasClean p'.initials }
+  { p with
+    surname := stripTrailingCommasClean (Title.trimCollapseClean p.surname)
+    initials := stripTrailingCommasClean (Title.trimCollapseClean p.initials)
+    particle := Core.FormatNormalize.optTrimNonBlank p.particle
+    suffix := Core.FormatNormalize.optTrimNonBlank p.suffix }
 
-def normalizeOrgVancouver (o : Organisation) : Organisation :=
-  let o' := Core.FormatNormalize.normalizeOrg o
-  { o' with
-    name := stripTrailingCommasClean o'.name
-    parentName := o'.parentName.map stripTrailingCommasClean }
-
-def personVancouver (p : Person) : CleanText :=
-  let p' := normalizePersonVancouver p
+def personVancouverFromNormalized (p' : Person) : CleanText :=
   if p'.isMononym then p'.surname
   else if p'.isStaticOrder then personStaticOrderName p' (ct " ")
   else
@@ -127,23 +121,29 @@ def personVancouver (p : Person) : CleanText :=
         p'.suffix]).filterMap id
     intercalateCleanLinear (ct " ") parts
 
+def personVancouver (p : Person) : CleanText :=
+  personVancouverFromNormalized (normalizePersonVancouver p)
+
 def contributorVancouver : Contributor → CleanText
   | .person p => personVancouver p
-  | .organisation o => (normalizeOrgVancouver o).name
+  | .organisation o => stripTrailingCommasClean (Title.trimCollapseClean o.name)
 
 def personNarrativeSurname (p : Person) : CleanText :=
-  let p' := normalizePersonVancouver p
-  if p'.isMononym || p'.isStaticOrder then p'.surname
+  let rawSurname := Title.trimCollapseClean p.surname
+  if rawSurname.isEmpty then CleanText.empty
   else
-    match p'.particle with
-    | none => p'.surname
-    | some part =>
-      if p'.surname.isEmpty then part
-      else concatCleanLinear [part, ct " ", p'.surname]
+    let surname := stripTrailingCommasClean rawSurname
+    if p.isMononym || p.isStaticOrder then surname
+    else
+      match Core.FormatNormalize.optTrimNonBlank p.particle with
+      | none => surname
+      | some part =>
+        if surname.isEmpty then part
+        else concatCleanLinear [part, ct " ", surname]
 
 def contributorNarrativeName : Contributor → CleanText
   | .person p => personNarrativeSurname p
-  | .organisation o => (normalizeOrgVancouver o).name
+  | .organisation o => stripTrailingCommasClean (Title.trimCollapseClean o.name)
 
 /-- ICMJE / Citing Medicine 2nd ed.: list up to 6 authors; 7+ lists first 6 followed by `, et al.`. -/
 def joinNamesVancouver (hasEtAl : Bool) (names : List CleanText) : CleanText :=
@@ -252,7 +252,7 @@ def formatInTextLocatorVancouver : Locator → CleanText
 def formatOptInTextLocatorVancouver (loc : Option Locator) : Option CleanText :=
   loc.bind fun l => if l.isValid then some (formatInTextLocatorVancouver l) else none
 
-private def stripPrefixesCI (prefixes : List (List Char)) (t : CleanText) : Option CleanText :=
+def stripPrefixesCI (prefixes : List (List Char)) (t : CleanText) : Option CleanText :=
   let t1 := Title.trimCollapseClean t
   let low := t1.chars.map Title.asciiToLower
   let trimmed := match prefixes.find? (fun p => listHasPrefix low p) with

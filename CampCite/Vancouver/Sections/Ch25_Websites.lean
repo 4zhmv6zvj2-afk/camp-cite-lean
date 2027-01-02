@@ -8,7 +8,6 @@ namespace CampCite.Vancouver.Sections.Ch25_Websites
 
 open CampCite.Core
 open CampCite.Vancouver.FormatText
-open CampCite.Vancouver.FormatDates
 open CampCite.Vancouver.FormatCommon
 
 def formatWebsite (r : VancouverRecord) : CleanText :=
@@ -32,10 +31,7 @@ def formatWebsitePart (r : VancouverRecord) : CleanText :=
   let s0 := appendPeriod auth siteTitle
   let s1 := appendPeriod s0 (formatPublicationBlock r none r.institution false)
   let partTitle := formatTitleWithMedium r none
-  let citedOpt := formatCitedBracketVancouver r.updatedDate r.accessedDate
-  let partWithCited := match citedOpt with
-    | some br => appendSemicolon partTitle br
-    | none => partTitle
+  let partWithCited := appendCitedBracket partTitle r appendSemicolon
   let partFull := match r.extent.map stripStrayTrailingPeriod with
     | some ext => if ext.isEmpty then partWithCited else appendSemicolon partWithCited ext
     | none => partWithCited
@@ -43,15 +39,7 @@ def formatWebsitePart (r : VancouverRecord) : CleanText :=
   appendIdentifiersTail s2 r
 
 def diagnoseWebsite (r : VancouverRecord) : List Diagnostic :=
-  let titleDiag :=
-    if r.title.isEmpty then
-      [missingDiag "MISSING_TITLE" "Website record requires a non-empty title." r.id]
-    else []
-  let urlDiag :=
-    if r.url.isNone then
-      [missingDiag "MISSING_URL" "Website record is missing a URL." r.id .warning]
-    else []
-  titleDiag ++ urlDiag
+  diagnoseKindTitleUrl (ct "Website") false r
 
 def diagnoseWebsitePart (r : VancouverRecord) : List Diagnostic :=
   let titleDiag :=

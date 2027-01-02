@@ -123,6 +123,73 @@ class TestVancouverPerfBounds(unittest.TestCase):
         self.assertLess(cpu_elapsed, 2.0, f"1024-item Vancouver CPU time {cpu_elapsed:.3f}s")
         self.assertLess(wall_elapsed, 2.0, f"1024-item Vancouver wall time {wall_elapsed:.3f}s")
 
+    def test_repeated_cm13_with_large_unused_fields_fast(self) -> None:
+        pad = "   " + ("u" * 8000)
+        unused_fields = {
+            "translatedTitle": pad,
+            "originalLanguage": pad,
+            "edition": pad,
+            "series": pad,
+            "volume": pad,
+            "issue": pad,
+            "partLabel": pad,
+            "supplement": pad,
+            "articleNumber": pad,
+            "publisher": pad,
+            "publisherPlace": pad,
+            "institution": pad,
+            "eventName": pad,
+            "eventLocation": pad,
+            "reportNumber": pad,
+            "patentNumber": pad,
+            "patentCountry": pad,
+            "degreeType": pad,
+            "medium": pad,
+            "version": pad,
+            "repository": pad,
+            "legalCitation": pad,
+            "sectionColumn": pad,
+            "scale": pad,
+            "extent": pad,
+            "pmid": pad,
+            "pmcid": pad,
+        }
+        payload = {
+            "schemaVersion": 1,
+            "style": "vancouver",
+            "records": [
+                {
+                    "id": "pc_heavy",
+                    "section": "CM13",
+                    "creators": [
+                        {
+                            "kind": "person",
+                            "surname": "  Bramwell  ",
+                            "initials": " N. R. ",
+                        }
+                    ],
+                    "translators": [{"kind": "person", "surname": pad, "initials": "T."}],
+                    "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 12}},
+                    "note": "  email.  ",
+                    **unused_fields,
+                }
+            ],
+            "clusters": [
+                {"id": f"c{i:03d}", "mode": "parenthetical", "items": [{"recordId": "pc_heavy"}]}
+                for i in range(400)
+            ],
+        }
+        plan, cpu_elapsed, wall_elapsed = self._run_timed(payload)
+        self.assertEqual(plan.get("verdict"), "ready")
+        self.assertEqual(plan.get("bibliography"), [])
+        rendered = plan.get("renderedClusters", [])
+        self.assertEqual(len(rendered), 400)
+        expected = "(Bramwell NR, personal communication, 2024 Jun 12, email)"
+        self.assertEqual(rendered[0]["plain"], expected)
+        self.assertEqual(rendered[-1]["plain"], expected)
+        self.assertLess(cpu_elapsed, 2.0, f"CM13 unused-fields CPU time {cpu_elapsed:.3f}s")
+        self.assertLess(wall_elapsed, 2.0, f"CM13 unused-fields wall time {wall_elapsed:.3f}s")
+
 
 if __name__ == "__main__":
     unittest.main()

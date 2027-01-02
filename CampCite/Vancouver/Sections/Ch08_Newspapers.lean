@@ -8,7 +8,6 @@ namespace CampCite.Vancouver.Sections.Ch08_Newspapers
 
 open CampCite.Core
 open CampCite.Vancouver.FormatText
-open CampCite.Vancouver.FormatDates
 open CampCite.Vancouver.FormatCommon
 
 def formatNewspaper (r : VancouverRecord) : CleanText :=
@@ -25,10 +24,7 @@ def formatNewspaper (r : VancouverRecord) : CleanText :=
       else concatCleanLinear [paperBase, ct " (", edClean, ct ")"]
     | none => paperBase
   let s1 := appendPeriod s0 paper
-  let dateTxt := formatDateStatusVancouver r.date
-  let dateFull := match formatCitedBracketVancouver r.updatedDate r.accessedDate with
-    | some br => appendSpace dateTxt br
-    | none => dateTxt
+  let dateFull := formatDateWithCited r
   let locPart := match r.sectionColumn, formatOptBarePagesVancouver r.locator with
     | some sc, some p => concatCleanLinear [stripStrayTrailingPeriod sc, ct ":", p]
     | some sc, none => stripStrayTrailingPeriod sc

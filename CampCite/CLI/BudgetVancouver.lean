@@ -6,8 +6,8 @@ namespace CampCite.CLI
 open CampCite.Core
 
 def vancouverRecordInTextJsonBytes (r : CampCite.Vancouver.VancouverRecord) : Nat :=
-  let creatorLen := contributorsJsonBytes r.creators
-  let editorLen := contributorsJsonBytes r.editors
+  let creatorLen := contributorsJsonBytes r.creators + estCustomRolesJsonBytes r.creators
+  let editorLen := contributorsJsonBytes r.editors + estCustomRolesJsonBytes r.editors
   let titleLen := estWorkTitleJsonBytes r.title
   if r.vancouverSection.isPersonalComm then
     let noteLen := estOptTextBytes r.note
@@ -24,6 +24,8 @@ def vancouverRecordBibJsonBytes (r : CampCite.Vancouver.VancouverRecord) : Nat :
     unsupLen +
     contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
     contributorsJsonBytes r.translators +
+    estCustomRolesJsonBytes r.creators + estCustomRolesJsonBytes r.editors +
+    estCustomRolesJsonBytes r.translators +
     estSeasonJsonBytes r.date +
     estOptPartialDateSeasonBytes r.updatedDate +
     estOptPartialDateSeasonBytes r.accessedDate +

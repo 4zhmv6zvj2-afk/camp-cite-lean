@@ -179,6 +179,39 @@ class TestVancouverSecurityBounds(unittest.TestCase):
         self.assertEqual(json.loads(proc.stderr).get("error"), "OUTPUT_TOO_LARGE")
         self.assertLess(elapsed, 2.0, f"Narrative amplification guard took {elapsed:.3f}s")
 
+    def test_narrative_custom_role_amplification_rejected_output_too_large(self) -> None:
+        for field in ("creators", "editors"):
+            with self.subTest(field=field):
+                payload = {
+                    "schemaVersion": 1,
+                    "style": "vancouver",
+                    "records": [
+                        {
+                            "id": "big_role",
+                            "section": "CM02",
+                            field: [
+                                {
+                                    "kind": "person",
+                                    "surname": "Smith",
+                                    "initials": "A",
+                                    "role": {"custom": " " + "R" * 15990},
+                                }
+                            ],
+                            "date": {"status": "published", "date": {"year": 2024}},
+                            "title": [{"kind": "plainWord", "text": "Medicine"}],
+                            "publisher": "Example Press",
+                        }
+                    ],
+                    "clusters": [
+                        {"id": f"c{i}", "mode": "narrative", "items": [{"recordId": "big_role"}]}
+                        for i in range(60)
+                    ],
+                }
+                proc, elapsed = self._run_cli(payload, timeout=4.0)
+                self.assertEqual(proc.returncode, 2, f"{field}: expected rc=2 OUTPUT_TOO_LARGE, got {proc.returncode}")
+                self.assertEqual(json.loads(proc.stderr).get("error"), "OUTPUT_TOO_LARGE")
+                self.assertLess(elapsed, 2.0, f"Custom role amplification guard ({field}) took {elapsed:.3f}s")
+
     def test_archaic_cm06_and_long_unsupported_sid_refusal_and_budget(self) -> None:
         refuse_payload = {
             "schemaVersion": 1,

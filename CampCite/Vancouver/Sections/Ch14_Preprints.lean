@@ -8,7 +8,6 @@ namespace CampCite.Vancouver.Sections.Ch14_Preprints
 
 open CampCite.Core
 open CampCite.Vancouver.FormatText
-open CampCite.Vancouver.FormatDates
 open CampCite.Vancouver.FormatCommon
 
 def formatPreprint (r : VancouverRecord) : CleanText :=
@@ -20,11 +19,7 @@ def formatPreprint (r : VancouverRecord) : CleanText :=
     |>.map stripStrayTrailingPeriod
     |>.bind (fun t => if t.isEmpty then none else some t)
   let s1 := appendOptPeriod s0 repoOpt
-  let dateTxt := formatDateStatusVancouver r.date
-  let dateFull := match formatCitedBracketVancouver r.updatedDate r.accessedDate with
-    | some br => appendSpace dateTxt br
-    | none => dateTxt
-  let s2 := appendPeriod s1 dateFull
+  let s2 := appendPeriod s1 (formatDateWithCited r)
   let s3 := appendSeriesAndExtent s2 r
   appendIdentifiersTail s3 r
 

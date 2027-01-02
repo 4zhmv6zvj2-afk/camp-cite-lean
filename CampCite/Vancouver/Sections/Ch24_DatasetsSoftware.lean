@@ -39,25 +39,9 @@ def formatSoftware (r : VancouverRecord) : CleanText :=
   formatDigitalResource r (ct "software")
 
 def diagnoseDataset (r : VancouverRecord) : List Diagnostic :=
-  let titleDiag :=
-    if r.title.isEmpty then
-      [missingDiag "MISSING_TITLE" "Dataset record requires a non-empty title." r.id]
-    else []
-  let urlDiag :=
-    if r.url.isNone && r.doi.isNone then
-      [missingDiag "MISSING_URL" "Dataset record is missing a URL or DOI." r.id .warning]
-    else []
-  titleDiag ++ urlDiag
+  diagnoseKindTitleUrl (ct "Dataset") true r
 
 def diagnoseSoftware (r : VancouverRecord) : List Diagnostic :=
-  let titleDiag :=
-    if r.title.isEmpty then
-      [missingDiag "MISSING_TITLE" "Software record requires a non-empty title." r.id]
-    else []
-  let urlDiag :=
-    if r.url.isNone && r.doi.isNone then
-      [missingDiag "MISSING_URL" "Software record is missing a URL or DOI." r.id .warning]
-    else []
-  titleDiag ++ urlDiag
+  diagnoseKindTitleUrl (ct "Software") true r
 
 end CampCite.Vancouver.Sections.Ch24_DatasetsSoftware

@@ -8,7 +8,6 @@ namespace CampCite.Vancouver.Sections.Ch26_BlogsEmail
 
 open CampCite.Core
 open CampCite.Vancouver.FormatText
-open CampCite.Vancouver.FormatDates
 open CampCite.Vancouver.FormatCommon
 
 def formatBlog (r : VancouverRecord) : CleanText :=
@@ -21,11 +20,7 @@ def formatBlog (r : VancouverRecord) : CleanText :=
       | some tag => appendSpace (stripStrayTrailingPeriod c.text) tag
       | none => stripStrayTrailingPeriod c.text
     let s0 := appendPeriod (appendPeriod auth postTitle) blogTitle
-    let dateTxt := formatDateStatusVancouver r.date
-    let dateFull := match formatCitedBracketVancouver r.updatedDate r.accessedDate with
-      | some br => appendSpace dateTxt br
-      | none => dateTxt
-    let s1 := appendPeriod s0 dateFull
+    let s1 := appendPeriod s0 (formatDateWithCited r)
     appendIdentifiersTail s1 r
   | none =>
     let title := formatTitleWithMedium r (r.medium <|> some (ct "Internet"))
@@ -51,15 +46,7 @@ def formatEmailList (r : VancouverRecord) : CleanText :=
   appendIdentifiersTail s2 r
 
 def diagnoseBlog (r : VancouverRecord) : List Diagnostic :=
-  let titleDiag :=
-    if r.title.isEmpty then
-      [missingDiag "MISSING_TITLE" "Blog record requires a non-empty title." r.id]
-    else []
-  let urlDiag :=
-    if r.url.isNone then
-      [missingDiag "MISSING_URL" "Blog record is missing a URL." r.id .warning]
-    else []
-  titleDiag ++ urlDiag
+  diagnoseKindTitleUrl (ct "Blog") false r
 
 def diagnoseEmailList (r : VancouverRecord) : List Diagnostic :=
   let titleDiag :=
