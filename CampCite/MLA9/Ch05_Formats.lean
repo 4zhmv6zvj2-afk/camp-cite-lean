@@ -22,7 +22,6 @@ private def formatThesisTail (r : MLARecord) : List MLASegment :=
     if parts.isEmpty then []
     else [.plain (appendPeriodSafe (intercalateCleanLinear (ct ", ") parts))]
 
-/-- Assemble a complete MLA 9th Works Cited entry (`useThreeEmDash` applied strictly post-sort). -/
 def formatReferenceSegments (useThreeEmDash : Bool) (r : MLARecord) : List MLASegment :=
   if r.mlaSection.isUnsupported then []
   else
@@ -54,7 +53,6 @@ private def reqContainer (r : MLARecord) (msg : String)
     [missingDiag "MISSING_CONTAINER_TITLE" msg r.id .error (by decide) hm]
   else []
 
-/-- Section-specific missing-field diagnostics. -/
 def diagnoseSection (r : MLARecord) : List Diagnostic :=
   match r.mlaSection with
   | .explicitlyUnsupported _ => []

@@ -75,14 +75,14 @@
             ],
             "version": "2nd ed.",
             "publisherPlace": "Boston",
-            "publisher": "Beacon Press",
+            "publisher": "Tidewater Press",
             "date": {"status": "published", "date": {"year": 2021}}
           },
           {
             "id": "bk_pre1900",
             "section": "5.100_book",
             "creators": [
-              {"kind": "person", "surname": "Alcott", "initials": "H.", "givenName": "Henry"}
+              {"kind": "person", "surname": "Aldridge", "initials": "H.", "givenName": "Henry"}
             ],
             "title": [
               {"kind": "plainWord", "text": "northern"},
@@ -142,12 +142,12 @@
       "expectedBibliography": [
         {
           "recordId": "bk_pre1900",
-          "plain": "Alcott, Henry. Northern Tides. London, Harbour House, 1885.",
+          "plain": "Aldridge, Henry. Northern Tides. London, Harbour House, 1885.",
           "expectedItalics": ["Northern Tides"]
         },
         {
           "recordId": "bk_modern",
-          "plain": "Kowalski, Daria. Estuary Hydrology. 2nd ed., Beacon Press, 2021.",
+          "plain": "Kowalski, Daria. Estuary Hydrology. 2nd ed., Tidewater Press, 2021.",
           "expectedItalics": ["Estuary Hydrology"]
         },
         {
@@ -243,7 +243,7 @@
             "date": {"status": "published", "date": {"year": 2023, "month": 9}},
             "locator": {"kind": "numericRange", "start": 101, "finish": 108},
             "secondContainer": {
-              "title": "JSTOR",
+              "title": "Coastal Archive",
               "doi": "https://doi.org/10.5555/example.kelp.2023"
             }
           }
@@ -269,8 +269,8 @@
       "expectedBibliography": [
         {
           "recordId": "j1",
-          "plain": "Patel, Rina, and Mina Lee. \"Urban Kelp beneath the Pier.\" Marine Studies, vol. 14, no. 2, Sept. 2023, pp. 101–8. JSTOR, https://doi.org/10.5555/example.kelp.2023.",
-          "expectedItalics": ["Marine Studies", "JSTOR"]
+          "plain": "Patel, Rina, and Mina Lee. \"Urban Kelp beneath the Pier.\" Marine Studies, vol. 14, no. 2, Sept. 2023, pp. 101–8. Coastal Archive, https://doi.org/10.5555/example.kelp.2023.",
+          "expectedItalics": ["Marine Studies", "Coastal Archive"]
         }
       ],
       "expectedDiagnosticCodes": []
@@ -286,9 +286,9 @@
             "id": "mag1",
             "section": "5.100_magazine",
             "creators": [
-              {"kind": "person", "surname": "Burdick", "initials": "A.", "givenName": "Anne"},
-              {"kind": "person", "surname": "Drucker", "initials": "J.", "givenName": "Johanna"},
-              {"kind": "person", "surname": "Lunenfeld", "initials": "P.", "givenName": "Peter"}
+              {"kind": "person", "surname": "Halloway", "initials": "C.", "givenName": "Clara"},
+              {"kind": "person", "surname": "Kessler", "initials": "J.", "givenName": "Jonas"},
+              {"kind": "person", "surname": "Caldwell", "initials": "P.", "givenName": "Priya"}
             ],
             "title": [
               {"kind": "plainWord", "text": "mapping"},
@@ -315,14 +315,14 @@
       "expectedClusters": [
         {
           "id": "c1",
-          "plain": "(Burdick et al.)",
+          "plain": "(Halloway et al.)",
           "expectedItalics": []
         }
       ],
       "expectedBibliography": [
         {
           "recordId": "mag1",
-          "plain": "Burdick, Anne, et al. \"Mapping the Tidal Archive.\" Coastal Quarterly, 15 June 2024, www.example.org/magazine/tidal-archive.",
+          "plain": "Halloway, Clara, et al. \"Mapping the Tidal Archive.\" Coastal Quarterly, 15 June 2024, www.example.org/magazine/tidal-archive.",
           "expectedItalics": ["Coastal Quarterly"]
         }
       ],
@@ -649,10 +649,10 @@
               {"kind": "plainWord", "text": "shelf"},
               {"kind": "plainWord", "text": "currents"}
             ],
-            "containerTitle": "ProQuest Dissertations and Theses",
+            "containerTitle": "Scholarly Theses Archive",
             "containerPreserveCase": true,
             "date": {"status": "published", "date": {"year": 2024}},
-            "url": "https://www.example.org/proquest/7742",
+            "url": "https://www.example.org/theses/7742",
             "institution": "Northern University",
             "genre": "PhD dissertation"
           }
@@ -683,8 +683,8 @@
         },
         {
           "recordId": "th_pub",
-          "plain": "Ortiz, Sofia. Arctic Shelf Currents. ProQuest Dissertations and Theses, 2024, www.example.org/proquest/7742. Northern University, PhD dissertation.",
-          "expectedItalics": ["Arctic Shelf Currents", "ProQuest Dissertations and Theses"]
+          "plain": "Ortiz, Sofia. Arctic Shelf Currents. Scholarly Theses Archive, 2024, www.example.org/theses/7742. Northern University, PhD dissertation.",
+          "expectedItalics": ["Arctic Shelf Currents", "Scholarly Theses Archive"]
         }
       ],
       "expectedDiagnosticCodes": []
@@ -839,12 +839,12 @@
             ],
             "titlePreserveCase": true,
             "isTitleDescription": true,
-            "containerTitle": "ChatGPT",
+            "containerTitle": "HelioChat",
             "containerPreserveCase": true,
-            "version": "GPT-4o",
-            "publisher": "OpenAI",
+            "version": "version 2.1",
+            "publisher": "HelioLabs",
             "date": {"status": "published", "date": {"year": 2025, "month": 9, "day": 14}},
-            "url": "https://chatgpt.com/share/example-coastal"
+            "url": "https://example.org/share/coastal"
           }
         ],
         "clusters": [
@@ -868,8 +868,8 @@
       "expectedBibliography": [
         {
           "recordId": "ai1",
-          "plain": "Summarize coastal erosion trends. ChatGPT, GPT-4o, OpenAI, 14 Sept. 2025, chatgpt.com/share/example-coastal.",
-          "expectedItalics": ["ChatGPT"]
+          "plain": "Summarize coastal erosion trends. HelioChat, version 2.1, HelioLabs, 14 Sept. 2025, example.org/share/coastal.",
+          "expectedItalics": ["HelioChat"]
         }
       ],
       "expectedDiagnosticCodes": []
@@ -1234,21 +1234,21 @@
             "id": "orig1",
             "section": "5.100_book",
             "creators": [
-              {"kind": "person", "surname": "Zukofsky", "initials": "L.", "givenName": "Louis"}
+              {"kind": "person", "surname": "Kestrel", "initials": "O.", "givenName": "Owen"}
             ],
             "title": [
               {"kind": "plainWord", "text": "notes"},
               {"kind": "plainWord", "text": "on"},
               {"kind": "plainWord", "text": "form"}
             ],
-            "date": {"status": "published", "date": {"year": 1968}},
+            "date": {"status": "published", "date": {"year": 1972}},
             "secondaryOnly": true
           },
           {
             "id": "sec1",
             "section": "5.100_book",
             "creators": [
-              {"kind": "person", "surname": "Costello", "initials": "B.", "givenName": "Bonnie"}
+              {"kind": "person", "surname": "Redmond", "initials": "C.", "givenName": "Clara"}
             ],
             "title": [
               {"kind": "plainWord", "text": "poetic"},
@@ -1263,14 +1263,14 @@
             "id": "c_paren",
             "mode": "parenthetical",
             "items": [
-              {"recordId": "orig1", "secondaryOf": "sec1", "locator": {"kind": "single", "page": 78}}
+              {"recordId": "orig1", "secondaryOf": "sec1", "locator": {"kind": "single", "page": 64}}
             ]
           },
           {
             "id": "c_narr",
             "mode": "narrative",
             "items": [
-              {"recordId": "orig1", "secondaryOf": "sec1", "locator": {"kind": "single", "page": 78}}
+              {"recordId": "orig1", "secondaryOf": "sec1", "locator": {"kind": "single", "page": 64}}
             ]
           }
         ]
@@ -1279,19 +1279,19 @@
       "expectedClusters": [
         {
           "id": "c_paren",
-          "plain": "(qtd. in Costello 78)",
+          "plain": "(qtd. in Redmond 64)",
           "expectedItalics": []
         },
         {
           "id": "c_narr",
-          "plain": "Zukofsky (qtd. in Costello 78)",
+          "plain": "Kestrel (qtd. in Redmond 64)",
           "expectedItalics": []
         }
       ],
       "expectedBibliography": [
         {
           "recordId": "sec1",
-          "plain": "Costello, Bonnie. Poetic Studies. North Press, 2020.",
+          "plain": "Redmond, Clara. Poetic Studies. North Press, 2020.",
           "expectedItalics": ["Poetic Studies"]
         }
       ],

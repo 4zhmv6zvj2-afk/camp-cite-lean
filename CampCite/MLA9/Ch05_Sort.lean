@@ -89,12 +89,15 @@ def mlaCompareKey (k1 k2 : MLASortKey) : Ordering :=
       (lexOrd (cmpCharList k1.containerKey k2.containerKey)
         (cmpNatTriple k1.dateKey k2.dateKey)))
 
+def mlaCompareKeyed (a b : MLASortKey × MLARecord) : Ordering :=
+  lexOrd (mlaCompareKey a.1 b.1) (cmpCharList a.2.id.chars b.2.id.chars)
+
 def mlaCompareRecord (r1 r2 : MLARecord) : Ordering :=
-  lexOrd (mlaCompareKey (makeMLASortKey r1) (makeMLASortKey r2))
-    (cmpCharList r1.id.chars r2.id.chars)
+  mlaCompareKeyed (makeMLASortKey r1, r1) (makeMLASortKey r2, r2)
 
 def sortRecords (rs : List MLARecord) : List MLARecord :=
-  mergeSort mlaCompareRecord rs
+  let keyed := rs.map fun r => (makeMLASortKey r, r)
+  (mergeSort mlaCompareKeyed keyed).map Prod.snd
 
 /-- Strictly post-sort MLA 9th §§5.126–5.129 three-em-dash pass; resets on authorless entries. -/
 def threeEmDashFlagsAux (prev : Option MLAAuthorGroupKey) :

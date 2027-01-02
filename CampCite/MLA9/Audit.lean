@@ -28,7 +28,8 @@ private def isBareAtHandle (raw : CleanText) : Bool :=
   let compact := raw.chars.filter (fun c => !isBlankChar c)
   !compact.isEmpty && compact.all (fun c => c == '@')
 
-def secondContainerDiags (id : RecordId) (c2Opt : Option MLAContainer) : List Diagnostic :=
+def secondContainerDiags (id : RecordId) (online : Bool) (c2Opt : Option MLAContainer) :
+    List Diagnostic :=
   match c2Opt with
   | none => []
   | some c2 =>
@@ -38,7 +39,7 @@ def secondContainerDiags (id : RecordId) (c2Opt : Option MLAContainer) : List Di
           "Second container date fails calendar validity bounds." id]
       else []
     let dAcc :=
-      if c2.doi.isSome || c2.url.isSome then
+      if online || c2.doi.isSome || c2.url.isSome then
         match c2.accessedDate with
         | some acc =>
           if !acc.isValid then
@@ -119,7 +120,8 @@ def commonRecordDiags (r : MLARecord) : List Diagnostic :=
         r.id .warning]
     else []
   idDiag ++ dateDiag ++ origDateDiag ++ accessedDiag ++ creatorDiag ++
-  locDiag ++ handleDiag ++ aiAuthorWarn ++ secondContainerDiags r.id r.secondContainer
+  locDiag ++ handleDiag ++ aiAuthorWarn ++
+  secondContainerDiags r.id (hasOnlinePresence r) r.secondContainer
 
 def diagnoseRecord (r : MLARecord) : List Diagnostic :=
   if r.mlaSection.isUnsupported then

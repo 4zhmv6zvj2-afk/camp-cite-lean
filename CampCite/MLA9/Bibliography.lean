@@ -10,7 +10,6 @@ namespace CampCite.MLA9
 open CampCite.Core
 open CampCite.MLA9.FormatText
 
-/-- Render MLA 9th Works Cited list: filter included, sort alphabetically, then apply `———.` pass. -/
 def renderBibliography (records : List MLARecord) : List RenderedEntry :=
   let ordered := sortRecords (records.filter includeInWorksCited)
   let flagged := applyThreeEmDashFlags ordered

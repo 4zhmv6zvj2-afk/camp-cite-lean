@@ -243,7 +243,6 @@ def buildMultiWorkAuthorKeys (dupTree : BST (List Char))
   let sorted := mergeSort cmpCharListPair pairs
   bstOfSorted (dedupFirstByKey id (collectDifferingKeys sorted))
 
-/-- Detect records whose (post-§6.7 author label, shortTitle) still collides with another work. -/
 def buildCollidingShortTitleIds (dupTree : BST (List Char))
     (fullTree : BST (List Char × Option Char)) (initTree : BST (List Char))
     (multiTree : BST (List Char)) (records : List MLARecord) : List RecordId :=

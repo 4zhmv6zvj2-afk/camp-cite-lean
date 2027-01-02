@@ -9,7 +9,6 @@ namespace CampCite.MLA9
 
 open CampCite.Core
 
-/-- Strip `accessedDate` on offline records for structural non-interference. -/
 def stripOfflineAccessed (r : MLARecord) : MLARecord :=
   if hasOnlinePresence r then r else { r with accessedDate := none }
 

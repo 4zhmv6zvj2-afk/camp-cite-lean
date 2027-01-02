@@ -9,7 +9,6 @@ open CampCite.Core
 open CampCite.MLA9
 open CampCite.MLA9.Ch05_Authors
 
-/-- MLA 9th §6.7 level 2 escalation: same surname + same first initial + different given name → `.fullGivenName`. -/
 theorem disambigLevel_fullGivenName_of_same_surname_and_init (records : List MLARecord)
     (r1 r2 : MLARecord) (p1 p2 : Person) (ch : Char)
     (h1 : r1 ∈ records) (h2 : r2 ∈ records)
@@ -51,7 +50,6 @@ theorem disambigLevel_fullGivenName_of_same_surname_and_init (records : List MLA
   rw [hNorm1, hFindFull]
   rfl
 
-/-- MLA 9th §6.7 level 1 escalation: same surname + different given name never collapses to `.surnameOnly`. -/
 theorem disambigLevel_ne_surnameOnly_of_same_surname_diff_given (records : List MLARecord)
     (r1 r2 : MLARecord) (p1 p2 : Person)
     (h1 : r1 ∈ records) (h2 : r2 ∈ records)
@@ -84,7 +82,6 @@ theorem disambigLevel_ne_surnameOnly_of_same_surname_diff_given (records : List 
   rw [hNorm1, hFindInit]
   split <;> decide
 
-/-- MLA 9th §6.7: unique surname without colliding authors stays `.surnameOnly`. -/
 theorem disambigLevel_surnameOnly_of_no_surname_collision (records : List MLARecord) (p : Person)
     (hNoColl : ∀ r1 ∈ records, ∀ r2 ∈ records,
       includeInWorksCited r1 = true → includeInWorksCited r2 = true →
@@ -175,7 +172,6 @@ theorem mlaDocIndex_isDupInTree_false_of_nodup (records : List MLARecord)
   rw [collectAdjacentDups_eq_nil_of_nodup _ (nodup_mergeSort cmpCharList (nodup_map_chars MLARecord.id records hNd))]
   simp [dedupFirstByKey, bstOfSorted, takeBSTAux, bstFind]
 
-/-- MLA 9th §6.8: two distinct works sharing the same post-§6.7 author label trigger title disambiguation. -/
 theorem needsTitleDisambig_of_two_works_same_author (records : List MLARecord)
     (hNd : (records.map MLARecord.id).Nodup)
     (r1 r2 : MLARecord) (lbl : CleanText)

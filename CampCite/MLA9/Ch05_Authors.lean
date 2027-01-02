@@ -28,7 +28,6 @@ def normalizeOrgMLA (o : Organisation) : Organisation :=
     shortName := o'.shortName.map stripTrailingNoise
     parentName := o'.parentName.map stripTrailingNoise }
 
-/-- Full given name when present, falling back to initials when `givenName = none`. -/
 def personGivenOrInitials (p : Person) : CleanText :=
   match p.givenName with
   | some g => if !CleanText.isBlank g then g else p.initials

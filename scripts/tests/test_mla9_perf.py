@@ -234,6 +234,45 @@ class TestMLA9PerfBounds(unittest.TestCase):
         self.assertLess(cpu_elapsed, 2.0, f"Unused-fields MLA 9th CPU time {cpu_elapsed:.3f}s")
         self.assertLess(wall_elapsed, 2.0, f"Unused-fields MLA 9th wall time {wall_elapsed:.3f}s")
 
+    def test_creator_heavy_record_sorted_with_400_tiny_records_fast(self) -> None:
+        heavy_creators = [{"kind": "person", "surname": "Zzzheavy", "givenName": "Nora"}] + [
+            {"kind": "person", "surname": "A" * 7000, "givenName": "B" * 7000}
+            for _ in range(25)
+        ]
+        records: list[dict[str, object]] = [
+            {
+                "id": "heavy",
+                "section": "5.100_book",
+                "creators": heavy_creators,
+                "date": {"status": "published", "date": {"year": 2024}},
+                "title": [{"kind": "plainWord", "text": "Heavy"}, {"kind": "plainWord", "text": "Record"}],
+                "publisher": "Example Press",
+            }
+        ] + [
+            {
+                "id": f"t{i:03d}",
+                "section": "5.100_book",
+                "creators": [{"kind": "person", "surname": f"Author{i:03d}", "givenName": "Pat"}],
+                "date": {"status": "published", "date": {"year": 2024}},
+                "title": [{"kind": "plainWord", "text": f"Note{i:03d}"}],
+                "publisher": "Example Press",
+            }
+            for i in range(400)
+        ]
+        plan, cpu_elapsed, wall_elapsed = self._run_timed(
+            {"schemaVersion": 1, "style": "mla9", "records": records, "clusters": []}
+        )
+        self.assertEqual(plan.get("verdict"), "ready")
+        bib = plan.get("bibliography", [])
+        self.assertEqual(len(bib), 401)
+        self.assertEqual(bib[0]["recordId"], "t000")
+        self.assertEqual(bib[0]["plain"], "Author000, Pat. Note000. Example Press, 2024.")
+        self.assertEqual(bib[399]["recordId"], "t399")
+        self.assertEqual(bib[400]["recordId"], "heavy")
+        self.assertEqual(bib[400]["plain"], "Zzzheavy, Nora, et al. Heavy Record. Example Press, 2024.")
+        self.assertLess(cpu_elapsed, 2.0, f"Creator-heavy sort CPU time {cpu_elapsed:.3f}s")
+        self.assertLess(wall_elapsed, 2.0, f"Creator-heavy sort wall time {wall_elapsed:.3f}s")
+
 
 if __name__ == "__main__":
     unittest.main()

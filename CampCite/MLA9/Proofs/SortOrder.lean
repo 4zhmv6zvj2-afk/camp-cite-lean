@@ -64,13 +64,49 @@ theorem mlaCompareRecord_trichotomy (r1 r2 : MLARecord) (hNe : r1.id ≠ r2.id) 
     mlaCompareRecord r1 r2 = .lt ∨ mlaCompareRecord r1 r2 = .gt :=
   recordCmp_trichotomy mlaCompareKey mlaCompareKey_eq_iff makeMLASortKey MLARecord.id r1 r2 hNe
 
+theorem mlaCompareKeyed_asymm (a b : MLASortKey × MLARecord) :
+    mlaCompareKeyed a b = .lt ↔ mlaCompareKeyed b a = .gt :=
+  recordCmp_asymm mlaCompareKey mlaCompareKey_eq_iff mlaCompareKey_asymm
+    Prod.fst (fun p : MLASortKey × MLARecord => p.2.id) a b
+
+private theorem isSortedBy_map_keyed :
+    ∀ xs : List (MLASortKey × MLARecord),
+      (∀ p ∈ xs, p.1 = makeMLASortKey p.2) →
+      isSortedBy mlaCompareKeyed xs = true →
+      isSortedBy mlaCompareRecord (xs.map Prod.snd) = true
+  | [], _, _ => rfl
+  | [_], _, _ => rfl
+  | p1 :: p2 :: rest, hKey, hSorted => by
+    have h1 : p1.1 = makeMLASortKey p1.2 := hKey p1 (by simp)
+    have h2 : p2.1 = makeMLASortKey p2.2 := hKey p2 (by simp)
+    simp only [isSortedBy, Bool.and_eq_true] at hSorted
+    simp only [List.map_cons, isSortedBy, Bool.and_eq_true, mlaCompareRecord]
+    have hHead : (mlaCompareKeyed (makeMLASortKey p1.2, p1.2)
+        (makeMLASortKey p2.2, p2.2) != .gt) = true := by
+      rw [← h1, ← h2]
+      exact hSorted.1
+    exact ⟨hHead, isSortedBy_map_keyed (p2 :: rest)
+      (fun q hq => hKey q (List.mem_cons_of_mem p1 hq)) hSorted.2⟩
+
 theorem sortRecords_sorted (rs : List MLARecord) :
-    isSortedBy mlaCompareRecord (sortRecords rs) = true :=
-  mergeSort_sorted mlaCompareRecord mlaCompareRecord_asymm rs
+    isSortedBy mlaCompareRecord (sortRecords rs) = true := by
+  unfold sortRecords
+  apply isSortedBy_map_keyed
+  . intro p hp
+    rw [mem_mergeSort, List.mem_map] at hp
+    rcases hp with ⟨r, _, rfl⟩
+    rfl
+  . exact mergeSort_sorted mlaCompareKeyed mlaCompareKeyed_asymm _
 
 theorem sortRecords_perm (rs : List MLARecord) :
-    List.Perm (sortRecords rs) rs :=
-  mergeSort_perm mlaCompareRecord rs
+    List.Perm (sortRecords rs) rs := by
+  have hId : (rs.map fun r => (makeMLASortKey r, r)).map Prod.snd = rs := by
+    induction rs with
+    | nil => rfl
+    | cons _ _ ih => simp only [List.map_cons, ih]
+  unfold sortRecords
+  have hPerm := (mergeSort_perm mlaCompareKeyed (rs.map fun r => (makeMLASortKey r, r))).map Prod.snd
+  rwa [hId] at hPerm
 
 private theorem threeEmDashFlagsAux_map_fst (prev : Option MLAAuthorGroupKey)
     (rs : List MLARecord) :

@@ -102,7 +102,7 @@
             "date": {"status": "published", "date": {"year": 2023, "month": 9}},
             "locator": {"kind": "numericRange", "start": 123, "finish": 125},
             "secondContainer": {
-              "title": "JSTOR",
+              "title": "Coastal Archive",
               "doi": "https://doi.org/10.5555/example.kelp.2023"
             }
           }
@@ -138,7 +138,7 @@
         "c_qtd": "(qtd. in Patel and Lee 123–25)"
       },
       "expectedBibliography": {
-        "j1": "Patel, Rina, and Mina Lee. \"Urban Kelp beneath the Pier.\" Marine Studies, vol. 14, no. 2, Sept. 2023, pp. 123–25. JSTOR, https://doi.org/10.5555/example.kelp.2023.",
+        "j1": "Patel, Rina, and Mina Lee. \"Urban Kelp beneath the Pier.\" Marine Studies, vol. 14, no. 2, Sept. 2023, pp. 123–25. Coastal Archive, https://doi.org/10.5555/example.kelp.2023.",
         "b1": "Smith, Alice. Coastal Flora. Harbor Press, 2020.",
         "b2": "———, editor. Ocean Essays. Harbor Press, 2024.",
         "ar1": "Smith, Arthur. Tidal Drift. North Press, 2021.",
@@ -180,12 +180,12 @@
             ],
             "titlePreserveCase": true,
             "isTitleDescription": true,
-            "containerTitle": "ChatGPT",
+            "containerTitle": "HelioChat",
             "containerPreserveCase": true,
-            "version": "GPT-4o",
-            "publisher": "OpenAI",
+            "version": "version 2.1",
+            "publisher": "HelioLabs",
             "date": {"status": "published", "date": {"year": 2025, "month": 9, "day": 14}},
-            "url": "https://chatgpt.com/share/example"
+            "url": "https://example.org/share/coastal"
           }
         ],
         "clusters": [
@@ -202,7 +202,7 @@
       },
       "expectedBibliography": {
         "w1": "Coastal Institute. \"Annual Shoreline Brief.\" Coastal Institute, 5 June 2025, www.example.org/shoreline. Accessed 14 Sept. 2025.",
-        "ai1": "Summarize coastal erosion trends. ChatGPT, GPT-4o, OpenAI, 14 Sept. 2025, chatgpt.com/share/example."
+        "ai1": "Summarize coastal erosion trends. HelioChat, version 2.1, HelioLabs, 14 Sept. 2025, example.org/share/coastal."
       },
       "expectedDiagnosticCodes": []
     },
@@ -246,7 +246,7 @@
     },
     {
       "name": "reject_mla9_unknown_second_container_field",
-      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r1\",\"section\":\"5.100_journal\",\"secondContainer\":{\"title\":\"JSTOR\",\"bogus\":1}}]}",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r1\",\"section\":\"5.100_journal\",\"secondContainer\":{\"title\":\"Coastal Archive\",\"bogus\":1}}]}",
       "expectedError": "UNKNOWN_FIELD"
     },
     {

@@ -114,10 +114,16 @@ theorem renderBibliography_only_included (rs : List MLARecord)
   unfold renderBibliography applyThreeEmDashFlags sortRecords at he
   rw [List.mem_map] at he
   rcases he with ⟨p, hpMem, hpEq⟩
-  have hrMem : p.1 ∈ mergeSort mlaCompareRecord (rs.filter includeInWorksCited) :=
+  have hrMem : p.1 ∈
+      (mergeSort mlaCompareKeyed
+        ((rs.filter includeInWorksCited).map fun r => (makeMLASortKey r, r))).map Prod.snd :=
     mem_threeEmDashFlagsAux_fst none _ p hpMem
-  rw [mem_mergeSort, List.mem_filter] at hrMem
-  exact ⟨p.1, hrMem.1, congrArg RenderedEntry.recordId hpEq, hrMem.2⟩
+  rw [List.mem_map] at hrMem
+  rcases hrMem with ⟨q, hqMem, hqSnd⟩
+  rw [mem_mergeSort, List.mem_map] at hqMem
+  rcases hqMem with ⟨r, hrFilt, rfl⟩
+  rw [List.mem_filter] at hrFilt
+  exact ⟨r, hrFilt.1, by simpa [← hqSnd] using congrArg RenderedEntry.recordId hpEq, hrFilt.2⟩
 
 def allNamedMLASections : List MLASection :=
   [.ch05_2_template, .ch05_100_book, .ch05_100_chapter,

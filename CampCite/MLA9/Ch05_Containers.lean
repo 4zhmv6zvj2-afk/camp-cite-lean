@@ -37,7 +37,6 @@ def pre1900BookPlace? (r : MLARecord) : Option CleanText :=
     | some y => if y < 1900 then r.publisherPlace else none
     | none => none
 
-/-- Lower flat Container 1 fields of `MLARecord` into the unified `MLAContainer`. -/
 def buildContainer1 (r : MLARecord) : MLAContainer :=
   let omitPub := shouldOmitPublisher r r.containerTitle r.publisher
   let effPub := formatPublisher omitPub (pre1900BookPlace? r) r.publisher
@@ -68,7 +67,6 @@ def recordContainers (r : MLARecord) : List MLAContainer :=
     [c1, c2']
   | none => [c1]
 
-/-- Render Elements 3–9 of a single `MLAContainer`, comma-separated and ending with `.`. -/
 def formatContainer (c : MLAContainer) : List MLASegment :=
   let titleTxt : Option CleanText :=
     c.title.bind fun ctObj =>
