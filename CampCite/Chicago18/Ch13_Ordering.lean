@@ -138,14 +138,17 @@ private def buildSortRankMap (dupTree : BST (List Char))
   let byId := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) ranked
   bstOfSorted (dedupFirstByKey (fun p => p.1.chars) byId)
 
-private def adCreatorCollisionChars (r : Chicago18Record) : List Char :=
+def adCreatorCollisionChars (r : Chicago18Record) : List Char :=
   let (leadCs, _) := effectiveLeadContributors r
   let shortTxt := formatShortAuthors r.hasEtAl leadCs
   if !shortTxt.isEmpty then foldSortChars shortTxt.chars
   else recordTitleSortChars r
 
-private def adDateCollisionChars (r : Chicago18Record) : List Char :=
+def adDateCollisionChars (r : Chicago18Record) : List Char :=
   foldSortChars (formatYearStatusChicago r.date none).chars
+
+def adCollisionKey (r : Chicago18Record) : List Char × List Char :=
+  (adCreatorCollisionChars r, adDateCollisionChars r)
 
 structure ChicagoSuffixItem where
   collKey : List Char × List Char
@@ -156,6 +159,15 @@ def cmpChicagoSuffixItem (a b : ChicagoSuffixItem) : Ordering :=
   lexOrd (cmpCharListPair a.collKey b.collKey)
     (lexOrd (chicagoCompareKey a.sortKey b.sortKey)
       (cmpCharList a.recordId.chars b.recordId.chars))
+
+def buildAdSuffixItems (dupTree : BST (List Char))
+    (keyedAll : List (ChicagoSortKey × Chicago18Record)) : List ChicagoSuffixItem :=
+  keyedAll.filterMap fun (sk, r) =>
+    if !includeInBibliography r || isDupInTree dupTree r.id then none
+    else some
+      { collKey := adCollisionKey r
+        sortKey := sk
+        recordId := r.id }
 
 /-- CMOS 18th §13.106: compute `a`/`b`/`c` year suffixes ONLY for Author-Date (`chicago_ad`), never Notes & Bibliography (`chicago_nb`). -/
 def buildChicagoDocIndex (sys : ChicagoSystem) (records : List Chicago18Record) : ChicagoDocIndex :=
@@ -168,12 +180,7 @@ def buildChicagoDocIndex (sys : ChicagoSystem) (records : List Chicago18Record) 
     match sys with
     | .notesBib => (BST.leaf, [])
     | .authorDate =>
-      let items : List ChicagoSuffixItem := keyedAll.filterMap fun (sk, r) =>
-        if !includeInBibliography r || isDupInTree dupTree r.id then none
-        else some
-          { collKey := (adCreatorCollisionChars r, adDateCollisionChars r)
-            sortKey := sk
-            recordId := r.id }
+      let items := buildAdSuffixItems dupTree keyedAll
       let sortedItems := mergeSort cmpChicagoSuffixItem items
       buildSuffixMapBy ChicagoSuffixItem.collKey ChicagoSuffixItem.recordId sortedItems
   { system := sys

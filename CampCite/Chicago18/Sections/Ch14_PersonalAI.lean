@@ -56,7 +56,8 @@ def formatGenAIBody (r : Chicago18Record) : List ChicagoSegment :=
   let promptTxt := renderTitleCaseChicago r.titlePreserveCase r.title
   let s0 : List ChicagoSegment :=
     if !promptTxt.isEmpty then
-      let head := concatCleanLinear [toolTxt, ct ", response to ", quotePlain promptTxt]
+      let qPrompt := if r.version.isSome then quotePlain promptTxt else quoteWithComma promptTxt
+      let head := concatCleanLinear [toolTxt, ct ", response to ", qPrompt]
       [.plain head]
     else match r.note with
       | some n => [.plain (concatCleanLinear [toolTxt, ct ", ", n])]

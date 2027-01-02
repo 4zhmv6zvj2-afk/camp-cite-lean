@@ -33,7 +33,7 @@ private def bookLeadBib (r : Chicago18Record) (forceEdited : Bool) : CleanText Ã
     (formatLeadEditorsBib r.hasEtAl r.editors, true)
   else (CleanText.empty, false)
 
-private def formatBookBaseNote (r : Chicago18Record) (pinpoint : Option Locator)
+def formatBookBaseNote (r : Chicago18Record) (pinpoint : Option Locator)
     (forceEdited : Bool) (includeMedium : Bool) (includeMultiVol : Bool) : List ChicagoSegment :=
   let (leadTxt, usedEditorsAsLead) := bookLeadNote r forceEdited
   let titleTxt := renderTitleCaseChicago r.titlePreserveCase r.title
@@ -66,7 +66,7 @@ private def formatBookBaseNote (r : Chicago18Record) (pinpoint : Option Locator)
   let s7 := if includeMedium then addCommaPlain s6 r.medium else s6
   ensureTerminalPeriod (appendOnlineTailNote s7 r)
 
-private def formatBookBaseBib (sys : ChicagoSystem) (suffix : Option Char) (r : Chicago18Record)
+def formatBookBaseBib (sys : ChicagoSystem) (suffix : Option Char) (r : Chicago18Record)
     (forceEdited : Bool) (includeMedium : Bool) (includeMultiVol : Bool) : List ChicagoSegment :=
   let effSuf := effectiveSuffix sys suffix
   let (leadTxt, usedEditorsAsLead) := bookLeadBib r forceEdited
