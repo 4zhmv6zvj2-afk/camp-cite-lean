@@ -24,7 +24,7 @@ def lookupNumber (idx : IEEEDocIndex) (rid : RecordId) : Option Nat :=
 
 end IEEEDocIndex
 
-private def splitUniqueAndDupAux (cur : IEEERecord) (curIsDup : Bool)
+def splitUniqueAndDupAux (cur : IEEERecord) (curIsDup : Bool)
     (revUniq : List IEEERecord) (revDup : List RecordId) :
     List IEEERecord → List IEEERecord × List RecordId
   | [] =>
@@ -44,7 +44,7 @@ def splitUniqueAndDup (sorted : List IEEERecord) : List IEEERecord × List Recor
   | [] => ([], [])
   | r :: rest => splitUniqueAndDupAux r false [] [] rest
 
-private def collectClusterOccs (lookup : RecordId → Option IEEERecord)
+def collectClusterOccs (lookup : RecordId → Option IEEERecord)
     (clusters : List CitationCluster) : List (RecordId × Nat) :=
   let rec goItems (pos : Nat) (revAcc : List (RecordId × Nat)) :
       List CitationItem → Nat × List (RecordId × Nat)
@@ -62,7 +62,7 @@ private def collectClusterOccs (lookup : RecordId → Option IEEERecord)
       goClusters pos' revAcc' rest
   goClusters 0 [] clusters
 
-private def assignNumbersFrom (k : Nat) : List IEEERecord → List (Nat × IEEERecord)
+def assignNumbersFrom (k : Nat) : List IEEERecord → List (Nat × IEEERecord)
   | [] => []
   | r :: rest => (k, r) :: assignNumbersFrom (k + 1) rest
 

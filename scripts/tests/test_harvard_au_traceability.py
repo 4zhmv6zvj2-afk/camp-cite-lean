@@ -104,7 +104,16 @@ def _full_valid_entries() -> list[dict[str, object]]:
         ("aglc_case", "aglc_adaptation", "CampCite/HarvardAU/Fallback_AGLC_Ch02_Cases.lean",
          "CampCite/HarvardAU/Proofs/Fallback_Examples.lean", ["aglc_case_ok"], "case_law", ["unsw_journal"]),
     )
-    entries = [_entry("unsw_rule_in_text", basis="unsw_official", kind="rule", status="implemented")]
+    entries = [
+        _entry(
+            "unsw_rule_in_text",
+            basis="unsw_official",
+            kind="rule",
+            status="implemented",
+            proof_module="CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean",
+            proof_names=["unsw_journal_ok"],
+        )
+    ]
     for eid, basis, mod, pmod, pnames, stype, crefs in leaves:
         entries.append(
             _entry(

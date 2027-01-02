@@ -23,8 +23,8 @@ from cross_style_adapt import adapt_record  # noqa: E402
 from run_local_oracle import current_commit_sha, is_ci_env, normalize_quotes  # noqa: E402
 
 ROOT = SCRIPTS_DIR.parent
-STYLES = ("harvard_ctr", "apa7", "harvard_au")
-OFFICIAL_SUBDIRS = (("ctr13", "harvard_ctr"), ("apa7", "apa7"), ("unsw", "harvard_au"))
+STYLES = ("harvard_ctr", "apa7", "harvard_au", "ieee")
+OFFICIAL_SUBDIRS = (("ctr13", "harvard_ctr"), ("apa7", "apa7"), ("unsw", "harvard_au"), ("ieee", "ieee"))
 HUMAN_SUBDIR = "cross-style-human"
 DEFAULT_BANK_REL = Path("Tests") / "CrossStyleSyntheticBank.json"
 DEFAULT_LOCAL_REL = Path("local-oracle") / "cross-style"

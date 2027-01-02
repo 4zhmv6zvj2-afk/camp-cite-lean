@@ -69,12 +69,20 @@ def formatReferenceSegments (r : IEEERecord) : List IEEESegment :=
     | .secII_T_social_media => Sections.II_T_Websites.formatSocialMedia nr
     | _ => []
 
+def prefixNumText (num : Nat) : CleanText :=
+  concatCleanLinear [ct "[", CleanText.ofNat num, ct "] "]
+
 def renderNumberedReference (num : Nat) (r : IEEERecord) : StyledText :=
   let body := formatReferenceSegments r
   if body.isEmpty then []
   else
-    let prefixSeg := IEEESegment.plain (concatCleanLinear [ct "[", CleanText.ofNat num, ct "] "])
-    renderSegments (prefixSeg :: body)
+    let pref := prefixNumText num
+    match renderSegments body with
+    | [] => [StyledText.plainRun pref]
+    | { style := .plain, text := t } :: rest =>
+      StyledText.plainRun (CleanText.append pref t) :: rest
+    | runs =>
+      StyledText.plainRun pref :: runs
 
 def renderBibliographyWithIndex (idx : IEEEDocIndex) : List RenderedEntry :=
   idx.orderedBibliography.map fun (num, r) =>

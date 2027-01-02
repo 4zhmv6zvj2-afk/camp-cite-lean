@@ -36,6 +36,7 @@ class TestWorkedExampleLeanBan(unittest.TestCase):
             ("CampCite/CTR13/Proofs/G99_Examples.lean", "CampCite.CTR13.Proofs.G99_Examples"),
             ("CampCite/HarvardAU/Proofs/UNSW_examplesA.lean", "CampCite.HarvardAU.Proofs.UNSW_examplesA"),
             ("CampCite/APA7/Proofs/Ch10_EXAMPLES.lean", "CampCite.APA7.Proofs.Ch10_EXAMPLES"),
+            ("CampCite/IEEE/Proofs/II_B_Examples.lean", "CampCite.IEEE.Proofs.II_B_Examples"),
         )
         for rel, mod in cases:
             with self.subTest(module=mod), tempfile.TemporaryDirectory() as tmp:

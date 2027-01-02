@@ -23,22 +23,18 @@ inductive IEEEPubStatus where
   | unpublished
   deriving DecidableEq, Repr
 
-namespace IEEEPubStatus
-
-def code : IEEEPubStatus → String
+def IEEEPubStatus.code : IEEEPubStatus → String
   | .earlyAccess => "early_access"
   | .toBePublished => "to_be_published"
   | .submittedForPublication => "submitted_for_publication"
   | .unpublished => "unpublished"
 
-def parse : String → Option IEEEPubStatus
+def IEEEPubStatus.parse : String → Option IEEEPubStatus
   | "early_access" => some .earlyAccess
   | "to_be_published" => some .toBePublished
   | "submitted_for_publication" => some .submittedForPublication
   | "unpublished" => some .unpublished
   | _ => none
-
-end IEEEPubStatus
 
 inductive IEEESection where
   | secII_A_blog

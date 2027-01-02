@@ -17,6 +17,7 @@ import CampCite.Export.WireCoreItemProofs
 import CampCite.Export.WireProofs
 import CampCite.Export.WireAPA7Proofs
 import CampCite.Export.WireHarvardAUProofs
+import CampCite.Export.WireIEEEProofs
 
 namespace CampCite.Export
 

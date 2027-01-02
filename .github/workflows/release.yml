@@ -721,6 +721,8 @@ jobs:
             contracts/apa7-traceability.json
             contracts/harvard-au-wire-schema.json
             contracts/harvard-au-traceability.json
+            contracts/ieee-wire-schema.json
+            contracts/ieee-traceability.json
             LICENSE
             THIRD_PARTY.md
           )

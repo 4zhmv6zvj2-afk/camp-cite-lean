@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Negative mutation-killing tests for golden-vector bindings in Gates 9, 9b, and 9c."""
+"""Negative mutation-killing tests for golden-vector bindings in Gates 9, 9b, 9c, and 9d."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import ModuleType
 from typing import Callable
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -20,98 +21,94 @@ for p in (str(SCRIPTS), str(TESTS_DIR)):
 from _golden_fixture import write_golden_file  # noqa: E402
 import check_apa7_traceability  # noqa: E402
 import check_harvard_au_traceability  # noqa: E402
+import check_ieee_traceability  # noqa: E402
 import check_traceability  # noqa: E402
 import run_gates  # noqa: E402
 import test_apa7_traceability as t_apa  # noqa: E402
 import test_harvard_au_traceability as t_au  # noqa: E402
+import test_ieee_traceability as t_ieee  # noqa: E402
 import test_traceability as t_ctr  # noqa: E402
 
 
-def _ctr_setup(
-    root: Path,
-    mutate: Callable[[dict[str, object]], None],
-    write_golden: bool = True,
-    golden_style: str | None = None,
-) -> list[str]:
-    entries = t_ctr._full_valid_entries()
-    leaf = entries[2]
-    leaf["proofModule"] = None
-    leaf["proofNames"] = []
-    leaf["goldenFile"] = "Tests/CTR13LeafVectors.json"
-    leaf["goldenVectors"] = ["vec_g1_1"]
-    mutate(leaf)
-    t_ctr._write_fixture(root, entries, write_golden=False)
-    if write_golden:
-        write_golden_file(
-            root,
-            "Tests/CTR13LeafVectors.json",
-            [("vec_g1_1", ["G1.1"]), ("vec_g2_1", ["G2.1"]), ("vec_other", ["G2.1"])],
-            style=golden_style,
-        )
-    errors, _ = check_traceability.validate_traceability(root, strict_freeze=False)
-    return errors
+def _make_setup(
+    test_mod: ModuleType,
+    checker_mod: ModuleType,
+    leaf_idx: int,
+    golden_rel: str,
+    leaf_vec: str,
+    default_vectors: list[tuple[str, list[str]]],
+    default_style: str | None,
+) -> Callable[..., list[str]]:
+    def _runner(
+        root: Path,
+        mutate: Callable[[dict[str, object]], None],
+        write_golden: bool = True,
+        golden_style: str | None = default_style,
+    ) -> list[str]:
+        entries = test_mod._full_valid_entries()
+        leaf = entries[leaf_idx]
+        leaf["proofModule"] = None
+        leaf["proofNames"] = []
+        leaf["goldenFile"] = golden_rel
+        leaf["goldenVectors"] = [leaf_vec]
+        mutate(leaf)
+        test_mod._write_fixture(root, entries, write_golden=False)
+        if write_golden:
+            write_golden_file(root, golden_rel, default_vectors, style=golden_style)
+        errors, _ = checker_mod.validate_traceability(root, strict_freeze=False)
+        return errors
+
+    return _runner
 
 
-def _apa_setup(
-    root: Path,
-    mutate: Callable[[dict[str, object]], None],
-    write_golden: bool = True,
-    golden_style: str | None = "apa7",
-) -> list[str]:
-    entries = t_apa._full_valid_entries()
-    leaf = entries[2]
-    leaf["proofModule"] = None
-    leaf["proofNames"] = []
-    leaf["goldenFile"] = "Tests/APAGoldenVectors.json"
-    leaf["goldenVectors"] = ["vec_10_1"]
-    mutate(leaf)
-    t_apa._write_fixture(root, entries, write_golden=False)
-    if write_golden:
-        write_golden_file(
-            root,
-            "Tests/APAGoldenVectors.json",
-            [("vec_10_1", ["10.1"]), ("vec_11_4", ["11.4"]), ("vec_other", ["11.4"])],
-            style=golden_style,
-        )
-    errors, _ = check_apa7_traceability.validate_traceability(root, strict_freeze=False)
-    return errors
-
-
-def _au_setup(
-    root: Path,
-    mutate: Callable[[dict[str, object]], None],
-    write_golden: bool = True,
-    golden_style: str | None = "harvard_au",
-) -> list[str]:
-    entries = t_au._full_valid_entries()
-    leaf = entries[1]
-    leaf["proofModule"] = None
-    leaf["proofNames"] = []
-    leaf["goldenFile"] = "Tests/HarvardAUGoldenVectors.json"
-    leaf["goldenVectors"] = ["vec_unsw_journal"]
-    mutate(leaf)
-    t_au._write_fixture(root, entries, write_golden=False)
-    if write_golden:
-        write_golden_file(
-            root,
-            "Tests/HarvardAUGoldenVectors.json",
-            [
-                ("vec_unsw_journal", ["unsw_journal"]),
-                ("vec_agps6_dataset", ["agps6_dataset"]),
-                ("vec_apa_preprint", ["apa_preprint"]),
-                ("vec_aglc_case", ["aglc_case"]),
-                ("vec_other", ["aglc_case"]),
-            ],
-            style=golden_style,
-        )
-    errors, _ = check_harvard_au_traceability.validate_traceability(root, strict_freeze=False)
-    return errors
-
+_ctr_setup = _make_setup(
+    t_ctr,
+    check_traceability,
+    2,
+    "Tests/CTR13LeafVectors.json",
+    "vec_g1_1",
+    [("vec_g1_1", ["G1.1"]), ("vec_g2_1", ["G2.1"]), ("vec_other", ["G2.1"])],
+    None,
+)
+_apa_setup = _make_setup(
+    t_apa,
+    check_apa7_traceability,
+    2,
+    "Tests/APAGoldenVectors.json",
+    "vec_10_1",
+    [("vec_10_1", ["10.1"]), ("vec_11_4", ["11.4"]), ("vec_other", ["11.4"])],
+    "apa7",
+)
+_au_setup = _make_setup(
+    t_au,
+    check_harvard_au_traceability,
+    1,
+    "Tests/HarvardAUGoldenVectors.json",
+    "vec_unsw_journal",
+    [
+        ("vec_unsw_journal", ["unsw_journal"]),
+        ("vec_agps6_dataset", ["agps6_dataset"]),
+        ("vec_apa_preprint", ["apa_preprint"]),
+        ("vec_aglc_case", ["aglc_case"]),
+        ("vec_other", ["aglc_case"]),
+    ],
+    "harvard_au",
+)
+_ieee_setup = _make_setup(
+    t_ieee,
+    check_ieee_traceability,
+    1,
+    "Tests/IEEEGoldenVectors.json",
+    "vec_ii_a",
+    [(f"vec_ii_{ch.lower()}", [f"II.{ch}"]) for ch in "ABCDEFGHIJKLMNOPQRST"] + [("vec_other", ["II.M"])],
+    "ieee",
+)
 
 VALIDATORS = (
     ("ctr13", _ctr_setup, "Tests/CTR13LeafVectors.json", "G1.1", "vec_g1_1"),
     ("apa7", _apa_setup, "Tests/APAGoldenVectors.json", "10.1", "vec_10_1"),
     ("harvard_au", _au_setup, "Tests/HarvardAUGoldenVectors.json", "unsw_journal", "vec_unsw_journal"),
+    ("ieee", _ieee_setup, "Tests/IEEEGoldenVectors.json", "II.A", "vec_ii_a"),
 )
 
 
@@ -131,7 +128,12 @@ class TestTraceabilityGoldenVectors(unittest.TestCase):
                     executed.add(cmd[cmd.index("--vectors") + 1])
                 else:
                     executed.add("Tests/CoreGoldenVectors.json")
-        for mod in (check_traceability, check_apa7_traceability, check_harvard_au_traceability):
+        for mod in (
+            check_traceability,
+            check_apa7_traceability,
+            check_harvard_au_traceability,
+            check_ieee_traceability,
+        ):
             self.assertTrue(hasattr(mod, "ALLOWED_GOLDEN_FILES"), mod.__name__)
             for rel in mod.ALLOWED_GOLDEN_FILES:
                 self.assertIn(rel, executed, f"{mod.__name__} allowlists unexecuted file {rel}")
@@ -158,10 +160,13 @@ class TestTraceabilityGoldenVectors(unittest.TestCase):
         bad_cases = (
             ("ctr13", _ctr_setup, "apa7"),
             ("ctr13", _ctr_setup, "harvard_au"),
+            ("ctr13", _ctr_setup, "ieee"),
             ("apa7", _apa_setup, "harvard_au"),
             ("apa7", _apa_setup, None),
             ("harvard_au", _au_setup, "apa7"),
             ("harvard_au", _au_setup, None),
+            ("ieee", _ieee_setup, "apa7"),
+            ("ieee", _ieee_setup, None),
         )
         for label, runner, wrong_style in bad_cases:
             with self.subTest(style=label, wrong_style=wrong_style), tempfile.TemporaryDirectory() as tmp:
@@ -269,6 +274,7 @@ class TestTraceabilityGoldenVectors(unittest.TestCase):
             ("ctr13", _ctr_setup, "CampCite/CTR13/Proofs/G01_Examples.lean", ["g1_1_ok"]),
             ("apa7", _apa_setup, "CampCite/APA7/Proofs/Ch10a_Examples.lean", ["apa_10_1_ok"]),
             ("harvard_au", _au_setup, "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean", ["unsw_journal_ok"]),
+            ("ieee", _ieee_setup, "CampCite/IEEE/Proofs/Numbering.lean", ["ieee_numbering_ok"]),
         )
         for label, runner, pmod, pnames in proof_specs:
             with self.subTest(style=label), tempfile.TemporaryDirectory() as tmp:
@@ -289,6 +295,7 @@ class TestTraceabilityGoldenVectors(unittest.TestCase):
             ("ctr13", t_ctr, check_traceability, "CampCite/CTR13/Proofs/G01_Examples.lean", ["g1_1_ok"]),
             ("apa7", t_apa, check_apa7_traceability, "CampCite/APA7/Proofs/Ch10a_Examples.lean", ["apa_10_1_ok"]),
             ("harvard_au", t_au, check_harvard_au_traceability, "CampCite/HarvardAU/Proofs/UNSW_ExamplesA.lean", ["unsw_journal_ok"]),
+            ("ieee", t_ieee, check_ieee_traceability, "CampCite/IEEE/Proofs/Numbering.lean", ["ieee_numbering_ok"]),
         )
         for label, mod, validator, pmod, pnames in rule_specs:
             with self.subTest(style=label), tempfile.TemporaryDirectory() as tmp:
@@ -317,36 +324,23 @@ class TestTraceabilityGoldenVectors(unittest.TestCase):
                     f"{label}: {errors}",
                 )
 
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            entries = t_apa._full_valid_entries()
-            entries[2]["proofModule"] = None
-            entries[2]["proofNames"] = []
-            entries[2]["goldenFile"] = "Tests/APAGoldenVectors.json"
-            entries[2]["goldenVectors"] = []
-            t_apa._write_fixture(root, entries)
-            write_golden_file(root, "Tests/APAGoldenVectors.json", [("vec_10_1", ["10.1"])], style="apa7")
-            strict_errors, _ = check_apa7_traceability.validate_traceability(root, strict_freeze=True)
-            self.assertTrue(any("10.1" in e for e in strict_errors), strict_errors)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            entries = t_au._full_valid_entries()
-            entries[1]["proofModule"] = None
-            entries[1]["proofNames"] = []
-            entries[1]["goldenFile"] = "Tests/HarvardAUGoldenVectors.json"
-            entries[1]["goldenVectors"] = []
-            t_au._write_fixture(root, entries)
-            write_golden_file(
-                root,
-                "Tests/HarvardAUGoldenVectors.json",
-                [("vec_unsw_journal", ["unsw_journal"])],
-                style="harvard_au",
-            )
-            strict_errors, _ = check_harvard_au_traceability.validate_traceability(
-                root, strict_freeze=True
-            )
-            self.assertTrue(any("unsw_journal" in e for e in strict_errors), strict_errors)
+        strict_cases = (
+            (t_apa, check_apa7_traceability, 2, "Tests/APAGoldenVectors.json", "vec_10_1", "10.1", "apa7"),
+            (t_au, check_harvard_au_traceability, 1, "Tests/HarvardAUGoldenVectors.json", "vec_unsw_journal", "unsw_journal", "harvard_au"),
+            (t_ieee, check_ieee_traceability, 1, "Tests/IEEEGoldenVectors.json", "vec_ii_a", "II.A", "ieee"),
+        )
+        for mod, validator, idx, gfile, vname, sec, style in strict_cases:
+            with self.subTest(style=style, mode="strict"), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                entries = mod._full_valid_entries()
+                entries[idx]["proofModule"] = None
+                entries[idx]["proofNames"] = []
+                entries[idx]["goldenFile"] = gfile
+                entries[idx]["goldenVectors"] = []
+                mod._write_fixture(root, entries, write_golden=False)
+                write_golden_file(root, gfile, [(vname, [sec])], style=style)
+                strict_errors, _ = validator.validate_traceability(root, strict_freeze=True)
+                self.assertTrue(any(sec in e for e in strict_errors), strict_errors)
 
 
 if __name__ == "__main__":
