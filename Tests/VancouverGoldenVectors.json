@@ -1,0 +1,806 @@
+{
+  "schemaVersion": 1,
+  "vectors": [
+    {
+      "name": "van_cm01_journal_standard_doi_pmid_pmcid",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "j1",
+            "section": "CM01",
+            "creators": [
+              {"kind": "person", "surname": "Bramwell", "initials": "N. R."},
+              {"kind": "person", "surname": "Lindholm", "initials": "S."},
+              {"kind": "person", "surname": "Patel", "initials": "A. K."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024, "month": 7, "day": 25}},
+            "title": [
+              {"kind": "plainWord", "text": "Airway"},
+              {"kind": "plainWord", "text": "Remodeling"},
+              {"kind": "plainWord", "text": "in"},
+              {"kind": "acronym", "text": "COPD"},
+              {"kind": "plainWord", "text": "Cohorts"}
+            ],
+            "containerTitle": "J Respir Clin",
+            "volume": "347",
+            "issue": "4",
+            "locator": {"kind": "numericRange", "start": 284, "finish": 287},
+            "doi": "https://doi.org/10.5555/example.jrc.2024.284",
+            "pmid": "38123456",
+            "pmcid": "PMC1098765"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "j1"}]},
+          {"id": "c2", "mode": "narrative", "items": [{"recordId": "j1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(1)", "expectedItalics": []},
+        {"id": "c2", "plain": "Bramwell et al. (1)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j1",
+          "plain": "1. Bramwell NR, Lindholm S, Patel AK. Airway remodeling in COPD cohorts. J Respir Clin. 2024 Jul 25;347(4):284-7. doi: 10.5555/example.jrc.2024.284. PMID: 38123456; PMCID: PMC1098765.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_cm01_six_vs_seven_authors_and_page_elision_edges",
+      "category": "journals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "j_six",
+            "section": "CM01",
+            "creators": [
+              {"kind": "person", "surname": "Alpha", "initials": "A."},
+              {"kind": "person", "surname": "Beta", "initials": "B."},
+              {"kind": "person", "surname": "Gamma", "initials": "C."},
+              {"kind": "person", "surname": "Delta", "initials": "D."},
+              {"kind": "person", "surname": "Epsilon", "initials": "E."},
+              {"kind": "person", "surname": "Zeta", "initials": "F."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Six"}, {"kind": "plainWord", "text": "author"}, {"kind": "plainWord", "text": "study"}],
+            "containerTitle": "Ann Clin Res",
+            "volume": "12",
+            "issue": "1",
+            "locator": {"kind": "numericRange", "start": 100, "finish": 105}
+          },
+          {
+            "id": "j_seven",
+            "section": "CM01",
+            "creators": [
+              {"kind": "person", "surname": "Alpha", "initials": "A."},
+              {"kind": "person", "surname": "Beta", "initials": "B."},
+              {"kind": "person", "surname": "Gamma", "initials": "C."},
+              {"kind": "person", "surname": "Delta", "initials": "D."},
+              {"kind": "person", "surname": "Epsilon", "initials": "E."},
+              {"kind": "person", "surname": "Zeta", "initials": "F."},
+              {"kind": "person", "surname": "Eta", "initials": "G."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Seven"}, {"kind": "plainWord", "text": "author"}, {"kind": "plainWord", "text": "study"}],
+            "containerTitle": "Ann Clin Res",
+            "volume": "12",
+            "issue": "2",
+            "locator": {"kind": "numericRange", "start": 112, "finish": 119}
+          },
+          {
+            "id": "j_mismatch",
+            "section": "CM01",
+            "creators": [{"kind": "person", "surname": "Sato", "initials": "K."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Digit"}, {"kind": "plainWord", "text": "length"}, {"kind": "plainWord", "text": "range"}],
+            "containerTitle": "Ann Clin Res",
+            "volume": "11",
+            "supplement": "2",
+            "locator": {"kind": "numericRange", "start": 98, "finish": 102}
+          },
+          {
+            "id": "j_alpha_same",
+            "section": "CM01",
+            "creators": [{"kind": "person", "surname": "Osei", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Supplement"}, {"kind": "plainWord", "text": "pages"}],
+            "containerTitle": "Ann Clin Res",
+            "volume": "11",
+            "issue": "3",
+            "partLabel": "1",
+            "locator": {"kind": "alphaRange", "start": "S12", "finish": "S15"}
+          },
+          {
+            "id": "j_single_elide",
+            "section": "CM01",
+            "creators": [{"kind": "person", "surname": "Kerr", "initials": "H."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Single"}, {"kind": "plainWord", "text": "page"}, {"kind": "plainWord", "text": "note"}],
+            "containerTitle": "Ann Clin Res",
+            "locator": {"kind": "numericRange", "start": 284, "finish": 284}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_all",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "j_six"},
+              {"recordId": "j_seven"},
+              {"recordId": "j_mismatch"},
+              {"recordId": "j_alpha_same"},
+              {"recordId": "j_single_elide"}
+            ]
+          },
+          {
+            "id": "c_decorated",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "j_six", "locator": {"kind": "single", "page": 101}},
+              {"recordId": "j_seven"},
+              {"recordId": "j_mismatch"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_all", "plain": "(1-5)", "expectedItalics": []},
+        {"id": "c_decorated", "plain": "(1, p. 101; 2; 3)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j_six",
+          "plain": "1. Alpha A, Beta B, Gamma C, Delta D, Epsilon E, Zeta F. Six author study. Ann Clin Res. 2024;12(1):100-5.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "j_seven",
+          "plain": "2. Alpha A, Beta B, Gamma C, Delta D, Epsilon E, Zeta F, et al. Seven author study. Ann Clin Res. 2024;12(2):112-9.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "j_mismatch",
+          "plain": "3. Sato K. Digit length range. Ann Clin Res. 2023;11 Suppl 2:98-102.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "j_alpha_same",
+          "plain": "4. Osei M. Supplement pages. Ann Clin Res. 2023;11(3 Pt 1):S12-S15.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "j_single_elide",
+          "plain": "5. Kerr H. Single page note. Ann Clin Res. 2023:284.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_cm02_book_edited_and_chapter",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "bk1",
+            "section": "CM02",
+            "creators": [{"kind": "person", "surname": "Takahashi", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2024, "circa": true}},
+            "title": [{"kind": "plainWord", "text": "Clinical"}, {"kind": "plainWord", "text": "Epidemiology"}],
+            "edition": "3rd ed.",
+            "publisherPlace": "Edinburgh",
+            "publisher": "Northshore Press",
+            "extent": "320 p."
+          },
+          {
+            "id": "ed1",
+            "section": "CM02_edited",
+            "editors": [
+              {"kind": "person", "surname": "Halvorsen", "initials": "D. P."},
+              {"kind": "person", "surname": "Menon", "initials": "R."}
+            ],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Handbook"}, {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "Diagnostics"}],
+            "publisherPlace": "Bristol",
+            "publisher": "Redcliff Press"
+          },
+          {
+            "id": "ch1",
+            "section": "CM02_chapter",
+            "creators": [{"kind": "person", "surname": "Ferreira", "initials": "L."}],
+            "editors": [
+              {"kind": "person", "surname": "Halvorsen", "initials": "D. P."},
+              {"kind": "person", "surname": "Menon", "initials": "R."}
+            ],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Biomarker"}, {"kind": "plainWord", "text": "Assays"}],
+            "containerTitle": "Handbook of diagnostics",
+            "publisherPlace": "Bristol",
+            "publisher": "Redcliff Press",
+            "locator": {"kind": "numericRange", "start": 73, "finish": 96}
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "bk1"}, {"recordId": "ed1"}]},
+          {"id": "c2", "mode": "parenthetical", "items": [{"recordId": "ch1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(1,2)", "expectedItalics": []},
+        {"id": "c2", "plain": "(3)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "bk1",
+          "plain": "1. Takahashi M. Clinical epidemiology. 3rd ed. Edinburgh: Northshore Press; c2024. 320 p.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "ed1",
+          "plain": "2. Halvorsen DP, Menon R, editors. Handbook of diagnostics. Bristol: Redcliff Press; 2023.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "ch1",
+          "plain": "3. Ferreira L. Biomarker assays. In: Halvorsen DP, Menon R, editors. Handbook of diagnostics. Bristol: Redcliff Press; 2023. p. 73-96.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_cm03_conferences_proceedings_and_paper",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "proc1",
+            "section": "CM03_proceedings",
+            "editors": [{"kind": "person", "surname": "Lindqvist", "initials": "K."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Advances"}, {"kind": "plainWord", "text": "in"}, {"kind": "plainWord", "text": "Pulmonology"}],
+            "eventName": "Proceedings of the Nordic Respiratory Congress",
+            "eventDate": {"year": 2023, "month": 5, "day": 14, "endDay": 16},
+            "eventLocation": "Oslo",
+            "publisherPlace": "Oslo",
+            "publisher": "Nordic Med Press"
+          },
+          {
+            "id": "cp1",
+            "section": "CM03_paper",
+            "creators": [{"kind": "person", "surname": "Al-Mansoor", "initials": "R."}],
+            "editors": [{"kind": "person", "surname": "Lindqvist", "initials": "K."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Spirometry"}, {"kind": "plainWord", "text": "Calibration"}],
+            "containerTitle": "Advances in pulmonology",
+            "eventName": "Nordic Respiratory Congress",
+            "eventDate": {"year": 2023, "month": 5, "day": 14, "endDay": 16},
+            "eventLocation": "Oslo",
+            "publisherPlace": "Oslo",
+            "publisher": "Nordic Med Press",
+            "locator": {"kind": "numericRange", "start": 210, "finish": 218}
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "proc1"}, {"recordId": "cp1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(1,2)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "proc1",
+          "plain": "1. Lindqvist K, editor. Advances in pulmonology. Proceedings of the Nordic Respiratory Congress; 2023 May 14-16; Oslo. Oslo: Nordic Med Press; 2023.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "cp1",
+          "plain": "2. Al-Mansoor R. Spirometry calibration. In: Lindqvist K, editor. Advances in pulmonology. Nordic Respiratory Congress; 2023 May 14-16; Oslo. Oslo: Nordic Med Press; 2023. p. 210-8.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_cm04_cm05_cm07_report_thesis_patent",
+      "category": "reports_theses_patents",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "rep1",
+            "section": "CM04",
+            "creators": [{"kind": "organisation", "name": "Maritime Safety Council"}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 3}},
+            "title": [{"kind": "plainWord", "text": "Harbour"}, {"kind": "plainWord", "text": "Air"}, {"kind": "plainWord", "text": "Quality"}, {"kind": "plainWord", "text": "Audit"}],
+            "publisherPlace": "Wellington",
+            "publisher": "Maritime Safety Council",
+            "reportNumber": "MSC-2024-11"
+          },
+          {
+            "id": "th1",
+            "section": "CM05",
+            "creators": [{"kind": "person", "surname": "Novak", "initials": "T."}],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Peatland"}, {"kind": "plainWord", "text": "Microbiome"}, {"kind": "plainWord", "text": "Resilience"}],
+            "degreeType": "dissertation",
+            "publisherPlace": "Glasgow",
+            "institution": "University of Westfield"
+          },
+          {
+            "id": "pat1",
+            "section": "CM07",
+            "creators": [{"kind": "person", "surname": "Pagedas", "initials": "A. C."}],
+            "institution": "Apex Medical Systems",
+            "date": {"status": "published", "date": {"year": 2021, "month": 8, "day": 10}},
+            "title": [{"kind": "plainWord", "text": "Flexible"}, {"kind": "plainWord", "text": "Endoscopic"}, {"kind": "plainWord", "text": "Catheter"}],
+            "patentCountry": "United States",
+            "patentNumber": "US 11,083,540"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "rep1"}, {"recordId": "th1"}, {"recordId": "pat1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(1-3)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "rep1",
+          "plain": "1. Maritime Safety Council. Harbour air quality audit. Wellington: Maritime Safety Council; 2024 Mar. Report No.: MSC-2024-11.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "th1",
+          "plain": "2. Novak T. Peatland microbiome resilience [dissertation]. Glasgow: University of Westfield; 2022.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "pat1",
+          "plain": "3. Pagedas AC, inventor; Apex Medical Systems, assignee. Flexible endoscopic catheter. United States patent US 11,083,540. 2021 Aug 10.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_cm08_cm09_cm10_newspaper_map_legal",
+      "category": "news_maps_legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "news1",
+            "section": "CM08",
+            "creators": [{"kind": "person", "surname": "Delgado", "initials": "A."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 9, "day": 17}},
+            "title": [{"kind": "plainWord", "text": "Clinic"}, {"kind": "plainWord", "text": "Extends"}, {"kind": "plainWord", "text": "Evening"}, {"kind": "plainWord", "text": "Hours"}],
+            "containerTitle": "Westbridge Gazette",
+            "edition": "City Edition",
+            "sectionColumn": "Sect. A",
+            "locator": {"kind": "single", "page": 4}
+          },
+          {
+            "id": "map1",
+            "section": "CM09",
+            "creators": [{"kind": "person", "surname": "Pratt", "initials": "B."}],
+            "date": {"status": "published", "date": {"year": 2020}},
+            "title": [{"kind": "plainWord", "text": "Coastal"}, {"kind": "plainWord", "text": "Malaria"}, {"kind": "plainWord", "text": "Incidence"}],
+            "medium": "demographic map",
+            "publisherPlace": "Geneva",
+            "publisher": "Health Cartography Unit",
+            "extent": "1 map",
+            "scale": "Scale 1:50,000"
+          },
+          {
+            "id": "leg1",
+            "section": "CM10",
+            "date": {"status": "published", "date": {"year": 2021, "month": 5, "day": 12}},
+            "title": [
+              {"kind": "properNoun", "text": "Preventive"},
+              {"kind": "properNoun", "text": "Health"},
+              {"kind": "properNoun", "text": "Act"}
+            ],
+            "legalCitation": "Pub. L. No. 117-42, 135 Stat. 120"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "news1"}, {"recordId": "map1"}, {"recordId": "leg1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(1-3)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "news1",
+          "plain": "1. Delgado A. Clinic extends evening hours. Westbridge Gazette (City Edition). 2024 Sep 17;Sect. A:4.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "map1",
+          "plain": "2. Pratt B. Coastal malaria incidence [demographic map]. Geneva: Health Cartography Unit; 2020. 1 map; Scale 1:50,000.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "leg1",
+          "plain": "3. Preventive Health Act, Pub. L. No. 117-42, 135 Stat. 120 (2021 May 12).",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_cm11_cm12_cm13_cm14_unpublished_and_personal_comm",
+      "category": "unpublished",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "forth1",
+            "section": "CM11",
+            "creators": [{"kind": "person", "surname": "Tian", "initials": "D."}],
+            "date": {"status": "published", "date": {"year": 2026}},
+            "title": [{"kind": "plainWord", "text": "Longitudinal"}, {"kind": "plainWord", "text": "Kidney"}, {"kind": "plainWord", "text": "Biomarkers"}],
+            "containerTitle": "J Nephrol Clin"
+          },
+          {
+            "id": "meet1",
+            "section": "CM12",
+            "creators": [{"kind": "person", "surname": "Vance", "initials": "T."}],
+            "title": [{"kind": "plainWord", "text": "Point-of-Care"}, {"kind": "plainWord", "text": "Ultrasound"}, {"kind": "plainWord", "text": "Protocols"}],
+            "medium": "Poster",
+            "eventName": "Annual Emergency Medicine Forum",
+            "eventDate": {"year": 2024, "month": 10, "day": 4},
+            "eventLocation": "Toronto"
+          },
+          {
+            "id": "pc1",
+            "section": "CM13",
+            "creators": [{"kind": "person", "surname": "Mercer", "initials": "A. L."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 11, "day": 2}},
+            "note": "email"
+          },
+          {
+            "id": "pre1",
+            "section": "CM14",
+            "creators": [{"kind": "person", "surname": "Subramanian", "initials": "P."}],
+            "date": {"status": "published", "date": {"year": 2025, "month": 1, "day": 15}},
+            "accessedDate": {"year": 2025, "month": 2, "day": 2},
+            "title": [{"kind": "plainWord", "text": "Acoustic"}, {"kind": "plainWord", "text": "Wheeze"}, {"kind": "plainWord", "text": "Classification"}],
+            "repository": "OpenMedRxiv",
+            "doi": "https://doi.org/10.5555/example.omr.2025.09"
+          }
+        ],
+        "clusters": [
+          {"id": "c_pc", "mode": "parenthetical", "items": [{"recordId": "pc1"}]},
+          {"id": "c_mix", "mode": "parenthetical", "items": [{"recordId": "forth1"}, {"recordId": "meet1"}, {"recordId": "pc1"}, {"recordId": "pre1"}]},
+          {"id": "c_pc_nar", "mode": "narrative", "items": [{"recordId": "pc1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c_pc", "plain": "(Mercer AL, personal communication, 2024 Nov 2, email)", "expectedItalics": []},
+        {"id": "c_mix", "plain": "(1-3; Mercer AL, personal communication, 2024 Nov 2, email)", "expectedItalics": []},
+        {"id": "c_pc_nar", "plain": "Mercer (personal communication, 2024 Nov 2, email)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "forth1",
+          "plain": "1. Tian D. Longitudinal kidney biomarkers. J Nephrol Clin. Forthcoming 2026.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "meet1",
+          "plain": "2. Vance T. Point-of-care ultrasound protocols. Poster presented at: Annual Emergency Medicine Forum; 2024 Oct 4; Toronto.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "pre1",
+          "plain": "3. Subramanian P. Acoustic wheeze classification [Preprint]. OpenMedRxiv. 2025 Jan 15 [cited 2025 Feb 2]. doi: 10.5555/example.omr.2025.09.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_cm15_cm18_audiovisual_and_electronic_disk",
+      "category": "av_disk",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "av1",
+            "section": "CM15",
+            "creators": [{"kind": "person", "surname": "Chason", "initials": "K. W."}],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [{"kind": "plainWord", "text": "Emergency"}, {"kind": "plainWord", "text": "Airway"}, {"kind": "plainWord", "text": "Management"}],
+            "medium": "DVD",
+            "publisherPlace": "Chicago",
+            "publisher": "Clinical Media House",
+            "extent": "1 DVD: 45 min."
+          },
+          {
+            "id": "disk1",
+            "section": "CM18",
+            "creators": [{"kind": "person", "surname": "Anderson", "initials": "S. C."}],
+            "date": {"status": "published", "date": {"year": 2021}},
+            "title": [{"kind": "plainWord", "text": "Atlas"}, {"kind": "plainWord", "text": "of"}, {"kind": "plainWord", "text": "Hematology"}],
+            "medium": "CD-ROM",
+            "edition": "2nd ed.",
+            "publisherPlace": "Philadelphia",
+            "publisher": "Beacon Health"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "av1"}, {"recordId": "disk1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(1,2)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "av1",
+          "plain": "1. Chason KW. Emergency airway management [DVD]. Chicago: Clinical Media House; 2022. 1 DVD: 45 min.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "disk1",
+          "plain": "2. Anderson SC. Atlas of hematology [CD-ROM]. 2nd ed. Philadelphia: Beacon Health; 2021.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_cm22_cm23_online_books_and_journals",
+      "category": "online_books_journals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "obk1",
+            "section": "CM22",
+            "creators": [{"kind": "person", "surname": "Foley", "initials": "K. M."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "updatedDate": {"year": 2024, "month": 10, "day": 1},
+            "accessedDate": {"year": 2025, "month": 2, "day": 15},
+            "title": [{"kind": "plainWord", "text": "Palliative"}, {"kind": "plainWord", "text": "Care"}, {"kind": "plainWord", "text": "Standards"}],
+            "publisherPlace": "Washington",
+            "publisher": "National Health Press",
+            "url": "https://example.org/books/palliative-standards"
+          },
+          {
+            "id": "och1",
+            "section": "CM22_chapter",
+            "creators": [{"kind": "person", "surname": "Richter", "initials": "E. P."}],
+            "editors": [{"kind": "person", "surname": "Foley", "initials": "K. M."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "accessedDate": {"year": 2025, "month": 2, "day": 15},
+            "title": [{"kind": "plainWord", "text": "Pain"}, {"kind": "plainWord", "text": "Assessment"}, {"kind": "plainWord", "text": "Scales"}],
+            "containerTitle": "Palliative care standards",
+            "publisherPlace": "Washington",
+            "publisher": "National Health Press",
+            "locator": {"kind": "numericRange", "start": 40, "finish": 58},
+            "url": "https://example.org/books/palliative-standards/ch3"
+          },
+          {
+            "id": "oj1",
+            "section": "CM23",
+            "creators": [{"kind": "person", "surname": "Abood", "initials": "S."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 6}},
+            "accessedDate": {"year": 2024, "month": 8, "day": 12},
+            "title": [{"kind": "plainWord", "text": "Nurse"}, {"kind": "plainWord", "text": "Staffing"}, {"kind": "plainWord", "text": "Ratios"}],
+            "containerTitle": "Am J Nurs",
+            "volume": "124",
+            "issue": "6",
+            "articleNumber": "e24018",
+            "url": "https://example.org/ajn/124/6/e24018",
+            "doi": "https://doi.org/10.5555/example.ajn.2024.18"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "obk1"}, {"recordId": "och1"}, {"recordId": "oj1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(1-3)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "obk1",
+          "plain": "1. Foley KM. Palliative care standards [Internet]. Washington: National Health Press; 2023 [updated 2024 Oct 1; cited 2025 Feb 15]. Available from: https://example.org/books/palliative-standards",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "och1",
+          "plain": "2. Richter EP. Pain assessment scales. In: Foley KM, editor. Palliative care standards [Internet]. Washington: National Health Press; 2023 [cited 2025 Feb 15]. p. 40-58. Available from: https://example.org/books/palliative-standards/ch3",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "oj1",
+          "plain": "3. Abood S. Nurse staffing ratios. Am J Nurs [Internet]. 2024 Jun [cited 2024 Aug 12];124(6):e24018. Available from: https://example.org/ajn/124/6/e24018 doi: 10.5555/example.ajn.2024.18.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_cm24_cm25_cm26_datasets_software_websites_blogs_email",
+      "category": "digital_web",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "ds1",
+            "section": "CM24_dataset",
+            "creators": [{"kind": "organisation", "name": "Inland Waterways Bureau"}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "accessedDate": {"year": 2025, "month": 3, "day": 11},
+            "title": [{"kind": "plainWord", "text": "Water"}, {"kind": "plainWord", "text": "Quality"}, {"kind": "plainWord", "text": "Samples"}],
+            "version": "1.4",
+            "repository": "National Hydro Archive",
+            "doi": "https://doi.org/10.5555/example.nha.2023.07"
+          },
+          {
+            "id": "sw1",
+            "section": "CM24_software",
+            "creators": [{"kind": "organisation", "name": "Gridworks Collective"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "accessedDate": {"year": 2025, "month": 1, "day": 28},
+            "title": [{"kind": "properNoun", "text": "DoseCalc"}],
+            "version": "3.2",
+            "publisherPlace": "Cardiff",
+            "publisher": "Gridworks Collective",
+            "url": "https://example.org/software/dosecalc"
+          },
+          {
+            "id": "web1",
+            "section": "CM25",
+            "creators": [{"kind": "organisation", "name": "Harbour Health Board"}],
+            "date": {"status": "no_date"},
+            "accessedDate": {"year": 2025, "month": 4, "day": 14},
+            "title": [{"kind": "plainWord", "text": "Immunization"}, {"kind": "plainWord", "text": "Portal"}],
+            "publisherPlace": "London",
+            "publisher": "Harbour Health Board",
+            "url": "https://example.org/health/portal"
+          },
+          {
+            "id": "webp1",
+            "section": "CM25_part",
+            "creators": [{"kind": "organisation", "name": "Harbour Health Board"}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "accessedDate": {"year": 2025, "month": 4, "day": 14},
+            "containerTitle": "Immunization portal",
+            "title": [{"kind": "plainWord", "text": "Seasonal"}, {"kind": "plainWord", "text": "Flu"}, {"kind": "plainWord", "text": "Guidance"}],
+            "publisherPlace": "London",
+            "publisher": "Harbour Health Board",
+            "extent": "[about 3 screens]",
+            "url": "https://example.org/health/portal/flu"
+          },
+          {
+            "id": "blog1",
+            "section": "CM26_blog",
+            "creators": [{"kind": "person", "surname": "Calder", "initials": "H."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 4, "day": 8}},
+            "accessedDate": {"year": 2024, "month": 5, "day": 1},
+            "title": [{"kind": "plainWord", "text": "Antibiotic"}, {"kind": "plainWord", "text": "Stewardship"}, {"kind": "plainWord", "text": "Notes"}],
+            "containerTitle": "Public Health Blog",
+            "url": "https://example.org/blog/stewardship"
+          },
+          {
+            "id": "mail1",
+            "section": "CM26_email",
+            "creators": [{"kind": "person", "surname": "Gomez", "initials": "L."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 12, "day": 3}},
+            "accessedDate": {"year": 2025, "month": 1, "day": 5},
+            "title": [{"kind": "plainWord", "text": "Cold"}, {"kind": "plainWord", "text": "Chain"}, {"kind": "plainWord", "text": "Query"}],
+            "containerTitle": "Clinical Logistics List",
+            "publisher": "HealthNet Forum",
+            "url": "https://example.org/lists/cll/2024-12-03"
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "ds1"}, {"recordId": "sw1"}, {"recordId": "web1"}]},
+          {"id": "c2", "mode": "parenthetical", "items": [{"recordId": "webp1"}, {"recordId": "blog1"}, {"recordId": "mail1"}]}
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {"id": "c1", "plain": "(1-3)", "expectedItalics": []},
+        {"id": "c2", "plain": "(4-6)", "expectedItalics": []}
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ds1",
+          "plain": "1. Inland Waterways Bureau. Water quality samples [dataset]. Version 1.4. National Hydro Archive; 2023 [cited 2025 Mar 11]. doi: 10.5555/example.nha.2023.07.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "sw1",
+          "plain": "2. Gridworks Collective. DoseCalc [software]. Version 3.2. Cardiff: Gridworks Collective; 2024 [cited 2025 Jan 28]. Available from: https://example.org/software/dosecalc",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "web1",
+          "plain": "3. Harbour Health Board. Immunization portal [Internet]. London: Harbour Health Board; [date unknown] [cited 2025 Apr 14]. Available from: https://example.org/health/portal",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "webp1",
+          "plain": "4. Harbour Health Board. Immunization portal [Internet]. London: Harbour Health Board; 2024. Seasonal flu guidance; [cited 2025 Apr 14]; [about 3 screens]. Available from: https://example.org/health/portal/flu",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "blog1",
+          "plain": "5. Calder H. Antibiotic stewardship notes. Public Health Blog [Internet]. 2024 Apr 8 [cited 2024 May 1]. Available from: https://example.org/blog/stewardship",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "mail1",
+          "plain": "6. Gomez L. Cold chain query. In: Clinical Logistics List [Internet]. HealthNet Forum; 2024 Dec 3 [cited 2025 Jan 5]. Available from: https://example.org/lists/cll/2024-12-03",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "van_refused_archaic_cm06_and_cm16",
+      "category": "refusal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "r_cm06",
+            "section": "CM06",
+            "date": {"status": "published", "date": {"year": 1995}},
+            "title": [{"kind": "plainWord", "text": "Index"}, {"kind": "plainWord", "text": "Medicus"}]
+          },
+          {
+            "id": "r_cm16",
+            "section": "CM16",
+            "date": {"status": "published", "date": {"year": 1990}},
+            "title": [{"kind": "plainWord", "text": "Archival"}, {"kind": "plainWord", "text": "Slide"}]
+          }
+        ],
+        "clusters": [
+          {"id": "c1", "mode": "parenthetical", "items": [{"recordId": "r_cm06"}]}
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": [],
+      "expectedBibliography": [],
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECTION", "UNSUPPORTED_SECTION"]
+    }
+  ]
+}

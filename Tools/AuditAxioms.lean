@@ -109,7 +109,7 @@ private def splitCsv (s : String) : Array String :=
 structure Config where
   modules : Array Name := #[]
   checkPrefixes : Array String := #["CampCite", "Tests"]
-  purePrefixes : Array String := #["CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.IEEE", "CampCite.Export"]
+  purePrefixes : Array String := #["CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.IEEE", "CampCite.Vancouver", "CampCite.Export"]
   noLeanPrefixes : Array String := #["CampCite"]
   allowStd : Array String := #[]
   verbose : Bool := false

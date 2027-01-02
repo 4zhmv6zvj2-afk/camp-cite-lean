@@ -1,5 +1,6 @@
 import CampCite.CTR13.Plan
 import CampCite.Export.WireCodec
+import CampCite.Export.WireDispatch
 
 namespace CampCite.Export
 
@@ -34,5 +35,8 @@ theorem planDocument_ignores_publisherPlace
       strictAccessedDate := strictAcc
       forceAccessedWithDoi := forceAccDoi
     } := rfl
+
+theorem decodeStyleRequestVal_vancouver_disjoint_from_ctr13 (doc : CampCite.Vancouver.VancouverDocument) :
+    decodeDocumentVal (encodeVancouverDocument doc) = .error (.invalidValue "style" "vancouver") := rfl
 
 end CampCite.Export
