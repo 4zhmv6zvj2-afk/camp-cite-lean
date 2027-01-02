@@ -1,3 +1,4 @@
+import CampCite.Core.OrderProofs
 import CampCite.IEEE.Plan
 
 namespace CampCite.IEEE.Proofs

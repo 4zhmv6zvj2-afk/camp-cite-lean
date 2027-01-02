@@ -15,6 +15,7 @@ inductive ContributorRole where
 structure Person where
   surname : CleanText
   initials : CleanText
+  givenName : Option CleanText := none
   particle : Option CleanText := none
   suffix : Option CleanText := none
   role : ContributorRole := .author

@@ -1,3 +1,4 @@
+import CampCite.Core.SuffixProofs
 import CampCite.CTR13.Disambiguate
 import CampCite.CTR13.InText
 import CampCite.CTR13.Bibliography

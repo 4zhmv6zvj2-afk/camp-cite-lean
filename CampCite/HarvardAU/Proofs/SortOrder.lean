@@ -1,3 +1,4 @@
+import CampCite.Core.OrderProofs
 import CampCite.HarvardAU.UNSW_Sort
 
 namespace CampCite.HarvardAU.Proofs

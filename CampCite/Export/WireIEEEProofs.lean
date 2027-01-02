@@ -1,6 +1,7 @@
 import CampCite.IEEE.Plan
 import CampCite.Export.JsonProofs
 import CampCite.Export.WireCoreProofs
+import CampCite.Export.WireCoreContributorProofs
 import CampCite.Export.WireCoreItemProofs
 import CampCite.Export.WireDispatch
 

@@ -23,8 +23,7 @@ import run_gates  # noqa: E402
 CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
 RELEASE_YML = ROOT / ".github" / "workflows" / "release.yml"
 CAMP_CITE_ROOT = ROOT / "CampCite.lean"
-CLI_MAIN = ROOT / "CampCite" / "CLI" / "Main.lean"
-CLI_BYTE_BUDGET = ROOT / "CampCite" / "CLI" / "ByteBudget.lean"
+CLI_DIR = ROOT / "CampCite" / "CLI"
 WIRE_CODEC = ROOT / "CampCite" / "Export" / "WireCodec.lean"
 WIRE_CODEC_APA7 = ROOT / "CampCite" / "Export" / "WireCodecAPA7.lean"
 WIRE_CODEC_HARVARD_AU = ROOT / "CampCite" / "Export" / "WireCodecHarvardAU.lean"
@@ -323,6 +322,14 @@ class TestReleaseWorkflow(unittest.TestCase):
             self.assertIn("symlink", (cli_proc.stdout + cli_proc.stderr).lower())
 
 
+def _forbidden_cli_closure_modules(closure: set[str]) -> list[str]:
+    return [
+        mod
+        for mod in sorted(closure)
+        if ".Proofs." in mod or mod.endswith(".Proofs") or mod.endswith("Proofs") or mod in FORBIDDEN_CLI_MODULES
+    ]
+
+
 class TestCliProofDecoupling(unittest.TestCase):
     def test_cli_and_wire_codec_do_not_import_umbrellas_or_proofs(self) -> None:
         style_umbrellas = ("CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.IEEE")
@@ -332,18 +339,35 @@ class TestCliProofDecoupling(unittest.TestCase):
                 self.assertNotIn(umb, imps)
             for imp in imps:
                 self.assertNotIn(".Proofs", imp)
+                self.assertFalse(imp.endswith("Proofs"))
                 self.assertNotEqual(imp, "CampCite.CTR13.Smoke")
-        for path in (CLI_MAIN, CLI_BYTE_BUDGET):
+        cli_files = sorted(CLI_DIR.glob("*.lean"))
+        expected_cli = {
+            "Main.lean",
+            "ByteBudget.lean",
+            "BudgetCore.lean",
+            "BudgetCTR13.lean",
+            "BudgetAPA7.lean",
+            "BudgetHarvardAU.lean",
+            "BudgetIEEE.lean",
+        }
+        self.assertTrue(expected_cli.issubset({p.name for p in cli_files}))
+        for path in cli_files:
             imps = _lean_imports(path)
             for umb in ("CampCite.Export", *style_umbrellas):
                 self.assertNotIn(umb, imps)
             for imp in imps:
                 self.assertNotIn(".Proofs", imp)
+                self.assertFalse(imp.endswith("Proofs"))
         closure = _transitive_closure("CampCite.CLI.Main", ROOT)
-        for mod in sorted(closure):
-            self.assertNotIn(".Proofs.", mod)
-            self.assertFalse(mod.endswith(".Proofs"))
-            self.assertNotIn(mod, FORBIDDEN_CLI_MODULES)
+        self.assertGreater(len(closure), 0)
+        self.assertEqual(_forbidden_cli_closure_modules(closure), [])
+
+    def test_forbidden_cli_closure_catches_wire_plan_proofs_mutation(self) -> None:
+        clean = {"CampCite.CLI.Main", "CampCite.Export.WirePlan", "CampCite.Core.Document"}
+        self.assertEqual(_forbidden_cli_closure_modules(clean), [])
+        mutated = clean | {"CampCite.Export.WirePlanProofs"}
+        self.assertEqual(_forbidden_cli_closure_modules(mutated), ["CampCite.Export.WirePlanProofs"])
 
     def test_root_umbrella_retains_all_compartments(self) -> None:
         root_imports = _lean_imports(CAMP_CITE_ROOT)

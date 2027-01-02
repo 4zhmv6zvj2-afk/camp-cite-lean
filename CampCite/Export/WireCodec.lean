@@ -2,6 +2,7 @@ import CampCite.Core
 import CampCite.CTR13.Section
 import CampCite.Export.Json
 import CampCite.Export.WireCore
+import CampCite.Export.WirePlan
 
 namespace CampCite.Export
 

@@ -1,3 +1,4 @@
+import CampCite.Core.OrderProofs
 import CampCite.CTR13.Sort
 import CampCite.CTR13.Disambiguate
 import CampCite.CTR13.Bibliography
