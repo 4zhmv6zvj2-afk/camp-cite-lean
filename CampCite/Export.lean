@@ -1,6 +1,7 @@
 import CampCite.CTR13
 import CampCite.APA7
 import CampCite.HarvardAU
+import CampCite.IEEE
 import CampCite.Export.Json
 import CampCite.Export.JsonLeafProofs
 import CampCite.Export.JsonProofs
@@ -8,6 +9,7 @@ import CampCite.Export.WireCore
 import CampCite.Export.WireCodec
 import CampCite.Export.WireCodecAPA7
 import CampCite.Export.WireCodecHarvardAU
+import CampCite.Export.WireCodecIEEE
 import CampCite.Export.WireDispatch
 import CampCite.Export.WireNonInterference
 import CampCite.Export.WireCoreProofs

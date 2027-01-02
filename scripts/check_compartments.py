@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce the compartment DAG (Core, CTR13/APA7/HarvardAU siblings, Export, CLI), zero Lean.* imports, allowlisted Std, zero orphans, zero external deps, and no *_Examples*.lean modules."""
+"""Enforce the compartment DAG (Core, CTR13/APA7/HarvardAU/IEEE siblings, Export, CLI), zero Lean.* imports, allowlisted Std, zero orphans, zero external deps, and no *_Examples*.lean modules."""
 
 from __future__ import annotations
 
@@ -19,8 +19,9 @@ COMPARTMENT_ALLOWED: dict[str, tuple[str, ...]] = {
     "CTR13": ("CampCite.Core", "CampCite.CTR13"),
     "APA7": ("CampCite.Core", "CampCite.APA7"),
     "HarvardAU": ("CampCite.Core", "CampCite.HarvardAU"),
-    "Export": ("CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.Export"),
-    "CLI": ("CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.Export", "CampCite.CLI"),
+    "IEEE": ("CampCite.Core", "CampCite.IEEE"),
+    "Export": ("CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.IEEE", "CampCite.Export"),
+    "CLI": ("CampCite.Core", "CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.IEEE", "CampCite.Export", "CampCite.CLI"),
 }
 
 
@@ -63,7 +64,7 @@ def module_name_for(path: Path, root: Path) -> str:
 def compartment_of(mod_name: str) -> str | None:
     if mod_name == "CampCite":
         return "ROOT"
-    for comp in ("Core", "CTR13", "APA7", "HarvardAU", "Export", "CLI"):
+    for comp in ("Core", "CTR13", "APA7", "HarvardAU", "IEEE", "Export", "CLI"):
         prefix = f"CampCite.{comp}"
         if mod_name == prefix or mod_name.startswith(prefix + "."):
             return comp
@@ -137,7 +138,7 @@ def check_repo(root: Path) -> tuple[list[str], int]:
         if comp is None:
             errors.append(
                 f"{rel}: module '{mod}' is outside the "
-                "compartment layout (Core, CTR13, APA7, HarvardAU, Export, CLI)."
+                "compartment layout (Core, CTR13, APA7, HarvardAU, IEEE, Export, CLI)."
             )
             continue
         for imp in imports:
@@ -197,14 +198,14 @@ def main(argv: list[str] | None = None) -> int:
         for err in errors:
             print(f"  - {err}")
         print(
-            "Fix: keep imports strictly one-way (CLI -> Export -> {CTR13, APA7, HarvardAU} -> Core, "
-            "zero cross-imports between CTR13, APA7, and HarvardAU), "
+            "Fix: keep imports strictly one-way (CLI -> Export -> {CTR13, APA7, HarvardAU, IEEE} -> Core, "
+            "zero cross-imports between CTR13, APA7, HarvardAU, and IEEE), "
             "avoid Lean.* and unapproved Std.* imports, avoid *_Examples*.lean modules under CampCite/, "
             "and import every CampCite/ file from CampCite.lean."
         )
         return 1
     print(
-        f"check_compartments: PASS ({count} CampCite modules, 3-sibling compartment DAG intact, "
+        f"check_compartments: PASS ({count} CampCite modules, 4-sibling compartment DAG intact, "
         "0 orphans, 0 external deps)"
     )
     return 0

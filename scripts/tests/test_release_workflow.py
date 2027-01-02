@@ -24,9 +24,11 @@ CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
 RELEASE_YML = ROOT / ".github" / "workflows" / "release.yml"
 CAMP_CITE_ROOT = ROOT / "CampCite.lean"
 CLI_MAIN = ROOT / "CampCite" / "CLI" / "Main.lean"
+CLI_BYTE_BUDGET = ROOT / "CampCite" / "CLI" / "ByteBudget.lean"
 WIRE_CODEC = ROOT / "CampCite" / "Export" / "WireCodec.lean"
 WIRE_CODEC_APA7 = ROOT / "CampCite" / "Export" / "WireCodecAPA7.lean"
 WIRE_CODEC_HARVARD_AU = ROOT / "CampCite" / "Export" / "WireCodecHarvardAU.lean"
+WIRE_CODEC_IEEE = ROOT / "CampCite" / "Export" / "WireCodecIEEE.lean"
 WIRE_DISPATCH = ROOT / "CampCite" / "Export" / "WireDispatch.lean"
 
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.'`]+)", re.MULTILINE)
@@ -44,6 +46,7 @@ FORBIDDEN_CLI_MODULES = (
     "CampCite.Export.WireProofs",
     "CampCite.Export.WireAPA7Proofs",
     "CampCite.Export.WireHarvardAUProofs",
+    "CampCite.Export.WireIEEEProofs",
     "CampCite.Export.WireNonInterference",
 )
 
@@ -320,40 +323,20 @@ class TestReleaseWorkflow(unittest.TestCase):
 
 class TestCliProofDecoupling(unittest.TestCase):
     def test_cli_and_wire_codec_do_not_import_umbrellas_or_proofs(self) -> None:
-        wire_imports = _lean_imports(WIRE_CODEC)
-        self.assertNotIn("CampCite.CTR13", wire_imports)
-        self.assertNotIn("CampCite.APA7", wire_imports)
-        for imp in wire_imports:
-            self.assertNotIn(".Proofs", imp)
-            self.assertNotEqual(imp, "CampCite.CTR13.Smoke")
-
-        wire_apa7_imports = _lean_imports(WIRE_CODEC_APA7)
-        self.assertNotIn("CampCite.APA7", wire_apa7_imports)
-        self.assertNotIn("CampCite.CTR13", wire_apa7_imports)
-        self.assertNotIn("CampCite.HarvardAU", wire_apa7_imports)
-        for imp in wire_apa7_imports:
-            self.assertNotIn(".Proofs", imp)
-
-        wire_au_imports = _lean_imports(WIRE_CODEC_HARVARD_AU)
-        self.assertNotIn("CampCite.HarvardAU", wire_au_imports)
-        self.assertNotIn("CampCite.CTR13", wire_au_imports)
-        self.assertNotIn("CampCite.APA7", wire_au_imports)
-        for imp in wire_au_imports:
-            self.assertNotIn(".Proofs", imp)
-
-        wire_dispatch_imports = _lean_imports(WIRE_DISPATCH)
-        self.assertNotIn("CampCite.CTR13", wire_dispatch_imports)
-        self.assertNotIn("CampCite.APA7", wire_dispatch_imports)
-        self.assertNotIn("CampCite.HarvardAU", wire_dispatch_imports)
-        for imp in wire_dispatch_imports:
-            self.assertNotIn(".Proofs", imp)
-
-        cli_imports = _lean_imports(CLI_MAIN)
-        self.assertNotIn("CampCite.Export", cli_imports)
-        self.assertNotIn("CampCite.CTR13", cli_imports)
-        self.assertNotIn("CampCite.APA7", cli_imports)
-        self.assertNotIn("CampCite.HarvardAU", cli_imports)
-
+        style_umbrellas = ("CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.IEEE")
+        for path in (WIRE_CODEC, WIRE_CODEC_APA7, WIRE_CODEC_HARVARD_AU, WIRE_CODEC_IEEE, WIRE_DISPATCH):
+            imps = _lean_imports(path)
+            for umb in style_umbrellas:
+                self.assertNotIn(umb, imps)
+            for imp in imps:
+                self.assertNotIn(".Proofs", imp)
+                self.assertNotEqual(imp, "CampCite.CTR13.Smoke")
+        for path in (CLI_MAIN, CLI_BYTE_BUDGET):
+            imps = _lean_imports(path)
+            for umb in ("CampCite.Export", *style_umbrellas):
+                self.assertNotIn(umb, imps)
+            for imp in imps:
+                self.assertNotIn(".Proofs", imp)
         closure = _transitive_closure("CampCite.CLI.Main", ROOT)
         for mod in sorted(closure):
             self.assertNotIn(".Proofs.", mod)
@@ -369,6 +352,7 @@ class TestCliProofDecoupling(unittest.TestCase):
                 "CampCite.CTR13",
                 "CampCite.APA7",
                 "CampCite.HarvardAU",
+                "CampCite.IEEE",
                 "CampCite.Export",
                 "CampCite.CLI.Main",
             ],

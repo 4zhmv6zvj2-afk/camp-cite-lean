@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Style-specific record adapters for scripts/run_cross_style_bank.py."""
+
+from __future__ import annotations
+
+_SHARED_KEYS = (
+    "creators",
+    "editors",
+    "date",
+    "title",
+    "translatedTitle",
+    "containerTitle",
+    "edition",
+    "volume",
+    "issue",
+    "locator",
+    "publisher",
+    "publisherPlace",
+    "jurisdiction",
+    "doi",
+    "url",
+    "accessedDate",
+    "inTextOnly",
+)
+_CTR_KEYS = (
+    "series",
+    "identifier",
+    "translator",
+    "originalLanguage",
+    "narrator",
+    "illustrator",
+    "reprintNote",
+    "formatTag",
+    "medium",
+    "recipient",
+    "description",
+    "venue",
+    "eventDate",
+    "collectionName",
+)
+_APA_AU_KEYS = (
+    "translators",
+    "otherContributors",
+    "hasEtAl",
+    "titlePreserveCase",
+    "shortTitle",
+    "containerPreserveCase",
+    "supplement",
+    "articleNumber",
+    "institution",
+    "archive",
+    "archiveId",
+    "reportNumber",
+    "version",
+    "genre",
+    "descriptors",
+    "handle",
+    "partLabel",
+    "conferenceName",
+    "conferenceLocation",
+    "legalCitation",
+    "court",
+    "arxivId",
+    "isDynamicWeb",
+    "secondaryOnly",
+)
+_CTR_FALLBACKS = (
+    ("description", "genre"),
+    ("collectionName", "archive"),
+    ("venue", "conferenceLocation"),
+    ("publisher", "institution"),
+)
+_STYLE_EXTRA = {
+    "apa7": (
+        "originalDate",
+        "originalTitle",
+        "volumeTitle",
+        "volumeTitlePreserveCase",
+        "collectionTitle",
+        "isOngoing",
+    ),
+    "harvard_au": ("conferenceDate",),
+}
+
+
+def adapt_record(
+    source: dict[str, object],
+    card_id: str,
+    style: str,
+    section: str,
+    overrides: dict[str, object] | None = None,
+) -> dict[str, object]:
+    merged = {**source, **(overrides or {})}
+    rec: dict[str, object] = {
+        "id": card_id,
+        "section": section,
+        **{k: merged[k] for k in _SHARED_KEYS if k in merged},
+    }
+    if style == "harvard_ctr":
+        rec.update({k: merged[k] for k in _CTR_KEYS if k in merged})
+        alt = next(
+            (merged[k] for k in ("partLabel", "reportNumber", "legalCitation", "archiveId") if k in merged),
+            None,
+        )
+        if "identifier" not in rec and alt is not None:
+            rec["identifier"] = alt
+        for dst, src in _CTR_FALLBACKS:
+            if dst not in rec and src in merged:
+                rec[dst] = merged[src]
+        if "edition" not in rec and "version" in merged:
+            ver = str(merged["version"])
+            rec["edition"] = f"Version {ver}" if ver[:1].isdigit() else merged["version"]
+        if "editors" not in rec and section == "G22.3a" and isinstance(merged.get("otherContributors"), list):
+            rec["editors"] = [{**c, "role": "editor"} for c in merged["otherContributors"] if isinstance(c, dict)]
+        if "containerTitle" in rec and section == "G33.3a":
+            rec.setdefault("description", rec.pop("containerTitle"))
+        if "creators" not in rec and "publisher" in rec and section == "G24.2":
+            rec["creators"] = [{"kind": "organisation", "name": rec["publisher"]}]
+        if "formatTag" not in rec and section == "G2.2":
+            rec["formatTag"] = "preprint"
+        return rec
+    rec.update({k: merged[k] for k in (*_APA_AU_KEYS, *_STYLE_EXTRA[style]) if k in merged})
+    if "containerTitle" not in rec and "medium" in merged:
+        rec["containerTitle"] = merged["medium"]
+    if "version" not in rec and style == "apa7" and "edition" in merged and section.startswith("10.10_"):
+        rec["version"] = str(merged["edition"]).removeprefix("Version ").strip()
+    return rec
