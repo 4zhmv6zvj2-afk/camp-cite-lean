@@ -1,0 +1,1450 @@
+{
+  "schemaVersion": 1,
+  "vectors": [
+    {
+      "name": "ieee_ii_a_blog_online",
+      "category": "blogs",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "blog1",
+            "section": "II.A",
+            "creators": [
+              { "kind": "person", "surname": "Patel", "initials": "R. K." }
+            ],
+            "date": { "status": "published", "date": { "year": 2024, "month": 9, "day": 14 } },
+            "title": [
+              { "kind": "plainWord", "text": "Grid" },
+              { "kind": "plainWord", "text": "Telemetry" },
+              { "kind": "plainWord", "text": "Updates" },
+              { "kind": "plainWord", "text": "for" },
+              { "kind": "acronym", "text": "5G" },
+              { "kind": "plainWord", "text": "Nodes" }
+            ],
+            "containerTitle": "IEEE Signal Systems Blog",
+            "url": "https://example.org/blog/grid-telemetry-5g"
+          }
+        ],
+        "clusters": [
+          { "id": "c1", "mode": "parenthetical", "items": [{ "recordId": "blog1" }] }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        { "id": "c1", "plain": "[1]", "expectedItalics": [] }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "blog1",
+          "plain": "[1] R. K. Patel, \"Grid telemetry updates for 5G nodes,\" IEEE Signal Systems Blog, Sep. 14, 2024. [Online]. Available: https://example.org/blog/grid-telemetry-5g",
+          "expectedItalics": ["IEEE Signal Systems Blog"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_b_book_edition_pages",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "bk1",
+            "section": "II.B",
+            "creators": [
+              { "kind": "person", "surname": "Hollis", "initials": "M. T." }
+            ],
+            "date": { "status": "published", "date": { "year": 2021 } },
+            "title": [
+              { "kind": "plainWord", "text": "Digital" },
+              { "kind": "plainWord", "text": "Filter" },
+              { "kind": "plainWord", "text": "Design" }
+            ],
+            "edition": "2nd ed.",
+            "publisherPlace": "New York, NY, USA",
+            "publisher": "Example Academic Press",
+            "locator": { "kind": "numericRange", "start": 45, "finish": 72 }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              { "recordId": "bk1", "locator": { "kind": "single", "page": 52 } }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        { "id": "c1", "plain": "[1, p. 52]", "expectedItalics": [] }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "bk1",
+          "plain": "[1] M. T. Hollis, Digital Filter Design, 2nd ed. New York, NY, USA: Example Academic Press, 2021, pp. 45–72.",
+          "expectedItalics": ["Digital Filter Design"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_b_book_chapter",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "ch1",
+            "section": "II.B_chapter",
+            "creators": [
+              { "kind": "person", "surname": "Sato", "initials": "K." }
+            ],
+            "editors": [
+              { "kind": "person", "surname": "Bauer", "initials": "L. E." }
+            ],
+            "date": { "status": "published", "date": { "year": 2022 } },
+            "title": [
+              { "kind": "plainWord", "text": "Low-Noise" },
+              { "kind": "plainWord", "text": "Amplifier" },
+              { "kind": "plainWord", "text": "Layouts" }
+            ],
+            "containerTitle": "Handbook of Analog Circuits",
+            "publisherPlace": "Boston, MA, USA",
+            "publisher": "Example Tech Press",
+            "chapterNumber": "4",
+            "locator": { "kind": "numericRange", "start": 101, "finish": 124 }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ch1",
+          "plain": "[1] K. Sato, \"Low-noise amplifier layouts,\" in Handbook of Analog Circuits, L. E. Bauer, Ed., Boston, MA, USA: Example Tech Press, 2022, ch. 4, pp. 101–124.",
+          "expectedItalics": ["Handbook of Analog Circuits"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_c_presented_paper",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "cp1",
+            "section": "II.C_presented",
+            "creators": [
+              { "kind": "person", "surname": "Gomez", "initials": "A. L." },
+              { "kind": "person", "surname": "Nguyen", "initials": "T. P." }
+            ],
+            "conferenceDate": { "year": 2023, "month": 10, "day": 5, "endDay": 8 },
+            "title": [
+              { "kind": "plainWord", "text": "Sparse" },
+              { "kind": "plainWord", "text": "Array" },
+              { "kind": "plainWord", "text": "Calibration" }
+            ],
+            "conferenceName": "14th Int. Antenna Workshop",
+            "conferenceLocation": "Chicago, IL, USA",
+            "paperNumber": "23 WS 104-A"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cp1",
+          "plain": "[1] A. L. Gomez and T. P. Nguyen, \"Sparse array calibration,\" presented at the 14th Int. Antenna Workshop, Chicago, IL, USA, Oct. 5–8, 2023, Paper 23 WS 104-A.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_c_proceedings_doi",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "cproc1",
+            "section": "II.C_proceedings",
+            "creators": [
+              { "kind": "person", "surname": "Mendez", "initials": "C." }
+            ],
+            "date": { "status": "published", "date": { "year": 2023, "month": 7 } },
+            "title": [
+              { "kind": "plainWord", "text": "Thermal" },
+              { "kind": "plainWord", "text": "Scheduling" },
+              { "kind": "plainWord", "text": "in" },
+              { "kind": "plainWord", "text": "Edge" },
+              { "kind": "plainWord", "text": "Clusters" }
+            ],
+            "conferenceName": "Proc. IEEE Int. Symp. Low Power Electron. Design",
+            "locator": { "kind": "numericRange", "start": 210, "finish": 215 },
+            "doi": "https://doi.org/10.5555/example.islped.2023"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cproc1",
+          "plain": "[1] C. Mendez, \"Thermal scheduling in edge clusters,\" in Proc. IEEE Int. Symp. Low Power Electron. Design, Jul. 2023, pp. 210–215, doi: 10.5555/example.islped.2023.",
+          "expectedItalics": ["Proc. IEEE Int. Symp. Low Power Electron. Design"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_c_proceedings_editors",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "cproc2",
+            "section": "II.C_proceedings",
+            "creators": [
+              { "kind": "person", "surname": "Farah", "initials": "N." }
+            ],
+            "editors": [
+              { "kind": "person", "surname": "Keller", "initials": "P." },
+              { "kind": "person", "surname": "Cho", "initials": "J. T." }
+            ],
+            "date": { "status": "published", "date": { "year": 2021, "month": 9 } },
+            "title": [
+              { "kind": "plainWord", "text": "Swarm" },
+              { "kind": "plainWord", "text": "Routing" },
+              { "kind": "plainWord", "text": "Heuristics" }
+            ],
+            "conferenceName": "Proc. 8th Eur. Conf. Auton. Syst.",
+            "locator": { "kind": "numericRange", "start": 76, "finish": 89 }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cproc2",
+          "plain": "[1] N. Farah, \"Swarm routing heuristics,\" in Proc. 8th Eur. Conf. Auton. Syst., P. Keller and J. T. Cho, Eds. Sep. 2021, pp. 76–89.",
+          "expectedItalics": ["Proc. 8th Eur. Conf. Auton. Syst."]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_c_proceedings_series_vol_ed_location",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "cproc3",
+            "section": "II.C_proceedings",
+            "creators": [
+              { "kind": "person", "surname": "Okafor", "initials": "E. B." }
+            ],
+            "conferenceDate": { "year": 2022, "month": 3, "day": 20, "endDay": 22 },
+            "title": [
+              { "kind": "plainWord", "text": "Slot" },
+              { "kind": "plainWord", "text": "Antenna" },
+              { "kind": "plainWord", "text": "Tuning" }
+            ],
+            "conferenceName": "Proc. IEEE Antennas Propag. Soc. Int. Symp.",
+            "series": "Slot Ring Antennas II",
+            "volume": "3",
+            "edition": "2nd ed.",
+            "conferenceLocation": "Denver, CO, USA",
+            "locator": { "kind": "numericRange", "start": 124, "finish": 129 }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cproc3",
+          "plain": "[1] E. B. Okafor, \"Slot antenna tuning,\" in Proc. IEEE Antennas Propag. Soc. Int. Symp., in Slot Ring Antennas II, vol. 3, 2nd ed., Denver, CO, USA, Mar. 20–22, 2022, pp. 124–129.",
+          "expectedItalics": ["Proc. IEEE Antennas Propag. Soc. Int. Symp."]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_c_proceedings_year_in_title_online",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "cproc4",
+            "section": "II.C_proceedings",
+            "creators": [
+              { "kind": "person", "surname": "Diaz", "initials": "S." }
+            ],
+            "date": { "status": "no_date" },
+            "title": [
+              { "kind": "plainWord", "text": "Priority" },
+              { "kind": "plainWord", "text": "Queue" },
+              { "kind": "plainWord", "text": "Bounds" }
+            ],
+            "conferenceName": "Conf. Rec. 2024 IEEE Int. Conf. Commun.",
+            "locator": { "kind": "numericRange", "start": 3, "finish": 8 },
+            "url": "https://example.org/conf/icc-2024-diaz"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cproc4",
+          "plain": "[1] S. Diaz, \"Priority queue bounds,\" in Conf. Rec. 2024 IEEE Int. Conf. Commun., pp. 3–8. [Online]. Available: https://example.org/conf/icc-2024-diaz",
+          "expectedItalics": ["Conf. Rec. 2024 IEEE Int. Conf. Commun."]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_c_online_paper",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "conl1",
+            "section": "II.C_online_paper",
+            "creators": [
+              { "kind": "person", "surname": "Lin", "initials": "H. W." }
+            ],
+            "date": { "status": "published", "date": { "year": 2023, "month": 11 } },
+            "title": [
+              { "kind": "plainWord", "text": "Matrix" },
+              { "kind": "plainWord", "text": "Decompositions" },
+              { "kind": "plainWord", "text": "for" },
+              { "kind": "plainWord", "text": "Sensor" },
+              { "kind": "plainWord", "text": "Fusion" }
+            ],
+            "conferenceName": "9th Pacific Rim Eng. Conf.",
+            "conferenceLocation": "Brisbane, Australia",
+            "url": "https://example.org/papers/lin-2023.pdf"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "conl1",
+          "plain": "[1] H. W. Lin. (Nov. 2023). Matrix decompositions for sensor fusion. Presented at 9th Pacific Rim Eng. Conf., Brisbane, Australia. [Online]. Available: https://example.org/papers/lin-2023.pdf",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_c_online_paper_nodate_no_double_parens",
+      "category": "conferences",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "conl2",
+            "section": "II.C_online_paper",
+            "creators": [
+              { "kind": "person", "surname": "Kovacs", "initials": "D." }
+            ],
+            "date": { "status": "no_date" },
+            "title": [
+              { "kind": "plainWord", "text": "Packet" },
+              { "kind": "plainWord", "text": "Replay" },
+              { "kind": "plainWord", "text": "Verification" }
+            ],
+            "conferenceName": "Example NetOps Meeting",
+            "url": "https://example.org/papers/kovacs-nd.pdf"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "conl2",
+          "plain": "[1] D. Kovacs. (n.d.). Packet replay verification. Presented at Example NetOps Meeting. [Online]. Available: https://example.org/papers/kovacs-nd.pdf",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_d_course_online",
+      "category": "courses",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "crs1",
+            "section": "II.D",
+            "institution": "Northbridge University Online",
+            "date": { "status": "published", "date": { "year": 2024 } },
+            "title": [
+              { "kind": "plainWord", "text": "Embedded" },
+              { "kind": "plainWord", "text": "Control" },
+              { "kind": "plainWord", "text": "Systems" }
+            ],
+            "url": "https://example.org/courses/embedded-control"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "crs1",
+          "plain": "[1] Northbridge University Online. (2024). Embedded control systems. [Online]. Available: https://example.org/courses/embedded-control",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_d_coursepack",
+      "category": "courses",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "cpk1",
+            "section": "II.D_coursepack",
+            "creators": [
+              { "kind": "person", "surname": "Vargas", "initials": "Q." }
+            ],
+            "date": { "status": "published", "date": { "year": 2024 } },
+            "semester": "Winter",
+            "title": [
+              { "kind": "plainWord", "text": "Signals" },
+              { "kind": "plainWord", "text": "and" },
+              { "kind": "plainWord", "text": "Systems" },
+              { "kind": "plainWord", "text": "Coursepack" }
+            ],
+            "courseCode": "ELEC 204",
+            "publisherPlace": "Halifax, Canada",
+            "institution": "Atlantic Technical College"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "cpk1",
+          "plain": "[1] Q. Vargas. Signals and Systems Coursepack. (2024, Winter). ELEC 204. Halifax, Canada: Atlantic Technical College.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_e_dataset_distributed_by_url",
+      "category": "datasets",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "ds1",
+            "section": "II.E",
+            "creators": [
+              { "kind": "person", "surname": "Reeves", "initials": "S." },
+              { "kind": "person", "surname": "Park", "initials": "M." },
+              { "kind": "person", "surname": "Ali", "initials": "A." }
+            ],
+            "date": { "status": "published", "date": { "year": 2024, "month": 1, "day": 20 } },
+            "title": [
+              { "kind": "plainWord", "text": "Regional" },
+              { "kind": "plainWord", "text": "Wind" },
+              { "kind": "plainWord", "text": "Telemetry" },
+              { "kind": "plainWord", "text": "Data" }
+            ],
+            "version": "V1",
+            "repository": "Northern Data Archive",
+            "url": "https://example.org/data/wind-telemetry-v1"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ds1",
+          "plain": "[1] S. Reeves, M. Park, and A. Ali, Jan. 20, 2024, \"Regional Wind Telemetry Data, V1,\" distributed by Northern Data Archive. [Online]. Available: https://example.org/data/wind-telemetry-v1",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_e_dataset_doi_and_resolver",
+      "category": "datasets",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "ds2",
+            "section": "II.E",
+            "creators": [
+              { "kind": "organisation", "name": "Example Health Statistics Office" }
+            ],
+            "date": { "status": "published", "date": { "year": 2023, "month": 8 } },
+            "title": [
+              { "kind": "plainWord", "text": "Clinical" },
+              { "kind": "plainWord", "text": "Intake" },
+              { "kind": "plainWord", "text": "Dataset" }
+            ],
+            "publisher": "Example Open Data Portal",
+            "doi": "https://doi.org/10.5555/example.data.1001"
+          },
+          {
+            "id": "ds3",
+            "section": "II.E",
+            "creators": [
+              { "kind": "organisation", "name": "Example Health Statistics Office" }
+            ],
+            "date": { "status": "published", "date": { "year": 2023, "month": 8 } },
+            "title": [
+              { "kind": "plainWord", "text": "Clinical" },
+              { "kind": "plainWord", "text": "Intake" },
+              { "kind": "plainWord", "text": "Dataset" }
+            ],
+            "publisher": "Example Open Data Portal",
+            "doi": "https://doi.org/10.5555/example.data.1001",
+            "useDoiUrl": true
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ds2",
+          "plain": "[1] Example Health Statistics Office, Aug. 2023, \"Clinical Intake Dataset,\" Example Open Data Portal, doi: 10.5555/example.data.1001.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "ds3",
+          "plain": "[2] Example Health Statistics Office, Aug. 2023, \"Clinical Intake Dataset,\" Example Open Data Portal, doi: https://doi.org/10.5555/example.data.1001.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_e_dataset_quote_comma_clean_before_url",
+      "category": "datasets",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "ds4",
+            "section": "II.E",
+            "creators": [
+              { "kind": "person", "surname": "Bhat", "initials": "P." }
+            ],
+            "date": { "status": "published", "date": { "year": 2024 } },
+            "title": [
+              { "kind": "plainWord", "text": "Acoustic" },
+              { "kind": "plainWord", "text": "Benchmarks" }
+            ],
+            "accessedDate": { "year": 2025, "month": 2, "day": 10 },
+            "url": "https://example.org/data/acoustic-benchmarks"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "ds4",
+          "plain": "[1] P. Bhat, 2024, \"Acoustic Benchmarks.\" Accessed: Feb. 10, 2025. [Online]. Available: https://example.org/data/acoustic-benchmarks",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_f_handbook",
+      "category": "handbooks",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "hb1",
+            "section": "II.F",
+            "date": { "status": "published", "date": { "year": 2019 } },
+            "title": [
+              { "kind": "plainWord", "text": "Transmission" },
+              { "kind": "plainWord", "text": "Line" },
+              { "kind": "plainWord", "text": "Engineering" },
+              { "kind": "plainWord", "text": "Handbook" }
+            ],
+            "edition": "3rd ed.",
+            "publisher": "Example Electric Co.",
+            "publisherPlace": "Raleigh, NC, USA",
+            "locator": { "kind": "numericRange", "start": 44, "finish": 60 }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "hb1",
+          "plain": "[1] Transmission Line Engineering Handbook, 3rd ed., Example Electric Co., Raleigh, NC, USA, 2019, pp. 44–60.",
+          "expectedItalics": ["Transmission Line Engineering Handbook"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_g_lecture_notes_medium",
+      "category": "lectures",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "lec1",
+            "section": "II.G_notes",
+            "creators": [
+              { "kind": "person", "surname": "Nolan", "initials": "J." }
+            ],
+            "date": { "status": "published", "date": { "year": 2023 } },
+            "title": [
+              { "kind": "plainWord", "text": "Feedback" },
+              { "kind": "plainWord", "text": "Stability" },
+              { "kind": "plainWord", "text": "Analysis" }
+            ],
+            "medium": "PowerPoint slides",
+            "url": "https://example.org/lectures/nolan-stability.pptx"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "lec1",
+          "plain": "[1] J. Nolan. (2023). Feedback stability analysis [PowerPoint slides]. Available: https://example.org/lectures/nolan-stability.pptx",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_g_lecture_online",
+      "category": "lectures",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "lec2",
+            "section": "II.G_online",
+            "institution": "Westfield University Online",
+            "date": { "status": "published", "date": { "year": 2024 } },
+            "title": [
+              { "kind": "plainWord", "text": "Signal" },
+              { "kind": "plainWord", "text": "Processing" },
+              { "kind": "punct", "text": ":" },
+              { "kind": "plainWord", "text": "Module" },
+              { "kind": "plainWord", "text": "2" },
+              { "kind": "plainWord", "text": "Sampling" }
+            ],
+            "url": "https://example.org/courses/sp-mod2"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "lec2",
+          "plain": "[1] Westfield University Online. (2024). Signal processing: Module 2 sampling. [Online]. Available: https://example.org/courses/sp-mod2",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_h_case_supreme_court_and_narrative_italic",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "case1",
+            "section": "II.H_case",
+            "date": { "status": "published", "date": { "year": 1998 } },
+            "title": [
+              { "kind": "plainWord", "text": "Alder" },
+              { "kind": "plainWord", "text": "v." },
+              { "kind": "plainWord", "text": "United" },
+              { "kind": "plainWord", "text": "States" }
+            ],
+            "containerTitle": "U.S. Reports",
+            "volume": "524",
+            "locator": { "kind": "single", "page": 438 },
+            "note": "Justice Chen, dissenting"
+          }
+        ],
+        "clusters": [
+          { "id": "c1", "mode": "narrative", "items": [{ "recordId": "case1" }] }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "Alder v. United States [1]",
+          "expectedItalics": ["Alder v. United States"]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "case1",
+          "plain": "[1] Alder v. United States, U.S. Reports, vol. 524, 1998, p. 438 (Justice Chen, dissenting).",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_h_case_lower_court_italic_reporter",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "case2",
+            "section": "II.H_case",
+            "date": { "status": "published", "date": { "year": 2016 } },
+            "title": [
+              { "kind": "acronym", "text": "U.S." },
+              { "kind": "plainWord", "text": "v." },
+              { "kind": "plainWord", "text": "Mercer" }
+            ],
+            "containerTitle": "Federal Reporter",
+            "series": "3rd Series",
+            "volume": "812",
+            "locator": { "kind": "single", "page": 204 },
+            "court": "U.S. Court of Appeals for the First Circuit"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "case2",
+          "plain": "[1] U.S. v. Mercer, Federal Reporter, 3rd Series, vol. 812, 2016, p. 204 (U.S. Court of Appeals for the First Circuit).",
+          "expectedItalics": ["Federal Reporter"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_h_law_us_code_and_statutes",
+      "category": "legal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "law1",
+            "section": "II.H_law",
+            "date": { "status": "published", "date": { "year": 2018 } },
+            "title": [
+              { "kind": "acronym", "text": "U.S." },
+              { "kind": "plainWord", "text": "Code" }
+            ],
+            "legalCitation": "Title 18",
+            "sectionNumber": "3123(a)(1)"
+          },
+          {
+            "id": "law2",
+            "section": "II.H_law",
+            "date": { "status": "published", "date": { "year": 2020 } },
+            "title": [
+              { "kind": "plainWord", "text": "Spectrum" },
+              { "kind": "plainWord", "text": "Allocation" },
+              { "kind": "plainWord", "text": "Modernization" },
+              { "kind": "plainWord", "text": "Act" }
+            ],
+            "legalCitation": "Public Law No. 116-42",
+            "sectionNumber": "209",
+            "containerTitle": "U.S. Statutes at Large",
+            "volume": "134",
+            "locator": { "kind": "single", "page": 285 }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "law1",
+          "plain": "[1] U.S. Code, Title 18, section 3123(a)(1), 2018.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "law2",
+          "plain": "[2] Spectrum Allocation Modernization Act, Public Law No. 116-42, section 209, U.S. Statutes at Large, vol. 134, 2020, p. 285.",
+          "expectedItalics": ["U.S. Statutes at Large"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_i_manual_print",
+      "category": "manuals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "man1",
+            "section": "II.I_print",
+            "date": { "status": "published", "date": { "year": 2020 } },
+            "title": [
+              { "kind": "plainWord", "text": "Power" },
+              { "kind": "plainWord", "text": "Converter" },
+              { "kind": "plainWord", "text": "Data" },
+              { "kind": "plainWord", "text": "Manual" }
+            ],
+            "edition": "2nd ed.",
+            "publisher": "Example Semiconductor Inc.",
+            "publisherPlace": "Phoenix, AZ, USA",
+            "locator": { "kind": "numericRange", "start": 12, "finish": 30 }
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "man1",
+          "plain": "[1] Power Converter Data Manual, 2nd ed., Example Semiconductor Inc., Phoenix, AZ, USA, 2020, pp. 12–30.",
+          "expectedItalics": ["Power Converter Data Manual"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_i_manual_online",
+      "category": "manuals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "man2",
+            "section": "II.I_online",
+            "creators": [
+              { "kind": "person", "surname": "Lindholm", "initials": "L." }
+            ],
+            "date": { "status": "published", "date": { "year": 2022 } },
+            "accessedDate": { "year": 2024, "month": 4, "day": 16 },
+            "title": [
+              { "kind": "plainWord", "text": "Manual" },
+              { "kind": "plainWord", "text": "on" },
+              { "kind": "plainWord", "text": "Configuring" },
+              { "kind": "plainWord", "text": "Spectral" },
+              { "kind": "plainWord", "text": "Analyzers" }
+            ],
+            "version": "v4.0",
+            "url": "https://example.org/manuals/spectral-v4.pdf"
+          },
+          {
+            "id": "man3",
+            "section": "II.I_online",
+            "publisher": "Example Antenna Corp.",
+            "publisherPlace": "Torrance, CA, USA",
+            "date": { "status": "published", "date": { "year": 2023 } },
+            "title": [
+              { "kind": "plainWord", "text": "Waveguide" },
+              { "kind": "plainWord", "text": "Products" }
+            ],
+            "url": "https://example.org/manuals/waveguide.pdf"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "man2",
+          "plain": "[1] L. Lindholm. Manual on Configuring Spectral Analyzers v4.0. (2022). Accessed: Apr. 16, 2024. [Online]. Available: https://example.org/manuals/spectral-v4.pdf",
+          "expectedItalics": ["Manual on Configuring Spectral Analyzers v4.0"]
+        },
+        {
+          "recordId": "man3",
+          "plain": "[2] Example Antenna Corp., Torrance, CA, USA. Waveguide Products. (2023). [Online]. Available: https://example.org/manuals/waveguide.pdf",
+          "expectedItalics": ["Waveguide Products"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_j_news_print_and_online_question",
+      "category": "news",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "news1",
+            "section": "II.J",
+            "creators": [
+              { "kind": "person", "surname": "Barker", "initials": "J." }
+            ],
+            "date": { "status": "published", "date": { "year": 2023, "month": 9, "day": 21 } },
+            "title": [
+              { "kind": "plainWord", "text": "Battery" },
+              { "kind": "plainWord", "text": "Recycling" },
+              { "kind": "plainWord", "text": "Scales" },
+              { "kind": "plainWord", "text": "Up" }
+            ],
+            "containerTitle": "Example Daily Chronicle"
+          },
+          {
+            "id": "news2",
+            "section": "II.J",
+            "creators": [
+              { "kind": "person", "surname": "Clark", "initials": "A." }
+            ],
+            "date": { "status": "published", "date": { "year": 2024, "month": 8, "day": 30 } },
+            "title": [
+              { "kind": "plainWord", "text": "Can" },
+              { "kind": "plainWord", "text": "Synthetic" },
+              { "kind": "plainWord", "text": "Grids" },
+              { "kind": "plainWord", "text": "Predict" },
+              { "kind": "plainWord", "text": "Outages" },
+              { "kind": "punct", "text": "?" }
+            ],
+            "containerTitle": "Example Tech Wire",
+            "url": "https://example.org/news/synthetic-grids"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "news1",
+          "plain": "[1] J. Barker, \"Battery recycling scales up,\" Example Daily Chronicle, Sep. 21, 2023.",
+          "expectedItalics": ["Example Daily Chronicle"]
+        },
+        {
+          "recordId": "news2",
+          "plain": "[2] A. Clark, \"Can synthetic grids predict outages?\" Example Tech Wire, Aug. 30, 2024. [Online]. Available: https://example.org/news/synthetic-grids",
+          "expectedItalics": ["Example Tech Wire"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_k_online_video",
+      "category": "online_video",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "vid1",
+            "section": "II.K",
+            "creators": [
+              { "kind": "organisation", "name": "Example Robotics Lab" }
+            ],
+            "publisherPlace": "Cambridge, MA, USA",
+            "date": { "status": "published", "date": { "year": 2023, "month": 2, "day": 28 } },
+            "accessedDate": { "year": 2024, "month": 6, "day": 3 },
+            "title": [
+              { "kind": "plainWord", "text": "Actuator" },
+              { "kind": "plainWord", "text": "Dynamics" },
+              { "kind": "punct", "text": ":" },
+              { "kind": "plainWord", "text": "Part" },
+              { "kind": "acronym", "text": "I" }
+            ],
+            "url": "https://example.org/watch?v=act01"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "vid1",
+          "plain": "[1] Example Robotics Lab, Cambridge, MA, USA. Actuator Dynamics: Part I. (Feb. 28, 2023). Accessed: Jun. 3, 2024. [Online Video]. Available: https://example.org/watch?v=act01",
+          "expectedItalics": ["Actuator Dynamics: Part I"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_l_patent_us_and_foreign",
+      "category": "patents",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "pat1",
+            "section": "II.L",
+            "creators": [
+              { "kind": "person", "surname": "Wilkins", "initials": "J. P." }
+            ],
+            "date": { "status": "published", "date": { "year": 2020, "month": 7, "day": 16 } },
+            "title": [
+              { "kind": "plainWord", "text": "Resonant" },
+              { "kind": "plainWord", "text": "Circuit" },
+              { "kind": "plainWord", "text": "Filter" }
+            ],
+            "jurisdiction": "U.S.",
+            "patentNumber": "9 624 125"
+          },
+          {
+            "id": "pat2",
+            "section": "II.L",
+            "creators": [
+              { "kind": "person", "surname": "Weber", "initials": "K." }
+            ],
+            "date": { "status": "published", "date": { "year": 2022, "month": 12, "day": 27 } },
+            "title": [
+              { "kind": "plainWord", "text": "Dual-Band" },
+              { "kind": "plainWord", "text": "Microstrip" },
+              { "kind": "plainWord", "text": "Antenna" }
+            ],
+            "originalLanguage": "German",
+            "patentNumber": "DE Patent Utility Model 167296"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pat1",
+          "plain": "[1] J. P. Wilkins, \"Resonant circuit filter,\" U.S. Patent 9 624 125, Jul. 16, 2020.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "pat2",
+          "plain": "[2] K. Weber, \"Dual-band microstrip antenna,\" (in German), DE Patent Utility Model 167296, Dec. 27, 2022.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_l_patent_online",
+      "category": "patents",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "pato1",
+            "section": "II.L_online",
+            "creators": [
+              { "kind": "person", "surname": "Brooks", "initials": "L. M. R." }
+            ],
+            "date": { "status": "published", "date": { "year": 2021, "month": 5, "day": 19 } },
+            "title": [
+              { "kind": "plainWord", "text": "Modular" },
+              { "kind": "plainWord", "text": "Optical" },
+              { "kind": "plainWord", "text": "Coupler" }
+            ],
+            "patentNumber": "U.S. Patent 10,885,550",
+            "url": "https://example.org/patents/us10885550"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pato1",
+          "plain": "[1] Modular optical coupler, by L. M. R. Brooks. (2021, May 19). U.S. Patent 10,885,550 [Online]. Available: https://example.org/patents/us10885550",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_m_periodical_dual_month_artno_doi",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "per1",
+            "section": "II.M",
+            "creators": [
+              { "kind": "person", "surname": "Pratt", "initials": "W. P.", "suffix": "Jr." },
+              { "kind": "person", "surname": "Etten", "initials": "J.", "particle": "van" }
+            ],
+            "date": { "status": "published", "date": { "year": 2024, "month": 7, "endMonth": 8 } },
+            "title": [
+              { "kind": "plainWord", "text": "Adaptive" },
+              { "kind": "plainWord", "text": "Filter" },
+              { "kind": "plainWord", "text": "Banks" }
+            ],
+            "containerTitle": "IEEE Trans. Signal Process.",
+            "volume": "72",
+            "issue": "4",
+            "articleNumber": "980142",
+            "doi": "https://doi.org/10.5555/example.tsp.2024"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "per1",
+          "plain": "[1] W. P. Pratt Jr. and J. van Etten, \"Adaptive filter banks,\" IEEE Trans. Signal Process., vol. 72, no. 4, Jul./Aug. 2024, Art. no. 980142, doi: 10.5555/example.tsp.2024.",
+          "expectedItalics": ["IEEE Trans. Signal Process."]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_numbering_first_appearance_no_en_dash_and_uncited",
+      "category": "numbering",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "rA",
+            "section": "II.J",
+            "creators": [{ "kind": "person", "surname": "Alpha", "initials": "A." }],
+            "date": { "status": "published", "date": { "year": 2020, "month": 1, "day": 2 } },
+            "title": [{ "kind": "plainWord", "text": "Alpha" }, { "kind": "plainWord", "text": "Note" }],
+            "containerTitle": "Example Gazette"
+          },
+          {
+            "id": "rB",
+            "section": "II.J",
+            "creators": [{ "kind": "person", "surname": "Beta", "initials": "B." }],
+            "date": { "status": "published", "date": { "year": 2021, "month": 2, "day": 3 } },
+            "title": [{ "kind": "plainWord", "text": "Beta" }, { "kind": "plainWord", "text": "Note" }],
+            "containerTitle": "Example Gazette"
+          },
+          {
+            "id": "rC",
+            "section": "II.J",
+            "creators": [{ "kind": "person", "surname": "Gamma", "initials": "G." }],
+            "date": { "status": "published", "date": { "year": 2022, "month": 3, "day": 4 } },
+            "title": [{ "kind": "plainWord", "text": "Gamma" }, { "kind": "plainWord", "text": "Note" }],
+            "containerTitle": "Example Gazette"
+          },
+          {
+            "id": "rD",
+            "section": "II.J",
+            "creators": [{ "kind": "person", "surname": "Delta", "initials": "D." }],
+            "date": { "status": "published", "date": { "year": 2023, "month": 4, "day": 5 } },
+            "title": [{ "kind": "plainWord", "text": "Delta" }, { "kind": "plainWord", "text": "Note" }],
+            "containerTitle": "Example Gazette"
+          },
+          {
+            "id": "rUncited",
+            "section": "II.J",
+            "creators": [{ "kind": "person", "surname": "Epsilon", "initials": "E." }],
+            "date": { "status": "published", "date": { "year": 2024, "month": 5, "day": 6 } },
+            "title": [{ "kind": "plainWord", "text": "Epsilon" }, { "kind": "plainWord", "text": "Note" }],
+            "containerTitle": "Example Gazette"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [{ "recordId": "rC" }, { "recordId": "rA" }]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              { "recordId": "rD" },
+              { "recordId": "rB" },
+              { "recordId": "rA" },
+              { "recordId": "rC" }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        { "id": "c1", "plain": "[1], [2]", "expectedItalics": [] },
+        { "id": "c2", "plain": "[1], [2], [3], [4]", "expectedItalics": [] }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "rC",
+          "plain": "[1] G. Gamma, \"Gamma note,\" Example Gazette, Mar. 4, 2022.",
+          "expectedItalics": ["Example Gazette"]
+        },
+        {
+          "recordId": "rA",
+          "plain": "[2] A. Alpha, \"Alpha note,\" Example Gazette, Jan. 2, 2020.",
+          "expectedItalics": ["Example Gazette"]
+        },
+        {
+          "recordId": "rD",
+          "plain": "[3] D. Delta, \"Delta note,\" Example Gazette, Apr. 5, 2023.",
+          "expectedItalics": ["Example Gazette"]
+        },
+        {
+          "recordId": "rB",
+          "plain": "[4] B. Beta, \"Beta note,\" Example Gazette, Feb. 3, 2021.",
+          "expectedItalics": ["Example Gazette"]
+        },
+        {
+          "recordId": "rUncited",
+          "plain": "[5] E. Epsilon, \"Epsilon note,\" Example Gazette, May 6, 2024.",
+          "expectedItalics": ["Example Gazette"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_narrative_three_plus_et_al_and_suppress_author_dedup",
+      "category": "intext",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "n1",
+            "section": "II.J",
+            "creators": [
+              { "kind": "person", "surname": "Wood", "initials": "R." },
+              { "kind": "person", "surname": "Silva", "initials": "M." },
+              { "kind": "person", "surname": "Cho", "initials": "K." }
+            ],
+            "date": { "status": "published", "date": { "year": 2024, "month": 6, "day": 1 } },
+            "title": [{ "kind": "plainWord", "text": "Grid" }, { "kind": "plainWord", "text": "Forecasting" }],
+            "containerTitle": "Example News"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "narrative",
+            "items": [
+              { "recordId": "n1", "suppressAuthor": false },
+              { "recordId": "n1", "suppressAuthor": true }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        { "id": "c1", "plain": "Wood et al. [1] and [1]", "expectedItalics": [] }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "n1",
+          "plain": "[1] R. Wood, M. Silva, and K. Cho, \"Grid forecasting,\" Example News, Jun. 1, 2024.",
+          "expectedItalics": ["Example News"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_diag_secondary_citation",
+      "category": "diagnostics",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "s1",
+            "section": "II.J",
+            "creators": [{ "kind": "person", "surname": "Cole", "initials": "R." }],
+            "date": { "status": "published", "date": { "year": 2023, "month": 5, "day": 1 } },
+            "title": [{ "kind": "plainWord", "text": "Relay" }, { "kind": "plainWord", "text": "Testing" }],
+            "containerTitle": "Example Wire"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [{ "recordId": "s1", "secondaryOf": "original_1990" }]
+          }
+        ]
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [
+        { "id": "c1", "plain": "[1]", "expectedItalics": [] }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "s1",
+          "plain": "[1] R. Cole, \"Relay testing,\" Example Wire, May 1, 2023.",
+          "expectedItalics": ["Example Wire"]
+        }
+      ],
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECONDARY_CITATION"]
+    },
+    {
+      "name": "ieee_diag_duplicate_record_ids",
+      "category": "diagnostics",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "dup1",
+            "section": "II.J",
+            "creators": [{ "kind": "person", "surname": "Ames", "initials": "A." }],
+            "date": { "status": "published", "date": { "year": 2023, "month": 5, "day": 1 } },
+            "title": [{ "kind": "plainWord", "text": "First" }, { "kind": "plainWord", "text": "Item" }],
+            "containerTitle": "Example Wire"
+          },
+          {
+            "id": "dup1",
+            "section": "II.J",
+            "creators": [{ "kind": "person", "surname": "Bell", "initials": "B." }],
+            "date": { "status": "published", "date": { "year": 2023, "month": 5, "day": 2 } },
+            "title": [{ "kind": "plainWord", "text": "Second" }, { "kind": "plainWord", "text": "Item" }],
+            "containerTitle": "Example Wire"
+          }
+        ],
+        "clusters": [
+          { "id": "c1", "mode": "parenthetical", "items": [{ "recordId": "dup1" }] }
+        ]
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [
+        { "id": "c1", "plain": "[?]", "expectedItalics": [] }
+      ],
+      "expectedBibliography": [],
+      "expectedDiagnosticCodes": ["DUPLICATE_RECORD_ID"]
+    },
+    {
+      "name": "ieee_diag_unknown_record_id",
+      "category": "diagnostics",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "known1",
+            "section": "II.J",
+            "creators": [{ "kind": "person", "surname": "Cole", "initials": "R." }],
+            "date": { "status": "published", "date": { "year": 2023, "month": 5, "day": 1 } },
+            "title": [{ "kind": "plainWord", "text": "Known" }, { "kind": "plainWord", "text": "Item" }],
+            "containerTitle": "Example Wire"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [{ "recordId": "missing_id" }, { "recordId": "known1" }]
+          }
+        ]
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": [
+        { "id": "c1", "plain": "[1], [?]", "expectedItalics": [] }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "known1",
+          "plain": "[1] R. Cole, \"Known item,\" Example Wire, May 1, 2023.",
+          "expectedItalics": ["Example Wire"]
+        }
+      ],
+      "expectedDiagnosticCodes": ["UNKNOWN_RECORD_ID"]
+    },
+    {
+      "name": "ieee_refused_unsupported_generative_ai",
+      "category": "refusal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "ai1",
+            "section": "unsupported_generative_ai",
+            "date": { "status": "published", "date": { "year": 2025 } },
+            "title": [{ "kind": "plainWord", "text": "Chat" }, { "kind": "plainWord", "text": "Output" }]
+          }
+        ],
+        "clusters": [
+          { "id": "c1", "mode": "parenthetical", "items": [{ "recordId": "ai1" }] }
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": [],
+      "expectedBibliography": [],
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECTION"]
+    }
+  ]
+}

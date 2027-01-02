@@ -22,34 +22,56 @@ def displayDoiIEEE (useDoiUrl : Bool) (u : NormalizedUrl) : CleanText :=
     if dropN == 0 then u.raw
     else ⟨u.raw.chars.drop dropN, isCleanChars_drop dropN u.raw.chars u.raw.clean⟩
 
-def appendOnlineTail (segs : List IEEESegment) (r : IEEERecord) : List IEEESegment :=
+def bracketMedium (m : CleanText) : CleanText :=
+  let trimmed := Title.trimCollapseClean m
+  let cs0 := match trimmed.chars with
+    | '[' :: rest => rest
+    | cs => cs
+  let cs1 := match cs0.reverse with
+    | ']' :: revRest => revRest.reverse
+    | _ => cs0
+  match CleanText.ofChars? cs1 with
+  | some inner =>
+    let cleanInner := Title.trimCollapseClean inner
+    if cleanInner.isEmpty then ct "[Online]"
+    else concatCleanLinear [ct "[", cleanInner, ct "]"]
+  | none => ct "[Online]"
+
+def appendOnlineTailWithMedium (segs : List IEEESegment) (r : IEEERecord)
+    (mediumLabel : CleanText) (periodBeforeBracket : Bool) : List IEEESegment :=
   let accOpt := r.accessedDate.bind fun d =>
     if d.isValid then some (formatAccessedDateIEEE d) else none
   let doiOpt := r.doi.map (displayDoiIEEE r.useDoiUrl)
   let urlOpt := r.url.map (fun u => u.raw)
+  let tag := bracketMedium mediumLabel
   match accOpt, doiOpt, urlOpt with
   | some acc, some d, some u =>
     appendPeriodSegs segs
       [.plain (concatCleanLinear
-        [ct "Accessed: ", acc, ct ". doi: ", d, ct ". [Online]. Available: ", u])]
+        [ct "Accessed: ", acc, ct ". doi: ", d, ct ". ", tag, ct ". Available: ", u])]
   | some acc, none, some u =>
     appendPeriodSegs segs
-      [.plain (concatCleanLinear [ct "Accessed: ", acc, ct ". [Online]. Available: ", u])]
+      [.plain (concatCleanLinear [ct "Accessed: ", acc, ct ". ", tag, ct ". Available: ", u])]
   | some acc, some d, none =>
     appendPeriodSegs segs
       [.plain (concatCleanLinear [ct "Accessed: ", acc, ct ". doi: ", d, ct "."])]
   | none, some d, some u =>
     appendPeriodSegs segs
-      [.plain (concatCleanLinear [ct "doi: ", d, ct ". [Online]. Available: ", u])]
+      [.plain (concatCleanLinear [ct "doi: ", d, ct ". ", tag, ct ". Available: ", u])]
   | none, some d, none =>
     let doiSeg := IEEESegment.plain (concatCleanLinear [ct "doi: ", d, ct "."])
     if endsWithTerminalPunct segs then appendSpaceSegs segs [doiSeg]
     else appendCommaSegs segs [doiSeg]
   | none, none, some u =>
-    appendPeriodSegs segs [.plain (CleanText.append (ct "[Online]. Available: ") u)]
+    let availSeg := IEEESegment.plain (concatCleanLinear [tag, ct ". Available: ", u])
+    if periodBeforeBracket then appendPeriodSegs segs [availSeg]
+    else appendSpaceSegs segs [availSeg]
   | some acc, none, none =>
     appendPeriodSegs segs [.plain (concatCleanLinear [ct "Accessed: ", acc, ct "."])]
   | none, none, none =>
     ensureTerminalPeriod segs
+
+def appendOnlineTail (segs : List IEEESegment) (r : IEEERecord) : List IEEESegment :=
+  appendOnlineTailWithMedium segs r (ct "Online") true
 
 end CampCite.IEEE.SecIII_Online

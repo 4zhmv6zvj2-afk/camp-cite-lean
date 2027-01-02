@@ -235,17 +235,21 @@ def _build_steps(py: str) -> list[tuple[str, list[str], str]]:
          "Remove silent skipTest/@skip calls, tautological constant/self assertions, assertion-less test_* functions, trivial Lean True proofs, or empty golden expectations."),
         ("Gate 8: Wire contract schema & golden CLI vectors", [py, "scripts/check_wire_contract.py"],
          "Fix mismatches between CampCite/Export/WireCodec*.lean and contracts/*-wire-schema.json."),
-        ("Gate 8b: Core golden CLI regression vectors", [py, "scripts/check_core_golden_vectors.py"],
-         "Inspect failing vector(s) in Tests/CoreGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py."),
-        ("Gate 8c: APA 7th golden CLI regression vectors",
-         [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/APAGoldenVectors.json"],
-         "Inspect failing vector(s) in Tests/APAGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/APAGoldenVectors.json."),
-        ("Gate 8d: Harvard AU golden CLI regression vectors",
-         [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/HarvardAUGoldenVectors.json"],
-         "Inspect failing vector(s) in Tests/HarvardAUGoldenVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/HarvardAUGoldenVectors.json."),
-        ("Gate 8e: CTR 13th leaf golden CLI vectors",
-         [py, "scripts/check_core_golden_vectors.py", "--vectors", "Tests/CTR13LeafVectors.json"],
-         "Inspect failing vector(s) in Tests/CTR13LeafVectors.json and re-run python3 scripts/check_core_golden_vectors.py --vectors Tests/CTR13LeafVectors.json."),
+        *[
+            (
+                f"Gate {code}: {label}",
+                [py, "scripts/check_core_golden_vectors.py", *([] if rel is None else ["--vectors", rel])],
+                f"Inspect failing vector(s) in {rel or 'Tests/CoreGoldenVectors.json'} and re-run python3 scripts/check_core_golden_vectors.py"
+                + ("" if rel is None else f" --vectors {rel}") + ".",
+            )
+            for code, label, rel in (
+                ("8b", "Core golden CLI regression vectors", None),
+                ("8c", "APA 7th golden CLI regression vectors", "Tests/APAGoldenVectors.json"),
+                ("8d", "Harvard AU golden CLI regression vectors", "Tests/HarvardAUGoldenVectors.json"),
+                ("8e", "CTR 13th leaf golden CLI vectors", "Tests/CTR13LeafVectors.json"),
+                ("8f", "IEEE golden CLI regression vectors", "Tests/IEEEGoldenVectors.json"),
+            )
+        ],
         ("Gate 9: CTR 13th traceability ledger parity", [py, "scripts/check_traceability.py", "--strict-freeze"],
          "Align contracts/ctr13-traceability.json with CampCite/CTR13/Section*.lean, Proofs/*.lean, and Tests/*.json."),
         ("Gate 9b: APA 7th traceability ledger parity", [py, "scripts/check_apa7_traceability.py", "--strict-freeze"],
@@ -305,29 +309,21 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     audit_line = _extract_line(results, "Gate 3:", "AuditAxioms:", "AuditAxioms passed")
     wire_line = _extract_line(results, "Gate 8:", "check_wire_contract:", "check_wire_contract passed")
-    golden_line = _extract_line(
-        results, "Gate 8b:", "check_core_golden_vectors", "check_core_golden_vectors passed"
-    )
-    apa_golden_line = _extract_line(
-        results, "Gate 8c:", "check_core_golden_vectors", "APA golden vectors passed"
-    )
-    au_golden_line = _extract_line(
-        results, "Gate 8d:", "check_core_golden_vectors", "Harvard AU golden vectors passed"
-    )
-    ctr_leaf_golden_line = _extract_line(
-        results, "Gate 8e:", "check_core_golden_vectors", "CTR 13th leaf golden vectors passed"
-    )
+    golden_lines = [
+        (title, _extract_line(results, f"Gate {code}:", "check_core_golden_vectors", f"{title} passed"))
+        for code, title in (
+            ("8b", "Core golden CLI vectors"),
+            ("8c", "APA 7th golden CLI vectors"),
+            ("8d", "Harvard AU golden CLI vectors"),
+            ("8e", "CTR 13th leaf golden CLI vectors"),
+            ("8f", "IEEE golden CLI vectors"),
+        )
+    ]
     trace_line = _extract_line(results, "Gate 9:", "check_traceability:", "check_traceability passed")
-    apa_trace_line = _extract_line(
-        results, "Gate 9b:", "check_apa7_traceability:", "check_apa7_traceability passed"
-    )
-    au_trace_line = _extract_line(
-        results, "Gate 9c:", "check_harvard_au_traceability:", "check_harvard_au_traceability passed"
-    )
+    apa_trace_line = _extract_line(results, "Gate 9b:", "check_apa7_traceability:", "check_apa7_traceability passed")
+    au_trace_line = _extract_line(results, "Gate 9c:", "check_harvard_au_traceability:", "check_harvard_au_traceability passed")
     release_line = _extract_line(results, "Gate 10:", "check_release_version:", "check_release_version passed")
-    integrity_line = _extract_line(
-        results, "Gate 7b:", "check_test_integrity:", "check_test_integrity passed"
-    )
+    integrity_line = _extract_line(results, "Gate 7b:", "check_test_integrity:", "check_test_integrity passed")
     try:
         stamp_path = write_gate_stamp(ROOT, len(results), audit_line, env=env)
     except RuntimeError as exc:
@@ -344,10 +340,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"- APA 7th coverage: {apa_trace_line}")
     print(f"- Harvard AU coverage: {au_trace_line}")
     print(f"- Wire contract & CLI vectors: {wire_line}")
-    print(f"- Core golden CLI vectors: {golden_line}")
-    print(f"- APA 7th golden CLI vectors: {apa_golden_line}")
-    print(f"- Harvard AU golden CLI vectors: {au_golden_line}")
-    print(f"- CTR 13th leaf golden CLI vectors: {ctr_leaf_golden_line}")
+    for title, line in golden_lines:
+        print(f"- {title}: {line}")
     print(f"- Release metadata parity: {release_line}")
     if stamp_path is not None:
         print(f"- Untracked gate stamp written: {stamp_path.name} (mode 0600 inside git dir).")
