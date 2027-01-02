@@ -79,69 +79,69 @@ class TestStyleRegistry(unittest.TestCase):
                     self.assertTrue((ROOT / rel).is_file(), rel)
 
     def test_one_compartment_to_many_wire_styles_derivation(self) -> None:
-        chicago = sr.StyleSpec(
-            compartment="Chicago18",
-            slug="chicago18",
-            display_name="Chicago 18th",
-            wire_codec_module="CampCite.Export.WireCodecChicago18",
-            wire_proof_modules=("CampCite.Export.WireChicago18Proofs",),
-            wire_schema="contracts/chicago18-wire-schema.json",
-            traceability_ledger="contracts/chicago18-traceability.json",
-            traceability_script="scripts/check_chicago18_traceability.py",
+        synth_dual = sr.StyleSpec(
+            compartment="SynthDual",
+            slug="synth_dual",
+            display_name="Synthetic Dual",
+            wire_codec_module="CampCite.Export.WireCodecSynthDual",
+            wire_proof_modules=("CampCite.Export.WireSynthDualProofs",),
+            wire_schema="contracts/synth-dual-wire-schema.json",
+            traceability_ledger="contracts/synth-dual-traceability.json",
+            traceability_script="scripts/check_synth_dual_traceability.py",
             traceability_gate_code="9z",
-            traceability_summary_label="Chicago 18th coverage",
-            traceability_line_prefix="check_chicago18_traceability:",
+            traceability_summary_label="Synthetic Dual coverage",
+            traceability_line_prefix="check_synth_dual_traceability:",
             golden_vector_gates=(
                 (
                     "8z",
-                    "Chicago 18th golden CLI regression vectors",
-                    "Chicago 18th golden CLI vectors",
-                    "Tests/Chicago18GoldenVectors.json",
+                    "Synthetic Dual golden CLI regression vectors",
+                    "Synthetic Dual golden CLI vectors",
+                    "Tests/SynthDualGoldenVectors.json",
                 ),
             ),
-            wire_styles=("chicago_nb", "chicago_ad"),
+            wire_styles=("synth_nb", "synth_ad"),
             official_oracle_subdirs=(
-                ("chicago-nb", "chicago_nb"),
-                ("chicago-ad", "chicago_ad"),
+                ("synth-nb", "synth_nb"),
+                ("synth-ad", "synth_ad"),
             ),
         )
-        extended = sr.STYLE_SPECS + (chicago,)
+        extended = sr.STYLE_SPECS + (synth_dual,)
 
-        self.assertEqual(sr.style_compartments(extended), sr.STYLE_COMPARTMENTS + ("Chicago18",))
+        self.assertEqual(sr.style_compartments(extended), sr.STYLE_COMPARTMENTS + ("SynthDual",))
         self.assertEqual(
             sr.all_compartments(extended),
-            ("Core", *sr.STYLE_COMPARTMENTS, "Chicago18", "Export", "CLI"),
+            ("Core", *sr.STYLE_COMPARTMENTS, "SynthDual", "Export", "CLI"),
         )
         self.assertEqual(
             sr.pure_prefixes(extended),
-            ("CampCite.Core", *sr.STYLE_UMBRELLAS, "CampCite.Chicago18", "CampCite.Export"),
+            ("CampCite.Core", *sr.STYLE_UMBRELLAS, "CampCite.SynthDual", "CampCite.Export"),
         )
-        self.assertEqual(sr.wire_styles(extended), sr.WIRE_STYLES + ("chicago_nb", "chicago_ad"))
+        self.assertEqual(sr.wire_styles(extended), sr.WIRE_STYLES + ("synth_nb", "synth_ad"))
         self.assertEqual(
             sr.official_oracle_subdirs(extended),
-            sr.OFFICIAL_ORACLE_SUBDIRS + (("chicago-nb", "chicago_nb"), ("chicago-ad", "chicago_ad")),
+            sr.OFFICIAL_ORACLE_SUBDIRS + (("synth-nb", "synth_nb"), ("synth-ad", "synth_ad")),
         )
         self.assertEqual(
             sr.wire_schema_files(extended),
-            sr.WIRE_SCHEMA_FILES + (("chicago18", "contracts/chicago18-wire-schema.json"),),
+            sr.WIRE_SCHEMA_FILES + (("synth_dual", "contracts/synth-dual-wire-schema.json"),),
         )
         self.assertEqual(len(sr.contract_files(extended)), len(sr.CONTRACT_FILES) + 2)
-        self.assertIn("contracts/chicago18-wire-schema.json", sr.contract_files(extended))
-        self.assertIn("contracts/chicago18-traceability.json", sr.contract_files(extended))
+        self.assertIn("contracts/synth-dual-wire-schema.json", sr.contract_files(extended))
+        self.assertIn("contracts/synth-dual-traceability.json", sr.contract_files(extended))
         self.assertEqual(
             sr.golden_vector_files(extended),
-            sr.GOLDEN_VECTOR_FILES + (Path("Tests") / "Chicago18GoldenVectors.json",),
+            sr.GOLDEN_VECTOR_FILES + (Path("Tests") / "SynthDualGoldenVectors.json",),
         )
         self.assertEqual(
             sr.root_imports(extended),
-            ("CampCite.Core", *sr.STYLE_UMBRELLAS, "CampCite.Chicago18", "CampCite.Export", "CampCite.CLI.Main"),
+            ("CampCite.Core", *sr.STYLE_UMBRELLAS, "CampCite.SynthDual", "CampCite.Export", "CampCite.CLI.Main"),
         )
 
         allowed = sr.compartment_allowed(extended)
-        self.assertEqual(allowed["Chicago18"], ("CampCite.Core", "CampCite.Chicago18"))
-        self.assertIn("CampCite.Chicago18", allowed["Export"])
-        self.assertIn("CampCite.Chicago18", allowed["CLI"])
-        self.assertNotIn("CampCite.Chicago18", allowed["CTR13"])
+        self.assertEqual(allowed["SynthDual"], ("CampCite.Core", "CampCite.SynthDual"))
+        self.assertIn("CampCite.SynthDual", allowed["Export"])
+        self.assertIn("CampCite.SynthDual", allowed["CLI"])
+        self.assertNotIn("CampCite.SynthDual", allowed["CTR13"])
 
 
 if __name__ == "__main__":

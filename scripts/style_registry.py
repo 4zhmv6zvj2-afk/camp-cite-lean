@@ -173,6 +173,32 @@ STYLE_SPECS: tuple[StyleSpec, ...] = (
         wire_styles=("mla9",),
         official_oracle_subdirs=(("mla9", "mla9"),),
     ),
+    StyleSpec(
+        compartment="Chicago18",
+        slug="chicago18",
+        display_name="Chicago 18th",
+        wire_codec_module="CampCite.Export.WireCodecChicago18",
+        wire_proof_modules=("CampCite.Export.WireChicago18Proofs",),
+        wire_schema="contracts/chicago18-wire-schema.json",
+        traceability_ledger="contracts/chicago18-traceability.json",
+        traceability_script="scripts/check_chicago18_traceability.py",
+        traceability_gate_code="9g",
+        traceability_summary_label="Chicago 18th coverage",
+        traceability_line_prefix="check_chicago18_traceability:",
+        golden_vector_gates=(
+            (
+                "8i",
+                "Chicago 18th golden CLI regression vectors",
+                "Chicago 18th golden CLI vectors",
+                "Tests/Chicago18GoldenVectors.json",
+            ),
+        ),
+        wire_styles=("chicago_nb", "chicago_ad"),
+        official_oracle_subdirs=(
+            ("chicago_nb", "chicago_nb"),
+            ("chicago_ad", "chicago_ad"),
+        ),
+    ),
 )
 
 

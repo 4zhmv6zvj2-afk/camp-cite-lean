@@ -150,6 +150,32 @@ _MLA9_KEYS = (
     "secondContainer",
     "secondaryOnly",
 )
+_CHICAGO18_KEYS = (
+    "translators",
+    "hasEtAl",
+    "originalDate",
+    "titlePreserveCase",
+    "shortTitle",
+    "reviewedWorkTitle",
+    "reviewedAuthor",
+    "series",
+    "totalVolumes",
+    "chapterNumber",
+    "institution",
+    "conferenceName",
+    "conferenceLocation",
+    "conferenceDate",
+    "reportNumber",
+    "version",
+    "genre",
+    "medium",
+    "handle",
+    "platform",
+    "legalCitation",
+    "court",
+    "originalSource",
+    "note",
+)
 _STYLE_EXTRA = {
     "apa7": (
         "originalDate",
@@ -269,6 +295,33 @@ def adapt_record(
             ver = rec["version"]
             if ver[:1].isdigit() and "ed." not in ver:
                 rec["version"] = f"version {ver}"
+        return rec
+    if style in ("chicago_nb", "chicago_ad"):
+        rec.pop("translatedTitle", None)
+        rec.pop("inTextOnly", None)
+        rec.update({k: merged[k] for k in _CHICAGO18_KEYS if k in merged})
+        if "platform" not in rec and section == "ch14_social" and "medium" in rec:
+            rec["platform"] = rec.pop("medium")
+        if "creators" not in rec and isinstance(merged.get("otherContributors"), list):
+            rec["creators"] = merged["otherContributors"]
+        if "conferenceName" not in rec and section == "ch14_conference_paper" and "containerTitle" in merged:
+            rec["conferenceName"] = merged["containerTitle"]
+        if "conferenceLocation" not in rec and "venue" in merged:
+            rec["conferenceLocation"] = merged["venue"]
+        if "conferenceDate" not in rec and isinstance(merged.get("eventDate"), dict):
+            rec["conferenceDate"] = merged["eventDate"]
+        if "reportNumber" not in rec and section == "ch14_report" and "partLabel" in merged:
+            rec["reportNumber"] = merged["partLabel"]
+        if "publisher" not in rec and "archive" in merged and section == "ch14_report":
+            rec["publisher"] = merged["archive"]
+        if section == "ch14_generative_ai" and "containerTitle" in rec and "publisher" not in rec:
+            tool_name = rec.pop("containerTitle")
+            old_creators = rec.get("creators")
+            if isinstance(old_creators, list) and old_creators and isinstance(old_creators[0], dict):
+                if isinstance(old_creators[0].get("name"), str):
+                    rec["publisher"] = old_creators[0]["name"]
+            if isinstance(tool_name, str) and tool_name:
+                rec["creators"] = [{"kind": "organisation", "name": tool_name}]
         return rec
     rec.update({k: merged[k] for k in (*_APA_AU_KEYS, *_STYLE_EXTRA[style]) if k in merged})
     if "containerTitle" not in rec and "medium" in merged:

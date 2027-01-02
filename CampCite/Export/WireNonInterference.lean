@@ -42,4 +42,9 @@ theorem decodeStyleRequestVal_vancouver_disjoint_from_ctr13 (doc : CampCite.Vanc
 theorem decodeStyleRequestVal_mla9_disjoint_from_ctr13 (doc : CampCite.MLA9.MLADocument) :
     decodeDocumentVal (encodeMLADocument doc) = .error (.invalidValue "style" "mla9") := rfl
 
+theorem decodeStyleRequestVal_chicago18_disjoint_from_ctr13 (doc : CampCite.Chicago18.Chicago18Document) :
+    decodeDocumentVal (encodeChicago18Document doc) = .error (.invalidValue "style" doc.system.code) := by
+  rcases doc with ⟨sys, recs, cls⟩
+  cases sys <;> rfl
+
 end CampCite.Export

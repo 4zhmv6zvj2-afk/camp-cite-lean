@@ -727,6 +727,8 @@ jobs:
             contracts/vancouver-traceability.json
             contracts/mla9-wire-schema.json
             contracts/mla9-traceability.json
+            contracts/chicago18-wire-schema.json
+            contracts/chicago18-traceability.json
             LICENSE
             THIRD_PARTY.md
           )

@@ -1,0 +1,774 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chicago Manual of Style (18th Edition, Notes & Bibliography + Author-Date) Kernel Wire Contract",
+  "schemaVersion": 1,
+  "styles": [
+    "chicago_nb",
+    "chicago_ad"
+  ],
+  "implementedSectionCount": 24,
+  "explicitlyUnsupportedSectionCount": 0,
+  "bounds": {
+    "maxBytes": 1048576,
+    "maxDepth": 32,
+    "maxStringLen": 16384,
+    "maxElements": 1024
+  },
+  "inputTopLevelFields": [
+    "schemaVersion",
+    "style",
+    "records",
+    "clusters"
+  ],
+  "outputTopLevelFields": [
+    "verdict",
+    "renderedClusters",
+    "bibliography",
+    "diagnostics",
+    "notes"
+  ],
+  "goldenValidVectors": [
+    {
+      "name": "ch18_nb_book_first_subsequent_and_place_rule",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "bk_2024",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              },
+              {
+                "kind": "person",
+                "surname": "Doe",
+                "initials": "",
+                "givenName": "John"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "the"
+              },
+              {
+                "kind": "plainWord",
+                "text": "art"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "plainWord",
+                "text": "a"
+              },
+              {
+                "kind": "plainWord",
+                "text": "study"
+              },
+              {
+                "kind": "plainWord",
+                "text": "through"
+              },
+              {
+                "kind": "plainWord",
+                "text": "the"
+              },
+              {
+                "kind": "plainWord",
+                "text": "dark"
+              }
+            ],
+            "shortTitle": [
+              {
+                "kind": "plainWord",
+                "text": "art"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              }
+            ],
+            "edition": "2nd ed.",
+            "publisher": "Harbour University Press",
+            "publisherPlace": "New York"
+          },
+          {
+            "id": "bk_1885",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alden",
+                "initials": "",
+                "givenName": "Clara"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1885
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "foundations"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "symbolic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "logic"
+              }
+            ],
+            "publisher": "Old Town Press",
+            "publisherPlace": "London"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bk_2024",
+                "locator": {
+                  "kind": "numericRange",
+                  "start": 321,
+                  "finish": 328
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bk_2024",
+                "locator": {
+                  "kind": "numericRange",
+                  "start": 101,
+                  "finish": 108
+                }
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bk_1885",
+                "locator": {
+                  "kind": "single",
+                  "page": 14
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c1": "1",
+        "c2": "2",
+        "c3": "3"
+      },
+      "expectedBibliography": {
+        "bk_1885": "Alden, Clara. Foundations of Symbolic Logic. London: Old Town Press, 1885.",
+        "bk_2024": "Smith, Jane, and John Doe. The Art of Formal Proof: A Study through the Dark. 2nd ed. Harbour University Press, 2024."
+      },
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Jane Smith and John Doe, The Art of Formal Proof: A Study through the Dark, 2nd ed. (Harbour University Press, 2024), 321–28."
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Smith and Doe, Art of Formal Proof, 101–8."
+        },
+        {
+          "number": 3,
+          "clusterId": "c3",
+          "plain": "Clara Alden, Foundations of Symbolic Logic (London: Old Town Press, 1885), 14."
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_book_year_suffix_and_narrative",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "bk_a",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "alpha"
+              },
+              {
+                "kind": "plainWord",
+                "text": "methods"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "logic"
+              }
+            ],
+            "publisher": "Harbour University Press",
+            "publisherPlace": "New York"
+          },
+          {
+            "id": "bk_b",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "beta"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proofs"
+              },
+              {
+                "kind": "plainWord",
+                "text": "for"
+              },
+              {
+                "kind": "plainWord",
+                "text": "systems"
+              }
+            ],
+            "publisher": "Beacon Academic Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bk_a",
+                "locator": {
+                  "kind": "single",
+                  "page": 45
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "bk_b",
+                "locator": {
+                  "kind": "numericRange",
+                  "start": 101,
+                  "finish": 108
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c1": "(Smith 2024a, 45)",
+        "c2": "Smith (2024b, 101–8)"
+      },
+      "expectedBibliography": {
+        "bk_a": "Smith, Jane. 2024a. Alpha Methods in Logic. Harbour University Press.",
+        "bk_b": "Smith, Jane. 2024b. Beta Proofs for Systems. Beacon Academic Press."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_journal_vol_issue_and_author_cutoffs",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "j_vi",
+            "section": "ch14_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alpha",
+                "initials": "",
+                "givenName": "Ada"
+              },
+              {
+                "kind": "person",
+                "surname": "Beta",
+                "initials": "",
+                "givenName": "Ben"
+              },
+              {
+                "kind": "person",
+                "surname": "Gamma",
+                "initials": "",
+                "givenName": "Gail"
+              },
+              {
+                "kind": "person",
+                "surname": "Delta",
+                "initials": "",
+                "givenName": "Dan"
+              },
+              {
+                "kind": "person",
+                "surname": "Epsilon",
+                "initials": "",
+                "givenName": "Eva"
+              },
+              {
+                "kind": "person",
+                "surname": "Zeta",
+                "initials": "",
+                "givenName": "Zoe"
+              },
+              {
+                "kind": "person",
+                "surname": "Eta",
+                "initials": "",
+                "givenName": "Eli"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "verified"
+              },
+              {
+                "kind": "plainWord",
+                "text": "bibliography"
+              },
+              {
+                "kind": "plainWord",
+                "text": "kernels"
+              }
+            ],
+            "containerTitle": "Journal of Formal Methods",
+            "volume": "12",
+            "issue": "3",
+            "locator": {
+              "kind": "numericRange",
+              "start": 1087,
+              "finish": 1089
+            },
+            "doi": "https://doi.org/10.5555/example.jfm.2024"
+          },
+          {
+            "id": "j_vonly",
+            "section": "ch14_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alpha",
+                "initials": "",
+                "givenName": "Ada"
+              },
+              {
+                "kind": "person",
+                "surname": "Beta",
+                "initials": "",
+                "givenName": "Ben"
+              },
+              {
+                "kind": "person",
+                "surname": "Gamma",
+                "initials": "",
+                "givenName": "Gail"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 9
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "deterministic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "sorting"
+              }
+            ],
+            "containerTitle": "Annals of Text Systems",
+            "volume": "8",
+            "locator": {
+              "kind": "numericRange",
+              "start": 1496,
+              "finish": 1500
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j_vi",
+                "locator": {
+                  "kind": "single",
+                  "page": 1088
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j_vonly"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c1": "1",
+        "c2": "2"
+      },
+      "expectedBibliography": {
+        "j_vonly": "Alpha, Ada, Ben Beta, and Gail Gamma. \"Deterministic Citation Sorting.\" Annals of Text Systems 8 (September 2024): 1496–500.",
+        "j_vi": "Alpha, Ada, Ben Beta, Gail Gamma, et al. \"Verified Bibliography Kernels.\" Journal of Formal Methods 12, no. 3 (2024): 1087–89. https://doi.org/10.5555/example.jfm.2024."
+      },
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Ada Alpha et al., \"Verified Bibliography Kernels,\" Journal of Formal Methods 12, no. 3 (2024): 1088, https://doi.org/10.5555/example.jfm.2024."
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Ada Alpha et al., \"Deterministic Citation Sorting,\" Annals of Text Systems 8 (September 2024): 1496–500."
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_personal_comm_and_ai_unshared_vs_shared",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "pc1",
+            "section": "ch14_personal_comm",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Lee",
+                "initials": "",
+                "givenName": "Mary"
+              }
+            ],
+            "genre": "email message to author",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 14
+              }
+            }
+          },
+          {
+            "id": "ai_unshared",
+            "section": "ch14_generative_ai",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "HelioChat"
+              }
+            ],
+            "publisher": "HelioLabs",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 15
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "explain"
+              },
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "verification"
+              }
+            ]
+          },
+          {
+            "id": "ai_shared",
+            "section": "ch14_generative_ai",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "LumenAssist"
+              }
+            ],
+            "publisher": "Lumen Systems",
+            "version": "3.5 Studio",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 2
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "outline"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              },
+              {
+                "kind": "plainWord",
+                "text": "strategy"
+              }
+            ],
+            "url": "https://example.org/share/ai-session-1"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "pc1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai_unshared"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai_shared"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c1": "Mary Lee (email message to author, May 14, 2024)",
+        "c2": "(HelioChat, response to \"Explain Formal Verification,\" HelioLabs, May 15, 2024)",
+        "c3": "(LumenAssist 2024)"
+      },
+      "expectedBibliography": {
+        "ai_shared": "Lumen Systems. 2024. LumenAssist (3.5 Studio). Response to \"Outline Proof Strategy.\" June 2. https://example.org/share/ai-session-1."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_refused_unsupported_clears_all",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "unsup1",
+            "section": "unsupported_custom_source",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "unsupported"
+              },
+              {
+                "kind": "plainWord",
+                "text": "record"
+              }
+            ]
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "unsup1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": {},
+      "expectedBibliography": {},
+      "expectedDiagnosticCodes": [
+        "UNSUPPORTED_SECTION"
+      ]
+    }
+  ],
+  "goldenRejectionVectors": [
+    {
+      "name": "reject_chicago18_unknown_top_field",
+      "rawInput": "{\"style\":\"chicago_nb\",\"records\":[],\"bogus\":1}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_chicago18_unknown_record_field",
+      "rawInput": "{\"style\":\"chicago_nb\",\"records\":[{\"id\":\"r1\",\"section\":\"ch14_book\",\"bogus\":1}]}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_chicago18_duplicate_keys",
+      "rawInput": "{\"style\":\"chicago_ad\",\"records\":[],\"records\":[]}",
+      "expectedError": "DUPLICATE_KEY"
+    },
+    {
+      "name": "reject_chicago18_bidi_escape",
+      "rawInput": "{\"style\":\"chicago_nb\",\"records\":[{\"id\":\"r\\u202e1\",\"section\":\"ch14_book\"}]}",
+      "expectedError": "INVALID_CLEAN_TEXT"
+    },
+    {
+      "name": "reject_chicago18_trailing_dot_url",
+      "rawInput": "{\"style\":\"chicago_nb\",\"records\":[{\"id\":\"r1\",\"section\":\"ch14_website\",\"url\":\"https://example.org/a.\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_chicago18_non_doi_url_in_doi",
+      "rawInput": "{\"style\":\"chicago_ad\",\"records\":[{\"id\":\"r1\",\"section\":\"ch14_journal\",\"doi\":\"https://example.org/not-a-doi\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_chicago18_invalid_section",
+      "rawInput": "{\"style\":\"chicago_nb\",\"records\":[{\"id\":\"r1\",\"section\":\"II.B\"}]}",
+      "expectedError": "INVALID_VALUE"
+    },
+    {
+      "name": "reject_chicago18_invalid_style",
+      "rawInput": "{\"style\":\"chicago_17\",\"records\":[]}",
+      "expectedError": "INVALID_VALUE"
+    }
+  ]
+}

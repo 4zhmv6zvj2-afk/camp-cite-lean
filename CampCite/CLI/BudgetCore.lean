@@ -89,11 +89,17 @@ termination_by xs => xs.length
 
 def exceedsEstimatedOutputPairs (pairs : List (RecordId × Nat)) (bibBytes : Nat)
     (clusters : List CitationCluster) (maxEstBytes : Nat)
-    (chargeUnsupSec : Bool := false) : Bool :=
-  let sorted := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs
-  let tree := bstOfSorted (dedupMaxWeight sorted)
-  let weightOf (rid : RecordId) : Nat :=
-    match bstFind (fun k (p : RecordId × Nat) => cmpCharList k.chars p.1.chars) rid tree with
+    (chargeUnsupSec : Bool := false)
+    (secPairs : Option (List (RecordId × Nat)) := none) : Bool :=
+  let buildTree (ps : List (RecordId × Nat)) :=
+    let sorted := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) ps
+    bstOfSorted (dedupMaxWeight sorted)
+  let tree := buildTree pairs
+  let secTree := match secPairs with
+    | some sp => buildTree sp
+    | none => tree
+  let lookupWeight (t : BST (RecordId × Nat)) (rid : RecordId) : Nat :=
+    match bstFind (fun k (p : RecordId × Nat) => cmpCharList k.chars p.1.chars) rid t with
     | some (_, w) => w
     | none => unknownIdJsonBytes rid
   let totalEst := clusters.foldl (fun acc c =>
@@ -101,10 +107,10 @@ def exceedsEstimatedOutputPairs (pairs : List (RecordId × Nat)) (bibBytes : Nat
     let clusterBase := estJsonTextBytes c.id + 48 + (if c.items.isEmpty then 160 else 0)
     c.items.foldl (fun acc2 it =>
       let secW := match it.secondaryOf with
-        | some sid => weightOf sid
+        | some sid => lookupWeight secTree sid
         | none => 0
       let ieeeSecExtra := if chargeUnsupSec then ieeeSecondaryDiagBytes it else 0
-      acc2 + weightOf it.recordId + secW + itemExtraJsonBytes isQuote it + ieeeSecExtra)
+      acc2 + lookupWeight tree it.recordId + secW + itemExtraJsonBytes isQuote it + ieeeSecExtra)
       (acc + clusterBase)) bibBytes
   totalEst > maxEstBytes
 

@@ -4,6 +4,7 @@ import CampCite.HarvardAU.Plan
 import CampCite.IEEE.Plan
 import CampCite.Vancouver.Plan
 import CampCite.MLA9.Plan
+import CampCite.Chicago18.Plan
 import CampCite.Export.WireDispatch
 import CampCite.CLI.ByteBudget
 
@@ -13,7 +14,7 @@ open CampCite.Core
 open CampCite.Export
 
 def cliVersion : String :=
-  "camp-cite-lean 0.6.3 (CTR 13th + APA 7th + Harvard AU + IEEE + Vancouver + MLA 9th kernel)"
+  "camp-cite-lean 0.6.3 (CTR 13th + APA 7th + Harvard AU + IEEE + Vancouver + MLA 9th + Chicago 18th NB/AD kernel)"
 
 private def readBoundedStdin (maxBytes : Nat) : IO (Except WireError String) := do
   let stdin ← IO.getStdin
@@ -43,7 +44,7 @@ def runCli (args : List String) : IO UInt32 := do
     return 0
   | ["--help"] | ["-h"] =>
     IO.println "Usage: camp-cite-cli [--version | --help]"
-    IO.println "Reads a bounded CitationDocument/APADocument/HarvardAUDocument/IEEEDocument/VancouverDocument/MLADocument JSON object from stdin and prints DocumentPlan JSON."
+    IO.println "Reads a bounded CitationDocument/APADocument/HarvardAUDocument/IEEEDocument/VancouverDocument/MLADocument/Chicago18Document JSON object from stdin and prints DocumentPlan JSON."
     return 0
   | [] =>
     match ← readBoundedStdin defaultBounds.maxBytes with
@@ -67,6 +68,7 @@ def runCli (args : List String) : IO UInt32 := do
             | .ieee doc => CampCite.IEEE.planDocument doc
             | .vancouver doc => CampCite.Vancouver.planDocument doc
             | .mla9 doc => CampCite.MLA9.planDocument doc
+            | .chicago18 doc => CampCite.Chicago18.planDocument doc
           let out := encodePlanJson plan
           if out.utf8ByteSize > 4 * defaultBounds.maxBytes then
             IO.eprintln (encodeWireErrorJson .outputTooLarge)
