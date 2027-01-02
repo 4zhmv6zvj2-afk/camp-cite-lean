@@ -4992,6 +4992,313 @@
         }
       ],
       "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_b_book_translated_and_edited",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "bk_tr_ed_same",
+            "section": "II.B",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Morales",
+                "initials": "R."
+              }
+            ],
+            "translators": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "A."
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "A."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Northern"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Signals"
+              }
+            ],
+            "publisherPlace": "Boston, MA, USA",
+            "publisher": "Harbor Press"
+          },
+          {
+            "id": "bk_tr_ed_diff",
+            "section": "II.B",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Cho",
+                "initials": "L."
+              }
+            ],
+            "translators": [
+              {
+                "kind": "person",
+                "surname": "Alvarez",
+                "initials": "M."
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Keller",
+                "initials": "P."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Wavefront"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Optics"
+              }
+            ],
+            "publisherPlace": "London, U.K.",
+            "publisher": "Beacon Books"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "bk_tr_ed_same",
+          "plain": "[1] R. Morales, Northern Signals, trans. A. Mercer, Ed., Boston, MA, USA: Harbor Press, 2021.",
+          "expectedItalics": [
+            "Northern Signals"
+          ]
+        },
+        {
+          "recordId": "bk_tr_ed_diff",
+          "plain": "[2] L. Cho, Wavefront Optics, trans. M. Alvarez, P. Keller, Ed., London, U.K.: Beacon Books, 2022.",
+          "expectedItalics": [
+            "Wavefront Optics"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_j_news_multi_sentence_period_cap",
+      "category": "news",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "news_ms",
+            "section": "II.J",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alvarez",
+                "initials": "A."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 8,
+                "day": 30
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "New"
+              },
+              {
+                "kind": "plainWord",
+                "text": "sensor"
+              },
+              {
+                "kind": "plainWord",
+                "text": "captures"
+              },
+              {
+                "kind": "plainWord",
+                "text": "storm"
+              },
+              {
+                "kind": "plainWord",
+                "text": "surge"
+              },
+              {
+                "kind": "punct",
+                "text": "."
+              },
+              {
+                "kind": "plainWord",
+                "text": "can"
+              },
+              {
+                "kind": "plainWord",
+                "text": "grids"
+              },
+              {
+                "kind": "plainWord",
+                "text": "adapt"
+              },
+              {
+                "kind": "punct",
+                "text": "?"
+              }
+            ],
+            "containerTitle": "Example Science Daily",
+            "url": "https://example.org/news/storm-surge-grids"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "news_ms",
+          "plain": "[1] A. Alvarez, \"New sensor captures storm surge. Can grids adapt?\" Example Science Daily, Aug. 30, 2024. [Online]. Available: https://example.org/news/storm-surge-grids",
+          "expectedItalics": [
+            "Example Science Daily"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_l_patent_online_repository",
+      "category": "patents",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "pat_repo",
+            "section": "II.L_online",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Rivera",
+                "initials": "M. K."
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022,
+                "month": 5,
+                "day": 19
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Compact"
+              },
+              {
+                "kind": "plainWord",
+                "text": "optical"
+              },
+              {
+                "kind": "plainWord",
+                "text": "beam"
+              },
+              {
+                "kind": "plainWord",
+                "text": "splitter"
+              }
+            ],
+            "patentNumber": "D 412 809",
+            "repository": "Example Patent Archive: Optics File 12"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "pat_repo",
+          "plain": "[1] Compact optical beam splitter, by M. K. Rivera. (2022, May 19). Patent D 412 809 [Online]. Available: Example Patent Archive: Optics File 12",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_ii_p_standard_nodate_without_embedded_year",
+      "category": "II.P",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "std_nd",
+            "section": "II.P",
+            "date": {
+              "status": "no_date"
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "Grid"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Telemetry"
+              },
+              {
+                "kind": "plainWord",
+                "text": "Protocol"
+              }
+            ],
+            "standardNumber": "Example Standard 404"
+          }
+        ],
+        "clusters": []
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [],
+      "expectedBibliography": [
+        {
+          "recordId": "std_nd",
+          "plain": "[1] Grid Telemetry Protocol, Example Standard 404. (n.d.).",
+          "expectedItalics": [
+            "Grid Telemetry Protocol"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
     }
   ]
 }

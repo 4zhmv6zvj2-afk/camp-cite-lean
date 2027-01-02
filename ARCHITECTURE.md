@@ -1,6 +1,6 @@
 # Architecture
 
-`camp-cite-lean` is the formally verified multi-style referencing kernel upstream of `essay-writer`. It formalizes *Cite Them Right* ("CTR", 13th ed., 2025) across Sections E, F, and G (`G1`-`G33`), APA 7th Edition (Ch. 8–11), and UNSW Australian Harvard (`harvard_au`) in Lean 4.
+`camp-cite-lean` is the formally verified multi-style referencing kernel upstream of `essay-writer`. It formalizes *Cite Them Right* ("CTR", 13th ed., 2025) across Sections E, F, and G (`G1`-`G33`), APA 7th Edition (Ch. 8–11), UNSW Australian Harvard (`harvard_au`), and IEEE (*IEEE Reference Guide*, V 3.28.2025, Sections I–III / `II.A`–`II.T`) in Lean 4.
 
 ## Two-Problem Boundary
 
@@ -10,9 +10,9 @@
 | **Inputs** | Clean, NFC-normalized typed records (`CleanText`, `TitleToken`, `Contributor`, `PartialDate`, `Locator`, `CitationCluster`). | Unstructured text, PDFs, `.docx` files, API JSON, user forms. |
 | **Verification** | Machine-checked Lean 4 proofs, internal Section E/F/G traceability ledger, synthetic end-to-end JSON golden CLI vectors, and local maintainer verbatim oracle. | Empirical unit, property, integration, and fuzz tests. |
 
-## Compartment DAG (3 Isolated Style Siblings)
+## Compartment DAG (4 Isolated Style Siblings)
 
-Dependencies flow strictly downward from `CLI` to `Core`, with `CTR13`, `APA7`, and `HarvardAU` as strictly isolated sibling compartments (zero cross-imports among style siblings):
+Dependencies flow strictly downward from `CLI` to `Core`, with `CTR13`, `APA7`, `HarvardAU`, and `IEEE` as strictly isolated sibling compartments (zero cross-imports among style siblings):
 
 ```text
 CampCite.CLI      (bounded stdin/stdout IO allowed; zero Lean.*)
@@ -20,18 +20,18 @@ CampCite.CLI      (bounded stdin/stdout IO allowed; zero Lean.*)
     v
 CampCite.Export   (total bounded JSON codecs & dispatch; zero IO; zero Lean.*)
     |
-    +-------------------+-------------------+
-    v                   v                   v
-CampCite.CTR13    CampCite.APA7    CampCite.HarvardAU  (style rules & proofs; zero IO; zero Lean.*; zero cross-imports)
-    |                   |                   |
-    +-------------------+-------------------+
-                        v
+    +----------------+----------------+----------------+
+    v                v                v                v
+CampCite.CTR13   CampCite.APA7   CampCite.HarvardAU   CampCite.IEEE  (style rules & proofs; zero IO; zero Lean.*; zero cross-imports)
+    |                |                |                |
+    +----------------+----------------+----------------+
+                             v
 CampCite.Core     (data model, MergeSort/BST, Ordering, FormatNormalize; zero IO; zero Lean.*)
 ```
 
 `Tools.AuditAxioms` runs offline in dev/CI only to inspect compiled environments and is never linked into shipping binaries.
 
-- `CampCite.Core`, `CampCite.CTR13`, `CampCite.APA7`, `CampCite.HarvardAU`, and `CampCite.Export` may import only `Init` and transitively pure modules from an allowlisted `Std.Data.*` set (zero external Lake packages, zero `Lean.*`, zero IO).
+- `CampCite.Core`, `CampCite.CTR13`, `CampCite.APA7`, `CampCite.HarvardAU`, `CampCite.IEEE`, and `CampCite.Export` may import only `Init` and transitively pure modules from an allowlisted `Std.Data.*` set (zero external Lake packages, zero `Lean.*`, zero IO).
 - `CampCite.CLI` is the only compartment permitted `IO` and remains free of `Lean.*`.
 - No `Lean.Data.Json` or `import Lean` is permitted inside `CampCite/`.
 

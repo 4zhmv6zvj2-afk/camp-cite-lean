@@ -206,7 +206,7 @@ private def preservePlainWord : TitleToken → TitleToken
   | tok => tok
 
 private def isSubtitleBreakToken : TitleToken → Bool
-  | .punct p => p.chars == [':'] || p.chars == ['?'] || p.chars == ['!'] || p.chars == ['—']
+  | .punct p => p.chars == [':'] || p.chars == ['?'] || p.chars == ['!'] || p.chars == ['—'] || p.chars == ['.']
   | .plainWord w | .properNoun w | .acronym w | .quotedSpan w =>
     match w.chars.getLast? with
     | some ':' | some '?' | some '!' | some '—' => true

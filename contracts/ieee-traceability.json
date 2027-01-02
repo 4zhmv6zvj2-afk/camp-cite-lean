@@ -196,7 +196,8 @@
       "notes": "IEEE Reference Guide V 3.28.2025 §II.B (PDF p. 5).",
       "goldenFile": "Tests/IEEEGoldenVectors.json",
       "goldenVectors": [
-        "ieee_ii_b_book_edition_pages"
+        "ieee_ii_b_book_edition_pages",
+        "ieee_ii_b_book_translated_and_edited"
       ]
     },
     {
@@ -514,6 +515,7 @@
       "goldenFile": "Tests/IEEEGoldenVectors.json",
       "goldenVectors": [
         "ieee_ii_j_news_print_and_online_question",
+        "ieee_ii_j_news_multi_sentence_period_cap",
         "ieee_numbering_first_appearance_no_en_dash_and_uncited",
         "ieee_narrative_three_plus_et_al_and_suppress_author_dedup",
         "ieee_diag_secondary_citation",
@@ -581,7 +583,8 @@
       "notes": "IEEE Reference Guide V 3.28.2025 §II.L (PDF p. 14).",
       "goldenFile": "Tests/IEEEGoldenVectors.json",
       "goldenVectors": [
-        "ieee_ii_l_patent_online"
+        "ieee_ii_l_patent_online",
+        "ieee_ii_l_patent_online_repository"
       ]
     },
     {
@@ -702,6 +705,7 @@
         "ieee_ii_p_standard_corporate_author_location",
         "ieee_ii_p_standard_embedded_year_nodate",
         "ieee_ii_p_standard_online_may",
+        "ieee_ii_p_standard_nodate_without_embedded_year",
         "ieee_n_t_multi_section_first_appearance_numbering"
       ]
     },
