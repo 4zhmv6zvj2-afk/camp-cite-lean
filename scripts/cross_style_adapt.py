@@ -131,6 +131,25 @@ _VANCOUVER_KEYS = (
     "pmcid",
     "note",
 )
+_MLA9_KEYS = (
+    "translators",
+    "otherContributors",
+    "hasEtAl",
+    "titlePreserveCase",
+    "shortTitle",
+    "isTitleDescription",
+    "isStandalone",
+    "containerPreserveCase",
+    "version",
+    "number",
+    "originalDate",
+    "location",
+    "genre",
+    "institution",
+    "handle",
+    "secondContainer",
+    "secondaryOnly",
+)
 _STYLE_EXTRA = {
     "apa7": (
         "originalDate",
@@ -213,6 +232,43 @@ def adapt_record(
             rec["medium"] = "motion picture"
         if "containerTitle" not in rec and "medium" in rec and section == "CM26_blog":
             rec["containerTitle"] = rec.pop("medium")
+        return rec
+    if style == "mla9":
+        rec.pop("translatedTitle", None)
+        rec.pop("jurisdiction", None)
+        edition_val = rec.pop("edition", None)
+        rec.update({k: merged[k] for k in _MLA9_KEYS if k in merged})
+        if "version" not in rec and isinstance(edition_val, str) and edition_val:
+            rec["version"] = edition_val.replace("edn.", "ed.")
+        if "number" not in rec:
+            for src in ("partLabel", "reportNumber", "legalCitation", "archiveId"):
+                if src in merged:
+                    rec["number"] = merged[src]
+                    break
+        if "containerTitle" not in rec:
+            if "medium" in merged and section == "5.100_social":
+                rec["containerTitle"] = merged["medium"]
+            elif "archive" in merged:
+                rec["containerTitle"] = merged["archive"]
+        if "publisher" not in rec and "court" in merged and section == "5.100_gov_legal":
+            rec["publisher"] = merged["court"]
+        if isinstance(rec.get("otherContributors"), list):
+            rec["otherContributors"] = [
+                {**c, "role": {"custom": "directed"}}
+                if isinstance(c, dict) and c.get("role") == {"custom": "director"}
+                else c
+                for c in rec["otherContributors"]
+            ]
+        if section == "mla_ai":
+            creators_list = rec.pop("creators", None)
+            if "publisher" not in rec and isinstance(creators_list, list) and creators_list:
+                first_c = creators_list[0]
+                if isinstance(first_c, dict) and isinstance(first_c.get("name"), str):
+                    rec["publisher"] = first_c["name"]
+        if "version" in rec and isinstance(rec["version"], str):
+            ver = rec["version"]
+            if ver[:1].isdigit() and "ed." not in ver:
+                rec["version"] = f"version {ver}"
         return rec
     rec.update({k: merged[k] for k in (*_APA_AU_KEYS, *_STYLE_EXTRA[style]) if k in merged})
     if "containerTitle" not in rec and "medium" in merged:

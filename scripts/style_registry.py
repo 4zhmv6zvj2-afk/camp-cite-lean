@@ -150,6 +150,29 @@ STYLE_SPECS: tuple[StyleSpec, ...] = (
         wire_styles=("vancouver",),
         official_oracle_subdirs=(("vancouver", "vancouver"),),
     ),
+    StyleSpec(
+        compartment="MLA9",
+        slug="mla9",
+        display_name="MLA 9th",
+        wire_codec_module="CampCite.Export.WireCodecMLA9",
+        wire_proof_modules=("CampCite.Export.WireMLA9Proofs",),
+        wire_schema="contracts/mla9-wire-schema.json",
+        traceability_ledger="contracts/mla9-traceability.json",
+        traceability_script="scripts/check_mla9_traceability.py",
+        traceability_gate_code="9f",
+        traceability_summary_label="MLA 9th coverage",
+        traceability_line_prefix="check_mla9_traceability:",
+        golden_vector_gates=(
+            (
+                "8h",
+                "MLA 9th golden CLI regression vectors",
+                "MLA 9th golden CLI vectors",
+                "Tests/MLA9GoldenVectors.json",
+            ),
+        ),
+        wire_styles=("mla9",),
+        official_oracle_subdirs=(("mla9", "mla9"),),
+    ),
 )
 
 

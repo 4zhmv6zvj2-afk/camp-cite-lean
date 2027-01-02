@@ -4,6 +4,7 @@ import CampCite.APA7
 import CampCite.HarvardAU
 import CampCite.IEEE
 import CampCite.Vancouver
+import CampCite.MLA9
 import CampCite.Export
 
 namespace Tests.HardeningWire
@@ -196,7 +197,7 @@ private def checkWire12 : IO Unit := do
     let mkJson (style sec : String) : String :=
       "{\"style\":\"" ++ style ++ "\",\"records\":[{\"id\":\"" ++ s ++ "\",\"section\":\"" ++ sec ++
       "\",\"creators\":[{\"kind\":\"person\",\"surname\":\"" ++ s ++ "\",\"initials\":\"A.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"" ++ s ++ "\"}]}]}"
-    for (style, sec) in [("harvard_ctr", "G1.1"), ("apa7", "10.2"), ("harvard_au", "unsw_book"), ("ieee", "II.B"), ("vancouver", "CM02")] do
+    for (style, sec) in [("harvard_ctr", "G1.1"), ("apa7", "10.2"), ("harvard_au", "unsw_book"), ("ieee", "II.B"), ("vancouver", "CM02"), ("mla9", "5.100_book")] do
       match decodeStyleRequestJson defaultBounds (mkJson style sec) with
       | .error e =>
         throw <| IO.userError s!"HardeningWire FAIL (WIRE-12 {style} {cp}): {wireErrorCode e}"
@@ -207,6 +208,7 @@ private def checkWire12 : IO Unit := do
           | .harvardAU d => CampCite.HarvardAU.planDocument d
           | .ieee d => CampCite.IEEE.planDocument d
           | .vancouver d => CampCite.Vancouver.planDocument d
+          | .mla9 d => CampCite.MLA9.planDocument d
         let codes := plan.diagnostics.map (fun d => d.code.val)
         assertTrue s!"WIRE-12 {style} {cp} EMPTY_RECORD_ID" (codes.contains "EMPTY_RECORD_ID")
         assertTrue s!"WIRE-12 {style} {cp} EMPTY_CREATOR_NAME" (codes.contains "EMPTY_CREATOR_NAME")
@@ -215,7 +217,7 @@ private def checkWire12 : IO Unit := do
   assertTrue "WIRE-12 U+FE0F not blank" (!isBlankChar (Char.ofNat 0xFE0F))
   assertTrue "WIRE-12 U+FE0F not illegal URL" (!isIllegalUrlChar (Char.ofNat 0xFE0F))
   let heart := String.singleton (Char.ofNat 0x2764) ++ String.singleton (Char.ofNat 0xFE0F)
-  for (style, sec) in [("harvard_ctr", "G1.1"), ("apa7", "10.2"), ("harvard_au", "unsw_book"), ("ieee", "II.B"), ("vancouver", "CM02")] do
+  for (style, sec) in [("harvard_ctr", "G1.1"), ("apa7", "10.2"), ("harvard_au", "unsw_book"), ("ieee", "II.B"), ("vancouver", "CM02"), ("mla9", "5.100_book")] do
     let rawOk :=
       "{\"style\":\"" ++ style ++ "\",\"records\":[{\"id\":\"ok1\",\"section\":\"" ++ sec ++
       "\",\"creators\":[{\"kind\":\"person\",\"surname\":\"Sato\",\"initials\":\"K.\"}],\"date\":{\"status\":\"published\",\"date\":{\"year\":2024}},\"title\":[{\"kind\":\"plainWord\",\"text\":\"Care\"},{\"kind\":\"plainWord\",\"text\":\"" ++ heart ++ "\"}],\"publisher\":\"Fjord Press\"}]}"
@@ -229,6 +231,7 @@ private def checkWire12 : IO Unit := do
         | .harvardAU d => CampCite.HarvardAU.planDocument d
         | .ieee d => CampCite.IEEE.planDocument d
         | .vancouver d => CampCite.Vancouver.planDocument d
+        | .mla9 d => CampCite.MLA9.planDocument d
       assertTrue s!"WIRE-12 emoji {style} verdict ready" (plan.verdict == .ready)
 
 def runChecks : IO Unit := do

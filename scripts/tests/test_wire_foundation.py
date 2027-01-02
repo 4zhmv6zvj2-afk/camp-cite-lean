@@ -38,6 +38,7 @@ class TestWireFoundation(unittest.TestCase):
             ("harvard_au", "unsw_book", {"publisher": "Example Press", "publisherPlace": "Sydney"}),
             ("ieee", "II.B", {"publisher": "Example Press"}),
             ("vancouver", "CM02", {"publisher": "Example Press"}),
+            ("mla9", "5.100_book", {"publisher": "Example Press"}),
         )
         for style, section, extra in style_cases:
             for label, creator in (
@@ -141,6 +142,7 @@ class TestWireFoundation(unittest.TestCase):
             ("harvard_au", "unsw_book", {"publisher": "Example Press", "publisherPlace": "Sydney"}),
             ("ieee", "II.B", {"publisher": "Example Press"}),
             ("vancouver", "CM02", {"publisher": "Example Press"}),
+            ("mla9", "5.100_book", {"publisher": "Example Press"}),
         )
         for style, section, extra in cases:
             with self.subTest(style=style):

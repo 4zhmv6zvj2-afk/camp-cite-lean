@@ -3,11 +3,13 @@ import CampCite.CTR13.Section
 import CampCite.APA7.Section
 import CampCite.HarvardAU.Section
 import CampCite.IEEE.Section
+import CampCite.Vancouver.Section
 import CampCite.Export.JsonProofs
 import CampCite.Export.WireCoreProofs
 import CampCite.Export.WireCoreContributorProofs
 import CampCite.Export.WireCoreItemProofs
 import CampCite.Export.WireCodecMLA9
+import CampCite.Export.WireDispatch
 
 namespace CampCite.Export.Proofs
 
@@ -357,5 +359,34 @@ theorem decodeMLASection_rejects_all_ieee_sections (sec : CampCite.IEEE.IEEESect
     first
     | (simp [CampCite.IEEE.IEEESection.isUnsupported] at h; done)
     | rfl
+
+theorem decodeMLASection_rejects_all_vancouver_sections (sec : CampCite.Vancouver.VancouverSection)
+    (h : sec.isUnsupported = false) :
+    decodeMLASection (.jstr sec.code) = .error (.invalidValue "section" sec.code) := by
+  cases sec <;>
+    first
+    | (simp [CampCite.Vancouver.VancouverSection.isUnsupported] at h; done)
+    | rfl
+
+theorem decodeStyleRequestVal_routes_mla9 (kvs : List (String × JsonVal))
+    (h : objField? kvs "style" = some (.jstr "mla9")) :
+    decodeStyleRequestVal (.jobj kvs) = StyleRequest.mla9 <$> decodeMLADocumentVal (.jobj kvs) := by
+  unfold decodeStyleRequestVal
+  simp [reqObj, bind_ok, h]
+
+theorem decodeStyleRequestJson_mla9_roundtrip (b : JsonBounds) (doc : MLADocument)
+    (hBounds : withinMLAWireBounds b doc = true) :
+    decodeStyleRequestJson b (encodeMLADocumentJson doc) = .ok (.mla9 doc) := by
+  simp only [withinMLAWireBounds, Bool.and_eq_true, decide_eq_true_eq] at hBounds
+  unfold decodeStyleRequestJson encodeMLADocumentJson
+  rw [parseJson_printJson b (encodeMLADocument doc) hBounds.1.1.1 hBounds.1.1.2]
+  have hDoc := decodeMLADocumentVal_encodeMLADocument doc hBounds.1.2 hBounds.2
+  have hStep : decodeStyleRequestVal (encodeMLADocument doc) =
+      StyleRequest.mla9 <$> decodeMLADocumentVal (encodeMLADocument doc) := by
+    unfold decodeStyleRequestVal
+    simp only [encodeMLADocument, reqObj, objField?, bind_ok]
+    rfl
+  rw [bind_ok, hStep, hDoc]
+  rfl
 
 end CampCite.Export.Proofs

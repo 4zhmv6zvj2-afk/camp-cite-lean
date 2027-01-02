@@ -88,12 +88,12 @@ class TestStyleRegistry(unittest.TestCase):
             wire_schema="contracts/chicago18-wire-schema.json",
             traceability_ledger="contracts/chicago18-traceability.json",
             traceability_script="scripts/check_chicago18_traceability.py",
-            traceability_gate_code="9e",
+            traceability_gate_code="9z",
             traceability_summary_label="Chicago 18th coverage",
             traceability_line_prefix="check_chicago18_traceability:",
             golden_vector_gates=(
                 (
-                    "8g",
+                    "8z",
                     "Chicago 18th golden CLI regression vectors",
                     "Chicago 18th golden CLI vectors",
                     "Tests/Chicago18GoldenVectors.json",
