@@ -19,6 +19,13 @@ import CampCite.IEEE.Sections.II_J_News
 import CampCite.IEEE.Sections.II_K_OnlineVideo
 import CampCite.IEEE.Sections.II_L_Patent
 import CampCite.IEEE.Sections.II_M_Periodicals
+import CampCite.IEEE.Sections.II_N_Reports
+import CampCite.IEEE.Sections.II_O_Software
+import CampCite.IEEE.Sections.II_P_Standards
+import CampCite.IEEE.Sections.II_Q_Theses
+import CampCite.IEEE.Sections.II_R_USGovernment
+import CampCite.IEEE.Sections.II_S_Unpublished
+import CampCite.IEEE.Sections.II_T_Websites
 import CampCite.IEEE.Bibliography
 import CampCite.IEEE.Audit
 import CampCite.IEEE.Plan

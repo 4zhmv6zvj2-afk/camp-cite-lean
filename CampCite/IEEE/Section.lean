@@ -157,20 +157,8 @@ def isUnsupported : IEEESection → Bool
   | _ => false
 
 def isImplemented : IEEESection → Bool
-  | .secII_A_blog
-  | .secII_B_book | .secII_B_book_chapter
-  | .secII_C_presented | .secII_C_proceedings | .secII_C_online_paper
-  | .secII_D_course | .secII_D_coursepack
-  | .secII_E_dataset
-  | .secII_F_handbook
-  | .secII_G_lecture_notes | .secII_G_lecture_online
-  | .secII_H_case | .secII_H_law
-  | .secII_I_manual_print | .secII_I_manual_online
-  | .secII_J_news
-  | .secII_K_online_video
-  | .secII_L_patent | .secII_L_patent_online
-  | .secII_M_periodical => true
-  | _ => false
+  | .explicitlyUnsupported _ => false
+  | _ => true
 
 def isRefused (s : IEEESection) : Bool :=
   s.isUnsupported || !s.isImplemented

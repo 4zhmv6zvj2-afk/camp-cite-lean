@@ -15,6 +15,13 @@ import CampCite.IEEE.Sections.II_J_News
 import CampCite.IEEE.Sections.II_K_OnlineVideo
 import CampCite.IEEE.Sections.II_L_Patent
 import CampCite.IEEE.Sections.II_M_Periodicals
+import CampCite.IEEE.Sections.II_N_Reports
+import CampCite.IEEE.Sections.II_O_Software
+import CampCite.IEEE.Sections.II_P_Standards
+import CampCite.IEEE.Sections.II_Q_Theses
+import CampCite.IEEE.Sections.II_R_USGovernment
+import CampCite.IEEE.Sections.II_S_Unpublished
+import CampCite.IEEE.Sections.II_T_Websites
 
 namespace CampCite.IEEE.Audit
 
@@ -95,6 +102,17 @@ def diagnoseSection (nr : IEEERecord) : List Diagnostic :=
   | .secII_L_patent => Sections.II_L_Patent.diagnosePatent nr
   | .secII_L_patent_online => Sections.II_L_Patent.diagnosePatentOnline nr
   | .secII_M_periodical => Sections.II_M_Periodicals.diagnosePeriodical nr
+  | .secII_M_virtual_journal => Sections.II_M_Periodicals.diagnoseVirtualJournal nr
+  | .secII_N_report => Sections.II_N_Reports.diagnoseReport nr
+  | .secII_O_software => Sections.II_O_Software.diagnoseSoftware nr
+  | .secII_P_standard => Sections.II_P_Standards.diagnoseStandard nr
+  | .secII_Q_thesis => Sections.II_Q_Theses.diagnoseThesis nr
+  | .secII_R_us_government => Sections.II_R_USGovernment.diagnoseUSGovernment nr
+  | .secII_S_private_comm => Sections.II_S_Unpublished.diagnosePrivateComm nr
+  | .secII_S_unpublished => Sections.II_S_Unpublished.diagnoseUnpublished nr
+  | .secII_S_preprint_arxiv => Sections.II_S_Unpublished.diagnosePreprintArxiv nr
+  | .secII_T_website => Sections.II_T_Websites.diagnoseWebsite nr
+  | .secII_T_social_media => Sections.II_T_Websites.diagnoseSocialMedia nr
   | _ => [unsupportedDiagnostic nr]
 
 def diagnoseRecord (r : IEEERecord) : List Diagnostic :=
