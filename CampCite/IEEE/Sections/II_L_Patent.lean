@@ -32,28 +32,6 @@ private def formatPatentNumber? (r : IEEERecord) : Option CleanText :=
         else some (concatCleanLinear [jClean, ct " Patent ", clean])
       | none => some (CleanText.append (ct "Patent ") clean)
 
-private def formatPartialDateYearFirstIEEE (d : PartialDate) : CleanText :=
-  let yr := CleanText.ofNat d.year
-  let base := match d.month with
-    | none => yr
-    | some m =>
-      let mn := monthAbbrevIEEE m
-      if mn.isEmpty then yr
-      else match d.day with
-        | some day =>
-          if 1 <= day && day <= 31 then
-            concatCleanLinear [yr, ct ", ", mn, ct " ", CleanText.ofNat day]
-          else concatCleanLinear [yr, ct ", ", mn]
-        | none => concatCleanLinear [yr, ct ", ", mn]
-  if d.circa then CleanText.append (ct "ca. ") base else base
-
-private def formatDateYearFirstInParensIEEE (ds : DateStatus) (pubStatus : Option IEEEPubStatus) :
-    CleanText :=
-  match pubStatus, ds with
-  | none, .published d =>
-    concatCleanLinear [ct "(", formatPartialDateYearFirstIEEE d, ct ")"]
-  | _, _ => formatDateInParensIEEE ds pubStatus
-
 def formatPatent (r : IEEERecord) : List IEEESegment :=
   let authTxt := joinContributorsIEEE r.hasEtAl r.creators
   let titleTxt := quoteWithComma (renderTitleSentenceIEEE r.titlePreserveCase r.title)

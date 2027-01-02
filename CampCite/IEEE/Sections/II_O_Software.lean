@@ -18,58 +18,20 @@ private def wrapParensIfNeeded (t : CleanText) : CleanText :=
   else if t'.chars.head? == some '(' && t'.chars.getLast? == some ')' then t'
   else concatCleanLinear [ct "(", t', ct ")"]
 
-private def formatParenDate (ds : DateStatus) (ps : Option IEEEPubStatus) : CleanText :=
-  let (dateTxt, isNoDate) := formatDateStatusIEEE ds ps
-  if isNoDate then dateTxt
-  else wrapParensIfNeeded dateTxt
-
-private def normalizeMediumBracket (m : CleanText) : CleanText :=
-  let trimmed := stripStrayTrailingPeriod m
-  let inner :=
-    if trimmed.chars.head? == some '[' && trimmed.chars.getLast? == some ']' then
-      trimmed.chars.drop 1 |>.dropLast
-    else
-      trimmed.chars
-  match CleanText.ofChars? inner with
-  | some c =>
-    let c' := stripStrayTrailingPeriod c
-    if c'.isEmpty then CleanText.empty
-    else concatCleanLinear [ct "[", c', ct "]"]
-  | none => CleanText.empty
-
-private def isOnlineMediumLabel (bracketed : CleanText) : Bool :=
-  (bracketed.chars.map Title.asciiToLower) == "[online]".toList
-
 private def appendSoftwareTail (segs : List IEEESegment) (r : IEEERecord) : List IEEESegment :=
-  let medOpt := r.medium.map normalizeMediumBracket
-    |>.bind (fun t => if t.isEmpty then none else some t)
-  match medOpt with
-  | none => SecIII_Online.appendOnlineTail (ensureTerminalPeriod segs) r
-  | some med =>
-    if isOnlineMediumLabel med && r.url.isSome then
-      SecIII_Online.appendOnlineTail (ensureTerminalPeriod segs) r
-    else
-      let accOpt := r.accessedDate.bind fun d =>
-        if d.isValid then some (formatAccessedDateIEEE d) else none
-      let doiOpt := r.doi.map (SecIII_Online.displayDoiIEEE r.useDoiUrl)
-      let urlOpt := r.url.map (fun u => u.raw)
-      let s1 := match accOpt with
-        | some acc => appendPeriodSegs segs [.plain (concatCleanLinear [ct "Accessed: ", acc])]
-        | none => segs
-      let s2 := appendPeriodSegs s1 [.plain med]
-      let s3 := match doiOpt with
-        | some d => appendPeriodSegs s2 [.plain (concatCleanLinear [ct "doi: ", d])]
-        | none => s2
-      match urlOpt with
-      | some u => appendPeriodSegs s3 [.plain (CleanText.append (ct "Available: ") u)]
-      | none => ensureTerminalPeriod s3
+  let base := ensureTerminalPeriod segs
+  match r.url, r.medium.bind SecIII_Online.bracketMedium? with
+  | some _, some med => SecIII_Online.appendOnlineTailWithMedium base r med true
+  | some _, none => SecIII_Online.appendOnlineTail base r
+  | none, some med => SecIII_Online.appendOnlineTail (appendPeriodSegs base [.plain med]) r
+  | none, none => SecIII_Online.appendOnlineTail base r
 
 def formatSoftware (r : IEEERecord) : List IEEESegment :=
   let authTxt := joinContributorsIEEE r.hasEtAl r.creators
   let titleTxt := renderTitleCaseIEEE r.titlePreserveCase r.title
   let s0 : List IEEESegment := if authTxt.isEmpty then [] else [.plain authTxt]
   let s1 := if titleTxt.isEmpty then s0 else appendPeriodSegs s0 [.italic titleTxt]
-  let s2 := appendPeriodSegs s1 [.plain (formatParenDate r.date r.pubStatus)]
+  let s2 := appendPeriodSegs s1 [.plain (formatDateInParensIEEE r.date r.pubStatus)]
   let repoOpt := r.repository.map stripStrayTrailingPeriod
     |>.bind (fun t => if t.isEmpty then none else some t)
   let s3 := match repoOpt with

@@ -12,14 +12,6 @@ open CampCite.IEEE.FormatText
 open CampCite.IEEE.FormatDates
 open CampCite.IEEE.FormatCommon
 
-private def quoteWithPeriod (t : CleanText) : CleanText :=
-  let body := stripTrailingCommasClean (stripStrayTrailingPeriod t)
-  if body.isEmpty then CleanText.empty
-  else if endsWithQuestionOrBang body then
-    concatCleanLinear [ct "\"", body, ct "\""]
-  else
-    concatCleanLinear [ct "\"", body, ct ".\""]
-
 private def resolveSiteTitle (r : IEEERecord) : Option CleanText :=
   match r.containerTitle with
   | some c =>

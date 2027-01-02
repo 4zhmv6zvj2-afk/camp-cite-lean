@@ -22,8 +22,8 @@ def displayDoiIEEE (useDoiUrl : Bool) (u : NormalizedUrl) : CleanText :=
     if dropN == 0 then u.raw
     else ⟨u.raw.chars.drop dropN, isCleanChars_drop dropN u.raw.chars u.raw.clean⟩
 
-def bracketMedium (m : CleanText) : CleanText :=
-  let trimmed := Title.trimCollapseClean m
+def bracketMedium? (m : CleanText) : Option CleanText :=
+  let trimmed := stripStrayTrailingPeriod m
   let cs0 := match trimmed.chars with
     | '[' :: rest => rest
     | cs => cs
@@ -32,19 +32,22 @@ def bracketMedium (m : CleanText) : CleanText :=
     | _ => cs0
   match CleanText.ofChars? cs1 with
   | some inner =>
-    let cleanInner := Title.trimCollapseClean inner
-    if cleanInner.isEmpty then ct "[Online]"
-    else concatCleanLinear [ct "[", cleanInner, ct "]"]
-  | none => ct "[Online]"
+    let cleanInner := stripStrayTrailingPeriod inner
+    if cleanInner.isEmpty then none
+    else some (concatCleanLinear [ct "[", cleanInner, ct "]"])
+  | none => none
 
-def appendOnlineTailWithMedium (segs : List IEEESegment) (r : IEEERecord)
-    (mediumLabel : CleanText) (periodBeforeBracket : Bool) : List IEEESegment :=
+def bracketMedium (m : CleanText) : CleanText :=
+  (bracketMedium? m).getD (ct "[Online]")
+
+def appendAvailabilityTail (segs : List IEEESegment) (r : IEEERecord)
+    (availTarget : Option CleanText) (mediumLabel : CleanText)
+    (periodBeforeBracket : Bool) : List IEEESegment :=
   let accOpt := r.accessedDate.bind fun d =>
     if d.isValid then some (formatAccessedDateIEEE d) else none
   let doiOpt := r.doi.map (displayDoiIEEE r.useDoiUrl)
-  let urlOpt := r.url.map (fun u => u.raw)
   let tag := bracketMedium mediumLabel
-  match accOpt, doiOpt, urlOpt with
+  match accOpt, doiOpt, availTarget with
   | some acc, some d, some u =>
     appendPeriodSegs segs
       [.plain (concatCleanLinear
@@ -70,6 +73,10 @@ def appendOnlineTailWithMedium (segs : List IEEESegment) (r : IEEERecord)
     appendPeriodSegs segs [.plain (concatCleanLinear [ct "Accessed: ", acc, ct "."])]
   | none, none, none =>
     ensureTerminalPeriod segs
+
+def appendOnlineTailWithMedium (segs : List IEEESegment) (r : IEEERecord)
+    (mediumLabel : CleanText) (periodBeforeBracket : Bool) : List IEEESegment :=
+  appendAvailabilityTail segs r (r.url.map (fun u => u.raw)) mediumLabel periodBeforeBracket
 
 def appendOnlineTail (segs : List IEEESegment) (r : IEEERecord) : List IEEESegment :=
   appendOnlineTailWithMedium segs r (ct "Online") true

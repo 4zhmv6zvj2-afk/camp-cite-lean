@@ -144,10 +144,6 @@ def formatProceedings (r : IEEERecord) : List IEEESegment :=
     | none => s10
   SecIII_Online.appendOnlineTail s11 r
 
-private def isSingleOrgCreator : List Contributor → Bool
-  | [.organisation _] => true
-  | _ => false
-
 def formatOnlinePaper (r : IEEERecord) : List IEEESegment :=
   let authBase := joinContributorsIEEE r.hasEtAl r.creators
   let s0 : List IEEESegment :=

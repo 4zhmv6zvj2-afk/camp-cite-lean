@@ -12,17 +12,11 @@ open CampCite.IEEE.FormatText
 open CampCite.IEEE.FormatDates
 open CampCite.IEEE.FormatCommon
 
-private def hasThesisReportPrefix (t : CleanText) : Bool :=
-  let low := (Title.trimCollapseClean t).chars.map Title.asciiToLower
-  let prefixes : List (List Char) :=
-    ["rep.", "rep ", "tech. rep", "report ", "no."].map String.toList
-  prefixes.any (listHasPrefix low)
-
 private def formatThesisReportNo (opt : Option CleanText) : Option CleanText :=
   opt.bind fun rn =>
     let rn' := stripTrailingCommasClean rn
     if rn'.isEmpty then none
-    else if hasThesisReportPrefix rn' then some rn'
+    else if hasReportLabelPrefix rn' then some rn'
     else some (CleanText.append (ct "Rep. ") rn')
 
 def formatThesis (r : IEEERecord) : List IEEESegment :=
@@ -33,7 +27,6 @@ def formatThesis (r : IEEERecord) : List IEEESegment :=
       if titleTxt.isEmpty then [] else [.plain titleTxt]
     else if titleTxt.isEmpty then [.plain authTxt]
     else [.plain (concatCleanLinear [authTxt, ct ", ", titleTxt])]
-  -- Honor author-supplied degree wording (thesis vs. dissertation) verbatim per IEEE §II.Q Note.
   let genreOpt := r.genre.map stripTrailingCommasClean
     |>.bind (fun t => if t.isEmpty then none else some t)
   let s1 := addCommaPlain s0 genreOpt

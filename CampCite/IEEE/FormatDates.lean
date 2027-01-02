@@ -103,6 +103,28 @@ def formatDateInParensIEEE (ds : DateStatus) (pubStatus : Option IEEEPubStatus) 
   if isNoDate then dateTxt
   else concatCleanLinear [ct "(", dateTxt, ct ")"]
 
+def formatPartialDateYearFirstIEEE (d : PartialDate) : CleanText :=
+  let yr := formatPartialYearRangeIEEE d
+  let base := match d.month with
+    | none => yr
+    | some m =>
+      let mn := monthAbbrevIEEE m
+      if mn.isEmpty then yr
+      else match d.day with
+        | some day =>
+          if 1 <= day && day <= 31 then
+            concatCleanLinear [yr, ct ", ", mn, ct " ", CleanText.ofNat day]
+          else concatCleanLinear [yr, ct ", ", mn]
+        | none => concatCleanLinear [yr, ct ", ", mn]
+  if d.circa then CleanText.append (ct "ca. ") base else base
+
+def formatDateYearFirstInParensIEEE (ds : DateStatus) (pubStatus : Option IEEEPubStatus) :
+    CleanText :=
+  match pubStatus, ds with
+  | none, .published d =>
+    concatCleanLinear [ct "(", formatPartialDateYearFirstIEEE d, ct ")"]
+  | _, _ => formatDateInParensIEEE ds pubStatus
+
 private def hasFourDigitYearChars : List Char → Bool
   | a :: b :: c :: d :: rest =>
     if (a == '1' || a == '2') && isAsciiDigit b && isAsciiDigit c && isAsciiDigit d then true

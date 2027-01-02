@@ -12,21 +12,6 @@ open CampCite.IEEE.FormatText
 open CampCite.IEEE.FormatDates
 open CampCite.IEEE.FormatCommon
 
-private def quoteWithPeriod (t : CleanText) : CleanText :=
-  let body := stripTrailingCommasClean (stripStrayTrailingPeriod t)
-  if body.isEmpty then CleanText.empty
-  else if endsWithQuestionOrBang body then
-    concatCleanLinear [ct "\"", body, ct "\""]
-  else
-    concatCleanLinear [ct "\"", body, ct ".\""]
-
-private def hasReportLabelPrefix (t : CleanText) : Bool :=
-  let low := (Title.trimCollapseClean t).chars.map Title.asciiToLower
-  let prefixes : List (List Char) :=
-    ["rep.", "rep ", "report ", "tech. rep", "tech. memo", "sci. rep",
-     "memo.", "final rep", "contract ", "no.", "white paper", "paper "].map String.toList
-  prefixes.any (listHasPrefix low)
-
 private def formatReportDesignator (r : IEEERecord) : List CleanText :=
   match r.reportNumber.map stripTrailingCommasClean, r.genre.map stripTrailingCommasClean with
   | some rn, some g =>

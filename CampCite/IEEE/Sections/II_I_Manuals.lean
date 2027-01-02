@@ -12,10 +12,6 @@ open CampCite.IEEE.FormatText
 open CampCite.IEEE.FormatDates
 open CampCite.IEEE.FormatCommon
 
-private def isSingleOrgCreator : List Contributor → Bool
-  | [.organisation _] => true
-  | _ => false
-
 def formatManualPrint (r : IEEERecord) : List IEEESegment :=
   let authTxt := joinContributorsIEEE r.hasEtAl r.creators
   let titleTxt := renderTitleCaseIEEE r.titlePreserveCase r.title

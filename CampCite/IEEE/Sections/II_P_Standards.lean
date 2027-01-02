@@ -30,9 +30,9 @@ def formatStandard (r : IEEERecord) : List IEEESegment :=
     |>.bind (fun t => if t.isEmpty then none else some t)
   let s3 := addCommaPlain s2 placeOpt
   let (dateTxt, isNoDate) := formatDateStatusIEEE r.date r.pubStatus
-  -- Omit (n.d.) when standard number already embeds the publication year (IEEE §II.P).
+  let omitNoDate := isNoDate && stdOpt.isSome
   let s4 :=
-    if isNoDate && stdOpt.isSome then s3
+    if omitNoDate then s3
     else if isNoDate then appendPeriodSegs s3 [.plain dateTxt]
     else addCommaPlain s3 (some dateTxt)
   SecIII_Online.appendOnlineTail s4 r

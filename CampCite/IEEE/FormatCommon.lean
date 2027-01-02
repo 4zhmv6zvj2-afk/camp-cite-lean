@@ -146,6 +146,10 @@ def joinNamesIEEE (hasEtAl : Bool) (names : List CleanText) : CleanText :=
 def joinContributorsIEEE (hasEtAl : Bool) (cs : List Contributor) : CleanText :=
   joinNamesIEEE hasEtAl (cs.map contributorIEEE)
 
+def isSingleOrgCreator : List Contributor → Bool
+  | [.organisation _] => true
+  | _ => false
+
 def formatEditorsWithLabel (cs : List Contributor) : Option CleanText :=
   let names := cs.map contributorIEEE |>.filter (fun n => !n.isEmpty)
   match names with

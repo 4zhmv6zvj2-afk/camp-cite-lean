@@ -12,43 +12,6 @@ open CampCite.IEEE.FormatText
 open CampCite.IEEE.FormatDates
 open CampCite.IEEE.FormatCommon
 
-private def formatGovPartialDate (d : PartialDate) : CleanText :=
-  let startTxt := CleanText.ofNat d.year
-  let yr := match d.endYear with
-    | none => startTxt
-    | some ey =>
-      if ey == d.year then startTxt
-      else concatCleanLinear [startTxt, enDashClean, CleanText.ofNat ey]
-  let yrCirca := if d.circa then CleanText.append (ct "ca. ") yr else yr
-  match d.month with
-  | none => concatCleanLinear [ct "(", yrCirca, ct ")"]
-  | some m =>
-    let mn := monthAbbrevIEEE m
-    if mn.isEmpty then concatCleanLinear [ct "(", yrCirca, ct ")"]
-    else
-      match d.day with
-      | some day =>
-        if 1 <= day && day <= 31 then
-          concatCleanLinear [ct "(", yrCirca, ct ", ", mn, ct " ", CleanText.ofNat day, ct ")"]
-        else
-          concatCleanLinear [ct "(", yrCirca, ct ", ", mn, ct ")"]
-      | none =>
-        concatCleanLinear [ct "(", yrCirca, ct ", ", mn, ct ")"]
-
--- IEEE §II.R uses year-first parenthesized date: (YYYY, Mon. D).
-private def formatGovParenDate (ds : DateStatus) (ps : Option IEEEPubStatus) : CleanText :=
-  match ps with
-  | none =>
-    match ds with
-    | .published d => formatGovPartialDate d
-    | .advanceOnline d => formatGovPartialDate d
-    | .noDate => ct "(n.d.)"
-    | .inPress | .forthcoming => ct "(to be published)"
-  | some _ =>
-    let (dateTxt, isNoDate) := formatDateStatusIEEE ds ps
-    if isNoDate then dateTxt
-    else concatCleanLinear [ct "(", dateTxt, ct ")"]
-
 private def resolveLegislativeBody (r : IEEERecord) : Option CleanText :=
   let authTxt := joinContributorsIEEE r.hasEtAl r.creators
   if !authTxt.isEmpty then some authTxt
@@ -70,54 +33,18 @@ private def resolveCongressSession (r : IEEERecord) : Option CleanText :=
     | none, some i => some i
     | none, none => none
 
-private def normalizeMediumBracket (m : CleanText) : CleanText :=
-  let trimmed := stripStrayTrailingPeriod m
-  let inner :=
-    if trimmed.chars.head? == some '[' && trimmed.chars.getLast? == some ']' then
-      trimmed.chars.drop 1 |>.dropLast
-    else
-      trimmed.chars
-  match CleanText.ofChars? inner with
-  | some c =>
-    let c' := stripStrayTrailingPeriod c
-    if c'.isEmpty then CleanText.empty
-    else concatCleanLinear [ct "[", c', ct "]"]
-  | none => CleanText.empty
-
 private def appendGovAvailability (segs : List IEEESegment) (r : IEEERecord) : List IEEESegment :=
-  let medOpt := r.medium.map normalizeMediumBracket
-    |>.bind (fun t => if t.isEmpty then none else some t)
+  let base := ensureTerminalPeriod segs
+  let medOpt := r.medium.bind SecIII_Online.bracketMedium?
   let repoOpt := r.repository.map stripStrayTrailingPeriod
     |>.bind (fun t => if t.isEmpty then none else some t)
-  let base := ensureTerminalPeriod segs
-  match r.url, repoOpt, medOpt with
-  | some _, _, none => SecIII_Online.appendOnlineTail base r
-  | some u, _, some med =>
-    let accOpt := r.accessedDate.bind fun d =>
-      if d.isValid then some (formatAccessedDateIEEE d) else none
-    let doiOpt := r.doi.map (SecIII_Online.displayDoiIEEE r.useDoiUrl)
-    let s1 := match accOpt with
-      | some acc => appendPeriodSegs base [.plain (concatCleanLinear [ct "Accessed: ", acc])]
-      | none => base
-    let s2 := match doiOpt with
-      | some d => appendPeriodSegs s1 [.plain (concatCleanLinear [ct "doi: ", d])]
-      | none => s1
-    appendPeriodSegs s2 [.plain (concatCleanLinear [med, ct ". Available: ", u.raw])]
-  | none, some repo, _ =>
-    let med := medOpt.getD (ct "[Online]")
-    let accOpt := r.accessedDate.bind fun d =>
-      if d.isValid then some (formatAccessedDateIEEE d) else none
-    let doiOpt := r.doi.map (SecIII_Online.displayDoiIEEE r.useDoiUrl)
-    let s1 := match accOpt with
-      | some acc => appendPeriodSegs base [.plain (concatCleanLinear [ct "Accessed: ", acc])]
-      | none => base
-    let s2 := match doiOpt with
-      | some d => appendPeriodSegs s1 [.plain (concatCleanLinear [ct "doi: ", d])]
-      | none => s1
-    appendPeriodSegs s2 [.plain (concatCleanLinear [med, ct ". Available: ", repo])]
-  | none, none, some med =>
+  let targetOpt := (r.url.map (fun u => u.raw)) <|> repoOpt
+  match targetOpt, medOpt with
+  | some _, _ =>
+    SecIII_Online.appendAvailabilityTail base r targetOpt (medOpt.getD (ct "Online")) true
+  | none, some med =>
     SecIII_Online.appendOnlineTail (appendPeriodSegs base [.plain med]) r
-  | none, none, none =>
+  | none, none =>
     SecIII_Online.appendOnlineTail base r
 
 def formatUSGovernment (r : IEEERecord) : List IEEESegment :=
@@ -127,7 +54,7 @@ def formatUSGovernment (r : IEEERecord) : List IEEESegment :=
   let s1 := match resolveCongressSession r with
     | some cs => appendPeriodSegs s0 [.plain cs]
     | none => s0
-  let s2 := appendPeriodSegs s1 [.plain (formatGovParenDate r.date r.pubStatus)]
+  let s2 := appendPeriodSegs s1 [.plain (formatDateYearFirstInParensIEEE r.date r.pubStatus)]
   let billOpt := (r.legalCitation <|> r.reportNumber <|> r.paperNumber).map stripTrailingCommasClean
     |>.bind (fun t => if t.isEmpty then none else some t)
   let titleTxt := renderTitleCaseIEEE r.titlePreserveCase r.title
