@@ -178,6 +178,45 @@ def formatPlacePublisher (place pub langOpt : Option CleanText) : Option CleanTe
     else some (concatCleanLinear [base, ct " (in ", lang, ct ")"])
   | base?, _ => base?
 
+def authorQuotedTitleSegs (r : IEEERecord) : List IEEESegment :=
+  let authTxt := joinContributorsIEEE r.hasEtAl r.creators
+  let titleTxt := quoteWithComma (renderTitleSentenceIEEE r.titlePreserveCase r.title)
+  if authTxt.isEmpty then
+    if titleTxt.isEmpty then [] else [.plain titleTxt]
+  else if titleTxt.isEmpty then [.plain authTxt]
+  else [.plain (concatCleanLinear [authTxt, ct ", ", titleTxt])]
+
+def leadParenDateSegs (r : IEEERecord) : List IEEESegment :=
+  let leadTxt :=
+    match r.institution with
+    | some inst => inst
+    | none =>
+      let auth := joinContributorsIEEE r.hasEtAl r.creators
+      if !auth.isEmpty then auth
+      else r.publisher.getD CleanText.empty
+  let s0 : List IEEESegment := if leadTxt.isEmpty then [] else [.plain leadTxt]
+  appendPeriodSegs s0 [.plain (FormatDates.formatDateInParensIEEE r.date r.pubStatus)]
+
+def formatManualOrHandbookPrint (r : IEEERecord) (extra? : Option CleanText) : List IEEESegment :=
+  let authTxt := joinContributorsIEEE r.hasEtAl r.creators
+  let titleTxt := renderTitleCaseIEEE r.titlePreserveCase r.title
+  let s0 : List IEEESegment :=
+    if authTxt.isEmpty then
+      if titleTxt.isEmpty then [] else [.italic titleTxt]
+    else if titleTxt.isEmpty then [.plain authTxt]
+    else [.plain (CleanText.append authTxt (ct ", ")), .italic titleTxt]
+  let s1 := addCommaPlain s0 (r.edition.bind formatEditionIEEE?)
+  let s2 := addCommaPlain s1 (r.publisher <|> r.institution)
+  let s3 := addCommaPlain s2 r.publisherPlace
+  let s4 := addCommaPlain s3 r.series
+  let s5 := addCommaPlain s4 r.reportNumber
+  let s6 := addCommaPlain s5 extra?
+  let (dateTxt, isNoDate) := FormatDates.formatDateStatusIEEE r.date r.pubStatus
+  let s7 :=
+    if isNoDate then appendPeriodSegs s6 [.plain dateTxt]
+    else addCommaPlain s6 (some dateTxt)
+  addCommaPlain s7 (formatOptIEEELocator r.locator)
+
 end FormatCommon
 
 end CampCite.IEEE

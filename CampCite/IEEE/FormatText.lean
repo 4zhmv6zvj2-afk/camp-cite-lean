@@ -321,6 +321,13 @@ def hasReportLabelPrefix (t : CleanText) : Bool :=
      "memo.", "final rep", "contract ", "no.", "white paper", "paper "].map String.toList
   prefixes.any (listHasPrefix low)
 
+def formatPaperNumber? (opt : Option CleanText) : Option CleanText :=
+  opt.bind fun p =>
+    let p' := stripTrailingCommasClean (stripStrayTrailingPeriod p)
+    if p'.isEmpty then none
+    else if hasReportLabelPrefix p' then some p'
+    else some (CleanText.append (ct "Paper ") p')
+
 private def isEditionSuffixWord (cs : List Char) : Bool :=
   let low := cs.map Title.asciiToLower
   low == "ed".toList || low == "ed.".toList ||

@@ -27,15 +27,6 @@ private def resolveConfLocation (r : IEEERecord) : Option CleanText :=
   | some loc => some loc
   | none => r.publisherPlace
 
-private def formatPaperNumber? (pnOpt : Option CleanText) : Option CleanText :=
-  pnOpt.bind fun pn =>
-    let t := stripTrailingCommasClean pn
-    if t.isEmpty then none
-    else
-      let low := t.chars.map Title.asciiToLower
-      if listHasPrefix low "paper ".toList then some t
-      else some (CleanText.append (ct "Paper ") t)
-
 private def formatSeriesIn? (sOpt : Option CleanText) : Option CleanText :=
   sOpt.bind fun s =>
     let t := stripTrailingCommasClean s
@@ -62,13 +53,7 @@ private def appendAfterOptionalEditor (afterEd : Bool) (segs : List IEEESegment)
   else addCommaPlain segs (some piece)
 
 def formatPresented (r : IEEERecord) : List IEEESegment :=
-  let authTxt := joinContributorsIEEE r.hasEtAl r.creators
-  let titleTxt := quoteWithComma (renderTitleSentenceIEEE r.titlePreserveCase r.title)
-  let s0 : List IEEESegment :=
-    if authTxt.isEmpty then
-      if titleTxt.isEmpty then [] else [.plain titleTxt]
-    else if titleTxt.isEmpty then [.plain authTxt]
-    else [.plain (concatCleanLinear [authTxt, ct ", ", titleTxt])]
+  let s0 := authorQuotedTitleSegs r
   let s1 := match resolveConfName r with
     | some conf => appendCommaSegs s0 [.plain (formatPresentedClause conf)]
     | none => s0
@@ -86,13 +71,7 @@ def formatPresented (r : IEEERecord) : List IEEESegment :=
   SecIII_Online.appendOnlineTail s4 r
 
 def formatProceedings (r : IEEERecord) : List IEEESegment :=
-  let authTxt := joinContributorsIEEE r.hasEtAl r.creators
-  let titleTxt := quoteWithComma (renderTitleSentenceIEEE r.titlePreserveCase r.title)
-  let s0 : List IEEESegment :=
-    if authTxt.isEmpty then
-      if titleTxt.isEmpty then [] else [.plain titleTxt]
-    else if titleTxt.isEmpty then [.plain authTxt]
-    else [.plain (concatCleanLinear [authTxt, ct ", ", titleTxt])]
+  let s0 := authorQuotedTitleSegs r
   let confOpt := resolveConfName r
   let s1 := match confOpt with
     | some conf => appendCommaSegs s0 [.plain (ct "in "), .italic conf]

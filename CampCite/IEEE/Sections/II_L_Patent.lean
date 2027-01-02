@@ -33,13 +33,7 @@ private def formatPatentNumber? (r : IEEERecord) : Option CleanText :=
       | none => some (CleanText.append (ct "Patent ") clean)
 
 def formatPatent (r : IEEERecord) : List IEEESegment :=
-  let authTxt := joinContributorsIEEE r.hasEtAl r.creators
-  let titleTxt := quoteWithComma (renderTitleSentenceIEEE r.titlePreserveCase r.title)
-  let s0 : List IEEESegment :=
-    if authTxt.isEmpty then
-      if titleTxt.isEmpty then [] else [.plain titleTxt]
-    else if titleTxt.isEmpty then [.plain authTxt]
-    else [.plain (concatCleanLinear [authTxt, ct ", ", titleTxt])]
+  let s0 := authorQuotedTitleSegs r
   let s1 := match r.originalLanguage with
     | some lang => appendSpaceSegs s0 [.plain (concatCleanLinear [ct "(in ", lang, ct "),"])]
     | none => s0

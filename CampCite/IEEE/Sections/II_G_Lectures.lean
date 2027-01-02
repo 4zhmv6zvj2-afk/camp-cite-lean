@@ -35,17 +35,7 @@ def formatLectureNotes (r : IEEERecord) : List IEEESegment :=
     SecIII_Online.appendOnlineTail s3 r
 
 def formatLectureOnline (r : IEEERecord) : List IEEESegment :=
-  let leadTxt :=
-    match r.institution with
-    | some inst => inst
-    | none =>
-      let auth := joinContributorsIEEE r.hasEtAl r.creators
-      if !auth.isEmpty then auth
-      else match r.publisher with
-        | some pub => pub
-        | none => CleanText.empty
-  let s0 : List IEEESegment := if leadTxt.isEmpty then [] else [.plain leadTxt]
-  let s1 := appendPeriodSegs s0 [.plain (formatDateInParensIEEE r.date r.pubStatus)]
+  let s1 := leadParenDateSegs r
   let titleTxt := renderTitleSentenceIEEE r.titlePreserveCase r.title
   let s2 := if titleTxt.isEmpty then s1 else appendPeriodSegs s1 [.plain titleTxt]
   let med := match r.medium with
