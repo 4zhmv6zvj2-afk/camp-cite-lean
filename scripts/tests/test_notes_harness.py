@@ -16,6 +16,7 @@ if str(SCRIPTS) not in sys.path:
 
 import check_core_golden_vectors as cgv  # noqa: E402
 import check_wire_contract as cwc  # noqa: E402
+import notes_checks as nc  # noqa: E402
 import run_cross_style_bank as csb  # noqa: E402
 import test_integrity_lean as til  # noqa: E402
 
@@ -164,6 +165,24 @@ class TestWireContractNotes(unittest.TestCase):
                     errs, _, _ = cwc.validate_schema_file(root, rel, cli)
                     self.assertTrue(any("unexpected" in e.lower() and "notes" in e.lower() for e in errs), errs)
 
+    def test_wire_rejects_unused_run_expectation_keys(self) -> None:
+        for bad_key, bad_val in (("expectedSuperscripts", ["nd"]), ("expectedItalics", ["Coastal Design"])):
+            with self.subTest(key=bad_key), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                vec = {
+                    "name": "v_wire_extra",
+                    "input": {"schemaVersion": 1},
+                    "expectedVerdict": "ready",
+                    "expectedClusters": {"cl_1": "1"},
+                    "expectedBibliography": {"r1": BIB_PLAIN},
+                    "expectedNotes": [{"number": 1, "clusterId": "cl_1", "plain": NOTE_PLAIN, bad_key: bad_val}],
+                    "expectedDiagnosticCodes": [],
+                }
+                rel = self._write_schema(root, vec)
+                cli = _make_plan_cli(root / "cli", _valid_notes_plan())
+                errs, _, _ = cwc.validate_schema_file(root, rel, cli)
+                self.assertTrue(any(bad_key in e for e in errs), errs)
+
 
 class TestCoreGoldenVectorsNotesAndSuperscripts(unittest.TestCase):
     def _run_with(self, vec: dict[str, object], plan: object) -> list[str]:
@@ -275,6 +294,36 @@ class TestCrossStyleBankNotes(unittest.TestCase):
             self.assertEqual(csb._check_oracle_case(cli_ok, {"id": "o2", "input": {"schemaVersion": 1}}), ("fail", "unexpected_notes"))
             cli_bad = _make_plan_cli(root / "cli_bad", {**plan_ok, "notes": ["bad"]})
             self.assertEqual(csb._check_oracle_case(cli_bad, case_ok), ("fail", "notes_malformed"))
+
+    def test_malformed_note_runs_returns_notes_malformed(self) -> None:
+        card = {
+            "id": "c_note",
+            "source": {"title": [{"kind": "plainWord", "text": "Coastal"}]},
+            "clusters": [{"id": "cl_1", "mode": "parenthetical", "items": [{"recordId": "c_note"}]}],
+        }
+        base_plan = _valid_notes_plan()
+        base_plan["bibliography"][0]["recordId"] = "c_note"  # type: ignore[index]
+        card_spec = {"section": "G1.1", "expectedNoteItalics": [["Coastal Design"]]}
+        oracle_case = {
+            "id": "o_runs",
+            "input": {"schemaVersion": 1},
+            "expectedNoteItalicRuns": [["Coastal Design"]],
+        }
+        bad_notes: tuple[tuple[str, dict[str, object]], ...] = (
+            ("null_runs", {"number": 1, "clusterId": "c", "plain": "x", "runs": None}),
+            ("non_list_runs", {"number": 1, "clusterId": "c", "plain": "x", "runs": "bad"}),
+            ("non_dict_run_item", {"number": 1, "clusterId": "c", "plain": "x", "runs": ["bad"]}),
+            ("missing_runs", {"number": 1, "clusterId": "c", "plain": "x"}),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for label, note in bad_notes:
+                with self.subTest(case=label):
+                    cli = _make_plan_cli(root / f"cli_{label}", {**base_plan, "notes": [note]})
+                    self.assertEqual(csb._check_card_style(cli, card, "harvard_ctr", card_spec), ("fail", "notes_malformed"))
+                    self.assertEqual(csb._check_oracle_case(cli, oracle_case), ("fail", "notes_malformed"))
+        self.assertEqual(nc.extract_styled_runs({"runs": None}, "italic"), [])
+        self.assertEqual(nc.extract_styled_runs({"runs": "bad"}, "italic"), [])
 
 
 class TestIntegrityGateNotesSupport(unittest.TestCase):
