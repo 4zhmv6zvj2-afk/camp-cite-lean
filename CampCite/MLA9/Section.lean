@@ -7,6 +7,17 @@ open CampCite.Core
 def ct (s : String) (h : isCleanChars s.toList = true := by decide) : CleanText :=
   CleanText.mkClean s h
 
+inductive MLABasis where
+  | mlaOfficial
+  | mlaStyleCenterAI
+  | unsupported
+  deriving DecidableEq, Repr
+
+def MLABasis.code : MLABasis → String
+  | .mlaOfficial => "mla_official"
+  | .mlaStyleCenterAI => "mla_style_center_ai"
+  | .unsupported => "unsupported"
+
 inductive MLASection where
   | ch05_2_template
   | ch05_100_book
@@ -60,6 +71,11 @@ def parse : String → Option MLASection
   | "5.100_interview_comm" => some .ch05_100_interview_comm
   | "mla_ai" => some .mla_ai
   | _ => none
+
+def basis : MLASection → MLABasis
+  | .mla_ai => .mlaStyleCenterAI
+  | .explicitlyUnsupported _ => .unsupported
+  | _ => .mlaOfficial
 
 def isUnsupported : MLASection → Bool
   | .explicitlyUnsupported _ => true

@@ -1,0 +1,1395 @@
+{
+  "schemaVersion": 1,
+  "vectors": [
+    {
+      "name": "mla9_5_2_template_general",
+      "category": "template",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "tpl1",
+            "section": "5.2_template",
+            "creators": [
+              {"kind": "person", "surname": "Lindholm", "initials": "S.", "givenName": "Soren"}
+            ],
+            "translators": [
+              {"kind": "person", "surname": "Vance", "initials": "T.", "givenName": "Tessa"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "echoes"},
+              {"kind": "plainWord", "text": "beyond"},
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "harbor"}
+            ],
+            "originalDate": {"year": 1954},
+            "version": "rev. ed.",
+            "publisher": "Northwind Books",
+            "date": {"status": "published", "date": {"year": 2023}}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "tpl1", "locator": {"kind": "single", "page": 88}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Lindholm 88)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "tpl1",
+          "plain": "Lindholm, Soren. Echoes beyond the Harbor. 1954. Translated by Tessa Vance, rev. ed., Northwind Books, 2023.",
+          "expectedItalics": ["Echoes beyond the Harbor"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_book_single_and_pre1900",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "bk_modern",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Kowalski", "initials": "D.", "givenName": "Daria"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "estuary"},
+              {"kind": "plainWord", "text": "hydrology"}
+            ],
+            "version": "2nd ed.",
+            "publisherPlace": "Boston",
+            "publisher": "Beacon Press",
+            "date": {"status": "published", "date": {"year": 2021}}
+          },
+          {
+            "id": "bk_pre1900",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Alcott", "initials": "H.", "givenName": "Henry"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "northern"},
+              {"kind": "plainWord", "text": "tides"}
+            ],
+            "publisherPlace": "London",
+            "publisher": "Harbour House",
+            "date": {"status": "published", "date": {"year": 1885}}
+          },
+          {
+            "id": "bk_edited",
+            "section": "5.100_book",
+            "editors": [
+              {"kind": "person", "surname": "Mercer", "initials": "A.", "givenName": "Amara"},
+              {"kind": "person", "surname": "Gomez", "initials": "L.", "givenName": "Luis"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "readings"},
+              {"kind": "plainWord", "text": "in"},
+              {"kind": "plainWord", "text": "coastal"},
+              {"kind": "plainWord", "text": "ecology"}
+            ],
+            "publisher": "Fjord Press",
+            "date": {"status": "published", "date": {"year": 2024}}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "bk_modern", "locator": {"kind": "single", "page": 45}}
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "bk_edited", "locator": {"kind": "numericRange", "start": 12, "finish": 15}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Kowalski 45)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(Mercer and Gomez 12–15)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "bk_pre1900",
+          "plain": "Alcott, Henry. Northern Tides. London, Harbour House, 1885.",
+          "expectedItalics": ["Northern Tides"]
+        },
+        {
+          "recordId": "bk_modern",
+          "plain": "Kowalski, Daria. Estuary Hydrology. 2nd ed., Beacon Press, 2021.",
+          "expectedItalics": ["Estuary Hydrology"]
+        },
+        {
+          "recordId": "bk_edited",
+          "plain": "Mercer, Amara, and Luis Gomez, editors. Readings in Coastal Ecology. Fjord Press, 2024.",
+          "expectedItalics": ["Readings in Coastal Ecology"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_chapter_in_edited_book",
+      "category": "chapters",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "ch1",
+            "section": "5.100_chapter",
+            "creators": [
+              {"kind": "person", "surname": "Osei", "initials": "N.", "givenName": "Nadia"}
+            ],
+            "editors": [
+              {"kind": "person", "surname": "Sato", "initials": "K.", "givenName": "Kenji"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "sediment"},
+              {"kind": "plainWord", "text": "transport"},
+              {"kind": "plainWord", "text": "through"},
+              {"kind": "plainWord", "text": "salt"},
+              {"kind": "plainWord", "text": "marshes"}
+            ],
+            "containerTitle": "Handbook of Coastal Science",
+            "version": "2nd ed.",
+            "publisher": "Bay University Press",
+            "date": {"status": "published", "date": {"year": 2022}},
+            "locator": {"kind": "numericRange", "start": 123, "finish": 125}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "ch1", "locator": {"kind": "single", "page": 124}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Osei 124)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ch1",
+          "plain": "Osei, Nadia. \"Sediment Transport through Salt Marshes.\" Handbook of Coastal Science, edited by Kenji Sato, 2nd ed., Bay University Press, 2022, pp. 123–25.",
+          "expectedItalics": ["Handbook of Coastal Science"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_journal_nested_container_doi",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "j1",
+            "section": "5.100_journal",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R.", "givenName": "Rina"},
+              {"kind": "person", "surname": "Lee", "initials": "M.", "givenName": "Mina"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "urban"},
+              {"kind": "plainWord", "text": "kelp"},
+              {"kind": "plainWord", "text": "beneath"},
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "pier"}
+            ],
+            "containerTitle": "Marine Studies",
+            "volume": "14",
+            "issue": "2",
+            "publisher": "Ignored Periodical Press",
+            "date": {"status": "published", "date": {"year": 2023, "month": 9}},
+            "locator": {"kind": "numericRange", "start": 101, "finish": 108},
+            "secondContainer": {
+              "title": "JSTOR",
+              "doi": "https://doi.org/10.5555/example.kelp.2023"
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "j1", "locator": {"kind": "numericRange", "start": 101, "finish": 108}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Patel and Lee 101–8)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j1",
+          "plain": "Patel, Rina, and Mina Lee. \"Urban Kelp beneath the Pier.\" Marine Studies, vol. 14, no. 2, Sept. 2023, pp. 101–8. JSTOR, https://doi.org/10.5555/example.kelp.2023.",
+          "expectedItalics": ["Marine Studies", "JSTOR"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_magazine_three_authors_et_al",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "mag1",
+            "section": "5.100_magazine",
+            "creators": [
+              {"kind": "person", "surname": "Burdick", "initials": "A.", "givenName": "Anne"},
+              {"kind": "person", "surname": "Drucker", "initials": "J.", "givenName": "Johanna"},
+              {"kind": "person", "surname": "Lunenfeld", "initials": "P.", "givenName": "Peter"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "mapping"},
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "tidal"},
+              {"kind": "plainWord", "text": "archive"}
+            ],
+            "containerTitle": "Coastal Quarterly",
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 15}},
+            "url": "https://www.example.org/magazine/tidal-archive"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "mag1"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Burdick et al.)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "mag1",
+          "plain": "Burdick, Anne, et al. \"Mapping the Tidal Archive.\" Coastal Quarterly, 15 June 2024, www.example.org/magazine/tidal-archive.",
+          "expectedItalics": ["Coastal Quarterly"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_newspaper_edition_and_pages",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "news1",
+            "section": "5.100_newspaper",
+            "creators": [
+              {"kind": "person", "surname": "Reyes", "initials": "C.", "givenName": "Camila"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "port"},
+              {"kind": "plainWord", "text": "seawalls"},
+              {"kind": "plainWord", "text": "face"},
+              {"kind": "plainWord", "text": "rising"},
+              {"kind": "plainWord", "text": "tides"}
+            ],
+            "containerTitle": "Harbor Chronicle",
+            "version": "national ed.",
+            "date": {"status": "published", "date": {"year": 2025, "month": 5, "day": 3}},
+            "locator": {"kind": "alphaRange", "start": "A1", "finish": "A4"}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "news1", "locator": {"kind": "alphaRange", "start": "A1", "finish": "A4"}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Reyes A1–A4)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "news1",
+          "plain": "Reyes, Camila. \"Port Seawalls Face Rising Tides.\" Harbor Chronicle, national ed., 3 May 2025, pp. A1–A4.",
+          "expectedItalics": ["Harbor Chronicle"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_webpage_corp_author_eq_publisher",
+      "category": "webpages",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "web1",
+            "section": "5.100_webpage",
+            "creators": [
+              {"kind": "organisation", "name": "Coastal Institute"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "annual"},
+              {"kind": "plainWord", "text": "shoreline"},
+              {"kind": "plainWord", "text": "brief"}
+            ],
+            "containerTitle": "Coastal Institute",
+            "publisher": "Coastal Institute",
+            "date": {"status": "published", "date": {"year": 2025, "month": 7, "day": 4}},
+            "url": "https://www.example.org/shoreline-brief",
+            "accessedDate": {"year": 2025, "month": 9, "day": 14}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "web1", "locator": {"kind": "para", "start": 4}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Coastal Institute, para. 4)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "web1",
+          "plain": "Coastal Institute. \"Annual Shoreline Brief.\" Coastal Institute, 4 July 2025, www.example.org/shoreline-brief. Accessed 14 Sept. 2025.",
+          "expectedItalics": ["Coastal Institute"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_film_tv_nested_streaming",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "tv1",
+            "section": "5.100_film_tv",
+            "title": [
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "harbor"},
+              {"kind": "plainWord", "text": "watch"}
+            ],
+            "containerTitle": "Bay Tides",
+            "otherContributors": [
+              {"kind": "person", "surname": "Nolan", "initials": "E.", "givenName": "Elena", "role": {"custom": "directed"}}
+            ],
+            "number": "season 2, episode 4",
+            "publisher": "Coastal Studio",
+            "date": {"status": "published", "date": {"year": 2024, "month": 9, "day": 14}},
+            "secondContainer": {
+              "title": "StreamBox",
+              "url": "https://www.example.org/watch/bay-tides"
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "tv1", "locator": {"kind": "timestamp", "value": "00:12:30–00:15:00"}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(\"Harbor Watch,\" 00:12:30–00:15:00)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "tv1",
+          "plain": "\"The Harbor Watch.\" Bay Tides, directed by Elena Nolan, season 2, episode 4, Coastal Studio, 14 Sept. 2024. StreamBox, www.example.org/watch/bay-tides.",
+          "expectedItalics": ["Bay Tides", "StreamBox"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_audio_video_podcast_and_video",
+      "category": "audiovisual",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "vid1",
+            "section": "5.100_audio_video",
+            "creators": [
+              {"kind": "person", "surname": "Tanaka", "initials": "H.", "givenName": "Haruto"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "building"},
+              {"kind": "plainWord", "text": "tidal"},
+              {"kind": "plainWord", "text": "sensors"}
+            ],
+            "containerTitle": "VideoHub",
+            "containerPreserveCase": true,
+            "date": {"status": "published", "date": {"year": 2024, "month": 11, "day": 2}},
+            "url": "https://www.example.org/videos/tidal-sensors"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "vid1", "locator": {"kind": "timestamp", "value": "00:04:10–00:04:55"}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Tanaka, 00:04:10–00:04:55)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "vid1",
+          "plain": "Tanaka, Haruto. \"Building Tidal Sensors.\" VideoHub, 2 Nov. 2024, www.example.org/videos/tidal-sensors.",
+          "expectedItalics": ["VideoHub"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_social_handle_and_post",
+      "category": "social",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "soc1",
+            "section": "5.100_social",
+            "creators": [
+              {"kind": "person", "surname": "Chen", "initials": "L.", "givenName": "Lin"}
+            ],
+            "handle": "@linchen_ocean",
+            "title": [
+              {"kind": "plainWord", "text": "Morning"},
+              {"kind": "plainWord", "text": "tide"},
+              {"kind": "plainWord", "text": "gauge"},
+              {"kind": "plainWord", "text": "reading"}
+            ],
+            "titlePreserveCase": true,
+            "containerTitle": "MicroPost",
+            "containerPreserveCase": true,
+            "date": {"status": "published", "date": {"year": 2025, "month": 8, "day": 19}},
+            "url": "https://www.example.org/linchen_ocean/status/101"
+          },
+          {
+            "id": "soc2",
+            "section": "5.100_social",
+            "handle": "reef_watch",
+            "title": [
+              {"kind": "plainWord", "text": "Photograph"},
+              {"kind": "plainWord", "text": "of"},
+              {"kind": "plainWord", "text": "coral"},
+              {"kind": "plainWord", "text": "spawning"}
+            ],
+            "titlePreserveCase": true,
+            "isTitleDescription": true,
+            "containerTitle": "PhotoStream",
+            "containerPreserveCase": true,
+            "date": {"status": "published", "date": {"year": 2025, "month": 8, "day": 20}},
+            "url": "https://www.example.org/reef_watch/p/202"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "soc1"},
+              {"recordId": "soc2"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Chen; @reef_watch)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "soc1",
+          "plain": "Chen, Lin [@linchen_ocean]. \"Morning tide gauge reading.\" MicroPost, 19 Aug. 2025, www.example.org/linchen_ocean/status/101.",
+          "expectedItalics": ["MicroPost"]
+        },
+        {
+          "recordId": "soc2",
+          "plain": "@reef_watch. Photograph of coral spawning. PhotoStream, 20 Aug. 2025, www.example.org/reef_watch/p/202.",
+          "expectedItalics": ["PhotoStream"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_thesis_unpublished_and_published",
+      "category": "theses",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "th_unpub",
+            "section": "5.100_thesis",
+            "creators": [
+              {"kind": "person", "surname": "Hollis", "initials": "M.", "givenName": "Maya"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "mangrove"},
+              {"kind": "plainWord", "text": "root"},
+              {"kind": "plainWord", "text": "dynamics"}
+            ],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "institution": "State University",
+            "genre": "PhD dissertation"
+          },
+          {
+            "id": "th_pub",
+            "section": "5.100_thesis",
+            "creators": [
+              {"kind": "person", "surname": "Ortiz", "initials": "S.", "givenName": "Sofia"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "arctic"},
+              {"kind": "plainWord", "text": "shelf"},
+              {"kind": "plainWord", "text": "currents"}
+            ],
+            "containerTitle": "ProQuest Dissertations and Theses",
+            "containerPreserveCase": true,
+            "date": {"status": "published", "date": {"year": 2024}},
+            "url": "https://www.example.org/proquest/7742",
+            "institution": "Northern University",
+            "genre": "PhD dissertation"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "th_unpub", "locator": {"kind": "single", "page": 77}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Hollis 77)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "th_unpub",
+          "plain": "Hollis, Maya. \"Mangrove Root Dynamics.\" 2023. State University, PhD dissertation.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "th_pub",
+          "plain": "Ortiz, Sofia. Arctic Shelf Currents. ProQuest Dissertations and Theses, 2024, www.example.org/proquest/7742. Northern University, PhD dissertation.",
+          "expectedItalics": ["Arctic Shelf Currents", "ProQuest Dissertations and Theses"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_gov_legal_parent_agency",
+      "category": "government",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "gov1",
+            "section": "5.100_gov_legal",
+            "creators": [
+              {"kind": "organisation", "name": "Department of Marine Policy", "parentName": "United States"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "national"},
+              {"kind": "plainWord", "text": "coastal"},
+              {"kind": "plainWord", "text": "resilience"},
+              {"kind": "plainWord", "text": "framework"}
+            ],
+            "number": "Report No. 42",
+            "publisher": "Department of Marine Policy",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "url": "https://www.example.org/gov/report-42"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "gov1", "locator": {"kind": "single", "page": 19}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Department of Marine Policy 19)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "gov1",
+          "plain": "United States, Department of Marine Policy. National Coastal Resilience Framework. Report No. 42, 2024, www.example.org/gov/report-42.",
+          "expectedItalics": ["National Coastal Resilience Framework"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_5_100_interview_personal_and_published",
+      "category": "interviews",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "int_pers",
+            "section": "5.100_interview_comm",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R.", "givenName": "Rina"}
+            ],
+            "date": {"status": "published", "date": {"year": 2025, "month": 9, "day": 14}},
+            "genre": "Personal interview"
+          },
+          {
+            "id": "int_pub",
+            "section": "5.100_interview_comm",
+            "creators": [
+              {"kind": "person", "surname": "Bramwell", "initials": "N.", "givenName": "Nora"}
+            ],
+            "otherContributors": [
+              {"kind": "person", "surname": "Diaz", "initials": "S.", "givenName": "Sam", "role": {"custom": "interview"}}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "listening"},
+              {"kind": "plainWord", "text": "to"},
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "fjord"}
+            ],
+            "containerTitle": "Ocean Review",
+            "date": {"status": "published", "date": {"year": 2024, "month": 10}},
+            "locator": {"kind": "numericRange", "start": 30, "finish": 34}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "int_pers"}
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "int_pub", "locator": {"kind": "single", "page": 32}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Patel)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(Bramwell 32)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "int_pub",
+          "plain": "Bramwell, Nora. \"Listening to the Fjord.\" Ocean Review, interview by Sam Diaz, Oct. 2024, pp. 30–34.",
+          "expectedItalics": ["Ocean Review"]
+        },
+        {
+          "recordId": "int_pers",
+          "plain": "Patel, Rina. Personal interview. 14 Sept. 2025.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_ai_generative_prompt_aug2025",
+      "category": "generative_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "ai1",
+            "section": "mla_ai",
+            "title": [
+              {"kind": "plainWord", "text": "Summarize"},
+              {"kind": "plainWord", "text": "coastal"},
+              {"kind": "plainWord", "text": "erosion"},
+              {"kind": "plainWord", "text": "trends"}
+            ],
+            "titlePreserveCase": true,
+            "isTitleDescription": true,
+            "containerTitle": "ChatGPT",
+            "containerPreserveCase": true,
+            "version": "GPT-4o",
+            "publisher": "OpenAI",
+            "date": {"status": "published", "date": {"year": 2025, "month": 9, "day": 14}},
+            "url": "https://chatgpt.com/share/example-coastal"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "ai1"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Summarize coastal erosion)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ai1",
+          "plain": "Summarize coastal erosion trends. ChatGPT, GPT-4o, OpenAI, 14 Sept. 2025, chatgpt.com/share/example-coastal.",
+          "expectedItalics": ["ChatGPT"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_sort_givenname_and_three_em_dash",
+      "category": "sorting",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "s_arthur",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Arthur"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "tidal"},
+              {"kind": "plainWord", "text": "drift"}
+            ],
+            "publisher": "North Press",
+            "date": {"status": "published", "date": {"year": 2021}}
+          },
+          {
+            "id": "s_alice_2",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Alice"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "marine"},
+              {"kind": "plainWord", "text": "algae"}
+            ],
+            "publisher": "Harbor Press",
+            "date": {"status": "published", "date": {"year": 2022}}
+          },
+          {
+            "id": "s_alice_ed",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Alice", "role": "editor"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "ocean"},
+              {"kind": "plainWord", "text": "essays"}
+            ],
+            "publisher": "Harbor Press",
+            "date": {"status": "published", "date": {"year": 2024}}
+          },
+          {
+            "id": "s_alice_1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Alice"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "coastal"},
+              {"kind": "plainWord", "text": "flora"}
+            ],
+            "publisher": "Harbor Press",
+            "date": {"status": "published", "date": {"year": 2020}}
+          },
+          {
+            "id": "s_noauth",
+            "section": "5.100_book",
+            "title": [
+              {"kind": "plainWord", "text": "smith"},
+              {"kind": "plainWord", "text": "almanac"}
+            ],
+            "publisher": "Harbor Press",
+            "date": {"status": "published", "date": {"year": 2019}}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "s_alice_1", "locator": {"kind": "single", "page": 10}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Alice Smith, Coastal Flora 10)",
+          "expectedItalics": ["Coastal Flora"]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "s_alice_1",
+          "plain": "Smith, Alice. The Coastal Flora. Harbor Press, 2020.",
+          "expectedItalics": ["The Coastal Flora"]
+        },
+        {
+          "recordId": "s_alice_2",
+          "plain": "———. Marine Algae. Harbor Press, 2022.",
+          "expectedItalics": ["Marine Algae"]
+        },
+        {
+          "recordId": "s_alice_ed",
+          "plain": "———, editor. Ocean Essays. Harbor Press, 2024.",
+          "expectedItalics": ["Ocean Essays"]
+        },
+        {
+          "recordId": "s_arthur",
+          "plain": "Smith, Arthur. Tidal Drift. North Press, 2021.",
+          "expectedItalics": ["Tidal Drift"]
+        },
+        {
+          "recordId": "s_noauth",
+          "plain": "Smith Almanac. Harbor Press, 2019.",
+          "expectedItalics": ["Smith Almanac"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_disambig_6_7_two_level_and_6_8_title",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "a1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Alice"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "coastal"},
+              {"kind": "plainWord", "text": "flora"}
+            ],
+            "publisher": "Harbor Press",
+            "date": {"status": "published", "date": {"year": 2020}}
+          },
+          {
+            "id": "a2",
+            "section": "5.100_journal",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Alice"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "urban"},
+              {"kind": "plainWord", "text": "kelp"}
+            ],
+            "containerTitle": "Marine Notes",
+            "date": {"status": "published", "date": {"year": 2022}}
+          },
+          {
+            "id": "ar1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Arthur"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "tidal"},
+              {"kind": "plainWord", "text": "drift"}
+            ],
+            "publisher": "North Press",
+            "date": {"status": "published", "date": {"year": 2021}}
+          },
+          {
+            "id": "bo1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "B.", "givenName": "Bob"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "reef"},
+              {"kind": "plainWord", "text": "zones"}
+            ],
+            "publisher": "South Press",
+            "date": {"status": "published", "date": {"year": 2023}}
+          },
+          {
+            "id": "p1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R.", "givenName": "Rina"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "harbor"},
+              {"kind": "plainWord", "text": "maps"}
+            ],
+            "publisher": "Bay Press",
+            "date": {"status": "published", "date": {"year": 2024}}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_full_book",
+            "mode": "parenthetical",
+            "items": [{"recordId": "a1", "locator": {"kind": "single", "page": 42}}]
+          },
+          {
+            "id": "c_full_art",
+            "mode": "parenthetical",
+            "items": [{"recordId": "a2", "locator": {"kind": "single", "page": 12}}]
+          },
+          {
+            "id": "c_labeled",
+            "mode": "parenthetical",
+            "items": [{"recordId": "ar1", "locator": {"kind": "custom", "text": "ch. 3"}}]
+          },
+          {
+            "id": "c_init_narr",
+            "mode": "narrative",
+            "items": [{"recordId": "bo1", "locator": {"kind": "single", "page": 18}}]
+          },
+          {
+            "id": "c_multi",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "p1", "locator": {"kind": "single", "page": 14}},
+              {"recordId": "bo1", "locator": {"kind": "single", "page": 18}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c_full_book",
+          "plain": "(Alice Smith, Coastal Flora 42)",
+          "expectedItalics": ["Coastal Flora"]
+        },
+        {
+          "id": "c_full_art",
+          "plain": "(Alice Smith, \"Urban Kelp\" 12)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c_labeled",
+          "plain": "(Arthur Smith, ch. 3)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c_init_narr",
+          "plain": "B. Smith (18)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c_multi",
+          "plain": "(Patel 14; B. Smith 18)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "p1",
+          "plain": "Patel, Rina. Harbor Maps. Bay Press, 2024.",
+          "expectedItalics": ["Harbor Maps"]
+        },
+        {
+          "recordId": "a1",
+          "plain": "Smith, Alice. Coastal Flora. Harbor Press, 2020.",
+          "expectedItalics": ["Coastal Flora"]
+        },
+        {
+          "recordId": "a2",
+          "plain": "———. \"Urban Kelp.\" Marine Notes, 2022.",
+          "expectedItalics": ["Marine Notes"]
+        },
+        {
+          "recordId": "ar1",
+          "plain": "Smith, Arthur. Tidal Drift. North Press, 2021.",
+          "expectedItalics": ["Tidal Drift"]
+        },
+        {
+          "recordId": "bo1",
+          "plain": "Smith, Bob. Reef Zones. South Press, 2023.",
+          "expectedItalics": ["Reef Zones"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_disambig_6_8_short_title_collision_warning",
+      "category": "disambiguation",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "col1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Vance", "initials": "T.", "givenName": "Tessa"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "coastal"},
+              {"kind": "plainWord", "text": "hydrology"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "volume"},
+              {"kind": "plainWord", "text": "one"}
+            ],
+            "publisher": "Bay Press",
+            "date": {"status": "published", "date": {"year": 2021}}
+          },
+          {
+            "id": "col2",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Vance", "initials": "T.", "givenName": "Tessa"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "coastal"},
+              {"kind": "plainWord", "text": "hydrology"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "volume"},
+              {"kind": "plainWord", "text": "two"}
+            ],
+            "publisher": "Bay Press",
+            "date": {"status": "published", "date": {"year": 2023}}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [{"recordId": "col1", "locator": {"kind": "single", "page": 11}}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Vance, Coastal Hydrology 11)",
+          "expectedItalics": ["Coastal Hydrology"]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "col1",
+          "plain": "Vance, Tessa. Coastal Hydrology: Volume One. Bay Press, 2021.",
+          "expectedItalics": ["Coastal Hydrology: Volume One"]
+        },
+        {
+          "recordId": "col2",
+          "plain": "———. Coastal Hydrology: Volume Two. Bay Press, 2023.",
+          "expectedItalics": ["Coastal Hydrology: Volume Two"]
+        }
+      ],
+      "expectedDiagnosticCodes": ["COLLIDING_SHORT_TITLE", "COLLIDING_SHORT_TITLE"]
+    },
+    {
+      "name": "mla9_secondary_qtd_in_6_77",
+      "category": "in_text",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "orig1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Zukofsky", "initials": "L.", "givenName": "Louis"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "notes"},
+              {"kind": "plainWord", "text": "on"},
+              {"kind": "plainWord", "text": "form"}
+            ],
+            "date": {"status": "published", "date": {"year": 1968}},
+            "secondaryOnly": true
+          },
+          {
+            "id": "sec1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Costello", "initials": "B.", "givenName": "Bonnie"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "poetic"},
+              {"kind": "plainWord", "text": "studies"}
+            ],
+            "publisher": "North Press",
+            "date": {"status": "published", "date": {"year": 2020}}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_paren",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "orig1", "secondaryOf": "sec1", "locator": {"kind": "single", "page": 78}}
+            ]
+          },
+          {
+            "id": "c_narr",
+            "mode": "narrative",
+            "items": [
+              {"recordId": "orig1", "secondaryOf": "sec1", "locator": {"kind": "single", "page": 78}}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c_paren",
+          "plain": "(qtd. in Costello 78)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c_narr",
+          "plain": "Zukofsky (qtd. in Costello 78)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "sec1",
+          "plain": "Costello, Bonnie. Poetic Studies. North Press, 2020.",
+          "expectedItalics": ["Poetic Studies"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_title_case_2_90_and_page_elision_2_138",
+      "category": "formatting",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "tc1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Larsen", "initials": "K.", "givenName": "Klara"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "bridge"},
+              {"kind": "plainWord", "text": "beneath"},
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "waves"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "a"},
+              {"kind": "plainWord", "text": "guide"},
+              {"kind": "plainWord", "text": "for"},
+              {"kind": "plainWord", "text": "up-to-date"},
+              {"kind": "plainWord", "text": "work"},
+              {"kind": "plainWord", "text": "to"}
+            ],
+            "publisher": "Bay Press",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "locator": {"kind": "numericRange", "start": 100, "finish": 105}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_100",
+            "mode": "parenthetical",
+            "items": [{"recordId": "tc1", "locator": {"kind": "numericRange", "start": 100, "finish": 105}}]
+          },
+          {
+            "id": "c_398",
+            "mode": "parenthetical",
+            "items": [{"recordId": "tc1", "locator": {"kind": "numericRange", "start": 398, "finish": 405}}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c_100",
+          "plain": "(Larsen 100–105)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c_398",
+          "plain": "(Larsen 398–405)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "tc1",
+          "plain": "Larsen, Klara. The Bridge beneath the Waves: A Guide for Up-to-Date Work To. Bay Press, 2024, pp. 100–105.",
+          "expectedItalics": ["The Bridge beneath the Waves: A Guide for Up-to-Date Work To"]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_refused_5_131_and_5_132",
+      "category": "refusal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "xref1",
+            "section": "5.131",
+            "title": [{"kind": "plainWord", "text": "Cross"}, {"kind": "plainWord", "text": "reference"}]
+          },
+          {
+            "id": "ann1",
+            "section": "5.132",
+            "title": [{"kind": "plainWord", "text": "Annotated"}, {"kind": "plainWord", "text": "entry"}]
+          }
+        ],
+        "clusters": [
+          {"id": "c_ref", "mode": "parenthetical", "items": [{"recordId": "xref1"}]}
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": [],
+      "expectedBibliography": [],
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECTION", "UNSUPPORTED_SECTION"]
+    }
+  ]
+}
