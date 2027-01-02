@@ -29,3 +29,6 @@ import CampCite.IEEE.Sections.II_T_Websites
 import CampCite.IEEE.Bibliography
 import CampCite.IEEE.Audit
 import CampCite.IEEE.Plan
+import CampCite.IEEE.Proofs.Numbering
+import CampCite.IEEE.Proofs.Totality
+import CampCite.IEEE.Proofs.NonInterference

@@ -24,9 +24,11 @@ CONTRACT_FILES = (
     "contracts/ctr13-wire-schema.json",
     "contracts/apa7-wire-schema.json",
     "contracts/harvard-au-wire-schema.json",
+    "contracts/ieee-wire-schema.json",
     "contracts/ctr13-traceability.json",
     "contracts/apa7-traceability.json",
     "contracts/harvard-au-traceability.json",
+    "contracts/ieee-traceability.json",
 )
 DEFAULT_MAX_STAMP_AGE = 3600
 MAX_FUTURE_SKEW = 60

@@ -207,7 +207,7 @@ class TestReleaseWorkflow(unittest.TestCase):
             with self.subTest(ref=ref):
                 self.assertRegex(ref, SHA_PIN_RE)
 
-    def test_uploads_all_six_contract_json_assets(self) -> None:
+    def test_uploads_all_eight_contract_json_assets(self) -> None:
         jobs = _parse_workflow_jobs(RELEASE_YML.read_text(encoding="utf-8"))
         publish = jobs["publish-draft-release"]
         match = re.search(r"assets=\(\s*(.*?)\s*\)", publish, re.DOTALL)
@@ -220,6 +220,8 @@ class TestReleaseWorkflow(unittest.TestCase):
             "contracts/apa7-traceability.json",
             "contracts/harvard-au-wire-schema.json",
             "contracts/harvard-au-traceability.json",
+            "contracts/ieee-wire-schema.json",
+            "contracts/ieee-traceability.json",
         }
         self.assertTrue(expected_contracts.issubset(listed), f"missing: {sorted(expected_contracts - listed)}")
         self.assertIn("release-staging/camp-cite-cli-linux-arm64", listed)

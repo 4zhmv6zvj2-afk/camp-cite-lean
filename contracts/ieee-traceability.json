@@ -1,0 +1,871 @@
+{
+  "schemaVersion": 1,
+  "handbook": "IEEE Reference Guide (IEEE Publication Operations, V 3.28.2025)",
+  "basesCovered": [
+    "ieee_official"
+  ],
+  "copyrightNotice": "Structural TOC and official IEEE Reference Guide (V 3.28.2025) rule metadata only; zero verbatim copyrighted handbook prose or worked examples.",
+  "entries": [
+    {
+      "id": "I.A",
+      "basis": "ieee_official",
+      "kind": "rule",
+      "title": "Citation-order numbering, contiguous [1]..[n], first-appearance ordering, ascending cluster sorting, and no en-dash ranges",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/IEEE/SecI_Numbering.lean",
+      "proofModule": "CampCite/IEEE/Proofs/Numbering.lean",
+      "proofNames": [
+        "orderedBibliography_contiguous",
+        "orderedBibliography_pos",
+        "firstOccs_is_min_pos",
+        "lookupRecord_of_nodup",
+        "orderedBibliography_nodup_ids",
+        "orderedBibliography_injective_num",
+        "lookupNumber_of_mem_ordered",
+        "lookupNumber_injective",
+        "lookupNumber_none_of_not_ordered",
+        "prepareClusterItems_sorted",
+        "parenthetical_no_en_dash_range_separator"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "I.B",
+        "II.M",
+        "II.B"
+      ],
+      "notes": "IEEE Reference Guide §I.A (pp. 3–4): citation-order numbering [1]..[n], uncited records appended in input order, bracketed multi-item clusters separated by ', ' with no en-dash range collapsing."
+    },
+    {
+      "id": "I.B",
+      "basis": "ieee_official",
+      "kind": "rule",
+      "title": "In-text narrative/parenthetical citations, totality, clean normalized runs, [k] prefix, and refusal semantics",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/IEEE/SecI_InText.lean",
+      "proofModule": "CampCite/IEEE/Proofs/Totality.lean",
+      "proofNames": [
+        "renderNumberedReference_isNormalized",
+        "renderNumberedReference_starts_with_bracket_plain",
+        "planDocument_clusters_allClean",
+        "planDocument_bib_allClean",
+        "planDocument_clusters_normalized",
+        "planDocument_bib_normalized",
+        "refused_yields_refused",
+        "refused_clusters_empty",
+        "refused_bib_empty",
+        "refused_emits_diagnostic"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "I.A",
+        "II_authors"
+      ],
+      "notes": "IEEE Reference Guide §I.B (p. 4): clean normalized StyledText across all clusters and references, [k] plain prefix on every non-empty bibliography entry, and fail-closed refusal semantics."
+    },
+    {
+      "id": "II_authors",
+      "basis": "ieee_official",
+      "kind": "rule",
+      "title": "Author formatting and roman et al. cutoffs (3+ in-text narrative, 7+ or hasEtAl in References)",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/IEEE/FormatCommon.lean",
+      "proofModule": "CampCite/IEEE/Proofs/Numbering.lean",
+      "proofNames": [
+        "narrativeLeadSegments_three_plus_et_al",
+        "narrativeLeadSegments_two_authors_and",
+        "joinNamesIEEE_seven_plus_et_al",
+        "joinNamesIEEE_hasEtAl_true",
+        "joinNamesIEEE_six_authors_no_et_al"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "I.B",
+        "II.M"
+      ],
+      "notes": "IEEE Reference Guide §II (p. 5): dotted spaced initials before surname, no comma before suffix, Oxford comma for 3–6 authors, roman et al. for 3+ in-text and 7+ in References."
+    },
+    {
+      "id": "II_dates",
+      "basis": "ieee_official",
+      "kind": "rule",
+      "title": "IEEE abbreviated months (undotted May, dotted other 11 months) and (n.d.) non-doubling",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/IEEE/FormatDates.lean",
+      "proofModule": "CampCite/IEEE/Proofs/Totality.lean",
+      "proofNames": [
+        "formatDateInParensIEEE_no_double_parens",
+        "monthAbbrevIEEE_may_no_period",
+        "monthAbbrevIEEE_other_months_dotted"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "II.M",
+        "II.C_online_paper",
+        "II.O"
+      ],
+      "notes": "IEEE Reference Guide §II–III: Jan., Feb., Mar., Apr., May (no period), Jun., Jul., Aug., Sep., Oct., Nov., Dec.; parenthesized undated slots emit (n.d.) without double parentheses."
+    },
+    {
+      "id": "III",
+      "basis": "ieee_official",
+      "kind": "rule",
+      "title": "Online access tail (Accessed, doi, [Online]. Available: URL with no trailing period)",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/IEEE/SecIII_Online.lean",
+      "proofModule": "CampCite/IEEE/Proofs/Totality.lean",
+      "proofNames": [
+        "displayDoiIEEE_useDoiUrl_true",
+        "appendOnlineTail_print_ensures_period"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "II.E",
+        "II.M",
+        "II.T"
+      ],
+      "notes": "IEEE Reference Guide §III (pp. 22–23): canonical Accessed / doi / [Online]. Available: URL ordering; strips doi.org prefix unless useDoiUrl=true; terminal period on print/DOI tails and omitted after URL."
+    },
+    {
+      "id": "II_non_interference",
+      "basis": "ieee_official",
+      "kind": "rule",
+      "title": "Intra-style record field non-interference across unrelated IEEE sections",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/IEEE/Bibliography.lean",
+      "proofModule": "CampCite/IEEE/Proofs/NonInterference.lean",
+      "proofNames": [
+        "book_ignores_unused_fields",
+        "periodical_ignores_unused_fields",
+        "standard_ignores_legal_and_patent_fields",
+        "blog_ignores_conference_patent_and_legal_fields",
+        "dataset_ignores_legal_patent_and_conference_fields",
+        "arxiv_ignores_patent_standard_and_legal_fields",
+        "narrative_ignores_unused_bib_fields"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "II.A",
+        "II.B",
+        "II.E",
+        "II.M",
+        "II.P",
+        "II.S_arxiv"
+      ],
+      "notes": "Universal proofs that unused type-specific fields do not alter unrelated IEEE reference or narrative formatters."
+    },
+    {
+      "id": "II.A",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Blogs (IEEE §II.A, PDF p. 5)",
+      "status": "implemented",
+      "constructor": ".secII_A_blog",
+      "module": "CampCite/IEEE/Sections/II_A_Blogs.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "blog",
+      "crossRefs": [
+        "II_authors",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.A (PDF p. 5).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_a_blog_online"
+      ]
+    },
+    {
+      "id": "II.B",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Books (IEEE §II.B, PDF p. 5)",
+      "status": "implemented",
+      "constructor": ".secII_B_book",
+      "module": "CampCite/IEEE/Sections/II_B_Books.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "book",
+      "crossRefs": [
+        "II_authors",
+        "II.B_chapter"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.B (PDF p. 5).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_b_book_edition_pages"
+      ]
+    },
+    {
+      "id": "II.B_chapter",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Book chapters (IEEE §II.B, PDF p. 6)",
+      "status": "implemented",
+      "constructor": ".secII_B_book_chapter",
+      "module": "CampCite/IEEE/Sections/II_B_Books.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "book_chapter",
+      "crossRefs": [
+        "II.B"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.B (PDF p. 6).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_b_book_chapter"
+      ]
+    },
+    {
+      "id": "II.C_presented",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Presented conference papers (IEEE §II.C, PDF p. 7)",
+      "status": "implemented",
+      "constructor": ".secII_C_presented",
+      "module": "CampCite/IEEE/Sections/II_C_Conferences.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "conference_paper",
+      "crossRefs": [
+        "II.C_proceedings",
+        "II_dates"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.C (PDF p. 7).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_c_presented_paper"
+      ]
+    },
+    {
+      "id": "II.C_proceedings",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Published conference proceedings papers (IEEE §II.C, PDF p. 8)",
+      "status": "implemented",
+      "constructor": ".secII_C_proceedings",
+      "module": "CampCite/IEEE/Sections/II_C_Conferences.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "conference_paper",
+      "crossRefs": [
+        "II.C_presented",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.C (PDF p. 8).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_c_proceedings_doi",
+        "ieee_ii_c_proceedings_editors",
+        "ieee_ii_c_proceedings_series_vol_ed_location",
+        "ieee_ii_c_proceedings_year_in_title_online"
+      ]
+    },
+    {
+      "id": "II.C_online_paper",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Online conference papers (IEEE §II.C, PDF p. 9)",
+      "status": "implemented",
+      "constructor": ".secII_C_online_paper",
+      "module": "CampCite/IEEE/Sections/II_C_Conferences.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "conference_paper",
+      "crossRefs": [
+        "II.C_proceedings",
+        "II_dates",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.C (PDF p. 9).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_c_online_paper",
+        "ieee_ii_c_online_paper_nodate_no_double_parens"
+      ]
+    },
+    {
+      "id": "II.D",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Courses (IEEE §II.D, PDF p. 9)",
+      "status": "implemented",
+      "constructor": ".secII_D_course",
+      "module": "CampCite/IEEE/Sections/II_D_Course.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "course",
+      "crossRefs": [
+        "II.D_coursepack",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.D (PDF p. 9).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_d_course_online"
+      ]
+    },
+    {
+      "id": "II.D_coursepack",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Coursepacks (IEEE §II.D, PDF p. 10)",
+      "status": "implemented",
+      "constructor": ".secII_D_coursepack",
+      "module": "CampCite/IEEE/Sections/II_D_Course.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "course",
+      "crossRefs": [
+        "II.D"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.D (PDF p. 10).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_d_coursepack"
+      ]
+    },
+    {
+      "id": "II.E",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Datasets (IEEE §II.E, PDF p. 10)",
+      "status": "implemented",
+      "constructor": ".secII_E_dataset",
+      "module": "CampCite/IEEE/Sections/II_E_Datasets.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "dataset",
+      "crossRefs": [
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.E (PDF p. 10).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_e_dataset_distributed_by_url",
+        "ieee_ii_e_dataset_doi_and_resolver",
+        "ieee_ii_e_dataset_quote_comma_clean_before_url"
+      ]
+    },
+    {
+      "id": "II.F",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Handbooks (IEEE §II.F, PDF p. 11)",
+      "status": "implemented",
+      "constructor": ".secII_F_handbook",
+      "module": "CampCite/IEEE/Sections/II_F_Handbooks.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "book",
+      "crossRefs": [
+        "II.I_print"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.F (PDF p. 11).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_f_handbook"
+      ]
+    },
+    {
+      "id": "II.G_notes",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Lecture notes (IEEE §II.G, PDF p. 12)",
+      "status": "implemented",
+      "constructor": ".secII_G_lecture_notes",
+      "module": "CampCite/IEEE/Sections/II_G_Lectures.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "lecture",
+      "crossRefs": [
+        "II.G_online"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.G (PDF p. 12).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_g_lecture_notes_medium"
+      ]
+    },
+    {
+      "id": "II.G_online",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Online lectures (IEEE §II.G, PDF p. 12)",
+      "status": "implemented",
+      "constructor": ".secII_G_lecture_online",
+      "module": "CampCite/IEEE/Sections/II_G_Lectures.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "lecture",
+      "crossRefs": [
+        "II.G_notes",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.G (PDF p. 12).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_g_lecture_online"
+      ]
+    },
+    {
+      "id": "II.H_case",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Legal court cases (IEEE §II.H, PDF p. 12)",
+      "status": "implemented",
+      "constructor": ".secII_H_case",
+      "module": "CampCite/IEEE/Sections/II_H_Legal.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "case_law",
+      "crossRefs": [
+        "II.H_law",
+        "I.B"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.H (PDF p. 12).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_h_case_supreme_court_and_narrative_italic",
+        "ieee_ii_h_case_lower_court_italic_reporter"
+      ]
+    },
+    {
+      "id": "II.H_law",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Legal statutes and laws (IEEE §II.H, PDF p. 12)",
+      "status": "implemented",
+      "constructor": ".secII_H_law",
+      "module": "CampCite/IEEE/Sections/II_H_Legal.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "legislation",
+      "crossRefs": [
+        "II.H_case"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.H (PDF p. 12).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_h_law_us_code_and_statutes"
+      ]
+    },
+    {
+      "id": "II.I_print",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Print manuals (IEEE §II.I, PDF p. 13)",
+      "status": "implemented",
+      "constructor": ".secII_I_manual_print",
+      "module": "CampCite/IEEE/Sections/II_I_Manuals.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "manual",
+      "crossRefs": [
+        "II.I_online",
+        "II.F"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.I (PDF p. 13).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_i_manual_print"
+      ]
+    },
+    {
+      "id": "II.I_online",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Online manuals (IEEE §II.I, PDF p. 13)",
+      "status": "implemented",
+      "constructor": ".secII_I_manual_online",
+      "module": "CampCite/IEEE/Sections/II_I_Manuals.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "manual",
+      "crossRefs": [
+        "II.I_print",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.I (PDF p. 13).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_i_manual_online"
+      ]
+    },
+    {
+      "id": "II.J",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Newspapers and news articles (IEEE §II.J, PDF p. 13)",
+      "status": "implemented",
+      "constructor": ".secII_J_news",
+      "module": "CampCite/IEEE/Sections/II_J_News.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "news_article",
+      "crossRefs": [
+        "II_dates",
+        "I.A"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.J (PDF p. 13).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_j_news_print_and_online_question",
+        "ieee_numbering_first_appearance_no_en_dash_and_uncited",
+        "ieee_narrative_three_plus_et_al_and_suppress_author_dedup",
+        "ieee_diag_secondary_citation",
+        "ieee_diag_duplicate_record_ids",
+        "ieee_diag_unknown_record_id"
+      ]
+    },
+    {
+      "id": "II.K",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Online videos (IEEE §II.K, PDF p. 14)",
+      "status": "implemented",
+      "constructor": ".secII_K_online_video",
+      "module": "CampCite/IEEE/Sections/II_K_OnlineVideo.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "audiovisual",
+      "crossRefs": [
+        "II_dates",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.K (PDF p. 14).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_k_online_video"
+      ]
+    },
+    {
+      "id": "II.L",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Patents (IEEE §II.L, PDF p. 14)",
+      "status": "implemented",
+      "constructor": ".secII_L_patent",
+      "module": "CampCite/IEEE/Sections/II_L_Patent.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "patent",
+      "crossRefs": [
+        "II.L_online",
+        "II_dates"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.L (PDF p. 14).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_l_patent_us_and_foreign"
+      ]
+    },
+    {
+      "id": "II.L_online",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Online patents (IEEE §II.L, PDF p. 14)",
+      "status": "implemented",
+      "constructor": ".secII_L_patent_online",
+      "module": "CampCite/IEEE/Sections/II_L_Patent.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "patent",
+      "crossRefs": [
+        "II.L",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.L (PDF p. 14).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_l_patent_online"
+      ]
+    },
+    {
+      "id": "II.M",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Periodicals / journal articles (IEEE §II.M, PDF p. 14)",
+      "status": "implemented",
+      "constructor": ".secII_M_periodical",
+      "module": "CampCite/IEEE/Sections/II_M_Periodicals.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "journal_article",
+      "crossRefs": [
+        "II_authors",
+        "II_dates",
+        "III",
+        "II.M_virtual_journal"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.M (PDF pp. 14–17).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_m_periodical_dual_month_artno_doi"
+      ]
+    },
+    {
+      "id": "II.M_virtual_journal",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Virtual journals (IEEE §II.M, PDF p. 17)",
+      "status": "implemented",
+      "constructor": ".secII_M_virtual_journal",
+      "module": "CampCite/IEEE/Sections/II_M_Periodicals.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "journal_article",
+      "crossRefs": [
+        "II.M",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.M (PDF p. 17).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_m_virtual_journal_multi_editors",
+        "ieee_ii_m_virtual_journal_single_editor",
+        "ieee_ii_m_virtual_journal_authorless"
+      ]
+    },
+    {
+      "id": "II.N",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Technical reports (IEEE §II.N, PDF p. 17)",
+      "status": "implemented",
+      "constructor": ".secII_N_report",
+      "module": "CampCite/IEEE/Sections/II_N_Reports.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "report",
+      "crossRefs": [
+        "II_dates",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.N (PDF pp. 17–18).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_n_report_print_tech_rep",
+        "ieee_ii_n_report_dept_memo_full_date",
+        "ieee_ii_n_report_contract_volume_nested",
+        "ieee_ii_n_report_online_white_paper",
+        "ieee_ii_n_report_online_accessed_no_pub_date",
+        "ieee_ii_n_report_default_rep_prefix_and_vol",
+        "ieee_ii_n_report_authorless_online_company_accessed"
+      ]
+    },
+    {
+      "id": "II.O",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Software (IEEE §II.O, PDF p. 18)",
+      "status": "implemented",
+      "constructor": ".secII_O_software",
+      "module": "CampCite/IEEE/Sections/II_O_Software.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "software",
+      "crossRefs": [
+        "II_dates",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.O (PDF pp. 18–19).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_o_software_et_al_online",
+        "ieee_ii_o_software_authorless_repo_version_doi",
+        "ieee_ii_o_software_offline_basic",
+        "ieee_ii_o_software_nodate_no_double_parens"
+      ]
+    },
+    {
+      "id": "II.P",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Technical standards (IEEE §II.P, PDF p. 20)",
+      "status": "implemented",
+      "constructor": ".secII_P_standard",
+      "module": "CampCite/IEEE/Sections/II_P_Standards.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "standard",
+      "crossRefs": [
+        "II_dates",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.P (PDF p. 20).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_p_standard_corporate_author_location",
+        "ieee_ii_p_standard_embedded_year_nodate",
+        "ieee_ii_p_standard_online_may",
+        "ieee_n_t_multi_section_first_appearance_numbering"
+      ]
+    },
+    {
+      "id": "II.Q",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Theses and dissertations (IEEE §II.Q, PDF p. 20)",
+      "status": "implemented",
+      "constructor": ".secII_Q_thesis",
+      "module": "CampCite/IEEE/Sections/II_Q_Theses.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "thesis",
+      "crossRefs": [
+        "II_dates",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.Q (PDF p. 20).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_q_thesis_phd_dissertation_print",
+        "ieee_ii_q_thesis_ms_with_report_number",
+        "ieee_ii_q_thesis_online_honors_phd_thesis_wording",
+        "ieee_ii_q_thesis_missing_title_needs_input"
+      ]
+    },
+    {
+      "id": "II.R",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "U.S. Government documents (IEEE §II.R, PDF p. 21)",
+      "status": "implemented",
+      "constructor": ".secII_R_us_government",
+      "module": "CampCite/IEEE/Sections/II_R_USGovernment.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "government_document",
+      "crossRefs": [
+        "II_dates",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.R (PDF p. 21).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_r_us_government_house_resolution_repository",
+        "ieee_ii_r_us_government_online_url"
+      ]
+    },
+    {
+      "id": "II.S_private_comm",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Private communications (IEEE §II.S, PDF p. 21)",
+      "status": "implemented",
+      "constructor": ".secII_S_private_comm",
+      "module": "CampCite/IEEE/Sections/II_S_Unpublished.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "unpublished",
+      "crossRefs": [
+        "II.S_unpublished",
+        "II_dates"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.S (PDF p. 21): numbered reference entry.",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_s_private_comm_numbered",
+        "ieee_ii_s_private_comm_missing_creator"
+      ]
+    },
+    {
+      "id": "II.S_unpublished",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Unpublished works and submitted manuscripts (IEEE §II.S, PDF p. 21)",
+      "status": "implemented",
+      "constructor": ".secII_S_unpublished",
+      "module": "CampCite/IEEE/Sections/II_S_Unpublished.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "unpublished",
+      "crossRefs": [
+        "II.S_private_comm",
+        "II.S_arxiv"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.S (PDF p. 21).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_s_unpublished_manuscript",
+        "ieee_ii_s_unpublished_repository_paper_no",
+        "ieee_ii_s_unpublished_submitted_status"
+      ]
+    },
+    {
+      "id": "II.S_arxiv",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "arXiv preprints (IEEE §II.S, PDF p. 21)",
+      "status": "implemented",
+      "constructor": ".secII_S_preprint_arxiv",
+      "module": "CampCite/IEEE/Sections/II_S_Unpublished.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "preprint",
+      "crossRefs": [
+        "II.S_unpublished",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.S (PDF p. 21).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_s_arxiv_four_authors_suffix_auto_prefix",
+        "ieee_ii_s_arxiv_explicit_prefix_no_duplication",
+        "ieee_ii_s_arxiv_missing_id_needs_input",
+        "ieee_n_t_multi_section_first_appearance_numbering"
+      ]
+    },
+    {
+      "id": "II.T",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Websites (IEEE §II.T, PDF p. 22)",
+      "status": "implemented",
+      "constructor": ".secII_T_website",
+      "module": "CampCite/IEEE/Sections/II_T_Websites.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "webpage",
+      "crossRefs": [
+        "II.T_social",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.T (PDF p. 22).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_t_website_single_author",
+        "ieee_ii_t_website_two_authors_question_title",
+        "ieee_ii_t_website_authorless",
+        "ieee_n_t_multi_section_first_appearance_numbering"
+      ]
+    },
+    {
+      "id": "II.T_social",
+      "basis": "ieee_official",
+      "kind": "leaf",
+      "title": "Social media posts (IEEE §II.T, PDF p. 22)",
+      "status": "implemented",
+      "constructor": ".secII_T_social_media",
+      "module": "CampCite/IEEE/Sections/II_T_Websites.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "social_media",
+      "crossRefs": [
+        "II.T",
+        "III"
+      ],
+      "notes": "IEEE Reference Guide V 3.28.2025 §II.T (PDF p. 22).",
+      "goldenFile": "Tests/IEEEGoldenVectors.json",
+      "goldenVectors": [
+        "ieee_ii_t_social_media_post"
+      ]
+    }
+  ]
+}

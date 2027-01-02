@@ -15,7 +15,7 @@ private theorem isCleanChars_flatMap_chars (xs : List CleanText) :
 def concatCleanLinear (xs : List CleanText) : CleanText :=
   ⟨xs.flatMap CleanText.chars, isCleanChars_flatMap_chars xs⟩
 
-private def intersperseClean (sep : CleanText) : List CleanText → List CleanText
+def intersperseClean (sep : CleanText) : List CleanText → List CleanText
   | [] => []
   | [x] => [x]
   | x :: xs => x :: sep :: intersperseClean sep xs

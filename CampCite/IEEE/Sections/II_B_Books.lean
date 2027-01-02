@@ -64,13 +64,7 @@ def formatBook (r : IEEERecord) : List IEEESegment :=
   SecIII_Online.appendOnlineTail s7 r
 
 def formatBookChapter (r : IEEERecord) : List IEEESegment :=
-  let authTxt := joinContributorsIEEE r.hasEtAl r.creators
-  let chapTxt := quoteWithComma (renderTitleSentenceIEEE r.titlePreserveCase r.title)
-  let s0 : List IEEESegment :=
-    if authTxt.isEmpty then
-      if chapTxt.isEmpty then [] else [.plain chapTxt]
-    else if chapTxt.isEmpty then [.plain authTxt]
-    else [.plain (concatCleanLinear [authTxt, ct ", ", chapTxt])]
+  let s0 := authorQuotedTitleSegs r
   let bookTxt := r.containerTitle.map (fun c => stripStrayTrailingPeriod c.text)
     |>.bind (fun t => if t.isEmpty then none else some t)
   let s1 := match bookTxt with

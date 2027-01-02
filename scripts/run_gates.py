@@ -224,7 +224,7 @@ def _build_steps(py: str) -> list[tuple[str, list[str], str]]:
         ("Gate 3: Compiled Environment axiom & purity audit", [py, "scripts/check_axioms.py", "--verbose"],
          "Remove extra axioms, escape hatches (sorry/native_decide/partial/opaque/extern/csimp/panic), or pure-compartment IO."),
         ("Gate 4: Compartment DAG, deps & orphan check", [py, "scripts/check_compartments.py"],
-         "Restore one-way imports (CLI -> Export -> {CTR13, APA7, HarvardAU} -> Core, zero CTR13/APA7/HarvardAU cross-imports), remove Lean.*/unapproved Std.* imports, and avoid orphans."),
+         "Restore one-way imports (CLI -> Export -> {CTR13, APA7, HarvardAU, IEEE} -> Core, zero CTR13/APA7/HarvardAU/IEEE cross-imports), remove Lean.*/unapproved Std.* imports, and avoid orphans."),
         ("Gate 5: File sizes & LOC ceiling", [py, "scripts/check_file_sizes.py"],
          "Split oversized files by section/module rather than golfing; keep AGENTS.md <= 2 KB."),
         ("Gate 6: Hygiene & git history check", [py, "scripts/check_hygiene.py"],
@@ -256,6 +256,8 @@ def _build_steps(py: str) -> list[tuple[str, list[str], str]]:
          "Align contracts/apa7-traceability.json with CampCite/APA7/Section.lean, Proofs/*.lean, and Tests/APAGoldenVectors.json."),
         ("Gate 9c: Harvard AU traceability ledger parity", [py, "scripts/check_harvard_au_traceability.py", "--strict-freeze"],
          "Align contracts/harvard-au-traceability.json with CampCite/HarvardAU/Section.lean, Proofs/*.lean, and Tests/HarvardAUGoldenVectors.json."),
+        ("Gate 9d: IEEE traceability ledger parity", [py, "scripts/check_ieee_traceability.py", "--strict-freeze"],
+         "Align contracts/ieee-traceability.json with CampCite/IEEE/Section.lean, Proofs/*.lean, and Tests/IEEEGoldenVectors.json."),
         ("Gate 10: Release version, changelog & contract parity", [py, "scripts/check_release_version.py"],
          "Align lakefile.toml version, CHANGELOG.md dated release heading, and contracts/*.json schemaVersion."),
     ]
@@ -322,6 +324,7 @@ def main(argv: list[str] | None = None) -> int:
     trace_line = _extract_line(results, "Gate 9:", "check_traceability:", "check_traceability passed")
     apa_trace_line = _extract_line(results, "Gate 9b:", "check_apa7_traceability:", "check_apa7_traceability passed")
     au_trace_line = _extract_line(results, "Gate 9c:", "check_harvard_au_traceability:", "check_harvard_au_traceability passed")
+    ieee_trace_line = _extract_line(results, "Gate 9d:", "check_ieee_traceability:", "check_ieee_traceability passed")
     release_line = _extract_line(results, "Gate 10:", "check_release_version:", "check_release_version passed")
     integrity_line = _extract_line(results, "Gate 7b:", "check_test_integrity:", "check_test_integrity passed")
     try:
@@ -339,6 +342,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"- Sections covered: {trace_line}")
     print(f"- APA 7th coverage: {apa_trace_line}")
     print(f"- Harvard AU coverage: {au_trace_line}")
+    print(f"- IEEE coverage: {ieee_trace_line}")
     print(f"- Wire contract & CLI vectors: {wire_line}")
     for title, line in golden_lines:
         print(f"- {title}: {line}")

@@ -70,6 +70,39 @@ _CTR_FALLBACKS = (
     ("venue", "conferenceLocation"),
     ("publisher", "institution"),
 )
+_IEEE_KEYS = (
+    "translators",
+    "hasEtAl",
+    "conferenceDate",
+    "pubStatus",
+    "titlePreserveCase",
+    "shortTitle",
+    "originalLanguage",
+    "series",
+    "partLabel",
+    "chapterNumber",
+    "sectionNumber",
+    "articleNumber",
+    "institution",
+    "department",
+    "conferenceName",
+    "conferenceLocation",
+    "reportNumber",
+    "paperNumber",
+    "patentNumber",
+    "standardNumber",
+    "version",
+    "repository",
+    "medium",
+    "genre",
+    "courseCode",
+    "semester",
+    "arxivId",
+    "legalCitation",
+    "court",
+    "note",
+    "useDoiUrl",
+)
 _STYLE_EXTRA = {
     "apa7": (
         "originalDate",
@@ -118,6 +151,16 @@ def adapt_record(
             rec["creators"] = [{"kind": "organisation", "name": rec["publisher"]}]
         if "formatTag" not in rec and section == "G2.2":
             rec["formatTag"] = "preprint"
+        return rec
+    if style == "ieee":
+        rec.pop("inTextOnly", None)
+        rec.update({k: merged[k] for k in _IEEE_KEYS if k in merged})
+        if "repository" not in rec and "archive" in merged:
+            rec["repository"] = merged["archive"]
+        if "containerTitle" not in rec and "medium" in merged and section == "II.T_social":
+            rec["containerTitle"] = merged["medium"]
+        if "standardNumber" not in rec and section == "II.P" and "partLabel" in merged:
+            rec["standardNumber"] = merged["partLabel"]
         return rec
     rec.update({k: merged[k] for k in (*_APA_AU_KEYS, *_STYLE_EXTRA[style]) if k in merged})
     if "containerTitle" not in rec and "medium" in merged:
