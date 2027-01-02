@@ -30,7 +30,9 @@ def formatStandard (r : IEEERecord) : List IEEESegment :=
     |>.bind (fun t => if t.isEmpty then none else some t)
   let s3 := addCommaPlain s2 placeOpt
   let (dateTxt, isNoDate) := formatDateStatusIEEE r.date r.pubStatus
-  let omitNoDate := isNoDate && stdOpt.isSome
+  let omitNoDate := isNoDate && match stdOpt with
+    | some s => containsFourDigitYear s
+    | none => false
   let s4 :=
     if omitNoDate then s3
     else if isNoDate then appendPeriodSegs s3 [.plain dateTxt]

@@ -3,7 +3,7 @@
 [![CI](https://github.com/4zhmv6zvj2-afk/camp-cite-lean/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/4zhmv6zvj2-afk/camp-cite-lean/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-A referencing engine written in Lean 4 supporting UK Harvard (*Cite Them Right*, 13th ed., 2025), APA 7th edition, and Australian Harvard (UNSW). It formats your sources into in-text citations and a reference list. If a source type needs manual judgment or is not supported, it refuses instead of guessing.
+A referencing engine written in Lean 4 supporting UK Harvard (*Cite Them Right*, 13th ed., 2025), APA 7th edition, Australian Harvard (UNSW), and IEEE (*IEEE Reference Guide*, V 3.28.2025). It formats your sources into in-text citations and a reference list. If a source type needs manual judgment or is not supported, it refuses instead of guessing.
 
 It is free and open source under Apache-2.0. No account, sign-in, subscription, or ads, and it runs offline on Apple Silicon Macs, Windows (x64), and Linux (x64).
 
@@ -11,12 +11,13 @@ It is free and open source under Apache-2.0. No account, sign-in, subscription, 
 
 The formatting rules for each style are written in Lean 4, a programming language that also checks mathematical proofs. Accuracy rests on two checks:
 
-1. Lean 4 mathematically proves universal structural guarantees over valid inputs — sorting and ordering, BST lookup, suffix disambiguation, clean/normalized style runs, safe JSON wire encoding and decoding, and refusing unsupported source types instead of guessing — while per-source-type worked examples are verified end-to-end against the compiled `camp-cite-cli` binary via synthetic JSON golden vector suites (`Tests/CoreGoldenVectors.json`, `Tests/CTR13LeafVectors.json`, `Tests/APAGoldenVectors.json`, and `Tests/HarvardAUGoldenVectors.json`). It does not prove every style-book rule across all possible inputs.
-2. Each style's rules are written against its published guide (*Cite Them Right* 13th ed., APA 7th ed., and the UNSW Harvard guide) and tested locally against private official-guide example sets (kept off GitHub for copyright reasons) alongside the public synthetic cross-style bank. Latest check (2026-12-30):
+1. Lean 4 mathematically proves universal structural guarantees over valid inputs — sorting and ordering, BST lookup, suffix disambiguation, citation-order numbering, clean/normalized style runs, safe JSON wire encoding and decoding, and refusing unsupported source types instead of guessing — while per-source-type worked examples are verified end-to-end against the compiled `camp-cite-cli` binary via synthetic JSON golden vector suites (`Tests/CoreGoldenVectors.json`, `Tests/CTR13LeafVectors.json`, `Tests/APAGoldenVectors.json`, `Tests/HarvardAUGoldenVectors.json`, and `Tests/IEEEGoldenVectors.json`). It does not prove every style-book rule across all possible inputs.
+2. Each style's rules are written against its published guide (*Cite Them Right* 13th ed., APA 7th ed., the UNSW Harvard guide, and the *IEEE Reference Guide* V 3.28.2025) and tested locally against private official-guide example sets (kept off GitHub for copyright reasons) alongside the public synthetic cross-style bank. Latest check (2027-01-02):
    - **UK Harvard (*Cite Them Right* 13th ed.):** `264/264` local official-guide check across all `200/200` named leaves.
    - **APA 7th:** `192/192` unified local official-guide check across all `37/37` named leaves.
    - **UNSW Australian Harvard:** `100/100` unified local official-guide check across all `25/25` named leaves (16 UNSW official + 9 AGPS/Style Manual, APA 7th, and AGLC4 fallback adaptations).
-   - **Public synthetic cross-style bank:** `57/57` across all 3 styles.
+   - **IEEE (*IEEE Reference Guide*, V 3.28.2025):** `143/143` local official-guide check across all `32/32` named leaves (`II.A`–`II.T`) plus §I.A/§I.B in-text citations.
+   - **Public synthetic cross-style bank:** `74/74` supported across all 4 styles (`2` marked unsupported for IEEE — generative-AI chat and feature film — where the official guide defines no reference format).
 
 Always check your final reference list against your university's own guidelines before submitting.
 

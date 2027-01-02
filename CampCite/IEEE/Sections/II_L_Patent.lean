@@ -60,7 +60,10 @@ def formatPatentOnline (r : IEEERecord) : List IEEESegment :=
   let med := match r.medium with
     | some m => m
     | none => ct "Online"
-  SecIII_Online.appendOnlineTailWithMedium s3 r med false
+  let repoOpt := r.repository.map stripStrayTrailingPeriod
+    |>.bind (fun t => if t.isEmpty then none else some t)
+  let targetOpt := (r.url.map (fun u => u.raw)) <|> repoOpt
+  SecIII_Online.appendAvailabilityTail s3 r targetOpt med false
 
 def diagnosePatent (r : IEEERecord) : List Diagnostic :=
   let titleDiag :=
@@ -76,7 +79,7 @@ def diagnosePatent (r : IEEERecord) : List Diagnostic :=
 def diagnosePatentOnline (r : IEEERecord) : List Diagnostic :=
   let base := diagnosePatent r
   let urlDiag :=
-    if r.url.isNone && r.doi.isNone then
+    if r.url.isNone && r.doi.isNone && r.repository.isNone then
       [missingDiag "MISSING_URL" "Online patent record is missing a URL." r.id .warning]
     else []
   base ++ urlDiag

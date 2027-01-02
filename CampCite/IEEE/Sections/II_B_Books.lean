@@ -53,11 +53,29 @@ def formatBook (r : IEEERecord) : List IEEESegment :=
   let s2 := match r.volume.bind cleanVolumeNum? with
     | some v => addCommaPlain s1 (some (CleanText.append (ct "vol. ") v))
     | none => s1
-  let s3 := addCommaPlain s2 (formatTranslatorsIEEE r.translators)
-  let s4 := addCommaPlain s3 (r.edition.bind formatEditionIEEE?)
+  let trNames := (r.translators.map contributorIEEE).filter (fun n => !n.isEmpty)
+  let edNames := (r.editors.map contributorIEEE).filter (fun n => !n.isEmpty)
+  let sameTransEd := !authTxt.isEmpty && !trNames.isEmpty && trNames == edNames
+  let trOpt := match formatTranslatorsIEEE r.translators with
+    | some tr =>
+      if sameTransEd then
+        let lbl := if edNames.length == 1 then ct ", Ed." else ct ", Eds."
+        some (CleanText.append tr lbl)
+      else some tr
+    | none => none
+  let postEdOpt :=
+    if !authTxt.isEmpty && !sameTransEd then formatEditorsWithLabel r.editors
+    else none
+  let s3a := addCommaPlain s2 trOpt
+  let s3 := addCommaPlain s3a postEdOpt
+  let edVerOpt := r.edition.bind formatEditionIEEE?
+  let s4 := addCommaPlain s3 edVerOpt
   let langForPub := if r.translators.isEmpty then r.originalLanguage else none
+  let commaBeforePub := (sameTransEd || postEdOpt.isSome) && edVerOpt.isNone
   let s5 := match formatPlacePublisher r.publisherPlace r.publisher langForPub with
-    | some pp => appendPeriodSegs s4 [.plain pp]
+    | some pp =>
+      if commaBeforePub then appendCommaSegs s4 [.plain pp]
+      else appendPeriodSegs s4 [.plain pp]
     | none => s4
   let s6 := appendDatePart s5 r
   let s7 := appendBookLocators s6 r
