@@ -12,18 +12,14 @@ inductive ChicagoSystem where
   | authorDate
   deriving DecidableEq, Repr
 
-namespace ChicagoSystem
-
-def code : ChicagoSystem → String
+def ChicagoSystem.code : ChicagoSystem → String
   | .notesBib => "chicago_nb"
   | .authorDate => "chicago_ad"
 
-def parse : String → Option ChicagoSystem
+def ChicagoSystem.parse : String → Option ChicagoSystem
   | "chicago_nb" => some .notesBib
   | "chicago_ad" => some .authorDate
   | _ => none
-
-end ChicagoSystem
 
 inductive ChicagoBasis where
   | cmos18Ch13
@@ -32,15 +28,11 @@ inductive ChicagoBasis where
   | unsupported
   deriving DecidableEq, Repr
 
-namespace ChicagoBasis
-
-def code : ChicagoBasis → String
+def ChicagoBasis.code : ChicagoBasis → String
   | .cmos18Ch13 => "cmos18_ch13"
   | .cmos18Ch14 => "cmos18_ch14"
   | .cmos18QuickGuide => "cmos18_quick_guide"
   | .unsupported => "unsupported"
-
-end ChicagoBasis
 
 inductive Chicago18Section where
   | ch14_book

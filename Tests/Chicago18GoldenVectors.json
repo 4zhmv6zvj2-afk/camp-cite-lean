@@ -1,0 +1,4261 @@
+{
+  "schemaVersion": 1,
+  "vectors": [
+    {
+      "name": "ch18_nb_book_first_subsequent_and_place_rule",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "bk_2024",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              },
+              {
+                "kind": "person",
+                "surname": "Doe",
+                "initials": "",
+                "givenName": "John"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "the"
+              },
+              {
+                "kind": "plainWord",
+                "text": "art"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              },
+              {
+                "kind": "punct",
+                "text": ":"
+              },
+              {
+                "kind": "plainWord",
+                "text": "a"
+              },
+              {
+                "kind": "plainWord",
+                "text": "study"
+              },
+              {
+                "kind": "plainWord",
+                "text": "through"
+              },
+              {
+                "kind": "plainWord",
+                "text": "the"
+              },
+              {
+                "kind": "plainWord",
+                "text": "dark"
+              }
+            ],
+            "shortTitle": [
+              {
+                "kind": "plainWord",
+                "text": "art"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              }
+            ],
+            "edition": "2nd ed.",
+            "publisher": "Harbour University Press",
+            "publisherPlace": "New York"
+          },
+          {
+            "id": "bk_1885",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alden",
+                "initials": "",
+                "givenName": "Clara"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1885
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "foundations"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "symbolic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "logic"
+              }
+            ],
+            "publisher": "Old Town Press",
+            "publisherPlace": "London"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bk_2024",
+                "locator": {
+                  "kind": "numericRange",
+                  "start": 321,
+                  "finish": 328
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bk_2024",
+                "locator": {
+                  "kind": "numericRange",
+                  "start": 101,
+                  "finish": 108
+                }
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bk_1885",
+                "locator": {
+                  "kind": "single",
+                  "page": 14
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        },
+        {
+          "id": "c3",
+          "plain": "3",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "3"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "bk_1885",
+          "plain": "Alden, Clara. Foundations of Symbolic Logic. London: Old Town Press, 1885.",
+          "expectedItalics": [
+            "Foundations of Symbolic Logic"
+          ]
+        },
+        {
+          "recordId": "bk_2024",
+          "plain": "Smith, Jane, and John Doe. The Art of Formal Proof: A Study through the Dark. 2nd ed. Harbour University Press, 2024.",
+          "expectedItalics": [
+            "The Art of Formal Proof: A Study through the Dark"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Jane Smith and John Doe, The Art of Formal Proof: A Study through the Dark, 2nd ed. (Harbour University Press, 2024), 321–28.",
+          "expectedItalics": [
+            "The Art of Formal Proof: A Study through the Dark"
+          ]
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Smith and Doe, Art of Formal Proof, 101–8.",
+          "expectedItalics": [
+            "Art of Formal Proof"
+          ]
+        },
+        {
+          "number": 3,
+          "clusterId": "c3",
+          "plain": "Clara Alden, Foundations of Symbolic Logic (London: Old Town Press, 1885), 14.",
+          "expectedItalics": [
+            "Foundations of Symbolic Logic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_book_year_suffix_and_narrative",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "bk_a",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "alpha"
+              },
+              {
+                "kind": "plainWord",
+                "text": "methods"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "logic"
+              }
+            ],
+            "publisher": "Harbour University Press",
+            "publisherPlace": "New York"
+          },
+          {
+            "id": "bk_b",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "beta"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proofs"
+              },
+              {
+                "kind": "plainWord",
+                "text": "for"
+              },
+              {
+                "kind": "plainWord",
+                "text": "systems"
+              }
+            ],
+            "publisher": "Beacon Academic Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bk_a",
+                "locator": {
+                  "kind": "single",
+                  "page": 45
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "bk_b",
+                "locator": {
+                  "kind": "numericRange",
+                  "start": 101,
+                  "finish": 108
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Smith 2024a, 45)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "Smith (2024b, 101–8)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "bk_a",
+          "plain": "Smith, Jane. 2024a. Alpha Methods in Logic. Harbour University Press.",
+          "expectedItalics": [
+            "Alpha Methods in Logic"
+          ]
+        },
+        {
+          "recordId": "bk_b",
+          "plain": "Smith, Jane. 2024b. Beta Proofs for Systems. Beacon Academic Press.",
+          "expectedItalics": [
+            "Beta Proofs for Systems"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_no_year_suffix_on_same_author_year",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "bk_a",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "alpha"
+              },
+              {
+                "kind": "plainWord",
+                "text": "methods"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "logic"
+              }
+            ],
+            "publisher": "Harbour University Press"
+          },
+          {
+            "id": "bk_b",
+            "section": "ch14_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "beta"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proofs"
+              },
+              {
+                "kind": "plainWord",
+                "text": "for"
+              },
+              {
+                "kind": "plainWord",
+                "text": "systems"
+              }
+            ],
+            "publisher": "Beacon Academic Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "bk_a"
+              },
+              {
+                "recordId": "bk_b"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "bk_a",
+          "plain": "Smith, Jane. Alpha Methods in Logic. Harbour University Press, 2024.",
+          "expectedItalics": [
+            "Alpha Methods in Logic"
+          ]
+        },
+        {
+          "recordId": "bk_b",
+          "plain": "Smith, Jane. Beta Proofs for Systems. Beacon Academic Press, 2024.",
+          "expectedItalics": [
+            "Beta Proofs for Systems"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Jane Smith, Alpha Methods in Logic (Harbour University Press, 2024); Jane Smith, Beta Proofs for Systems (Beacon Academic Press, 2024).",
+          "expectedItalics": [
+            "Alpha Methods in Logic",
+            "Beta Proofs for Systems"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_nb_ebook_and_edited_book",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "eb1",
+            "section": "ch14_ebook",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kerr",
+                "initials": "",
+                "givenName": "Hannah"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "digital"
+              },
+              {
+                "kind": "plainWord",
+                "text": "archives"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "practice"
+              }
+            ],
+            "publisher": "North Press",
+            "medium": "EPUB",
+            "url": "https://example.org/ebooks/digital-archives"
+          },
+          {
+            "id": "ed1",
+            "section": "ch14_edited_book",
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "",
+                "givenName": "Alan"
+              },
+              {
+                "kind": "person",
+                "surname": "Gomez",
+                "initials": "",
+                "givenName": "Lucia"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "handbook"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "studies"
+              }
+            ],
+            "publisher": "Beacon Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "eb1"
+              },
+              {
+                "recordId": "ed1",
+                "locator": {
+                  "kind": "single",
+                  "page": 19
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "eb1",
+          "plain": "Kerr, Hannah. Digital Archives in Practice. North Press, 2023. EPUB. https://example.org/ebooks/digital-archives.",
+          "expectedItalics": [
+            "Digital Archives in Practice"
+          ]
+        },
+        {
+          "recordId": "ed1",
+          "plain": "Mercer, Alan, and Lucia Gomez, eds. Handbook of Citation Studies. Beacon Press, 2022.",
+          "expectedItalics": [
+            "Handbook of Citation Studies"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Hannah Kerr, Digital Archives in Practice (North Press, 2023), EPUB, https://example.org/ebooks/digital-archives; Alan Mercer and Lucia Gomez, eds., Handbook of Citation Studies (Beacon Press, 2022), 19.",
+          "expectedItalics": [
+            "Digital Archives in Practice",
+            "Handbook of Citation Studies"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_ebook_and_edited_book",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "eb1",
+            "section": "ch14_ebook",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kerr",
+                "initials": "",
+                "givenName": "Hannah"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "digital"
+              },
+              {
+                "kind": "plainWord",
+                "text": "archives"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "practice"
+              }
+            ],
+            "publisher": "North Press",
+            "medium": "EPUB",
+            "url": "https://example.org/ebooks/digital-archives"
+          },
+          {
+            "id": "ed1",
+            "section": "ch14_edited_book",
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "",
+                "givenName": "Alan"
+              },
+              {
+                "kind": "person",
+                "surname": "Gomez",
+                "initials": "",
+                "givenName": "Lucia"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2022
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "handbook"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "studies"
+              }
+            ],
+            "publisher": "Beacon Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "eb1"
+              },
+              {
+                "recordId": "ed1",
+                "locator": {
+                  "kind": "single",
+                  "page": 19
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Kerr 2023; Mercer and Gomez 2022, 19)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "eb1",
+          "plain": "Kerr, Hannah. 2023. Digital Archives in Practice. North Press. EPUB. https://example.org/ebooks/digital-archives.",
+          "expectedItalics": [
+            "Digital Archives in Practice"
+          ]
+        },
+        {
+          "recordId": "ed1",
+          "plain": "Mercer, Alan, and Lucia Gomez, eds. 2022. Handbook of Citation Studies. Beacon Press.",
+          "expectedItalics": [
+            "Handbook of Citation Studies"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_book_chapter_and_translated",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "ch1",
+            "section": "ch14_book_chapter",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Vance",
+                "initials": "",
+                "givenName": "Theo"
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "",
+                "givenName": "Alan"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "structured"
+              },
+              {
+                "kind": "plainWord",
+                "text": "metadata"
+              }
+            ],
+            "containerTitle": "Collected Papers on Verification",
+            "publisher": "Academic Press",
+            "publisherPlace": "Boston",
+            "locator": {
+              "kind": "numericRange",
+              "start": 101,
+              "finish": 124
+            }
+          },
+          {
+            "id": "tr1",
+            "section": "ch14_translated_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Richter",
+                "initials": "",
+                "givenName": "Emil"
+              }
+            ],
+            "translators": [
+              {
+                "kind": "person",
+                "surname": "Nolan",
+                "initials": "",
+                "givenName": "Eve"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "originalDate": {
+              "year": 1894
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "treatise"
+              },
+              {
+                "kind": "plainWord",
+                "text": "on"
+              },
+              {
+                "kind": "plainWord",
+                "text": "order"
+              }
+            ],
+            "publisher": "Fjord Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ch1",
+                "locator": {
+                  "kind": "single",
+                  "page": 105
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "tr1",
+                "locator": {
+                  "kind": "single",
+                  "page": 32
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "tr1",
+          "plain": "Richter, Emil. Treatise on Order. Translated by Eve Nolan. Fjord Press, 2021.",
+          "expectedItalics": [
+            "Treatise on Order"
+          ]
+        },
+        {
+          "recordId": "ch1",
+          "plain": "Vance, Theo. \"Structured Metadata.\" In Collected Papers on Verification, edited by Alan Mercer. Academic Press, 2024.",
+          "expectedItalics": [
+            "Collected Papers on Verification"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Theo Vance, \"Structured Metadata,\" in Collected Papers on Verification, ed. Alan Mercer (Academic Press, 2024), 105.",
+          "expectedItalics": [
+            "Collected Papers on Verification"
+          ]
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Emil Richter, Treatise on Order, trans. Eve Nolan (Fjord Press, 2021), 32.",
+          "expectedItalics": [
+            "Treatise on Order"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_book_chapter_and_translated",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "ch1",
+            "section": "ch14_book_chapter",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Vance",
+                "initials": "",
+                "givenName": "Theo"
+              }
+            ],
+            "editors": [
+              {
+                "kind": "person",
+                "surname": "Mercer",
+                "initials": "",
+                "givenName": "Alan"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "structured"
+              },
+              {
+                "kind": "plainWord",
+                "text": "metadata"
+              }
+            ],
+            "containerTitle": "Collected Papers on Verification",
+            "publisher": "Academic Press",
+            "locator": {
+              "kind": "numericRange",
+              "start": 101,
+              "finish": 124
+            }
+          },
+          {
+            "id": "tr1",
+            "section": "ch14_translated_book",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Richter",
+                "initials": "",
+                "givenName": "Emil"
+              }
+            ],
+            "translators": [
+              {
+                "kind": "person",
+                "surname": "Nolan",
+                "initials": "",
+                "givenName": "Eve"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2021
+              }
+            },
+            "originalDate": {
+              "year": 1894
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "treatise"
+              },
+              {
+                "kind": "plainWord",
+                "text": "on"
+              },
+              {
+                "kind": "plainWord",
+                "text": "order"
+              }
+            ],
+            "publisher": "Fjord Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ch1",
+                "locator": {
+                  "kind": "single",
+                  "page": 105
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "tr1",
+                "locator": {
+                  "kind": "single",
+                  "page": 32
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Vance 2024, 105)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(Richter [1894] 2021, 32)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "tr1",
+          "plain": "Richter, Emil. [1894] 2021. Treatise on Order. Translated by Eve Nolan. Fjord Press.",
+          "expectedItalics": [
+            "Treatise on Order"
+          ]
+        },
+        {
+          "recordId": "ch1",
+          "plain": "Vance, Theo. 2024. \"Structured Metadata.\" In Collected Papers on Verification, edited by Alan Mercer. Academic Press.",
+          "expectedItalics": [
+            "Collected Papers on Verification"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_multivolume_work",
+      "category": "books",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "mv1",
+            "section": "ch14_multivolume",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Sato",
+                "initials": "",
+                "givenName": "Kenji"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020,
+                "endYear": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "history"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "systems"
+              }
+            ],
+            "volume": "2",
+            "containerTitle": "Modern Proofs",
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "mv2",
+            "section": "ch14_multivolume",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Lin",
+                "initials": "",
+                "givenName": "Mei"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2019,
+                "endYear": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "collected"
+              },
+              {
+                "kind": "plainWord",
+                "text": "monographs"
+              }
+            ],
+            "totalVolumes": "3",
+            "publisher": "North Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "mv1",
+                "locator": {
+                  "kind": "single",
+                  "page": 88
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "mv2"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "mv2",
+          "plain": "Lin, Mei. Collected Monographs. 3 vols. North Press, 2019–2023.",
+          "expectedItalics": [
+            "Collected Monographs"
+          ]
+        },
+        {
+          "recordId": "mv1",
+          "plain": "Sato, Kenji. History of Formal Systems. Vol. 2, Modern Proofs. Harbour Press, 2020–2024.",
+          "expectedItalics": [
+            "History of Formal Systems",
+            "Modern Proofs"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Kenji Sato, History of Formal Systems, vol. 2, Modern Proofs (Harbour Press, 2020–2024), 88.",
+          "expectedItalics": [
+            "History of Formal Systems",
+            "Modern Proofs"
+          ]
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Mei Lin, Collected Monographs, 3 vols. (North Press, 2019–2023).",
+          "expectedItalics": [
+            "Collected Monographs"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_nb_journal_vol_issue_and_author_cutoffs",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "j_vi",
+            "section": "ch14_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alpha",
+                "initials": "",
+                "givenName": "Ada"
+              },
+              {
+                "kind": "person",
+                "surname": "Beta",
+                "initials": "",
+                "givenName": "Ben"
+              },
+              {
+                "kind": "person",
+                "surname": "Gamma",
+                "initials": "",
+                "givenName": "Gail"
+              },
+              {
+                "kind": "person",
+                "surname": "Delta",
+                "initials": "",
+                "givenName": "Dan"
+              },
+              {
+                "kind": "person",
+                "surname": "Epsilon",
+                "initials": "",
+                "givenName": "Eva"
+              },
+              {
+                "kind": "person",
+                "surname": "Zeta",
+                "initials": "",
+                "givenName": "Zoe"
+              },
+              {
+                "kind": "person",
+                "surname": "Eta",
+                "initials": "",
+                "givenName": "Eli"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "verified"
+              },
+              {
+                "kind": "plainWord",
+                "text": "bibliography"
+              },
+              {
+                "kind": "plainWord",
+                "text": "kernels"
+              }
+            ],
+            "containerTitle": "Journal of Formal Methods",
+            "volume": "12",
+            "issue": "3",
+            "locator": {
+              "kind": "numericRange",
+              "start": 1087,
+              "finish": 1089
+            },
+            "doi": "https://doi.org/10.5555/example.jfm.2024"
+          },
+          {
+            "id": "j_vonly",
+            "section": "ch14_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alpha",
+                "initials": "",
+                "givenName": "Ada"
+              },
+              {
+                "kind": "person",
+                "surname": "Beta",
+                "initials": "",
+                "givenName": "Ben"
+              },
+              {
+                "kind": "person",
+                "surname": "Gamma",
+                "initials": "",
+                "givenName": "Gail"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 9
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "deterministic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "sorting"
+              }
+            ],
+            "containerTitle": "Annals of Text Systems",
+            "volume": "8",
+            "locator": {
+              "kind": "numericRange",
+              "start": 1496,
+              "finish": 1500
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j_vi",
+                "locator": {
+                  "kind": "single",
+                  "page": 1088
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j_vonly"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j_vonly",
+          "plain": "Alpha, Ada, Ben Beta, and Gail Gamma. \"Deterministic Citation Sorting.\" Annals of Text Systems 8 (September 2024): 1496–500.",
+          "expectedItalics": [
+            "Annals of Text Systems"
+          ]
+        },
+        {
+          "recordId": "j_vi",
+          "plain": "Alpha, Ada, Ben Beta, Gail Gamma, et al. \"Verified Bibliography Kernels.\" Journal of Formal Methods 12, no. 3 (2024): 1087–89. https://doi.org/10.5555/example.jfm.2024.",
+          "expectedItalics": [
+            "Journal of Formal Methods"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Ada Alpha et al., \"Verified Bibliography Kernels,\" Journal of Formal Methods 12, no. 3 (2024): 1088, https://doi.org/10.5555/example.jfm.2024.",
+          "expectedItalics": [
+            "Journal of Formal Methods"
+          ]
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Ada Alpha et al., \"Deterministic Citation Sorting,\" Annals of Text Systems 8 (September 2024): 1496–500.",
+          "expectedItalics": [
+            "Annals of Text Systems"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_journal_vol_issue_and_author_cutoffs",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "j_vi",
+            "section": "ch14_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alpha",
+                "initials": "",
+                "givenName": "Ada"
+              },
+              {
+                "kind": "person",
+                "surname": "Beta",
+                "initials": "",
+                "givenName": "Ben"
+              },
+              {
+                "kind": "person",
+                "surname": "Gamma",
+                "initials": "",
+                "givenName": "Gail"
+              },
+              {
+                "kind": "person",
+                "surname": "Delta",
+                "initials": "",
+                "givenName": "Dan"
+              },
+              {
+                "kind": "person",
+                "surname": "Epsilon",
+                "initials": "",
+                "givenName": "Eva"
+              },
+              {
+                "kind": "person",
+                "surname": "Zeta",
+                "initials": "",
+                "givenName": "Zoe"
+              },
+              {
+                "kind": "person",
+                "surname": "Eta",
+                "initials": "",
+                "givenName": "Eli"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "verified"
+              },
+              {
+                "kind": "plainWord",
+                "text": "bibliography"
+              },
+              {
+                "kind": "plainWord",
+                "text": "kernels"
+              }
+            ],
+            "containerTitle": "Journal of Formal Methods",
+            "volume": "12",
+            "issue": "3",
+            "locator": {
+              "kind": "numericRange",
+              "start": 1087,
+              "finish": 1089
+            },
+            "doi": "https://doi.org/10.5555/example.jfm.2024"
+          },
+          {
+            "id": "j_vonly",
+            "section": "ch14_journal",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alpha",
+                "initials": "",
+                "givenName": "Ada"
+              },
+              {
+                "kind": "person",
+                "surname": "Beta",
+                "initials": "",
+                "givenName": "Ben"
+              },
+              {
+                "kind": "person",
+                "surname": "Gamma",
+                "initials": "",
+                "givenName": "Gail"
+              },
+              {
+                "kind": "person",
+                "surname": "Delta",
+                "initials": "",
+                "givenName": "Dan"
+              },
+              {
+                "kind": "person",
+                "surname": "Epsilon",
+                "initials": "",
+                "givenName": "Eva"
+              },
+              {
+                "kind": "person",
+                "surname": "Zeta",
+                "initials": "",
+                "givenName": "Zoe"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023,
+                "month": 9
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "deterministic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "sorting"
+              }
+            ],
+            "containerTitle": "Annals of Text Systems",
+            "volume": "8",
+            "locator": {
+              "kind": "numericRange",
+              "start": 1496,
+              "finish": 1500
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "j_vi",
+                "locator": {
+                  "kind": "single",
+                  "page": 1088
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "j_vonly"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Alpha et al. 2024, 1088)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "Alpha et al. (2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "j_vonly",
+          "plain": "Alpha, Ada, Ben Beta, Gail Gamma, Dan Delta, Eva Epsilon, and Zoe Zeta. 2023. \"Deterministic Citation Sorting.\" Annals of Text Systems 8 (September): 1496–500.",
+          "expectedItalics": [
+            "Annals of Text Systems"
+          ]
+        },
+        {
+          "recordId": "j_vi",
+          "plain": "Alpha, Ada, Ben Beta, Gail Gamma, et al. 2024. \"Verified Bibliography Kernels.\" Journal of Formal Methods 12, no. 3: 1087–89. https://doi.org/10.5555/example.jfm.2024.",
+          "expectedItalics": [
+            "Journal of Formal Methods"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_magazine_newspaper_review",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "mag1",
+            "section": "ch14_magazine",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Osei",
+                "initials": "",
+                "givenName": "Amara"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 4,
+                "day": 12
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "notes"
+              },
+              {
+                "kind": "plainWord",
+                "text": "on"
+              },
+              {
+                "kind": "plainWord",
+                "text": "scholarly"
+              },
+              {
+                "kind": "plainWord",
+                "text": "publishing"
+              }
+            ],
+            "containerTitle": "Atlantic Review",
+            "url": "https://example.org/mag/scholarly-publishing"
+          },
+          {
+            "id": "news1",
+            "section": "ch14_newspaper",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "",
+                "givenName": "Rohan"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 3
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "universities"
+              },
+              {
+                "kind": "plainWord",
+                "text": "adopt"
+              },
+              {
+                "kind": "plainWord",
+                "text": "open"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "tools"
+              }
+            ],
+            "containerTitle": "Daily Chronicle",
+            "url": "https://example.org/news/open-citation"
+          },
+          {
+            "id": "rev1",
+            "section": "ch14_book_review",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Diaz",
+                "initials": "",
+                "givenName": "Sofia"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 10
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "measuring"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              },
+              {
+                "kind": "plainWord",
+                "text": "rigor"
+              }
+            ],
+            "reviewedWorkTitle": [
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "logic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "today"
+              }
+            ],
+            "reviewedAuthor": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              }
+            ],
+            "containerTitle": "Quarterly Review of Logic",
+            "volume": "19",
+            "issue": "4",
+            "locator": {
+              "kind": "numericRange",
+              "start": 71,
+              "finish": 74
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "mag1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "news1"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "rev1",
+                "locator": {
+                  "kind": "single",
+                  "page": 72
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        },
+        {
+          "id": "c3",
+          "plain": "3",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "3"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "rev1",
+          "plain": "Diaz, Sofia. \"Measuring Proof Rigor.\" Review of Formal Logic Today, by Jane Smith. Quarterly Review of Logic 19, no. 4 (2024): 71–74.",
+          "expectedItalics": [
+            "Formal Logic Today",
+            "Quarterly Review of Logic"
+          ]
+        },
+        {
+          "recordId": "mag1",
+          "plain": "Osei, Amara. \"Notes on Scholarly Publishing.\" Atlantic Review, April 12, 2024. https://example.org/mag/scholarly-publishing.",
+          "expectedItalics": [
+            "Atlantic Review"
+          ]
+        },
+        {
+          "recordId": "news1",
+          "plain": "Patel, Rohan. \"Universities Adopt Open Citation Tools.\" Daily Chronicle, June 3, 2024. https://example.org/news/open-citation.",
+          "expectedItalics": [
+            "Daily Chronicle"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Amara Osei, \"Notes on Scholarly Publishing,\" Atlantic Review, April 12, 2024, https://example.org/mag/scholarly-publishing.",
+          "expectedItalics": [
+            "Atlantic Review"
+          ]
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Rohan Patel, \"Universities Adopt Open Citation Tools,\" Daily Chronicle, June 3, 2024, https://example.org/news/open-citation.",
+          "expectedItalics": [
+            "Daily Chronicle"
+          ]
+        },
+        {
+          "number": 3,
+          "clusterId": "c3",
+          "plain": "Sofia Diaz, \"Measuring Proof Rigor,\" review of Formal Logic Today, by Jane Smith, Quarterly Review of Logic 19, no. 4 (2024): 72.",
+          "expectedItalics": [
+            "Formal Logic Today",
+            "Quarterly Review of Logic"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_magazine_newspaper_review",
+      "category": "periodicals",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "mag1",
+            "section": "ch14_magazine",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Osei",
+                "initials": "",
+                "givenName": "Amara"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 4,
+                "day": 12
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "notes"
+              },
+              {
+                "kind": "plainWord",
+                "text": "on"
+              },
+              {
+                "kind": "plainWord",
+                "text": "scholarly"
+              },
+              {
+                "kind": "plainWord",
+                "text": "publishing"
+              }
+            ],
+            "containerTitle": "Atlantic Review",
+            "url": "https://example.org/mag/scholarly-publishing"
+          },
+          {
+            "id": "news1",
+            "section": "ch14_newspaper",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Patel",
+                "initials": "",
+                "givenName": "Rohan"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 3
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "universities"
+              },
+              {
+                "kind": "plainWord",
+                "text": "adopt"
+              },
+              {
+                "kind": "plainWord",
+                "text": "open"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "tools"
+              }
+            ],
+            "containerTitle": "Daily Chronicle",
+            "url": "https://example.org/news/open-citation"
+          },
+          {
+            "id": "rev1",
+            "section": "ch14_book_review",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Diaz",
+                "initials": "",
+                "givenName": "Sofia"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 10
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "measuring"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              },
+              {
+                "kind": "plainWord",
+                "text": "rigor"
+              }
+            ],
+            "reviewedWorkTitle": [
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "logic"
+              },
+              {
+                "kind": "plainWord",
+                "text": "today"
+              }
+            ],
+            "reviewedAuthor": [
+              {
+                "kind": "person",
+                "surname": "Smith",
+                "initials": "",
+                "givenName": "Jane"
+              }
+            ],
+            "containerTitle": "Quarterly Review of Logic",
+            "volume": "19",
+            "issue": "4",
+            "locator": {
+              "kind": "numericRange",
+              "start": 71,
+              "finish": 74
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "mag1"
+              },
+              {
+                "recordId": "news1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "rev1",
+                "locator": {
+                  "kind": "single",
+                  "page": 72
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Osei 2024; Patel 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(Diaz 2024, 72)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "rev1",
+          "plain": "Diaz, Sofia. 2024. \"Measuring Proof Rigor.\" Review of Formal Logic Today, by Jane Smith. Quarterly Review of Logic 19, no. 4: 71–74.",
+          "expectedItalics": [
+            "Formal Logic Today",
+            "Quarterly Review of Logic"
+          ]
+        },
+        {
+          "recordId": "mag1",
+          "plain": "Osei, Amara. 2024. \"Notes on Scholarly Publishing.\" Atlantic Review, April 12. https://example.org/mag/scholarly-publishing.",
+          "expectedItalics": [
+            "Atlantic Review"
+          ]
+        },
+        {
+          "recordId": "news1",
+          "plain": "Patel, Rohan. 2024. \"Universities Adopt Open Citation Tools.\" Daily Chronicle, June 3. https://example.org/news/open-citation.",
+          "expectedItalics": [
+            "Daily Chronicle"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_website_blog_social",
+      "category": "web_social",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "web1",
+            "section": "ch14_website",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kim",
+                "initials": "",
+                "givenName": "Sora"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 14
+              }
+            },
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 1
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "style"
+              },
+              {
+                "kind": "plainWord",
+                "text": "overview"
+              },
+              {
+                "kind": "plainWord",
+                "text": "for"
+              },
+              {
+                "kind": "plainWord",
+                "text": "researchers"
+              }
+            ],
+            "containerTitle": "Example Citation Institute",
+            "url": "https://example.org/guide/style-overview"
+          },
+          {
+            "id": "blog1",
+            "section": "ch14_blog",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "",
+                "givenName": "Lin"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 7,
+                "day": 8
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "migrating"
+              },
+              {
+                "kind": "plainWord",
+                "text": "to"
+              },
+              {
+                "kind": "plainWord",
+                "text": "modern"
+              },
+              {
+                "kind": "plainWord",
+                "text": "notes"
+              }
+            ],
+            "containerTitle": "Scholarly Markup",
+            "url": "https://example.org/blog/modern-notes"
+          },
+          {
+            "id": "soc1",
+            "section": "ch14_social",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Bramwell",
+                "initials": "",
+                "givenName": "Nora"
+              }
+            ],
+            "handle": "@nbramwell",
+            "platform": "Bluesky",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 8,
+                "day": 20
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "new"
+              },
+              {
+                "kind": "plainWord",
+                "text": "release"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "open"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "schema"
+              }
+            ],
+            "url": "https://example.org/posts/42"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "web1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "blog1"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "soc1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        },
+        {
+          "id": "c3",
+          "plain": "3",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "3"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "soc1",
+          "plain": "Bramwell, Nora (@nbramwell). \"New Release of Open Citation Schema.\" Bluesky, August 20, 2024. https://example.org/posts/42.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "blog1",
+          "plain": "Chen, Lin. \"Migrating to Modern Notes.\" Scholarly Markup (blog), July 8, 2024. https://example.org/blog/modern-notes.",
+          "expectedItalics": [
+            "Scholarly Markup"
+          ]
+        },
+        {
+          "recordId": "web1",
+          "plain": "Kim, Sora. \"Style Overview for Researchers.\" Example Citation Institute. May 14, 2024. Accessed June 1, 2024. https://example.org/guide/style-overview.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Sora Kim, \"Style Overview for Researchers,\" Example Citation Institute, May 14, 2024, accessed June 1, 2024, https://example.org/guide/style-overview.",
+          "expectedItalics": []
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Lin Chen, \"Migrating to Modern Notes,\" Scholarly Markup (blog), July 8, 2024, https://example.org/blog/modern-notes.",
+          "expectedItalics": [
+            "Scholarly Markup"
+          ]
+        },
+        {
+          "number": 3,
+          "clusterId": "c3",
+          "plain": "Nora Bramwell (@nbramwell), \"New Release of Open Citation Schema,\" Bluesky, August 20, 2024, https://example.org/posts/42.",
+          "expectedItalics": []
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_website_blog_social",
+      "category": "web_social",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "web1",
+            "section": "ch14_website",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 14
+              }
+            },
+            "accessedDate": {
+              "year": 2024,
+              "month": 6,
+              "day": 1
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "style"
+              },
+              {
+                "kind": "plainWord",
+                "text": "overview"
+              },
+              {
+                "kind": "plainWord",
+                "text": "for"
+              },
+              {
+                "kind": "plainWord",
+                "text": "researchers"
+              }
+            ],
+            "containerTitle": "Example Citation Institute",
+            "url": "https://example.org/guide/style-overview"
+          },
+          {
+            "id": "blog1",
+            "section": "ch14_blog",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Chen",
+                "initials": "",
+                "givenName": "Lin"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 7,
+                "day": 8
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "migrating"
+              },
+              {
+                "kind": "plainWord",
+                "text": "to"
+              },
+              {
+                "kind": "plainWord",
+                "text": "modern"
+              },
+              {
+                "kind": "plainWord",
+                "text": "notes"
+              }
+            ],
+            "containerTitle": "Scholarly Markup",
+            "url": "https://example.org/blog/modern-notes"
+          },
+          {
+            "id": "soc1",
+            "section": "ch14_social",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Bramwell",
+                "initials": "",
+                "givenName": "Nora"
+              }
+            ],
+            "handle": "@nbramwell",
+            "platform": "Bluesky",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 8,
+                "day": 20
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "new"
+              },
+              {
+                "kind": "plainWord",
+                "text": "release"
+              },
+              {
+                "kind": "plainWord",
+                "text": "of"
+              },
+              {
+                "kind": "plainWord",
+                "text": "open"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "schema"
+              }
+            ],
+            "url": "https://example.org/posts/42"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "web1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "blog1"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "soc1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(\"Style Overview for Researchers\" 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(Chen 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c3",
+          "plain": "(Bramwell 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "soc1",
+          "plain": "Bramwell, Nora (@nbramwell). 2024. \"New Release of Open Citation Schema.\" Bluesky, August 20. https://example.org/posts/42.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "blog1",
+          "plain": "Chen, Lin. 2024. \"Migrating to Modern Notes.\" Scholarly Markup (blog), July 8. https://example.org/blog/modern-notes.",
+          "expectedItalics": [
+            "Scholarly Markup"
+          ]
+        },
+        {
+          "recordId": "web1",
+          "plain": "Example Citation Institute. 2024. \"Style Overview for Researchers.\" May 14. Accessed June 1, 2024. https://example.org/guide/style-overview.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_personal_comm_and_ai_unshared_vs_shared",
+      "category": "personal_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "pc1",
+            "section": "ch14_personal_comm",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Lee",
+                "initials": "",
+                "givenName": "Mary"
+              }
+            ],
+            "genre": "email message to author",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 14
+              }
+            }
+          },
+          {
+            "id": "ai_unshared",
+            "section": "ch14_generative_ai",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "ChatGPT"
+              }
+            ],
+            "publisher": "OpenAI",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 15
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "explain"
+              },
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "verification"
+              }
+            ]
+          },
+          {
+            "id": "ai_shared",
+            "section": "ch14_generative_ai",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Claude"
+              }
+            ],
+            "publisher": "Anthropic",
+            "version": "3.5 Sonnet",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 2
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "outline"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              },
+              {
+                "kind": "plainWord",
+                "text": "strategy"
+              }
+            ],
+            "url": "https://example.org/share/ai-session-1"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "pc1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai_unshared"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai_shared"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        },
+        {
+          "id": "c3",
+          "plain": "3",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "3"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ai_shared",
+          "plain": "Anthropic. Claude (3.5 Sonnet). Response to \"Outline Proof Strategy.\" June 2, 2024. https://example.org/share/ai-session-1.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Mary Lee, email message to author, May 14, 2024.",
+          "expectedItalics": []
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "ChatGPT, response to \"Explain Formal Verification,\" OpenAI, May 15, 2024.",
+          "expectedItalics": []
+        },
+        {
+          "number": 3,
+          "clusterId": "c3",
+          "plain": "Claude, response to \"Outline Proof Strategy\" (3.5 Sonnet), Anthropic, June 2, 2024, https://example.org/share/ai-session-1.",
+          "expectedItalics": []
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_personal_comm_and_ai_unshared_vs_shared",
+      "category": "personal_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "pc1",
+            "section": "ch14_personal_comm",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Lee",
+                "initials": "",
+                "givenName": "Mary"
+              }
+            ],
+            "genre": "email message to author",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 14
+              }
+            }
+          },
+          {
+            "id": "ai_unshared",
+            "section": "ch14_generative_ai",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "ChatGPT"
+              }
+            ],
+            "publisher": "OpenAI",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 5,
+                "day": 15
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "explain"
+              },
+              {
+                "kind": "plainWord",
+                "text": "formal"
+              },
+              {
+                "kind": "plainWord",
+                "text": "verification"
+              }
+            ]
+          },
+          {
+            "id": "ai_shared",
+            "section": "ch14_generative_ai",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "Claude"
+              }
+            ],
+            "publisher": "Anthropic",
+            "version": "3.5 Sonnet",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 6,
+                "day": 2
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "outline"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              },
+              {
+                "kind": "plainWord",
+                "text": "strategy"
+              }
+            ],
+            "url": "https://example.org/share/ai-session-1"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "narrative",
+            "items": [
+              {
+                "recordId": "pc1"
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai_unshared"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ai_shared"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "Mary Lee (email message to author, May 14, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(ChatGPT, response to \"Explain Formal Verification,\" OpenAI, May 15, 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c3",
+          "plain": "(Claude 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "ai_shared",
+          "plain": "Anthropic. 2024. Claude (3.5 Sonnet). Response to \"Outline Proof Strategy.\" June 2. https://example.org/share/ai-session-1.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_thesis_conference_report",
+      "category": "unpublished",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "th1",
+            "section": "ch14_thesis",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kim",
+                "initials": "",
+                "givenName": "Sora"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "mechanized"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "specifications"
+              }
+            ],
+            "genre": "PhD diss.",
+            "institution": "Example University",
+            "url": "https://example.org/theses/kim-2024"
+          },
+          {
+            "id": "cf1",
+            "section": "ch14_conference_paper",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alvarez",
+                "initials": "",
+                "givenName": "Mateo"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 11,
+                "day": 8
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "zero"
+              },
+              {
+                "kind": "plainWord",
+                "text": "interference"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "style"
+              },
+              {
+                "kind": "plainWord",
+                "text": "kernels"
+              }
+            ],
+            "conferenceName": "Annual Symposium on Document Engineering",
+            "conferenceLocation": "Chicago, IL",
+            "conferenceDate": {
+              "year": 2024,
+              "month": 11,
+              "day": 8
+            }
+          },
+          {
+            "id": "rp1",
+            "section": "ch14_report",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "National Standards Working Group"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 3
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "scholarly"
+              },
+              {
+                "kind": "plainWord",
+                "text": "metadata"
+              },
+              {
+                "kind": "plainWord",
+                "text": "interoperability"
+              }
+            ],
+            "reportNumber": "Technical Report 42",
+            "publisher": "Example Institute",
+            "url": "https://example.org/reports/tr-42"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "th1",
+                "locator": {
+                  "kind": "single",
+                  "page": 27
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "cf1"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "rp1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        },
+        {
+          "id": "c3",
+          "plain": "3",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "3"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "cf1",
+          "plain": "Alvarez, Mateo. \"Zero Interference in Style Kernels.\" Paper presented at Annual Symposium on Document Engineering, Chicago, IL, November 8, 2024.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "th1",
+          "plain": "Kim, Sora. \"Mechanized Citation Specifications.\" PhD diss., Example University, 2024. https://example.org/theses/kim-2024.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "rp1",
+          "plain": "National Standards Working Group. Scholarly Metadata Interoperability. Technical Report 42. Example Institute, March 2024. https://example.org/reports/tr-42.",
+          "expectedItalics": [
+            "Scholarly Metadata Interoperability"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Sora Kim, \"Mechanized Citation Specifications\" (PhD diss., Example University, 2024), 27, https://example.org/theses/kim-2024.",
+          "expectedItalics": []
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Mateo Alvarez, \"Zero Interference in Style Kernels\" (paper presented at Annual Symposium on Document Engineering, Chicago, IL, November 8, 2024).",
+          "expectedItalics": []
+        },
+        {
+          "number": 3,
+          "clusterId": "c3",
+          "plain": "National Standards Working Group, Scholarly Metadata Interoperability, Technical Report 42 (Example Institute, March 2024), https://example.org/reports/tr-42.",
+          "expectedItalics": [
+            "Scholarly Metadata Interoperability"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_thesis_conference_report",
+      "category": "unpublished",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "th1",
+            "section": "ch14_thesis",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kim",
+                "initials": "",
+                "givenName": "Sora"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "mechanized"
+              },
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "specifications"
+              }
+            ],
+            "genre": "PhD diss.",
+            "institution": "Example University",
+            "url": "https://example.org/theses/kim-2024"
+          },
+          {
+            "id": "cf1",
+            "section": "ch14_conference_paper",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Alvarez",
+                "initials": "",
+                "givenName": "Mateo"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 11,
+                "day": 8
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "zero"
+              },
+              {
+                "kind": "plainWord",
+                "text": "interference"
+              },
+              {
+                "kind": "plainWord",
+                "text": "in"
+              },
+              {
+                "kind": "plainWord",
+                "text": "style"
+              },
+              {
+                "kind": "plainWord",
+                "text": "kernels"
+              }
+            ],
+            "conferenceName": "Annual Symposium on Document Engineering",
+            "conferenceLocation": "Chicago, IL",
+            "conferenceDate": {
+              "year": 2024,
+              "month": 11,
+              "day": 8
+            }
+          },
+          {
+            "id": "rp1",
+            "section": "ch14_report",
+            "creators": [
+              {
+                "kind": "organisation",
+                "name": "National Standards Working Group"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 3
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "scholarly"
+              },
+              {
+                "kind": "plainWord",
+                "text": "metadata"
+              },
+              {
+                "kind": "plainWord",
+                "text": "interoperability"
+              }
+            ],
+            "reportNumber": "Technical Report 42",
+            "publisher": "Example Institute",
+            "url": "https://example.org/reports/tr-42"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "th1",
+                "locator": {
+                  "kind": "single",
+                  "page": 27
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "cf1"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "rp1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Kim 2024, 27)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(Alvarez 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c3",
+          "plain": "(National Standards Working Group 2024)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "cf1",
+          "plain": "Alvarez, Mateo. 2024. \"Zero Interference in Style Kernels.\" Paper presented at Annual Symposium on Document Engineering, Chicago, IL, November 8.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "th1",
+          "plain": "Kim, Sora. 2024. \"Mechanized Citation Specifications.\" PhD diss., Example University. https://example.org/theses/kim-2024.",
+          "expectedItalics": []
+        },
+        {
+          "recordId": "rp1",
+          "plain": "National Standards Working Group. 2024. Scholarly Metadata Interoperability. Technical Report 42. Example Institute, March. https://example.org/reports/tr-42.",
+          "expectedItalics": [
+            "Scholarly Metadata Interoperability"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_audiovisual_dataset_encyclopedia",
+      "category": "media_ref",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "av1",
+            "section": "ch14_audiovisual",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Hudson",
+                "initials": "",
+                "givenName": "Walter"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 2,
+                "day": 10
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "building"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              },
+              {
+                "kind": "plainWord",
+                "text": "assistants"
+              }
+            ],
+            "containerTitle": "Formal Methods Podcast",
+            "medium": "podcast audio",
+            "url": "https://example.org/podcast/ep12"
+          },
+          {
+            "id": "ds1",
+            "section": "ch14_dataset_software",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kowalski",
+                "initials": "",
+                "givenName": "Daria"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "benchmark"
+              },
+              {
+                "kind": "plainWord",
+                "text": "corpus"
+              }
+            ],
+            "version": "2.1",
+            "publisher": "Open Data Archive",
+            "doi": "https://doi.org/10.5555/example.corpus.2024"
+          },
+          {
+            "id": "enc1",
+            "section": "ch14_encyclopedia",
+            "date": {
+              "status": "no_date"
+            },
+            "accessedDate": {
+              "year": 2024,
+              "month": 5,
+              "day": 10
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "bibliography"
+              }
+            ],
+            "containerTitle": "Encyclopaedia Exemplaris",
+            "url": "https://example.org/encyclopedia/bibliography"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av1",
+                "locator": {
+                  "kind": "timestamp",
+                  "value": "12:30"
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ds1"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "enc1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        },
+        {
+          "id": "c3",
+          "plain": "3",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "3"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "enc1",
+          "plain": "Encyclopaedia Exemplaris. s.v. \"Bibliography.\" n.d. Accessed May 10, 2024. https://example.org/encyclopedia/bibliography.",
+          "expectedItalics": [
+            "Encyclopaedia Exemplaris"
+          ]
+        },
+        {
+          "recordId": "av1",
+          "plain": "Hudson, Walter. \"Building Proof Assistants.\" Formal Methods Podcast. podcast audio. February 10, 2024. https://example.org/podcast/ep12.",
+          "expectedItalics": [
+            "Formal Methods Podcast"
+          ]
+        },
+        {
+          "recordId": "ds1",
+          "plain": "Kowalski, Daria. Citation Benchmark Corpus. Version 2.1. Open Data Archive, 2024. https://doi.org/10.5555/example.corpus.2024.",
+          "expectedItalics": [
+            "Citation Benchmark Corpus"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Walter Hudson, \"Building Proof Assistants,\" Formal Methods Podcast, podcast audio, February 10, 2024, 12:30, https://example.org/podcast/ep12.",
+          "expectedItalics": [
+            "Formal Methods Podcast"
+          ]
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Daria Kowalski, Citation Benchmark Corpus, version 2.1, Open Data Archive, 2024, https://doi.org/10.5555/example.corpus.2024.",
+          "expectedItalics": [
+            "Citation Benchmark Corpus"
+          ]
+        },
+        {
+          "number": 3,
+          "clusterId": "c3",
+          "plain": "Encyclopaedia Exemplaris, s.v. \"Bibliography,\" accessed May 10, 2024, https://example.org/encyclopedia/bibliography.",
+          "expectedItalics": [
+            "Encyclopaedia Exemplaris"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_audiovisual_dataset_encyclopedia",
+      "category": "media_ref",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "av1",
+            "section": "ch14_audiovisual",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Hudson",
+                "initials": "",
+                "givenName": "Walter"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024,
+                "month": 2,
+                "day": 10
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "building"
+              },
+              {
+                "kind": "plainWord",
+                "text": "proof"
+              },
+              {
+                "kind": "plainWord",
+                "text": "assistants"
+              }
+            ],
+            "containerTitle": "Formal Methods Podcast",
+            "medium": "podcast audio",
+            "url": "https://example.org/podcast/ep12"
+          },
+          {
+            "id": "ds1",
+            "section": "ch14_dataset_software",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Kowalski",
+                "initials": "",
+                "givenName": "Daria"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "citation"
+              },
+              {
+                "kind": "plainWord",
+                "text": "benchmark"
+              },
+              {
+                "kind": "plainWord",
+                "text": "corpus"
+              }
+            ],
+            "version": "2.1",
+            "publisher": "Open Data Archive",
+            "doi": "https://doi.org/10.5555/example.corpus.2024"
+          },
+          {
+            "id": "enc1",
+            "section": "ch14_encyclopedia",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Bolton",
+                "initials": "",
+                "givenName": "Grace"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2023
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "bibliography"
+              }
+            ],
+            "containerTitle": "Encyclopaedia Exemplaris",
+            "publisher": "Reference Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "av1",
+                "locator": {
+                  "kind": "timestamp",
+                  "value": "12:30"
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "ds1"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "enc1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Hudson 2024, 12:30)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c2",
+          "plain": "(Kowalski 2024)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c3",
+          "plain": "(Bolton 2023)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "enc1",
+          "plain": "Bolton, Grace. 2023. \"Bibliography.\" In Encyclopaedia Exemplaris. Reference Press.",
+          "expectedItalics": [
+            "Encyclopaedia Exemplaris"
+          ]
+        },
+        {
+          "recordId": "av1",
+          "plain": "Hudson, Walter. 2024. \"Building Proof Assistants.\" Formal Methods Podcast. podcast audio, February 10. https://example.org/podcast/ep12.",
+          "expectedItalics": [
+            "Formal Methods Podcast"
+          ]
+        },
+        {
+          "recordId": "ds1",
+          "plain": "Kowalski, Daria. 2024. Citation Benchmark Corpus. Version 2.1. Open Data Archive. https://doi.org/10.5555/example.corpus.2024.",
+          "expectedItalics": [
+            "Citation Benchmark Corpus"
+          ]
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_legal_case_statute_secondary",
+      "category": "legal_secondary",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "case1",
+            "section": "ch14_legal_case",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "alpha"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "plainWord",
+                "text": "beta"
+              }
+            ],
+            "legalCitation": "347 U.S. 483",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1954
+              }
+            }
+          },
+          {
+            "id": "stat1",
+            "section": "ch14_statute",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "open"
+              },
+              {
+                "kind": "plainWord",
+                "text": "records"
+              },
+              {
+                "kind": "plainWord",
+                "text": "act"
+              }
+            ],
+            "legalCitation": "42 U.S.C. 1983",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            }
+          },
+          {
+            "id": "sec1",
+            "section": "ch14_secondary",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Larsen",
+                "initials": "",
+                "givenName": "Klara"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "archival"
+              },
+              {
+                "kind": "plainWord",
+                "text": "commentary"
+              }
+            ],
+            "publisher": "North Press",
+            "originalSource": "Otto Weber, Letter to Carl Meyer, June 12, 1890"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "case1",
+                "locator": {
+                  "kind": "single",
+                  "page": 495
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "stat1"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "sec1",
+                "locator": {
+                  "kind": "single",
+                  "page": 84
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "1",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "1"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "2",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "2"
+          ]
+        },
+        {
+          "id": "c3",
+          "plain": "3",
+          "expectedItalics": [],
+          "expectedSuperscripts": [
+            "3"
+          ]
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "case1",
+          "plain": "Alpha v. Beta, 347 U.S. 483 (1954).",
+          "expectedItalics": [
+            "Alpha v. Beta"
+          ]
+        },
+        {
+          "recordId": "sec1",
+          "plain": "Larsen, Klara. Archival Commentary. North Press, 2024. Quoted from Otto Weber, Letter to Carl Meyer, June 12, 1890.",
+          "expectedItalics": [
+            "Archival Commentary"
+          ]
+        },
+        {
+          "recordId": "stat1",
+          "plain": "Open Records Act, 42 U.S.C. 1983 (2020).",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": [],
+      "expectedNotes": [
+        {
+          "number": 1,
+          "clusterId": "c1",
+          "plain": "Alpha v. Beta, 347 U.S. 483, 495 (1954).",
+          "expectedItalics": [
+            "Alpha v. Beta"
+          ]
+        },
+        {
+          "number": 2,
+          "clusterId": "c2",
+          "plain": "Open Records Act, 42 U.S.C. 1983 (2020).",
+          "expectedItalics": []
+        },
+        {
+          "number": 3,
+          "clusterId": "c3",
+          "plain": "Otto Weber, Letter to Carl Meyer, June 12, 1890, quoted in Klara Larsen, Archival Commentary (North Press, 2024), 84.",
+          "expectedItalics": [
+            "Archival Commentary"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ch18_ad_legal_case_statute_secondary",
+      "category": "legal_secondary",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_ad",
+        "records": [
+          {
+            "id": "case1",
+            "section": "ch14_legal_case",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "alpha"
+              },
+              {
+                "kind": "plainWord",
+                "text": "v."
+              },
+              {
+                "kind": "plainWord",
+                "text": "beta"
+              }
+            ],
+            "legalCitation": "347 U.S. 483",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 1954
+              }
+            }
+          },
+          {
+            "id": "stat1",
+            "section": "ch14_statute",
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "open"
+              },
+              {
+                "kind": "plainWord",
+                "text": "records"
+              },
+              {
+                "kind": "plainWord",
+                "text": "act"
+              }
+            ],
+            "legalCitation": "42 U.S.C. 1983",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2020
+              }
+            }
+          },
+          {
+            "id": "sec1",
+            "section": "ch14_secondary",
+            "creators": [
+              {
+                "kind": "person",
+                "surname": "Larsen",
+                "initials": "",
+                "givenName": "Klara"
+              }
+            ],
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "archival"
+              },
+              {
+                "kind": "plainWord",
+                "text": "commentary"
+              }
+            ],
+            "publisher": "North Press",
+            "originalSource": "Otto Weber, Letter to Carl Meyer, June 12, 1890"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "case1",
+                "locator": {
+                  "kind": "single",
+                  "page": 495
+                }
+              }
+            ]
+          },
+          {
+            "id": "c2",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "stat1"
+              }
+            ]
+          },
+          {
+            "id": "c3",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "sec1",
+                "locator": {
+                  "kind": "single",
+                  "page": 84
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": [
+        {
+          "id": "c1",
+          "plain": "(Alpha v. Beta 1954, 495)",
+          "expectedItalics": [
+            "Alpha v. Beta"
+          ]
+        },
+        {
+          "id": "c2",
+          "plain": "(Open Records Act 2020)",
+          "expectedItalics": []
+        },
+        {
+          "id": "c3",
+          "plain": "(Larsen 2024, 84)",
+          "expectedItalics": []
+        }
+      ],
+      "expectedBibliography": [
+        {
+          "recordId": "case1",
+          "plain": "Alpha v. Beta. 1954. 347 U.S. 483.",
+          "expectedItalics": [
+            "Alpha v. Beta"
+          ]
+        },
+        {
+          "recordId": "sec1",
+          "plain": "Larsen, Klara. 2024. Archival Commentary. North Press. Quoted from Otto Weber, Letter to Carl Meyer, June 12, 1890.",
+          "expectedItalics": [
+            "Archival Commentary"
+          ]
+        },
+        {
+          "recordId": "stat1",
+          "plain": "Open Records Act. 2020. 42 U.S.C. 1983.",
+          "expectedItalics": []
+        }
+      ],
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ch18_nb_refused_unsupported_clears_all",
+      "category": "refusal",
+      "input": {
+        "schemaVersion": 1,
+        "style": "chicago_nb",
+        "records": [
+          {
+            "id": "unsup1",
+            "section": "unsupported_custom_source",
+            "date": {
+              "status": "published",
+              "date": {
+                "year": 2024
+              }
+            },
+            "title": [
+              {
+                "kind": "plainWord",
+                "text": "unsupported"
+              },
+              {
+                "kind": "plainWord",
+                "text": "record"
+              }
+            ]
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c1",
+            "mode": "parenthetical",
+            "items": [
+              {
+                "recordId": "unsup1"
+              }
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": [],
+      "expectedBibliography": [],
+      "expectedDiagnosticCodes": [
+        "UNSUPPORTED_SECTION"
+      ]
+    }
+  ]
+}

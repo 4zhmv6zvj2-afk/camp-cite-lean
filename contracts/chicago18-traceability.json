@@ -1,0 +1,644 @@
+{
+  "schemaVersion": 1,
+  "handbook": "Chicago Manual of Style, 18th Edition (Sept 2024 — Notes & Bibliography and Author-Date)",
+  "basesCovered": [
+    "cmos18_ch13",
+    "cmos18_ch14",
+    "cmos18_quick_guide"
+  ],
+  "copyrightNotice": "Structural TOC and Chicago Manual of Style (18th ed.) rule metadata only; zero verbatim copyrighted handbook prose or worked examples.",
+  "entries": [
+    {
+      "id": "Ch13_ordering",
+      "basis": "cmos18_ch13",
+      "kind": "rule",
+      "title": "Alphabetical bibliography/reference-list ordering, section/system wire round-trip, and AD-only year suffixes",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/Chicago18/Ch13_Ordering.lean",
+      "proofModule": "CampCite/Chicago18/Proofs/Ordering.lean",
+      "proofNames": [
+        "section_parse_code_roundtrip",
+        "system_parse_code_roundtrip",
+        "chicagoCompareRecord_asymm",
+        "chicagoCompareRecord_irrefl",
+        "chicagoCompareRecord_trans",
+        "chicagoCompareRecord_trichotomy",
+        "sortRecords_sorted",
+        "sortRecords_perm",
+        "notesBib_never_has_year_suffix"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "Ch13_disambiguation",
+        "ch14_book",
+        "ch14_journal"
+      ],
+      "notes": "CMOS 18th Ch. 13: full-name alphabetical ordering, chronological date tie-break, article-stripped title ordering, repeated full author names (no 3-em dash), and zero a/b/c year suffixes in chicago_nb."
+    },
+    {
+      "id": "Ch13_notes",
+      "basis": "cmos18_ch13",
+      "kind": "rule",
+      "title": "Notes & Bibliography static-BST first-occurrence tracking, sequential 1..k numbering, shortened subsequent notes (no Ibid.), and empty AD notes",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/Chicago18/Ch13_Notes.lean",
+      "proofModule": "CampCite/Chicago18/Proofs/Notes.lean",
+      "proofNames": [
+        "chicago_ad_notes_empty",
+        "chicago_nb_notes_length_and_numbering",
+        "firstPosTree_lookup_sound",
+        "firstPosTree_lookup_min"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "Ch13_ordering",
+        "Ch13_totality",
+        "ch14_book"
+      ],
+      "notes": "CMOS 18th §13.32–13.39: O((N+M) log (N+M)) static-BST firstPos pass, full first note vs. shortened subsequent note, superscript callouts, clean note content without duplicate number prefixes, and notes=[] for chicago_ad."
+    },
+    {
+      "id": "Ch13_disambiguation",
+      "basis": "cmos18_ch13",
+      "kind": "rule",
+      "title": "Author-Date year-suffix disambiguation (a/b/c) gated strictly to chicago_ad",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/Chicago18/Ch13_AuthorDate.lean",
+      "proofModule": "CampCite/Chicago18/Proofs/Disambiguation.lean",
+      "proofNames": [
+        "chicago_ad_singleton_no_suffix",
+        "chicago_ad_colliding_distinct_suffixes",
+        "chicago_nb_never_overflows"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "Ch13_ordering",
+        "ch14_book"
+      ],
+      "notes": "CMOS 18th §13.106: colliding author-year works receive unique a-z suffixes in chicago_ad reference-list order while singletons receive no suffix and chicago_nb never assigns or overflows suffixes."
+    },
+    {
+      "id": "Ch13_totality",
+      "basis": "cmos18_ch13",
+      "kind": "rule",
+      "title": "Clean normalized output, fail-closed refusal clearing clusters/notes/bibliography, and personal-comm/unshared-AI bibliography omission",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/Chicago18/Plan.lean",
+      "proofModule": "CampCite/Chicago18/Proofs/Totality.lean",
+      "proofNames": [
+        "planDocument_allClean",
+        "planDocument_allNormalized",
+        "planDocument_refused_clears_all",
+        "refused_emits_diagnostic",
+        "personalComm_omitted_from_bibliography",
+        "unsharedGenAI_omitted_from_bibliography",
+        "sharedGenAI_included_in_bibliography",
+        "bibliographyRecords_excludes_noteOrTextOnly"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "ch14_personal_comm",
+        "ch14_generative_ai"
+      ],
+      "notes": "CMOS 18th §14.111–14.112 and kernel totality: normalized clean StyledText across all outputs, refusal clears clusters/notes/bibliography, and note/text-only items are excluded from bibliography."
+    },
+    {
+      "id": "Ch14_noninterference",
+      "basis": "cmos18_ch14",
+      "kind": "rule",
+      "title": "Pre-1900 place-of-publication boundary (year >= 1900 non-interference), NB suffix immunity, and chapter bibliography locator omission",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/Chicago18/FormatText.lean",
+      "proofModule": "CampCite/Chicago18/Proofs/NonInterference.lean",
+      "proofNames": [
+        "shouldEmitPlace_ge_1900",
+        "shouldEmitPlace_undated",
+        "publisherPlace_nonInterference_ge_1900",
+        "publisherPlace_nonInterference_book_chapter",
+        "notesBib_suffix_nonInterference",
+        "refused_record_formats_empty",
+        "book_chapter_bib_ignores_locator"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "ch14_book",
+        "ch14_book_chapter"
+      ],
+      "notes": "CMOS 18th §14.30–14.31 and §13.104: publisherPlace is dropped for year >= 1900 and undated works; book-chapter bibliography entries ignore record locators."
+    },
+    {
+      "id": "ch14_book",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Books (single/multi-author, pre-1900 vs. post-1900 place rule, editions)",
+      "status": "implemented",
+      "constructor": ".ch14_book",
+      "module": "CampCite/Chicago18/Sections/Ch14_Books.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_book_first_subsequent_and_place_rule",
+        "ch18_ad_book_year_suffix_and_narrative",
+        "ch18_nb_no_year_suffix_on_same_author_year"
+      ],
+      "sourceType": "book",
+      "crossRefs": [
+        "Ch13_ordering",
+        "Ch13_notes",
+        "Ch14_noninterference"
+      ],
+      "notes": "CMOS 18th §14.2–14.37."
+    },
+    {
+      "id": "ch14_ebook",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Electronic books (EPUB/Kindle/PDF format or URL/DOI)",
+      "status": "implemented",
+      "constructor": ".ch14_ebook",
+      "module": "CampCite/Chicago18/Sections/Ch14_Books.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_ebook_and_edited_book",
+        "ch18_ad_ebook_and_edited_book"
+      ],
+      "sourceType": "ebook",
+      "crossRefs": [
+        "ch14_book"
+      ],
+      "notes": "CMOS 18th §14.58."
+    },
+    {
+      "id": "ch14_edited_book",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Edited books without an author (ed./eds. lead)",
+      "status": "implemented",
+      "constructor": ".ch14_edited_book",
+      "module": "CampCite/Chicago18/Sections/Ch14_Books.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_ebook_and_edited_book",
+        "ch18_ad_ebook_and_edited_book"
+      ],
+      "sourceType": "edited_book",
+      "crossRefs": [
+        "ch14_book"
+      ],
+      "notes": "CMOS 18th §14.24."
+    },
+    {
+      "id": "ch14_book_chapter",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Book chapters and contributions to edited volumes",
+      "status": "implemented",
+      "constructor": ".ch14_book_chapter",
+      "module": "CampCite/Chicago18/Sections/Ch14_Books.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_book_chapter_and_translated",
+        "ch18_ad_book_chapter_and_translated"
+      ],
+      "sourceType": "book_chapter",
+      "crossRefs": [
+        "ch14_book",
+        "Ch14_noninterference"
+      ],
+      "notes": "CMOS 18th §14.38 and §13.104 (chapter page ranges omitted from bibliography/reference list)."
+    },
+    {
+      "id": "ch14_translated_book",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Translated books and reprinted editions",
+      "status": "implemented",
+      "constructor": ".ch14_translated_book",
+      "module": "CampCite/Chicago18/Sections/Ch14_Books.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_book_chapter_and_translated",
+        "ch18_ad_book_chapter_and_translated"
+      ],
+      "sourceType": "translated_book",
+      "crossRefs": [
+        "ch14_book"
+      ],
+      "notes": "CMOS 18th §14.26."
+    },
+    {
+      "id": "ch14_multivolume",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Multivolume works (individual volumes and complete sets)",
+      "status": "implemented",
+      "constructor": ".ch14_multivolume",
+      "module": "CampCite/Chicago18/Sections/Ch14_Books.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_multivolume_work"
+      ],
+      "sourceType": "multivolume",
+      "crossRefs": [
+        "ch14_book"
+      ],
+      "notes": "CMOS 18th §14.28–14.29."
+    },
+    {
+      "id": "ch14_journal",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Journal articles (vol+issue month suppression and 3+/7+ author cutoffs)",
+      "status": "implemented",
+      "constructor": ".ch14_journal",
+      "module": "CampCite/Chicago18/Sections/Ch14_Periodicals.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_journal_vol_issue_and_author_cutoffs",
+        "ch18_ad_journal_vol_issue_and_author_cutoffs"
+      ],
+      "sourceType": "journal",
+      "crossRefs": [
+        "Ch13_ordering"
+      ],
+      "notes": "CMOS 18th §14.68–14.79."
+    },
+    {
+      "id": "ch14_magazine",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Magazine articles",
+      "status": "implemented",
+      "constructor": ".ch14_magazine",
+      "module": "CampCite/Chicago18/Sections/Ch14_Periodicals.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_magazine_newspaper_review",
+        "ch18_ad_magazine_newspaper_review"
+      ],
+      "sourceType": "magazine",
+      "crossRefs": [
+        "ch14_journal"
+      ],
+      "notes": "CMOS 18th §14.87."
+    },
+    {
+      "id": "ch14_newspaper",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Newspaper articles",
+      "status": "implemented",
+      "constructor": ".ch14_newspaper",
+      "module": "CampCite/Chicago18/Sections/Ch14_Periodicals.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_magazine_newspaper_review",
+        "ch18_ad_magazine_newspaper_review"
+      ],
+      "sourceType": "newspaper",
+      "crossRefs": [
+        "ch14_magazine"
+      ],
+      "notes": "CMOS 18th §14.89."
+    },
+    {
+      "id": "ch14_book_review",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Book reviews",
+      "status": "implemented",
+      "constructor": ".ch14_book_review",
+      "module": "CampCite/Chicago18/Sections/Ch14_Periodicals.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_magazine_newspaper_review",
+        "ch18_ad_magazine_newspaper_review"
+      ],
+      "sourceType": "book_review",
+      "crossRefs": [
+        "ch14_journal"
+      ],
+      "notes": "CMOS 18th §14.101."
+    },
+    {
+      "id": "ch14_website",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Websites and web pages",
+      "status": "implemented",
+      "constructor": ".ch14_website",
+      "module": "CampCite/Chicago18/Sections/Ch14_WebSocial.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_website_blog_social",
+        "ch18_ad_website_blog_social"
+      ],
+      "sourceType": "website",
+      "crossRefs": [
+        "ch14_blog"
+      ],
+      "notes": "CMOS 18th §14.104."
+    },
+    {
+      "id": "ch14_blog",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Blog posts",
+      "status": "implemented",
+      "constructor": ".ch14_blog",
+      "module": "CampCite/Chicago18/Sections/Ch14_WebSocial.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_website_blog_social",
+        "ch18_ad_website_blog_social"
+      ],
+      "sourceType": "blog",
+      "crossRefs": [
+        "ch14_website"
+      ],
+      "notes": "CMOS 18th §14.105."
+    },
+    {
+      "id": "ch14_social",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Social media posts",
+      "status": "implemented",
+      "constructor": ".ch14_social",
+      "module": "CampCite/Chicago18/Sections/Ch14_WebSocial.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_website_blog_social",
+        "ch18_ad_website_blog_social"
+      ],
+      "sourceType": "social_media",
+      "crossRefs": [
+        "ch14_website"
+      ],
+      "notes": "CMOS 18th §14.106."
+    },
+    {
+      "id": "ch14_personal_comm",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Personal communications (note/in-text only, omitted from bibliography)",
+      "status": "implemented",
+      "constructor": ".ch14_personal_comm",
+      "module": "CampCite/Chicago18/Sections/Ch14_PersonalAI.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_personal_comm_and_ai_unshared_vs_shared",
+        "ch18_ad_personal_comm_and_ai_unshared_vs_shared"
+      ],
+      "sourceType": "personal_comm",
+      "crossRefs": [
+        "Ch13_totality",
+        "ch14_generative_ai"
+      ],
+      "notes": "CMOS 18th §14.111."
+    },
+    {
+      "id": "ch14_generative_ai",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Generative AI content (unshared note/text only; shared public URL included in bibliography)",
+      "status": "implemented",
+      "constructor": ".ch14_generative_ai",
+      "module": "CampCite/Chicago18/Sections/Ch14_PersonalAI.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_personal_comm_and_ai_unshared_vs_shared",
+        "ch18_ad_personal_comm_and_ai_unshared_vs_shared"
+      ],
+      "sourceType": "generative_ai",
+      "crossRefs": [
+        "Ch13_totality",
+        "ch14_personal_comm"
+      ],
+      "notes": "CMOS 18th §14.112."
+    },
+    {
+      "id": "ch14_thesis",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Theses and dissertations",
+      "status": "implemented",
+      "constructor": ".ch14_thesis",
+      "module": "CampCite/Chicago18/Sections/Ch14_Unpublished.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_thesis_conference_report",
+        "ch18_ad_thesis_conference_report"
+      ],
+      "sourceType": "thesis",
+      "crossRefs": [
+        "ch14_conference_paper"
+      ],
+      "notes": "CMOS 18th §14.113."
+    },
+    {
+      "id": "ch14_conference_paper",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Conference papers and unpublished manuscripts",
+      "status": "implemented",
+      "constructor": ".ch14_conference_paper",
+      "module": "CampCite/Chicago18/Sections/Ch14_Unpublished.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_thesis_conference_report",
+        "ch18_ad_thesis_conference_report"
+      ],
+      "sourceType": "conference_paper",
+      "crossRefs": [
+        "ch14_thesis"
+      ],
+      "notes": "CMOS 18th §14.115."
+    },
+    {
+      "id": "ch14_report",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Reports and working papers",
+      "status": "implemented",
+      "constructor": ".ch14_report",
+      "module": "CampCite/Chicago18/Sections/Ch14_Unpublished.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_thesis_conference_report",
+        "ch18_ad_thesis_conference_report"
+      ],
+      "sourceType": "report",
+      "crossRefs": [
+        "ch14_book"
+      ],
+      "notes": "CMOS 18th §14.117."
+    },
+    {
+      "id": "ch14_audiovisual",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Audiovisual media (film, video, podcast, audio)",
+      "status": "implemented",
+      "constructor": ".ch14_audiovisual",
+      "module": "CampCite/Chicago18/Sections/Ch14_MediaRef.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_audiovisual_dataset_encyclopedia",
+        "ch18_ad_audiovisual_dataset_encyclopedia"
+      ],
+      "sourceType": "audiovisual",
+      "crossRefs": [
+        "ch14_dataset_software"
+      ],
+      "notes": "CMOS 18th §14.161–14.168."
+    },
+    {
+      "id": "ch14_dataset_software",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Datasets and software",
+      "status": "implemented",
+      "constructor": ".ch14_dataset_software",
+      "module": "CampCite/Chicago18/Sections/Ch14_MediaRef.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_audiovisual_dataset_encyclopedia",
+        "ch18_ad_audiovisual_dataset_encyclopedia"
+      ],
+      "sourceType": "dataset_software",
+      "crossRefs": [
+        "ch14_audiovisual"
+      ],
+      "notes": "CMOS 18th §14.169."
+    },
+    {
+      "id": "ch14_encyclopedia",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Encyclopedias and dictionaries (s.v. and signed entries)",
+      "status": "implemented",
+      "constructor": ".ch14_encyclopedia",
+      "module": "CampCite/Chicago18/Sections/Ch14_MediaRef.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_audiovisual_dataset_encyclopedia",
+        "ch18_ad_audiovisual_dataset_encyclopedia"
+      ],
+      "sourceType": "encyclopedia",
+      "crossRefs": [
+        "ch14_book_chapter"
+      ],
+      "notes": "CMOS 18th §14.130–14.131."
+    },
+    {
+      "id": "ch14_legal_case",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Legal cases",
+      "status": "implemented",
+      "constructor": ".ch14_legal_case",
+      "module": "CampCite/Chicago18/Sections/Ch14_LegalSecondary.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_legal_case_statute_secondary",
+        "ch18_ad_legal_case_statute_secondary"
+      ],
+      "sourceType": "legal_case",
+      "crossRefs": [
+        "ch14_statute"
+      ],
+      "notes": "CMOS 18th §14.170–14.174."
+    },
+    {
+      "id": "ch14_statute",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Statutes and legislative acts",
+      "status": "implemented",
+      "constructor": ".ch14_statute",
+      "module": "CampCite/Chicago18/Sections/Ch14_LegalSecondary.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_legal_case_statute_secondary",
+        "ch18_ad_legal_case_statute_secondary"
+      ],
+      "sourceType": "statute",
+      "crossRefs": [
+        "ch14_legal_case"
+      ],
+      "notes": "CMOS 18th §14.175."
+    },
+    {
+      "id": "ch14_secondary",
+      "basis": "cmos18_ch14",
+      "kind": "leaf",
+      "title": "Secondary citations (quoted in)",
+      "status": "implemented",
+      "constructor": ".ch14_secondary",
+      "module": "CampCite/Chicago18/Sections/Ch14_LegalSecondary.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "goldenFile": "Tests/Chicago18GoldenVectors.json",
+      "goldenVectors": [
+        "ch18_nb_legal_case_statute_secondary",
+        "ch18_ad_legal_case_statute_secondary"
+      ],
+      "sourceType": "secondary",
+      "crossRefs": [
+        "ch14_book"
+      ],
+      "notes": "CMOS 18th §14.160."
+    }
+  ]
+}
