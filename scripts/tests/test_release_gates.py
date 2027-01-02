@@ -22,6 +22,7 @@ import check_release_version as crv  # noqa: E402
 import check_wire_contract  # noqa: E402
 import run_gates  # noqa: E402
 import run_local_oracle  # noqa: E402
+import style_registry  # noqa: E402
 import tag_release  # noqa: E402
 
 
@@ -149,25 +150,21 @@ class TestCheckReleaseVersion(unittest.TestCase):
     def test_rejects_corrupt_contract_json_and_bad_schema_version(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo, _ = _init_release_repo(Path(tmp))
-            (repo / "contracts" / "ctr13-wire-schema.json").write_text("{bad json", encoding="utf-8")
-            (repo / "contracts" / "harvard-au-wire-schema.json").write_text("{bad json", encoding="utf-8")
-            (repo / "contracts" / "ctr13-traceability.json").write_text(
+            wire_paths = [rel for _, rel in style_registry.WIRE_SCHEMA_FILES]
+            (repo / wire_paths[0]).write_text("{bad json", encoding="utf-8")
+            (repo / style_registry.STYLE_SPECS[0].traceability_ledger).write_text(
                 '{"schemaVersion": true}\n', encoding="utf-8"
             )
             errors, _ = crv.check_release(repo)
             joined = "\n".join(errors)
-            self.assertIn("ctr13-wire-schema.json is not valid JSON", joined)
-            self.assertIn("harvard-au-wire-schema.json is not valid JSON", joined)
+            self.assertIn(f"{wire_paths[0]} is not valid JSON", joined)
             self.assertIn("positive integer 'schemaVersion'", joined)
-            (repo / "contracts" / "harvard-au-wire-schema.json").unlink()
-            (repo / "contracts" / "harvard-au-traceability.json").unlink()
-            (repo / "contracts" / "ieee-wire-schema.json").unlink()
-            (repo / "contracts" / "ieee-traceability.json").unlink()
+            for rel in style_registry.CONTRACT_FILES:
+                (repo / rel).unlink()
             errors_missing, _ = crv.check_release(repo)
-            self.assertIn("contracts/harvard-au-wire-schema.json is missing.", errors_missing)
-            self.assertIn("contracts/harvard-au-traceability.json is missing.", errors_missing)
-            self.assertIn("contracts/ieee-wire-schema.json is missing.", errors_missing)
-            self.assertIn("contracts/ieee-traceability.json is missing.", errors_missing)
+            self.assertEqual(len(errors_missing), len(style_registry.CONTRACT_FILES))
+            for rel in style_registry.CONTRACT_FILES:
+                self.assertIn(f"{rel} is missing.", errors_missing)
 
     def test_rejects_lightweight_tag_and_non_main_tag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

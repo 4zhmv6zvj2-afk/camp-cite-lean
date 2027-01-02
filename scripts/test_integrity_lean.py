@@ -5,15 +5,16 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
-GOLDEN_VECTOR_FILES = (
-    Path("Tests") / "CoreGoldenVectors.json",
-    Path("Tests") / "APAGoldenVectors.json",
-    Path("Tests") / "HarvardAUGoldenVectors.json",
-    Path("Tests") / "CTR13LeafVectors.json",
-    Path("Tests") / "IEEEGoldenVectors.json",
-)
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import style_registry  # noqa: E402
+
+GOLDEN_VECTOR_FILES = style_registry.GOLDEN_VECTOR_FILES
 CROSS_STYLE_BANK = Path("Tests") / "CrossStyleSyntheticBank.json"
 
 DECL_START_RE = re.compile(
@@ -304,9 +305,10 @@ def check_golden_vectors(root: Path) -> tuple[list[str], int]:
                 continue
             checked += 1
             name = vec.get("name", f"vectors[{idx}]")
-            if not (vec.get("expectedClusters") or vec.get("expectedBibliography") or vec.get("expectedDiagnosticCodes")):
+            has_notes = isinstance(vec.get("expectedNotes"), list) and bool(vec.get("expectedNotes"))
+            if not (vec.get("expectedClusters") or vec.get("expectedBibliography") or vec.get("expectedDiagnosticCodes") or has_notes):
                 errors.append(
-                    f"{rel.as_posix()}: vector '{name}' has no non-empty cluster, bibliography, or diagnostic assertions"
+                    f"{rel.as_posix()}: vector '{name}' has no non-empty cluster, bibliography, notes, or diagnostic assertions"
                 )
     bank_path = root / CROSS_STYLE_BANK
     if bank_path.is_file():
@@ -331,7 +333,9 @@ def check_golden_vectors(root: Path) -> tuple[list[str], int]:
                 has_check = (
                     _has_nonempty_str(spec.get("bibSubstrings"))
                     or _has_nonempty_str(spec.get("inTextSubstrings"))
+                    or _has_nonempty_str(spec.get("noteSubstrings"))
                     or ("expectedItalics" in spec)
+                    or ("expectedNoteItalics" in spec)
                 )
                 if not has_check:
                     errors.append(

@@ -20,11 +20,13 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from cross_style_adapt import adapt_record  # noqa: E402
+from notes_checks import check_bank_card_notes, check_bank_oracle_notes, extract_styled_runs  # noqa: E402
 from run_local_oracle import current_commit_sha, is_ci_env, normalize_quotes  # noqa: E402
+import style_registry  # noqa: E402
 
 ROOT = SCRIPTS_DIR.parent
-STYLES = ("harvard_ctr", "apa7", "harvard_au", "ieee")
-OFFICIAL_SUBDIRS = (("ctr13", "harvard_ctr"), ("apa7", "apa7"), ("unsw", "harvard_au"), ("ieee", "ieee"))
+STYLES = style_registry.WIRE_STYLES
+OFFICIAL_SUBDIRS = style_registry.OFFICIAL_ORACLE_SUBDIRS
 HUMAN_SUBDIR = "cross-style-human"
 DEFAULT_BANK_REL = Path("Tests") / "CrossStyleSyntheticBank.json"
 DEFAULT_LOCAL_REL = Path("local-oracle") / "cross-style"
@@ -190,8 +192,7 @@ def _run_cli_json(cli_bin: Path, payload: dict[str, object]) -> tuple[dict[str, 
 
 
 def _extract_italics(entry: object) -> list[object]:
-    runs = entry.get("runs", []) if isinstance(entry, dict) else []
-    return [r.get("text") for r in runs if isinstance(r, dict) and r.get("style") == "italic"]
+    return extract_styled_runs(entry, "italic")
 
 
 def _check_card_style(cli_bin: Path, card: dict[str, object], style: str, spec: dict[str, object]) -> tuple[str, str]:
@@ -222,6 +223,9 @@ def _check_card_style(cli_bin: Path, card: dict[str, object], style: str, spec: 
         return "fail", "intext_substring_missing"
     if "expectedItalics" in spec and _extract_italics(bib_entry) != spec["expectedItalics"]:
         return "fail", "italic_runs_mismatch"
+    note_err = check_bank_card_notes(plan, spec, normalize_quotes)
+    if note_err:
+        return "fail", note_err
     return "pass", ""
 
 
@@ -238,6 +242,9 @@ def _check_oracle_case(cli_bin: Path, case: dict[str, object]) -> tuple[str, str
             return "fail", reason
     if "expectedItalicRuns" in case and {e["recordId"]: _extract_italics(e) for e in plan.get("bibliography", [])} != case["expectedItalicRuns"]:
         return "fail", "italic_runs_mismatch"
+    note_err = check_bank_oracle_notes(plan, case, normalize_quotes)
+    if note_err:
+        return "fail", note_err
     return "pass", ""
 
 

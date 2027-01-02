@@ -18,6 +18,7 @@ import check_compartments  # noqa: E402
 import check_file_sizes  # noqa: E402
 import check_hygiene  # noqa: E402
 import check_prebuild_syntax  # noqa: E402
+import style_registry  # noqa: E402
 
 
 def _elan_env() -> dict[str, str]:
@@ -124,7 +125,8 @@ class TestCompartmentsGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_min_repo(root)
-            siblings = ("CTR13", "APA7", "HarvardAU", "IEEE")
+            siblings = style_registry.STYLE_COMPARTMENTS
+            self.assertGreaterEqual(len(siblings), 2)
             (root / "CampCite.lean").write_text(
                 "\n".join(f"import CampCite.{m}" for m in ("Core", *siblings, "Export", "CLI.Main")) + "\n",
                 encoding="utf-8",
@@ -373,10 +375,9 @@ class TestStage1Gates(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             errors, _, _ = check_wire_contract.validate_contract(Path(tmp))
             joined = "\n".join(errors)
-            self.assertIn("contracts/ctr13-wire-schema.json is missing", joined)
-            self.assertIn("contracts/apa7-wire-schema.json is missing", joined)
-            self.assertIn("contracts/harvard-au-wire-schema.json is missing", joined)
-            self.assertIn("contracts/ieee-wire-schema.json is missing", joined)
+            self.assertEqual(len(errors), len(style_registry.WIRE_SCHEMA_FILES))
+            for _slug, rel in style_registry.WIRE_SCHEMA_FILES:
+                self.assertIn(f"{rel} is missing", joined)
 
 
 if __name__ == "__main__":

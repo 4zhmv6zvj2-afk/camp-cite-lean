@@ -19,15 +19,12 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import run_gates  # noqa: E402
+import style_registry  # noqa: E402
 
 CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
 RELEASE_YML = ROOT / ".github" / "workflows" / "release.yml"
 CAMP_CITE_ROOT = ROOT / "CampCite.lean"
 CLI_DIR = ROOT / "CampCite" / "CLI"
-WIRE_CODEC = ROOT / "CampCite" / "Export" / "WireCodec.lean"
-WIRE_CODEC_APA7 = ROOT / "CampCite" / "Export" / "WireCodecAPA7.lean"
-WIRE_CODEC_HARVARD_AU = ROOT / "CampCite" / "Export" / "WireCodecHarvardAU.lean"
-WIRE_CODEC_IEEE = ROOT / "CampCite" / "Export" / "WireCodecIEEE.lean"
 WIRE_DISPATCH = ROOT / "CampCite" / "Export" / "WireDispatch.lean"
 
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.'`]+)", re.MULTILINE)
@@ -42,10 +39,7 @@ FORBIDDEN_CLI_MODULES = (
     "CampCite.Export.JsonProofs",
     "CampCite.Export.WireCoreProofs",
     "CampCite.Export.WireCoreItemProofs",
-    "CampCite.Export.WireProofs",
-    "CampCite.Export.WireAPA7Proofs",
-    "CampCite.Export.WireHarvardAUProofs",
-    "CampCite.Export.WireIEEEProofs",
+    *style_registry.WIRE_PROOF_MODULES,
     "CampCite.Export.WireNonInterference",
 )
 
@@ -212,16 +206,7 @@ class TestReleaseWorkflow(unittest.TestCase):
         match = re.search(r"assets=\(\s*(.*?)\s*\)", publish, re.DOTALL)
         self.assertIsNotNone(match, "publish-draft-release is missing assets=(...) block")
         listed = {line.strip() for line in match.group(1).splitlines() if line.strip()}
-        expected_contracts = {
-            "contracts/ctr13-wire-schema.json",
-            "contracts/ctr13-traceability.json",
-            "contracts/apa7-wire-schema.json",
-            "contracts/apa7-traceability.json",
-            "contracts/harvard-au-wire-schema.json",
-            "contracts/harvard-au-traceability.json",
-            "contracts/ieee-wire-schema.json",
-            "contracts/ieee-traceability.json",
-        }
+        expected_contracts = set(style_registry.CONTRACT_FILES)
         self.assertTrue(expected_contracts.issubset(listed), f"missing: {sorted(expected_contracts - listed)}")
         self.assertIn("release-staging/camp-cite-cli-linux-arm64", listed)
         self.assertIn("release-staging/SHA256SUMS-linux-arm64.txt", listed)
@@ -332,8 +317,11 @@ def _forbidden_cli_closure_modules(closure: set[str]) -> list[str]:
 
 class TestCliProofDecoupling(unittest.TestCase):
     def test_cli_and_wire_codec_do_not_import_umbrellas_or_proofs(self) -> None:
-        style_umbrellas = ("CampCite.CTR13", "CampCite.APA7", "CampCite.HarvardAU", "CampCite.IEEE")
-        for path in (WIRE_CODEC, WIRE_CODEC_APA7, WIRE_CODEC_HARVARD_AU, WIRE_CODEC_IEEE, WIRE_DISPATCH):
+        style_umbrellas = style_registry.STYLE_UMBRELLAS
+        codec_paths = tuple(
+            ROOT / style_registry.module_to_lean_path(mod) for mod in style_registry.WIRE_CODEC_MODULES
+        )
+        for path in (*codec_paths, WIRE_DISPATCH):
             imps = _lean_imports(path)
             for umb in style_umbrellas:
                 self.assertNotIn(umb, imps)
@@ -346,10 +334,7 @@ class TestCliProofDecoupling(unittest.TestCase):
             "Main.lean",
             "ByteBudget.lean",
             "BudgetCore.lean",
-            "BudgetCTR13.lean",
-            "BudgetAPA7.lean",
-            "BudgetHarvardAU.lean",
-            "BudgetIEEE.lean",
+            *(f"Budget{comp}.lean" for comp in style_registry.STYLE_COMPARTMENTS),
         }
         self.assertTrue(expected_cli.issubset({p.name for p in cli_files}))
         for path in cli_files:
@@ -371,18 +356,7 @@ class TestCliProofDecoupling(unittest.TestCase):
 
     def test_root_umbrella_retains_all_compartments(self) -> None:
         root_imports = _lean_imports(CAMP_CITE_ROOT)
-        self.assertEqual(
-            root_imports,
-            [
-                "CampCite.Core",
-                "CampCite.CTR13",
-                "CampCite.APA7",
-                "CampCite.HarvardAU",
-                "CampCite.IEEE",
-                "CampCite.Export",
-                "CampCite.CLI.Main",
-            ],
-        )
+        self.assertEqual(root_imports, list(style_registry.ROOT_IMPORTS))
 
 
 if __name__ == "__main__":

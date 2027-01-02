@@ -16,20 +16,17 @@ import time
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import style_registry  # noqa: E402
+
+ROOT = SCRIPTS_DIR.parent
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 TAG_RE = re.compile(r"^v(\d+\.\d+\.\d+)$")
 CHANGELOG_RELEASE_RE = re.compile(r"^##\s+(\d+\.\d+\.\d+)\s+-\s+(\d{4}-\d{2}-\d{2})\s*$")
-CONTRACT_FILES = (
-    "contracts/ctr13-wire-schema.json",
-    "contracts/apa7-wire-schema.json",
-    "contracts/harvard-au-wire-schema.json",
-    "contracts/ieee-wire-schema.json",
-    "contracts/ctr13-traceability.json",
-    "contracts/apa7-traceability.json",
-    "contracts/harvard-au-traceability.json",
-    "contracts/ieee-traceability.json",
-)
+CONTRACT_FILES = style_registry.CONTRACT_FILES
 DEFAULT_MAX_STAMP_AGE = 3600
 MAX_FUTURE_SKEW = 60
 

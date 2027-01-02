@@ -9,13 +9,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_FILES: tuple[tuple[str, str], ...] = (
-    ("ctr13", "contracts/ctr13-wire-schema.json"),
-    ("apa7", "contracts/apa7-wire-schema.json"),
-    ("harvard_au", "contracts/harvard-au-wire-schema.json"),
-    ("ieee", "contracts/ieee-wire-schema.json"),
-)
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from notes_checks import check_wire_plan_notes  # noqa: E402
+import style_registry  # noqa: E402
+
+ROOT = SCRIPTS_DIR.parent
+SCHEMA_FILES: tuple[tuple[str, str], ...] = style_registry.WIRE_SCHEMA_FILES
 
 
 def run_cli(cli_bin: Path, raw_input: str) -> subprocess.CompletedProcess[str]:
@@ -67,6 +69,9 @@ def validate_schema_file(
         except json.JSONDecodeError as exc:
             errors.append(f"valid vector '{name}' returned invalid JSON: {exc}")
             continue
+        if not isinstance(plan, dict):
+            errors.append(f"valid vector '{name}': CLI output must be a JSON object")
+            continue
         if plan.get("verdict") != vec["expectedVerdict"]:
             errors.append(
                 f"valid vector '{name}': expected verdict '{vec['expectedVerdict']}', got '{plan.get('verdict')}'"
@@ -81,6 +86,7 @@ def validate_schema_file(
             errors.append(
                 f"valid vector '{name}': bibliography mismatch\n  expected: {vec['expectedBibliography']}\n  actual:   {actual_bib}"
             )
+        check_wire_plan_notes(name, plan, vec.get("expectedNotes"), errors)
         actual_codes = [d["code"] for d in plan.get("diagnostics", [])]
         if actual_codes != vec["expectedDiagnosticCodes"]:
             errors.append(
