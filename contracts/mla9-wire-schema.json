@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MLA Handbook (9th Edition) & MLA Style Center Kernel Wire Contract",
+  "schemaVersion": 1,
+  "style": "mla9",
+  "implementedSectionCount": 14,
+  "explicitlyUnsupportedSectionCount": 0,
+  "bounds": {
+    "maxBytes": 1048576,
+    "maxDepth": 32,
+    "maxStringLen": 16384,
+    "maxElements": 1024
+  },
+  "inputTopLevelFields": [
+    "schemaVersion",
+    "style",
+    "records",
+    "clusters"
+  ],
+  "outputTopLevelFields": [
+    "verdict",
+    "renderedClusters",
+    "bibliography",
+    "diagnostics"
+  ],
+  "goldenValidVectors": [
+    {
+      "name": "mla9_books_nested_journal_disambig_and_three_em_dash",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "b1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Alice"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "coastal"},
+              {"kind": "plainWord", "text": "flora"}
+            ],
+            "publisher": "Harbor Press",
+            "date": {"status": "published", "date": {"year": 2020}}
+          },
+          {
+            "id": "b2",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Alice", "role": "editor"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "ocean"},
+              {"kind": "plainWord", "text": "essays"}
+            ],
+            "publisher": "Harbor Press",
+            "date": {"status": "published", "date": {"year": 2024}}
+          },
+          {
+            "id": "ar1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "A.", "givenName": "Arthur"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "tidal"},
+              {"kind": "plainWord", "text": "drift"}
+            ],
+            "publisher": "North Press",
+            "date": {"status": "published", "date": {"year": 2021}}
+          },
+          {
+            "id": "bo1",
+            "section": "5.100_book",
+            "creators": [
+              {"kind": "person", "surname": "Smith", "initials": "B.", "givenName": "Bob"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "reef"},
+              {"kind": "plainWord", "text": "zones"}
+            ],
+            "publisher": "South Press",
+            "date": {"status": "published", "date": {"year": 2023}}
+          },
+          {
+            "id": "j1",
+            "section": "5.100_journal",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R.", "givenName": "Rina"},
+              {"kind": "person", "surname": "Lee", "initials": "M.", "givenName": "Mina"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "urban"},
+              {"kind": "plainWord", "text": "kelp"},
+              {"kind": "plainWord", "text": "beneath"},
+              {"kind": "plainWord", "text": "the"},
+              {"kind": "plainWord", "text": "pier"}
+            ],
+            "containerTitle": "Marine Studies",
+            "volume": "14",
+            "issue": "2",
+            "date": {"status": "published", "date": {"year": 2023, "month": 9}},
+            "locator": {"kind": "numericRange", "start": 123, "finish": 125},
+            "secondContainer": {
+              "title": "Coastal Archive",
+              "doi": "https://doi.org/10.5555/example.kelp.2023"
+            }
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_alice",
+            "mode": "parenthetical",
+            "items": [{"recordId": "b1", "locator": {"kind": "single", "page": 42}}]
+          },
+          {
+            "id": "c_arthur",
+            "mode": "parenthetical",
+            "items": [{"recordId": "ar1", "locator": {"kind": "custom", "text": "ch. 3"}}]
+          },
+          {
+            "id": "c_bob_narr",
+            "mode": "narrative",
+            "items": [{"recordId": "bo1", "locator": {"kind": "single", "page": 18}}]
+          },
+          {
+            "id": "c_qtd",
+            "mode": "parenthetical",
+            "items": [{"recordId": "b1", "secondaryOf": "j1", "locator": {"kind": "numericRange", "start": 123, "finish": 125}}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_alice": "(Alice Smith, Coastal Flora 42)",
+        "c_arthur": "(Arthur Smith, ch. 3)",
+        "c_bob_narr": "B. Smith (18)",
+        "c_qtd": "(qtd. in Patel and Lee 123–25)"
+      },
+      "expectedBibliography": {
+        "j1": "Patel, Rina, and Mina Lee. \"Urban Kelp beneath the Pier.\" Marine Studies, vol. 14, no. 2, Sept. 2023, pp. 123–25. Coastal Archive, https://doi.org/10.5555/example.kelp.2023.",
+        "b1": "Smith, Alice. Coastal Flora. Harbor Press, 2020.",
+        "b2": "———, editor. Ocean Essays. Harbor Press, 2024.",
+        "ar1": "Smith, Arthur. Tidal Drift. North Press, 2021.",
+        "bo1": "Smith, Bob. Reef Zones. South Press, 2023."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_webpage_corp_omission_and_generative_ai",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "w1",
+            "section": "5.100_webpage",
+            "creators": [
+              {"kind": "organisation", "name": "Coastal Institute"}
+            ],
+            "title": [
+              {"kind": "plainWord", "text": "annual"},
+              {"kind": "plainWord", "text": "shoreline"},
+              {"kind": "plainWord", "text": "brief"}
+            ],
+            "containerTitle": "Coastal Institute",
+            "publisher": "Coastal Institute",
+            "date": {"status": "published", "date": {"year": 2025, "month": 6, "day": 5}},
+            "url": "https://www.example.org/shoreline",
+            "accessedDate": {"year": 2025, "month": 9, "day": 14}
+          },
+          {
+            "id": "ai1",
+            "section": "mla_ai",
+            "title": [
+              {"kind": "plainWord", "text": "Summarize"},
+              {"kind": "plainWord", "text": "coastal"},
+              {"kind": "plainWord", "text": "erosion"},
+              {"kind": "plainWord", "text": "trends"}
+            ],
+            "titlePreserveCase": true,
+            "isTitleDescription": true,
+            "containerTitle": "HelioChat",
+            "containerPreserveCase": true,
+            "version": "version 2.1",
+            "publisher": "HelioLabs",
+            "date": {"status": "published", "date": {"year": 2025, "month": 9, "day": 14}},
+            "url": "https://example.org/share/coastal"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_web",
+            "mode": "parenthetical",
+            "items": [{"recordId": "w1"}, {"recordId": "ai1"}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_web": "(Coastal Institute; Summarize coastal erosion)"
+      },
+      "expectedBibliography": {
+        "w1": "Coastal Institute. \"Annual Shoreline Brief.\" Coastal Institute, 5 June 2025, www.example.org/shoreline. Accessed 14 Sept. 2025.",
+        "ai1": "Summarize coastal erosion trends. HelioChat, version 2.1, HelioLabs, 14 Sept. 2025, example.org/share/coastal."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "mla9_refused_cross_ref_and_annotated_bib",
+      "input": {
+        "schemaVersion": 1,
+        "style": "mla9",
+        "records": [
+          {
+            "id": "xref1",
+            "section": "5.131",
+            "title": [{"kind": "plainWord", "text": "Cross"}, {"kind": "plainWord", "text": "reference"}]
+          },
+          {
+            "id": "ann1",
+            "section": "5.132",
+            "title": [{"kind": "plainWord", "text": "Annotated"}, {"kind": "plainWord", "text": "entry"}]
+          }
+        ],
+        "clusters": [
+          {"id": "c_u", "mode": "parenthetical", "items": [{"recordId": "xref1"}]}
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": {},
+      "expectedBibliography": {},
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECTION", "UNSUPPORTED_SECTION"]
+    }
+  ],
+  "goldenRejectionVectors": [
+    {
+      "name": "reject_mla9_unknown_top_field",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[],\"bogus\":1}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_mla9_unknown_record_field",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r1\",\"section\":\"5.100_book\",\"bogus\":1}]}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_mla9_unknown_second_container_field",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r1\",\"section\":\"5.100_journal\",\"secondContainer\":{\"title\":\"Coastal Archive\",\"bogus\":1}}]}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_mla9_duplicate_keys",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[],\"records\":[]}",
+      "expectedError": "DUPLICATE_KEY"
+    },
+    {
+      "name": "reject_mla9_bidi_escape",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r\\u202e1\",\"section\":\"5.100_book\"}]}",
+      "expectedError": "INVALID_CLEAN_TEXT"
+    },
+    {
+      "name": "reject_mla9_trailing_dot_url",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r1\",\"section\":\"5.100_webpage\",\"url\":\"https://example.org/a.\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_mla9_non_doi_url_in_doi",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r1\",\"section\":\"5.100_journal\",\"doi\":\"https://example.org/not-a-doi\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_mla9_invalid_section",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r1\",\"section\":\"10.1\"}]}",
+      "expectedError": "INVALID_VALUE"
+    },
+    {
+      "name": "reject_mla9_contributor_missing_initials_and_given",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r1\",\"section\":\"5.100_book\",\"creators\":[{\"kind\":\"person\",\"surname\":\"Smith\"}]}]}",
+      "expectedError": "MISSING_FIELD"
+    },
+    {
+      "name": "reject_mla9_invalid_is_standalone_type",
+      "rawInput": "{\"style\":\"mla9\",\"records\":[{\"id\":\"r1\",\"section\":\"5.100_book\",\"isStandalone\":\"yes\"}]}",
+      "expectedError": "INVALID_VALUE"
+    }
+  ]
+}

@@ -1,0 +1,413 @@
+{
+  "schemaVersion": 1,
+  "handbook": "MLA Handbook, 9th Edition (2021) and MLA Style Center (Aug. 2025 Generative AI Guidance)",
+  "basesCovered": [
+    "mla_official",
+    "mla_style_center_ai"
+  ],
+  "copyrightNotice": "Structural TOC and official MLA Handbook (9th ed.) / MLA Style Center rule metadata only; zero verbatim copyrighted handbook prose or worked examples.",
+  "entries": [
+    {
+      "id": "Ch05_sort",
+      "basis": "mla_official",
+      "kind": "rule",
+      "title": "Alphabetical Works Cited collation with full first names and post-sort three-em-dash pass",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/MLA9/Ch05_Sort.lean",
+      "proofModule": "CampCite/MLA9/Proofs/SortOrder.lean",
+      "proofNames": [
+        "parse_code_roundtrip",
+        "parse_some_implies_code",
+        "mlaCompareKey_eq_iff",
+        "mlaCompareKey_asymm",
+        "mlaCompareKey_lt_irrefl",
+        "mlaCompareKey_lt_trans",
+        "mlaCompareRecord_asymm",
+        "mlaCompareRecord_trichotomy",
+        "sortRecords_sorted",
+        "sortRecords_perm",
+        "threeEmDash_does_not_alter_order",
+        "threeEmDash_preserves_length",
+        "threeEmDash_resets_after_authorless",
+        "threeEmDash_triggers_on_same_author_key",
+        "mlaContributorSortKey_uses_givenName"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "5.2_template",
+        "5.100_book"
+      ],
+      "notes": "MLA 9th §§5.123-5.129: full-name collation using Person.givenName fallback initials, ignoring initial A/An/The, and post-sort three-em-dash replacement resetting on authorless entries."
+    },
+    {
+      "id": "Ch06_disambiguate",
+      "basis": "mla_official",
+      "kind": "rule",
+      "title": "Author-page two-level name disambiguation (§6.7) and multi-work title disambiguation (§6.8)",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/MLA9/Ch06_Disambiguate.lean",
+      "proofModule": "CampCite/MLA9/Proofs/Disambiguation.lean",
+      "proofNames": [
+        "disambigLevel_fullGivenName_of_same_surname_and_init",
+        "disambigLevel_ne_surnameOnly_of_same_surname_diff_given",
+        "disambigLevel_surnameOnly_of_no_surname_collision",
+        "needsTitleDisambig_of_two_works_same_author",
+        "mlaDocIndex_lookupRecord_sound",
+        "mlaDocIndex_lookupRecord_complete"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "Ch05_sort",
+        "5.100_book",
+        "5.100_journal"
+      ],
+      "notes": "MLA 9th §§6.7-6.8: O(N log N) two-BST escalation (surname -> initial -> full given name) and post-§6.7 multi-work shortened title trigger with collision warning."
+    },
+    {
+      "id": "Ch06_totality",
+      "basis": "mla_official",
+      "kind": "rule",
+      "title": "Total document planning, clean normalized StyledText runs, empty notes, and refusal semantics",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/MLA9/Plan.lean",
+      "proofModule": "CampCite/MLA9/Proofs/Totality.lean",
+      "proofNames": [
+        "planDocument_allClean",
+        "planDocument_bib_normalized",
+        "planDocument_clusters_normalized",
+        "planDocument_notes_empty",
+        "planDocument_refused_verdict",
+        "planDocument_refused_empty",
+        "renderBibliography_only_included",
+        "all_named_sections_supported",
+        "isUnsupported_iff_explicitlyUnsupported"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "Ch05_sort",
+        "Ch06_disambiguate"
+      ],
+      "notes": "Universal totality, CleanText/StyledText normalization, author-page empty-notes guarantee, and fail-closed refusal for explicitly unsupported sections."
+    },
+    {
+      "id": "Ch05_non_interference",
+      "basis": "mla_official",
+      "kind": "rule",
+      "title": "Intra-style field non-interference for offline accessedDate, periodical publishers, and post-1900 book places",
+      "status": "implemented",
+      "constructor": null,
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": "CampCite/MLA9/Proofs/NonInterference.lean",
+      "proofNames": [
+        "refused_record_format_empty",
+        "offline_record_ignores_accessedDate",
+        "offline_diagnose_ignores_accessedDate",
+        "periodical_ignores_publisher",
+        "post1900_book_ignores_publisherPlace",
+        "non_thesis_ignores_institution",
+        "non_social_ignores_handle",
+        "sortKey_ignores_non_collation_fields"
+      ],
+      "sourceType": null,
+      "crossRefs": [
+        "5.100_book",
+        "5.100_journal",
+        "5.100_thesis",
+        "5.100_social"
+      ],
+      "notes": "MLA 9th §5.65, §5.111, §5.112: universal non-interference proofs across unrelated section fields."
+    },
+    {
+      "id": "5.2_template",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "MLA Core Elements Template (MLA 9th §5.2)",
+      "status": "implemented",
+      "constructor": ".ch05_2_template",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "other",
+      "crossRefs": [
+        "Ch05_sort",
+        "Ch06_totality"
+      ],
+      "notes": "MLA 9th §5.2 core 9-element template with nested container lowering.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_2_template_general"
+      ]
+    },
+    {
+      "id": "5.100_book",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Books and Edited Collections (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_book",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "book",
+      "crossRefs": [
+        "Ch05_sort",
+        "Ch06_disambiguate",
+        "Ch05_non_interference"
+      ],
+      "notes": "MLA 9th §5.100 books, pre-1900 city of publication (§5.111), and edited collections.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_book_single_and_pre1900",
+        "mla9_sort_givenname_and_three_em_dash",
+        "mla9_disambig_6_7_two_level_and_6_8_title",
+        "mla9_disambig_6_8_short_title_collision_warning",
+        "mla9_secondary_qtd_in_6_77",
+        "mla9_title_case_2_90_and_page_elision_2_138"
+      ]
+    },
+    {
+      "id": "5.100_chapter",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Chapters, Essays, and Works in Anthologies (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_chapter",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "book_chapter",
+      "crossRefs": [
+        "5.100_book"
+      ],
+      "notes": "MLA 9th §5.100 quoted part in italicized edited book container with §2.138 elided page range.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_chapter_in_edited_book"
+      ]
+    },
+    {
+      "id": "5.100_journal",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Scholarly Journal Articles (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_journal",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "journal_article",
+      "crossRefs": [
+        "Ch05_non_interference"
+      ],
+      "notes": "MLA 9th §5.100 journal articles with vol./no., database secondContainer, and preserved https://doi.org/.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_journal_nested_container_doi"
+      ]
+    },
+    {
+      "id": "5.100_magazine",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Magazine Articles (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_magazine",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "magazine_article",
+      "crossRefs": [
+        "5.100_journal"
+      ],
+      "notes": "MLA 9th §5.100 magazine articles with unabbreviated May/June/July and roman et al. for 3+ authors.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_magazine_three_authors_et_al"
+      ]
+    },
+    {
+      "id": "5.100_newspaper",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Newspaper Articles (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_newspaper",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "news_article",
+      "crossRefs": [
+        "5.100_journal"
+      ],
+      "notes": "MLA 9th §5.100 newspaper articles with edition/version, full D Mon. YYYY date, and omitted publisher.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_newspaper_edition_and_pages"
+      ]
+    },
+    {
+      "id": "5.100_webpage",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Web Pages and Websites (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_webpage",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "webpage",
+      "crossRefs": [
+        "Ch05_non_interference"
+      ],
+      "notes": "MLA 9th §5.100 & §5.19: corporate author == publisher omission, scheme-stripped URL, optional Accessed date.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_webpage_corp_author_eq_publisher"
+      ]
+    },
+    {
+      "id": "5.100_film_tv",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Films and Television Episodes/Series (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_film_tv",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "audiovisual",
+      "crossRefs": [
+        "5.100_audio_video"
+      ],
+      "notes": "MLA 9th §5.100 films and TV episodes with streaming service secondContainer and timestamp locators.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_film_tv_nested_streaming"
+      ]
+    },
+    {
+      "id": "5.100_audio_video",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Online Videos, Podcasts, and Audio Recordings (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_audio_video",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "audiovisual",
+      "crossRefs": [
+        "5.100_film_tv"
+      ],
+      "notes": "MLA 9th §5.100 online videos, podcasts, and audio tracks in italicized platform/album containers.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_audio_video_podcast_and_video"
+      ]
+    },
+    {
+      "id": "5.100_social",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Social Media Posts (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_social",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "social_media",
+      "crossRefs": [
+        "Ch05_non_interference"
+      ],
+      "notes": "MLA 9th §5.100 social media posts with author [@handle] or handle-only entry.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_social_handle_and_post"
+      ]
+    },
+    {
+      "id": "5.100_thesis",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Dissertations and Theses (MLA 9th §5.100 & §5.114)",
+      "status": "implemented",
+      "constructor": ".ch05_100_thesis",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "thesis",
+      "crossRefs": [
+        "Ch05_non_interference"
+      ],
+      "notes": "MLA 9th §5.114 unpublished (quoted) and published (italicized) dissertations and theses.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_thesis_unpublished_and_published"
+      ]
+    },
+    {
+      "id": "5.100_gov_legal",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Government Publications and Legal Documents (MLA 9th §5.20 & §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_gov_legal",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "government_document",
+      "crossRefs": [
+        "5.100_webpage"
+      ],
+      "notes": "MLA 9th §5.20 government hierarchy (Parent, Agency) and redundant publisher omission.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_gov_legal_parent_agency"
+      ]
+    },
+    {
+      "id": "5.100_interview_comm",
+      "basis": "mla_official",
+      "kind": "leaf",
+      "title": "Published and Personal Interviews / Communications (MLA 9th §5.100)",
+      "status": "implemented",
+      "constructor": ".ch05_100_interview_comm",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "personal_communication",
+      "crossRefs": [
+        "5.2_template"
+      ],
+      "notes": "MLA 9th §5.100 personal interviews/emails with plain descriptions and published interviews.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_5_100_interview_personal_and_published"
+      ]
+    },
+    {
+      "id": "mla_ai",
+      "basis": "mla_style_center_ai",
+      "kind": "leaf",
+      "title": "Generative AI Tools and Prompts (MLA Style Center, Aug. 2025)",
+      "status": "implemented",
+      "constructor": ".mla_ai",
+      "module": "CampCite/MLA9/Ch05_Formats.lean",
+      "proofModule": null,
+      "proofNames": [],
+      "sourceType": "ai_tool",
+      "crossRefs": [
+        "5.2_template",
+        "5.100_webpage"
+      ],
+      "notes": "MLA Style Center Aug. 2025 guidance: prompt/description as Title of Source, italic AI tool Container, model Version, company Publisher, generation Date, URL Location; never credit AI as Author.",
+      "goldenFile": "Tests/MLA9GoldenVectors.json",
+      "goldenVectors": [
+        "mla9_ai_generative_prompt_aug2025"
+      ]
+    }
+  ]
+}

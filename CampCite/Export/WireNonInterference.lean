@@ -39,4 +39,7 @@ theorem planDocument_ignores_publisherPlace
 theorem decodeStyleRequestVal_vancouver_disjoint_from_ctr13 (doc : CampCite.Vancouver.VancouverDocument) :
     decodeDocumentVal (encodeVancouverDocument doc) = .error (.invalidValue "style" "vancouver") := rfl
 
+theorem decodeStyleRequestVal_mla9_disjoint_from_ctr13 (doc : CampCite.MLA9.MLADocument) :
+    decodeDocumentVal (encodeMLADocument doc) = .error (.invalidValue "style" "mla9") := rfl
+
 end CampCite.Export
