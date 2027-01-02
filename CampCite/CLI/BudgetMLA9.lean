@@ -24,8 +24,8 @@ def mlaContainerJsonBytes (c : CampCite.MLA9.MLAContainer) : Nat :=
   body + 64
 
 def mla9RecordInTextJsonBytes (r : CampCite.MLA9.MLARecord) : Nat :=
-  let creatorLen := contributorsJsonBytes r.creators
-  let editorLen := contributorsJsonBytes r.editors
+  let creatorLen := contributorsJsonBytes r.creators + estCustomRolesJsonBytes r.creators
+  let editorLen := contributorsJsonBytes r.editors + estCustomRolesJsonBytes r.editors
   let titleLen := estWorkTitleJsonBytes r.title
   let shortLen := (r.shortTitle.map estWorkTitleJsonBytes).getD 0
   let handleLen := estOptTextBytes r.handle

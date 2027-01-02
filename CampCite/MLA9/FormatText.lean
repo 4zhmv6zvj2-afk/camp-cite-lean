@@ -77,6 +77,11 @@ def normalizeToEnDashes (t : CleanText) : CleanText :=
 def stripTrailingNoise (t : CleanText) : CleanText :=
   stripTrailingWhere isTrailingNoiseChar t
 
+def cleanOptText (vOpt : Option CleanText) : Option CleanText :=
+  vOpt.bind fun v =>
+    let t := stripTrailingNoise (Title.trimCollapseClean v)
+    if t.isEmpty then none else some t
+
 def stripTrailingDotsAndNoise (t : CleanText) : CleanText :=
   stripTrailingWhere (fun c => isTrailingNoiseChar c || c == '.') t
 

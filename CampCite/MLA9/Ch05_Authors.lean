@@ -12,13 +12,14 @@ def threeEmDashClean : CleanText :=
   ct "———"
 
 def normalizePersonMLA (p : Person) : Person :=
-  let p' := Core.FormatNormalize.normalizePerson p
-  { p' with
-    surname := stripTrailingNoise p'.surname
-    initials := stripTrailingNoise p'.initials
-    givenName := p'.givenName.map stripTrailingNoise
-    particle := p'.particle.map stripTrailingNoise
-    suffix := p'.suffix.map stripTrailingNoise }
+  { surname := stripTrailingNoise (Title.trimCollapseClean p.surname)
+    initials := stripTrailingNoise (Title.trimCollapseClean p.initials)
+    givenName := cleanOptText p.givenName
+    particle := cleanOptText p.particle
+    suffix := cleanOptText p.suffix
+    role := p.role
+    isStaticOrder := p.isStaticOrder
+    isMononym := p.isMononym }
 
 def normalizeOrgMLA (o : Organisation) : Organisation :=
   let o' := Core.FormatNormalize.normalizeOrg o

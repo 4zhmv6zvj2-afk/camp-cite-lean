@@ -78,9 +78,7 @@ def formatContainer (c : MLAContainer) : List MLASegment :=
   let contribParts := formatOtherContributors (!hasTitle) c.contributors
   let verPart := formatVersion c.version
   let numPart := formatNumber c.volume c.issue c.number
-  let pubPart := c.publisher.bind fun p =>
-    let t := stripTrailingNoise (Title.trimCollapseClean p)
-    if t.isEmpty then none else some t
+  let pubPart := cleanOptText c.publisher
   let datePart := formatDateStatusMLA c.date
   let locPart := formatLocation c.locator c.location c.doi c.url
   let plainFields : List CleanText :=

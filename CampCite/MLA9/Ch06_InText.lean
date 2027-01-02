@@ -1,14 +1,12 @@
 import CampCite.Core
 import CampCite.MLA9.Section
 import CampCite.MLA9.FormatText
-import CampCite.MLA9.Ch05_Elements
 import CampCite.MLA9.Ch06_Disambiguate
 
 namespace CampCite.MLA9.InText
 
 open CampCite.Core
 open CampCite.MLA9.FormatText
-open CampCite.MLA9.Ch05_Elements
 
 private def isAttachingPunct (c : Char) : Bool :=
   isUnicodeWhitespace c || c == ',' || c == ';' || c == '.' || c == ':'
@@ -53,15 +51,17 @@ def renderInTextLocatorMLA : Locator → CleanText × Bool
 def renderOptLocatorMLA (locOpt : Option Locator) : Option (CleanText × Bool) :=
   locOpt.bind fun l => if l.isValid then some (renderInTextLocatorMLA l) else none
 
-private def shortTitleSegs (withTrailingComma : Bool) (r : MLARecord) : List MLASegment :=
-  let st := shortTitleText r
-  if st.isEmpty then []
-  else if isEffectiveDescription r then
-    [.plain (if withTrailingComma then CleanText.append st (ct ",") else st)]
-  else if isStandaloneWork r then
-    if withTrailingComma then [.italic st, .plain (ct ",")] else [.italic st]
+private def metaIsQuoted (m : InTextMeta) : Bool :=
+  !m.isDescription && !m.isStandalone
+
+private def metaTitleSegs (withTrailingComma : Bool) (m : InTextMeta) : List MLASegment :=
+  if m.shortTitle.isEmpty then []
+  else if m.isDescription then
+    [.plain (if withTrailingComma then CleanText.append m.shortTitle (ct ",") else m.shortTitle)]
+  else if m.isStandalone then
+    if withTrailingComma then [.italic m.shortTitle, .plain (ct ",")] else [.italic m.shortTitle]
   else
-    [.plain (if withTrailingComma then quoteWithComma st else quotePlain st)]
+    [.plain (if withTrailingComma then quoteWithComma m.shortTitle else quotePlain m.shortTitle)]
 
 private def attachLocator (leadSegs : List MLASegment) (leadIsQuotedTitle : Bool)
     (leadTitleRaw : Option CleanText) (locOpt : Option (CleanText × Bool)) : List MLASegment :=
@@ -79,24 +79,21 @@ private def attachLocator (leadSegs : List MLASegment) (leadIsQuotedTitle : Bool
     else
       leadSegs ++ [.plain (CleanText.append (ct " ") locTxt)]
 
-private def renderAuthorTitleBody (idx : MLADocIndex) (r : MLARecord)
-    (suppressAuthor : Bool) (locOpt : Option (CleanText × Bool)) : List MLASegment :=
+private def attachMetaTitleLocator (m : InTextMeta)
+    (locOpt : Option (CleanText × Bool)) : List MLASegment :=
+  attachLocator (metaTitleSegs false m) (metaIsQuoted m) (some m.shortTitle) locOpt
+
+private def renderMetaBody (m : InTextMeta) (suppressAuthor : Bool)
+    (locOpt : Option (CleanText × Bool)) : List MLASegment :=
   let needsLocComma := (locOpt.map Prod.snd).getD false
-  match idx.inTextAuthorLabel r with
+  match m.authorLabel with
   | some authLbl =>
     if suppressAuthor then
-      if idx.needsTitleDisambig r then
-        let st := shortTitleText r
-        let isQuoted := !isEffectiveDescription r && !isStandaloneWork r
-        attachLocator (shortTitleSegs false r) isQuoted (some st) locOpt
-      else
-        match locOpt with
-        | some (locTxt, _) => [.plain locTxt]
-        | none => []
-    else if idx.needsTitleDisambig r then
-      let st := shortTitleText r
-      let isQuoted := !isEffectiveDescription r && !isStandaloneWork r
-      let titlePart := shortTitleSegs (needsLocComma && isQuoted) r
+      if m.needsTitle then attachMetaTitleLocator m locOpt
+      else match locOpt with | some (locTxt, _) => [.plain locTxt] | none => []
+    else if m.needsTitle then
+      let isQuoted := metaIsQuoted m
+      let titlePart := metaTitleSegs (needsLocComma && isQuoted) m
       let head := [.plain (CleanText.append authLbl (ct ", "))] ++ titlePart
       match locOpt with
       | none => head
@@ -109,89 +106,66 @@ private def renderAuthorTitleBody (idx : MLADocIndex) (r : MLARecord)
       attachLocator [.plain authLbl] false none locOpt
   | none =>
     if suppressAuthor then
-      match locOpt with
-      | some (locTxt, _) => [.plain locTxt]
-      | none => []
+      match locOpt with | some (locTxt, _) => [.plain locTxt] | none => []
+    else if !m.shortTitle.isEmpty then
+      attachMetaTitleLocator m locOpt
     else
-      let st := shortTitleText r
-      let isQuoted := !isEffectiveDescription r && !isStandaloneWork r
-      if !st.isEmpty then
-        attachLocator (shortTitleSegs false r) isQuoted (some st) locOpt
-      else
-        match r.url with
-        | some u => attachLocator [.plain (formatUrlMLA u)] false none locOpt
-        | none =>
-          match r.doi with
-          | some d => attachLocator [.plain (formatDoiMLA d)] false none locOpt
-          | none =>
-            match locOpt with
-            | some (locTxt, _) => [.plain locTxt]
-            | none => []
+      match m.fallbackLoc with
+      | some fb => attachLocator [.plain fb] false none locOpt
+      | none => match locOpt with | some (locTxt, _) => [.plain locTxt] | none => []
 
 /-- MLA 9th §6.77: secondary citations render `qtd. in <secondaryAuthor> <locator>`. -/
 private def renderQtdIn (idx : MLADocIndex) (secId : RecordId)
     (locOpt : Option (CleanText × Bool)) : List MLASegment :=
   let pfx : List MLASegment := [.plain (ct "qtd. in ")]
-  match idx.lookupRecord secId with
-  | none =>
-    let tail := attachLocator [.plain secId] false none locOpt
-    pfx ++ tail
-  | some secRec =>
-    if secRec.mlaSection.isUnsupported then []
-    else pfx ++ renderAuthorTitleBody idx secRec false locOpt
+  match idx.lookupInTextMeta secId with
+  | none => pfx ++ attachLocator [.plain secId] false none locOpt
+  | some secMeta =>
+    if secMeta.isUnsupported then []
+    else pfx ++ renderMetaBody secMeta false locOpt
 
 def renderParentheticalItem (idx : MLADocIndex) (item : CitationItem) : List MLASegment :=
   let pre := formatPrefix item.prefixText
   let suf := formatSuffix item.suffixText
   let locOpt := renderOptLocatorMLA item.locator
   let core : List MLASegment :=
-    match idx.lookupRecord item.recordId with
+    match idx.lookupInTextMeta item.recordId with
     | none => attachLocator [.plain item.recordId] false none locOpt
-    | some rec =>
-      if rec.mlaSection.isUnsupported then []
+    | some m =>
+      if m.isUnsupported then []
       else
         match item.secondaryOf with
         | some secId => renderQtdIn idx secId locOpt
-        | none => renderAuthorTitleBody idx rec item.suppressAuthor locOpt
+        | none => renderMetaBody m item.suppressAuthor locOpt
   if core.isEmpty then []
   else pre ++ core ++ suf
 
-private def narrativeLeadSegs (idx : MLADocIndex) (r : MLARecord) : List MLASegment :=
-  match idx.inTextAuthorLabel r with
+private def narrativeLeadSegs (m : InTextMeta) : List MLASegment :=
+  match m.authorLabel with
   | some authLbl => [.plain authLbl]
-  | none =>
-    let st := shortTitleText r
-    if !st.isEmpty then shortTitleSegs false r
-    else []
+  | none => metaTitleSegs false m
 
 def renderNarrativeItem (idx : MLADocIndex) (item : CitationItem) : List MLASegment :=
   let pre := formatPrefix item.prefixText
   let suf := formatSuffix item.suffixText
   let locOpt := renderOptLocatorMLA item.locator
-  match idx.lookupRecord item.recordId with
+  match idx.lookupInTextMeta item.recordId with
   | none =>
     let lead : List MLASegment := [.plain item.recordId]
     match locOpt with
     | some (locTxt, _) =>
       lead ++ [.plain (ct " (")] ++ pre ++ [.plain locTxt] ++ suf ++ [.plain (ct ")")]
     | none => lead
-  | some rec =>
-    if rec.mlaSection.isUnsupported then []
+  | some m =>
+    if m.isUnsupported then []
     else
-      let lead : List MLASegment :=
-        if item.suppressAuthor then [] else narrativeLeadSegs idx rec
+      let lead : List MLASegment := if item.suppressAuthor then [] else narrativeLeadSegs m
       let inner : List MLASegment :=
         match item.secondaryOf with
         | some secId => renderQtdIn idx secId locOpt
         | none =>
-          if idx.needsTitleDisambig rec && (idx.inTextAuthorLabel rec).isSome then
-            let st := shortTitleText rec
-            let isQuoted := !isEffectiveDescription rec && !isStandaloneWork rec
-            attachLocator (shortTitleSegs false rec) isQuoted (some st) locOpt
-          else
-            match locOpt with
-            | some (locTxt, _) => [.plain locTxt]
-            | none => []
+          if m.needsTitle && m.authorLabel.isSome then attachMetaTitleLocator m locOpt
+          else match locOpt with | some (locTxt, _) => [.plain locTxt] | none => []
       let parenBody := pre ++ inner ++ suf
       if parenBody.isEmpty then lead
       else
@@ -216,8 +190,8 @@ private def joinNarrativeItems : List (List MLASegment) → List MLASegment
     g ++ go rest
 
 private def isSupportedItem (idx : MLADocIndex) (item : CitationItem) : Bool :=
-  match idx.lookupRecord item.recordId with
-  | some rec => !rec.mlaSection.isUnsupported
+  match idx.lookupInTextMeta item.recordId with
+  | some m => !m.isUnsupported
   | none => true
 
 def renderClusterWithIndex (idx : MLADocIndex) (cluster : CitationCluster) : RenderedCluster :=

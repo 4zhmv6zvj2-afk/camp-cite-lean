@@ -46,9 +46,7 @@ def formatOriginalDate (dOpt : Option PartialDate) : List MLASegment :=
 
 /-- MLA 9th §§5.48–5.50: Element 5 (Version / Edition). -/
 def formatVersion (vOpt : Option CleanText) : Option CleanText :=
-  vOpt.bind fun v =>
-    let trimmed := stripTrailingNoise (Title.trimCollapseClean v)
-    if trimmed.isEmpty then none else some trimmed
+  cleanOptText vOpt
 
 /-- MLA 9th §§5.51–5.53: Element 6 (Number: `vol. X, no. Y` or generic number). -/
 def formatNumber (volOpt issOpt numOpt : Option CleanText) : Option CleanText :=
@@ -56,9 +54,7 @@ def formatNumber (volOpt issOpt numOpt : Option CleanText) : Option CleanText :=
     (cleanVolumeNum? v).map fun n => CleanText.append (ct "vol. ") n
   let issPart := issOpt.bind fun i =>
     (cleanIssueNum? i).map fun n => CleanText.append (ct "no. ") n
-  let extraPart := numOpt.bind fun n =>
-    let trimmed := stripTrailingNoise (Title.trimCollapseClean n)
-    if trimmed.isEmpty then none else some trimmed
+  let extraPart := cleanOptText numOpt
   let parts := ([volPart, issPart, extraPart]).filterMap id
   if parts.isEmpty then none
   else some (intercalateCleanLinear (ct ", ") parts)
@@ -68,13 +64,7 @@ def formatPublisher (omitPub : Bool) (pre1900Place : Option CleanText)
     (pubOpt : Option CleanText) : Option CleanText :=
   if omitPub then none
   else
-    let cleanPub := pubOpt.bind fun p =>
-      let t := stripTrailingNoise (Title.trimCollapseClean p)
-      if t.isEmpty then none else some t
-    let cleanPlace := pre1900Place.bind fun pl =>
-      let t := stripTrailingNoise (Title.trimCollapseClean pl)
-      if t.isEmpty then none else some t
-    match cleanPlace, cleanPub with
+    match cleanOptText pre1900Place, cleanOptText pubOpt with
     | some pl, some pub => some (concatCleanLinear [pl, ct ", ", pub])
     | some pl, none => some pl
     | none, some pub => some pub
@@ -85,9 +75,7 @@ def formatLocation (locOpt : Option Locator) (physOpt : Option CleanText)
     (doiOpt urlOpt : Option NormalizedUrl) : Option CleanText :=
   let pagePart := locOpt.bind fun l =>
     if l.isValid then some (formatLocatorWorksCited l) else none
-  let physPart := physOpt.bind fun p =>
-    let t := stripTrailingNoise (Title.trimCollapseClean p)
-    if t.isEmpty then none else some t
+  let physPart := cleanOptText physOpt
   let onlinePart : Option CleanText :=
     match doiOpt with
     | some d => some (formatDoiMLA d)

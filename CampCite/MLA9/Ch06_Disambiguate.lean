@@ -24,8 +24,14 @@ inductive NameDisambigLevel where
   | fullGivenName
   deriving DecidableEq, Repr
 
+/-- Author list for in-text/disambiguation without mapping unused roles over editors. -/
+def inTextAuthors (r : MLARecord) : List Contributor :=
+  if !r.creators.isEmpty then r.creators
+  else if r.mlaSection == .ch05_100_book then r.editors
+  else []
+
 def leadStandardPerson? (r : MLARecord) : Option Person :=
-  match effectiveAuthors r with
+  match inTextAuthors r with
   | .person p :: _ =>
     let p' := normalizePersonMLA p
     if p'.isMononym || p'.isStaticOrder || p'.surname.isEmpty then none
@@ -138,7 +144,7 @@ def contributorInTextNameMLA (level : NameDisambigLevel) : Contributor → Clean
 
 def inTextAuthorLabelWith (fullTree : BST (List Char × Option Char))
     (initTree : BST (List Char)) (r : MLARecord) : Option CleanText :=
-  let auths := effectiveAuthors r
+  let auths := inTextAuthors r
   if auths.isEmpty then
     if r.mlaSection == .ch05_100_social then
       r.handle.bind fun h =>
@@ -213,14 +219,11 @@ private def shortenTitleTokens (toks : List TitleToken) : List TitleToken :=
 
 /-- MLA 9th §6.10 shortened title for §6.8 disambiguation and authorless works. -/
 def shortTitleText (r : MLARecord) : CleanText :=
-  match r.shortTitle with
-  | some st =>
-    if !st.isEmpty then
-      stripTrailingDotsAndNoise (renderTitleCaseMLA r.titlePreserveCase st)
-    else
-      let shortened := shortenTitleTokens r.title.tokens
-      let rendered := stripTrailingDotsAndNoise (renderTitleCaseMLA r.titlePreserveCase { tokens := shortened })
-      if !rendered.isEmpty then rendered else stripTrailingDotsAndNoise (effectiveTitleText r)
+  let explicitOpt := r.shortTitle.bind fun st =>
+    if st.isEmpty then none
+    else some (stripTrailingDotsAndNoise (renderTitleCaseMLA r.titlePreserveCase st))
+  match explicitOpt with
+  | some t => t
   | none =>
     if r.title.isEmpty then stripTrailingDotsAndNoise (effectiveTitleText r)
     else
@@ -264,8 +267,49 @@ def buildCollidingShortTitleIds (dupTree : BST (List Char))
   let sortedIds := mergeSort (fun a b => cmpCharList a.chars b.chars) rawIds
   dedupFirstByKey (fun rid => rid.chars) sortedIds
 
+/-- Precomputed per-record in-text metadata to avoid re-normalizing titles/authors per citation item. -/
+structure InTextMeta where
+  isUnsupported : Bool
+  authorLabel : Option CleanText
+  needsTitle : Bool
+  shortTitle : CleanText
+  isDescription : Bool
+  isStandalone : Bool
+  fallbackLoc : Option CleanText
+
+def buildInTextMeta (fullTree : BST (List Char × Option Char))
+    (initTree : BST (List Char)) (multiTree : BST (List Char))
+    (r : MLARecord) : InTextMeta :=
+  let authLbl := inTextAuthorLabelWith fullTree initTree r
+  let needsT := match authLbl with
+    | some lbl => (bstFind cmpCharList (foldSortChars lbl.chars) multiTree).isSome
+    | none => false
+  let st := if needsT || authLbl.isNone then shortTitleText r else CleanText.empty
+  let fb := if authLbl.isNone && st.isEmpty then
+      match r.url with
+      | some u => some (formatUrlMLA u)
+      | none => r.doi.map formatDoiMLA
+    else none
+  { isUnsupported := r.mlaSection.isUnsupported
+    authorLabel := authLbl
+    needsTitle := needsT
+    shortTitle := st
+    isDescription := isEffectiveDescription r
+    isStandalone := isStandaloneWork r
+    fallbackLoc := fb }
+
+def buildInTextMetaMap (dupTree : BST (List Char))
+    (fullTree : BST (List Char × Option Char)) (initTree : BST (List Char))
+    (multiTree : BST (List Char)) (records : List MLARecord) : BST (RecordId × InTextMeta) :=
+  let pairs := records.filterMap fun r =>
+    if isDupInTree dupTree r.id then none
+    else some (r.id, buildInTextMeta fullTree initTree multiTree r)
+  let sorted := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs
+  bstOfSorted (dedupFirstByKey (fun p => p.1.chars) sorted)
+
 structure MLADocIndex where
   recordMap : BST (RecordId × MLARecord)
+  inTextMetaMap : BST (RecordId × InTextMeta)
   duplicateIds : BST (List Char)
   fullNameKeys : BST (List Char × Option Char)
   initSurnames : BST (List Char)
@@ -279,7 +323,9 @@ def buildMLADocIndex (records : List MLARecord) : MLADocIndex :=
   let initTree := buildInitSurnames records
   let multiTree := buildMultiWorkAuthorKeys dupTree fullTree initTree records
   let collIds := buildCollidingShortTitleIds dupTree fullTree initTree multiTree records
+  let metaMap := buildInTextMetaMap dupTree fullTree initTree multiTree records
   { recordMap := recMap
+    inTextMetaMap := metaMap
     duplicateIds := dupTree
     fullNameKeys := fullTree
     initSurnames := initTree
@@ -290,6 +336,9 @@ namespace MLADocIndex
 
 def lookupRecord (idx : MLADocIndex) (rid : RecordId) : Option MLARecord :=
   (bstFind (fun k (e : RecordId × MLARecord) => cmpCharList k e.1.chars) rid.chars idx.recordMap).map Prod.snd
+
+def lookupInTextMeta (idx : MLADocIndex) (rid : RecordId) : Option InTextMeta :=
+  (bstFind (fun k (e : RecordId × InTextMeta) => cmpCharList k e.1.chars) rid.chars idx.inTextMetaMap).map Prod.snd
 
 def isDuplicateId (idx : MLADocIndex) (rid : RecordId) : Bool :=
   isDupInTree idx.duplicateIds rid

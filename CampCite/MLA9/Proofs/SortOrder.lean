@@ -119,7 +119,9 @@ theorem mlaContributorSortKey_uses_givenName (p : Person)
     (hNotMono : p.isMononym = false) (hNotStatic : p.isStaticOrder = false) :
     (mlaContributorSortKey (.person p)).secondary =
       foldSortChars (personGivenOrInitials (normalizePersonMLA p)).chars := by
-  unfold mlaContributorSortKey normalizePersonMLA Core.FormatNormalize.normalizePerson
-  simp [hNotMono, hNotStatic]
+  unfold mlaContributorSortKey
+  have hm : (normalizePersonMLA p).isMononym = false := hNotMono
+  have hs : (normalizePersonMLA p).isStaticOrder = false := hNotStatic
+  simp [hm, hs]
 
 end CampCite.MLA9.Proofs
