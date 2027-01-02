@@ -13,6 +13,8 @@ private def chicago18RecordBodyBytes (r : Chicago18Record) : Nat :=
   unsupLen +
   contributorsJsonBytes r.creators + contributorsJsonBytes r.editors +
   contributorsJsonBytes r.translators + contributorsJsonBytes r.reviewedAuthor +
+  estCustomRolesJsonBytes r.creators + estCustomRolesJsonBytes r.editors +
+  estCustomRolesJsonBytes r.translators + estCustomRolesJsonBytes r.reviewedAuthor +
   estSeasonJsonBytes r.date +
   estOptPartialDateSeasonBytes r.originalDate +
   estOptPartialDateSeasonBytes r.accessedDate +
@@ -43,8 +45,8 @@ def chicago18RecordFullNoteJsonBytes (r : Chicago18Record) : Nat :=
   2 * chicago18RecordBodyBytes r + 192
 
 def chicago18RecordShortNoteJsonBytes (r : Chicago18Record) : Nat :=
-  let creatorLen := contributorsJsonBytes r.creators
-  let editorLen := contributorsJsonBytes r.editors
+  let creatorLen := contributorsJsonBytes r.creators + estCustomRolesJsonBytes r.creators
+  let editorLen := contributorsJsonBytes r.editors + estCustomRolesJsonBytes r.editors
   let titleLen := estWorkTitleJsonBytes r.title
   let shortLen := (r.shortTitle.map estWorkTitleJsonBytes).getD 0
   let authMax := max creatorLen editorLen

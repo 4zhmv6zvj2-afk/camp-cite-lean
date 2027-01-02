@@ -37,8 +37,7 @@ def formatBookBaseNote (r : Chicago18Record) (pinpoint : Option Locator)
     (forceEdited : Bool) (includeMedium : Bool) (includeMultiVol : Bool) : List ChicagoSegment :=
   let (leadTxt, usedEditorsAsLead) := bookLeadNote r forceEdited
   let titleTxt := renderTitleCaseChicago r.titlePreserveCase r.title
-  let s0 : List ChicagoSegment := if leadTxt.isEmpty then [] else [.plain leadTxt]
-  let s1 := if titleTxt.isEmpty then s0 else appendCommaSegs s0 [.italic titleTxt]
+  let s1 := formatNoteLeadWithTitle leadTxt (if titleTxt.isEmpty then [] else [.italic titleTxt])
   let s2 :=
     if includeMultiVol then
       match r.volume.bind cleanVolumeNum? with
@@ -60,8 +59,7 @@ def formatBookBaseNote (r : Chicago18Record) (pinpoint : Option Locator)
   let s4 := addCommaPlain s3 (r.edition.bind formatEditionChicago?)
   let pubPlaceOpt := formatPlacePublisherChicago r.date r.publisherPlace r.publisher
   let yearTxt := formatYearStatusChicago r.date none
-  let pubParen := parenText? [pubPlaceOpt, some yearTxt]
-  let s5 := addSpacePlain s4 pubParen
+  let s5 := addSpacePlain s4 (parenText? [pubPlaceOpt, some yearTxt])
   let s6 := appendPinpointNote s5 pinpoint r.locator
   let s7 := if includeMedium then addCommaPlain s6 r.medium else s6
   ensureTerminalPeriod (appendOnlineTailNote s7 r)
@@ -72,14 +70,7 @@ def formatBookBaseBib (sys : ChicagoSystem) (suffix : Option Char) (r : Chicago1
   let (leadTxt, usedEditorsAsLead) := bookLeadBib r forceEdited
   let titleTxt := renderTitleCaseChicago r.titlePreserveCase r.title
   let yearTxt := formatAdYearWithOriginal r.date r.originalDate effSuf
-  let s0 : List ChicagoSegment :=
-    if !leadTxt.isEmpty then
-      let head := formatBibOrAdHead sys leadTxt yearTxt
-      if titleTxt.isEmpty then head else appendPeriodSegs head [.italic titleTxt]
-    else if titleTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.italic titleTxt]
-      | .authorDate => appendPeriodSegs [.italic titleTxt] [.plain yearTxt]
+  let s0 := formatBibLeadWithTitle sys leadTxt yearTxt (if titleTxt.isEmpty then [] else [.italic titleTxt])
   let s1 :=
     if includeMultiVol then
       match r.volume.bind cleanVolumeNum? with
@@ -100,15 +91,7 @@ def formatBookBaseBib (sys : ChicagoSystem) (suffix : Option Char) (r : Chicago1
   let s2 := addPeriodPlain s1 (formatPostEdTransBib true postEds r.translators)
   let s3 := addPeriodPlain s2 (r.edition.bind formatEditionChicago?)
   let pubPlaceOpt := formatPlacePublisherChicago r.date r.publisherPlace r.publisher
-  let s4 := match sys with
-    | .notesBib =>
-      let nbDate := formatYearStatusChicago r.date none
-      let pubDate := match pubPlaceOpt with
-        | some pp => concatCleanLinear [pp, ct ", ", nbDate]
-        | none => nbDate
-      appendPeriodSegs s3 [.plain pubDate]
-    | .authorDate =>
-      addPeriodPlain s3 pubPlaceOpt
+  let s4 := appendPubDateBib sys s3 pubPlaceOpt (formatYearStatusChicago r.date none)
   let s5 := if includeMedium then addPeriodPlain s4 r.medium else s4
   ensureTerminalPeriod (appendOnlineTailBib s5 r)
 
@@ -145,12 +128,9 @@ def formatBibEntryMultivolume (sys : ChicagoSystem) (suffix : Option Char) (r : 
 def formatFullNoteBookChapter (r : Chicago18Record) (pinpoint : Option Locator := none) : List ChicagoSegment :=
   let authTxt := formatNoteAuthors r.hasEtAl r.creators
   let chapTxt := quoteWithComma (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let s0 : List ChicagoSegment := if authTxt.isEmpty then [] else [.plain authTxt]
-  let s1 := if chapTxt.isEmpty then s0 else appendCommaSegs s0 [.plain chapTxt]
-  let s2 := match r.containerTitle with
-    | some ctVal =>
-      let bt := stripStrayTrailingPeriod ctVal.text
-      if bt.isEmpty then s1 else appendCommaSegs s1 [.plain (ct "in "), .italic bt]
+  let s1 := formatNoteLeadWithTitle authTxt (if chapTxt.isEmpty then [] else [.plain chapTxt])
+  let s2 := match containerTitleText? r with
+    | some bt => appendCommaSegs s1 [.plain (ct "in "), .italic bt]
     | none => s1
   let s3 := addCommaPlain s2 (formatPostEdTransNote r.editors r.translators)
   let s4 := addCommaPlain s3 (r.edition.bind formatEditionChicago?)
@@ -158,8 +138,7 @@ def formatFullNoteBookChapter (r : Chicago18Record) (pinpoint : Option Locator :
     | some v => addCommaPlain s4 (some (CleanText.append (ct "vol. ") v))
     | none => s4
   let pubPlaceOpt := formatPlacePublisherChicago r.date r.publisherPlace r.publisher
-  let yearTxt := formatYearStatusChicago r.date none
-  let s6 := addSpacePlain s5 (parenText? [pubPlaceOpt, some yearTxt])
+  let s6 := addSpacePlain s5 (parenText? [pubPlaceOpt, some (formatYearStatusChicago r.date none)])
   let s7 := appendPinpointNote s6 pinpoint r.locator
   ensureTerminalPeriod (appendOnlineTailNote s7 r)
 
@@ -168,19 +147,10 @@ def formatBibEntryBookChapter (sys : ChicagoSystem) (suffix : Option Char) (r : 
   let effSuf := effectiveSuffix sys suffix
   let authTxt := formatBibAuthors r.hasEtAl r.creators
   let chapTxt := quoteWithPeriod (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let yearTxt := formatYearStatusChicago r.date effSuf
-  let s0 : List ChicagoSegment :=
-    if !authTxt.isEmpty then
-      let head := formatBibOrAdHead sys authTxt yearTxt
-      if chapTxt.isEmpty then head else appendPeriodSegs head [.plain chapTxt]
-    else if chapTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.plain chapTxt]
-      | .authorDate => appendPeriodSegs [.plain chapTxt] [.plain yearTxt]
-  let s1 := match r.containerTitle with
-    | some ctVal =>
-      let bt := stripStrayTrailingPeriod ctVal.text
-      if bt.isEmpty then s0 else appendPeriodSegs s0 [.plain (ct "In "), .italic bt]
+  let s0 := formatBibLeadWithTitle sys authTxt (formatYearStatusChicago r.date effSuf)
+    (if chapTxt.isEmpty then [] else [.plain chapTxt])
+  let s1 := match containerTitleText? r with
+    | some bt => appendPeriodSegs s0 [.plain (ct "In "), .italic bt]
     | none => s0
   let s2 := addCommaPlain s1 (formatPostEdTransBib false r.editors r.translators)
   let s3 := addPeriodPlain s2 (r.edition.bind formatEditionChicago?)
@@ -188,15 +158,7 @@ def formatBibEntryBookChapter (sys : ChicagoSystem) (suffix : Option Char) (r : 
     | some v => addPeriodPlain s3 (some (CleanText.append (ct "Vol. ") v))
     | none => s3
   let pubPlaceOpt := formatPlacePublisherChicago r.date r.publisherPlace r.publisher
-  let s5 := match sys with
-    | .notesBib =>
-      let nbDate := formatYearStatusChicago r.date none
-      let pubDate := match pubPlaceOpt with
-        | some pp => concatCleanLinear [pp, ct ", ", nbDate]
-        | none => nbDate
-      appendPeriodSegs s4 [.plain pubDate]
-    | .authorDate =>
-      addPeriodPlain s4 pubPlaceOpt
+  let s5 := appendPubDateBib sys s4 pubPlaceOpt (formatYearStatusChicago r.date none)
   ensureTerminalPeriod (appendOnlineTailBib s5 r)
 
 def diagnoseBook (r : Chicago18Record) : List Diagnostic :=

@@ -16,12 +16,10 @@ open CampCite.Chicago18.Sections.Ch14_Common
 def formatFullNoteThesis (r : Chicago18Record) (pinpoint : Option Locator := none) : List ChicagoSegment :=
   let authTxt := formatNoteAuthors r.hasEtAl r.creators
   let titleTxt := quotePlain (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let s0 : List ChicagoSegment := if authTxt.isEmpty then [] else [.plain authTxt]
-  let s1 := if titleTxt.isEmpty then s0 else appendCommaSegs s0 [.plain titleTxt]
+  let s1 := formatNoteLeadWithTitle authTxt (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let genreTxt := r.genre.getD (ct "PhD diss.")
   let instOpt := r.institution <|> r.publisher
-  let yearTxt := formatYearStatusChicago r.date none
-  let s2 := addSpacePlain s1 (parenText? [some genreTxt, instOpt, some yearTxt])
+  let s2 := addSpacePlain s1 (parenText? [some genreTxt, instOpt, some (formatYearStatusChicago r.date none)])
   let s3 := appendPinpointNote s2 pinpoint r.locator
   ensureTerminalPeriod (appendOnlineTailNote s3 r)
 
@@ -29,19 +27,11 @@ def formatBibEntryThesis (sys : ChicagoSystem) (suffix : Option Char) (r : Chica
   let effSuf := effectiveSuffix sys suffix
   let authTxt := formatBibAuthors r.hasEtAl r.creators
   let titleTxt := quoteWithPeriod (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let yearTxt := formatYearStatusChicago r.date effSuf
-  let s0 : List ChicagoSegment :=
-    if !authTxt.isEmpty then
-      let head := formatBibOrAdHead sys authTxt yearTxt
-      if titleTxt.isEmpty then head else appendPeriodSegs head [.plain titleTxt]
-    else if titleTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.plain titleTxt]
-      | .authorDate => appendPeriodSegs [.plain titleTxt] [.plain yearTxt]
+  let s0 := formatBibLeadWithTitle sys authTxt (formatYearStatusChicago r.date effSuf)
+    (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let genreTxt := r.genre.getD (ct "PhD diss.")
-  let instOpt := r.institution <|> r.publisher
   let s1 := appendPeriodSegs s0 [.plain genreTxt]
-  let s2 := addCommaPlain s1 instOpt
+  let s2 := addCommaPlain s1 (r.institution <|> r.publisher)
   let s3 := match sys with
     | .notesBib => addCommaPlain s2 (some (formatYearStatusChicago r.date none))
     | .authorDate => s2
@@ -61,13 +51,11 @@ def formatFullNoteConferencePaper (r : Chicago18Record) (pinpoint : Option Locat
     List ChicagoSegment :=
   let authTxt := formatNoteAuthors r.hasEtAl r.creators
   let titleTxt := quotePlain (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let s0 : List ChicagoSegment := if authTxt.isEmpty then [] else [.plain authTxt]
-  let s1 := if titleTxt.isEmpty then s0 else appendCommaSegs s0 [.plain titleTxt]
+  let s1 := formatNoteLeadWithTitle authTxt (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let presLead := match r.conferenceName with
     | some cn => CleanText.append (ct "paper presented at ") cn
     | none => r.genre.getD (ct "unpublished manuscript")
-  let confDate := conferenceDateText r
-  let s2 := addSpacePlain s1 (parenText? [some presLead, r.conferenceLocation, some confDate])
+  let s2 := addSpacePlain s1 (parenText? [some presLead, r.conferenceLocation, some (conferenceDateText r)])
   let s3 := appendPinpointNote s2 pinpoint r.locator
   ensureTerminalPeriod (appendOnlineTailNote s3 r)
 
@@ -76,15 +64,8 @@ def formatBibEntryConferencePaper (sys : ChicagoSystem) (suffix : Option Char)
   let effSuf := effectiveSuffix sys suffix
   let authTxt := formatBibAuthors r.hasEtAl r.creators
   let titleTxt := quoteWithPeriod (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let yearTxt := formatYearStatusChicago r.date effSuf
-  let s0 : List ChicagoSegment :=
-    if !authTxt.isEmpty then
-      let head := formatBibOrAdHead sys authTxt yearTxt
-      if titleTxt.isEmpty then head else appendPeriodSegs head [.plain titleTxt]
-    else if titleTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.plain titleTxt]
-      | .authorDate => appendPeriodSegs [.plain titleTxt] [.plain yearTxt]
+  let s0 := formatBibLeadWithTitle sys authTxt (formatYearStatusChicago r.date effSuf)
+    (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let presLead := match r.conferenceName with
     | some cn => CleanText.append (ct "Paper presented at ") cn
     | none => r.genre.getD (ct "Unpublished manuscript")
@@ -98,12 +79,10 @@ def formatBibEntryConferencePaper (sys : ChicagoSystem) (suffix : Option Char)
 def formatFullNoteReport (r : Chicago18Record) (pinpoint : Option Locator := none) : List ChicagoSegment :=
   let authTxt := formatNoteAuthors r.hasEtAl r.creators
   let titleTxt := renderTitleCaseChicago r.titlePreserveCase r.title
-  let s0 : List ChicagoSegment := if authTxt.isEmpty then [] else [.plain authTxt]
-  let s1 := if titleTxt.isEmpty then s0 else appendCommaSegs s0 [.italic titleTxt]
+  let s1 := formatNoteLeadWithTitle authTxt (if titleTxt.isEmpty then [] else [.italic titleTxt])
   let s2 := addCommaPlain s1 r.reportNumber
   let orgPub := formatPlacePublisherChicago r.date r.publisherPlace (r.publisher <|> r.institution)
-  let dateTxt := formatFullDateStatusChicago r.date none
-  let s3 := addSpacePlain s2 (parenText? [orgPub, some dateTxt])
+  let s3 := addSpacePlain s2 (parenText? [orgPub, some (formatFullDateStatusChicago r.date none)])
   let s4 := appendPinpointNote s3 pinpoint r.locator
   ensureTerminalPeriod (appendOnlineTailNote s4 r)
 
@@ -111,27 +90,11 @@ def formatBibEntryReport (sys : ChicagoSystem) (suffix : Option Char) (r : Chica
   let effSuf := effectiveSuffix sys suffix
   let authTxt := formatBibAuthors r.hasEtAl r.creators
   let titleTxt := renderTitleCaseChicago r.titlePreserveCase r.title
-  let yearTxt := formatYearStatusChicago r.date effSuf
-  let s0 : List ChicagoSegment :=
-    if !authTxt.isEmpty then
-      let head := formatBibOrAdHead sys authTxt yearTxt
-      if titleTxt.isEmpty then head else appendPeriodSegs head [.italic titleTxt]
-    else if titleTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.italic titleTxt]
-      | .authorDate => appendPeriodSegs [.italic titleTxt] [.plain yearTxt]
+  let s0 := formatBibLeadWithTitle sys authTxt (formatYearStatusChicago r.date effSuf)
+    (if titleTxt.isEmpty then [] else [.italic titleTxt])
   let s1 := addPeriodPlain s0 r.reportNumber
   let orgPub := formatPlacePublisherChicago r.date r.publisherPlace (r.publisher <|> r.institution)
-  let s2 := match sys with
-    | .notesBib =>
-      let nbDate := formatFullDateStatusChicago r.date none
-      let pubDate := match orgPub with
-        | some pp => concatCleanLinear [pp, ct ", ", nbDate]
-        | none => nbDate
-      appendPeriodSegs s1 [.plain pubDate]
-    | .authorDate =>
-      let sPub := addPeriodPlain s1 orgPub
-      addCommaPlain sPub (formatMonthDayOfStatus? r.date)
+  let s2 := appendPubDateBib sys s1 orgPub (formatFullDateStatusChicago r.date none) (formatMonthDayOfStatus? r.date)
   ensureTerminalPeriod (appendOnlineTailBib s2 r)
 
 def diagnoseThesis (r : Chicago18Record) : List Diagnostic :=

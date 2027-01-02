@@ -14,11 +14,7 @@ open CampCite.Chicago18.FormatNames
 open CampCite.Chicago18.Sections.Ch14_Common
 
 private def siteNameOf (r : Chicago18Record) : Option CleanText :=
-  match r.containerTitle with
-  | some c =>
-    let t := stripStrayTrailingPeriod c.text
-    if t.isEmpty then r.publisher else some t
-  | none => r.publisher
+  containerTitleText? r <|> r.publisher
 
 private def hasBlogWord (t : CleanText) : Bool :=
   containsSublist (t.chars.map Title.asciiToLower) "blog".toList
@@ -30,11 +26,17 @@ private def formatHandleSuffix (hOpt : Option CleanText) : Option CleanText :=
     else if h'.chars.head? == some '(' then some h'
     else some (concatCleanLinear [ct "(", h', ct ")"])
 
+private def combineAuthorHandle (authTxt : CleanText) (hOpt : Option CleanText) : CleanText :=
+  match authTxt.isEmpty, formatHandleSuffix hOpt with
+  | false, some h => concatCleanLinear [authTxt, ct " ", h]
+  | false, none => authTxt
+  | true, some h => h
+  | true, none => CleanText.empty
+
 def formatFullNoteWebsite (r : Chicago18Record) (pinpoint : Option Locator := none) : List ChicagoSegment :=
   let authTxt := formatNoteAuthors r.hasEtAl r.creators
   let titleTxt := quoteWithComma (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let s0 : List ChicagoSegment := if authTxt.isEmpty then [] else [.plain authTxt]
-  let s1 := if titleTxt.isEmpty then s0 else appendCommaSegs s0 [.plain titleTxt]
+  let s1 := formatNoteLeadWithTitle authTxt (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let s2 := addCommaPlain s1 (siteNameOf r)
   let s3 := match r.date with
     | .noDate => s2
@@ -47,20 +49,13 @@ def formatBibEntryWebsite (sys : ChicagoSystem) (suffix : Option Char) (r : Chic
   let authTxt := formatBibAuthors r.hasEtAl r.creators
   let siteOpt := siteNameOf r
   let titleTxt := quoteWithPeriod (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let yearTxt := formatYearStatusChicago r.date effSuf
   let (leadTxt, usedSiteAsLead) :=
     if !authTxt.isEmpty then (authTxt, false)
     else match siteOpt with
       | some st => (st, true)
       | none => (CleanText.empty, false)
-  let s0 : List ChicagoSegment :=
-    if !leadTxt.isEmpty then
-      let head := formatBibOrAdHead sys leadTxt yearTxt
-      if titleTxt.isEmpty then head else appendPeriodSegs head [.plain titleTxt]
-    else if titleTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.plain titleTxt]
-      | .authorDate => appendPeriodSegs [.plain titleTxt] [.plain yearTxt]
+  let s0 := formatBibLeadWithTitle sys leadTxt (formatYearStatusChicago r.date effSuf)
+    (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let s1 := if usedSiteAsLead then s0 else addPeriodPlain s0 siteOpt
   let s2 := match sys with
     | .notesBib =>
@@ -75,8 +70,7 @@ def formatBibEntryWebsite (sys : ChicagoSystem) (suffix : Option Char) (r : Chic
 def formatFullNoteBlog (r : Chicago18Record) (pinpoint : Option Locator := none) : List ChicagoSegment :=
   let authTxt := formatNoteAuthors r.hasEtAl r.creators
   let titleTxt := quoteWithComma (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let s0 : List ChicagoSegment := if authTxt.isEmpty then [] else [.plain authTxt]
-  let s1 := if titleTxt.isEmpty then s0 else appendCommaSegs s0 [.plain titleTxt]
+  let s1 := formatNoteLeadWithTitle authTxt (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let s2 := match siteNameOf r with
     | some bn =>
       let bSegs : List ChicagoSegment :=
@@ -94,15 +88,8 @@ def formatBibEntryBlog (sys : ChicagoSystem) (suffix : Option Char) (r : Chicago
   let effSuf := effectiveSuffix sys suffix
   let authTxt := formatBibAuthors r.hasEtAl r.creators
   let titleTxt := quoteWithPeriod (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let yearTxt := formatYearStatusChicago r.date effSuf
-  let s0 : List ChicagoSegment :=
-    if !authTxt.isEmpty then
-      let head := formatBibOrAdHead sys authTxt yearTxt
-      if titleTxt.isEmpty then head else appendPeriodSegs head [.plain titleTxt]
-    else if titleTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.plain titleTxt]
-      | .authorDate => appendPeriodSegs [.plain titleTxt] [.plain yearTxt]
+  let s0 := formatBibLeadWithTitle sys authTxt (formatYearStatusChicago r.date effSuf)
+    (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let s1 := match siteNameOf r with
     | some bn =>
       let bSegs : List ChicagoSegment :=
@@ -119,18 +106,10 @@ def formatBibEntryBlog (sys : ChicagoSystem) (suffix : Option Char) (r : Chicago
   ensureTerminalPeriod (appendOnlineTailBib s2 r)
 
 def formatFullNoteSocial (r : Chicago18Record) (pinpoint : Option Locator := none) : List ChicagoSegment :=
-  let authTxt := formatNoteAuthors r.hasEtAl r.creators
-  let handleOpt := formatHandleSuffix r.handle
-  let leadTxt := match authTxt.isEmpty, handleOpt with
-    | false, some h => concatCleanLinear [authTxt, ct " ", h]
-    | false, none => authTxt
-    | true, some h => h
-    | true, none => CleanText.empty
+  let leadTxt := combineAuthorHandle (formatNoteAuthors r.hasEtAl r.creators) r.handle
   let titleTxt := quoteWithComma (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let s0 : List ChicagoSegment := if leadTxt.isEmpty then [] else [.plain leadTxt]
-  let s1 := if titleTxt.isEmpty then s0 else appendCommaSegs s0 [.plain titleTxt]
-  let platOpt := r.platform <|> siteNameOf r
-  let s2 := addCommaPlain s1 platOpt
+  let s1 := formatNoteLeadWithTitle leadTxt (if titleTxt.isEmpty then [] else [.plain titleTxt])
+  let s2 := addCommaPlain s1 (r.platform <|> siteNameOf r)
   let s3 := addCommaPlain s2 (r.medium <|> r.genre)
   let s4 := match r.date with
     | .noDate => s3
@@ -140,25 +119,11 @@ def formatFullNoteSocial (r : Chicago18Record) (pinpoint : Option Locator := non
 
 def formatBibEntrySocial (sys : ChicagoSystem) (suffix : Option Char) (r : Chicago18Record) : List ChicagoSegment :=
   let effSuf := effectiveSuffix sys suffix
-  let authTxt := formatBibAuthors r.hasEtAl r.creators
-  let handleOpt := formatHandleSuffix r.handle
-  let leadTxt := match authTxt.isEmpty, handleOpt with
-    | false, some h => concatCleanLinear [authTxt, ct " ", h]
-    | false, none => authTxt
-    | true, some h => h
-    | true, none => CleanText.empty
+  let leadTxt := combineAuthorHandle (formatBibAuthors r.hasEtAl r.creators) r.handle
   let titleTxt := quoteWithPeriod (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let yearTxt := formatYearStatusChicago r.date effSuf
-  let s0 : List ChicagoSegment :=
-    if !leadTxt.isEmpty then
-      let head := formatBibOrAdHead sys leadTxt yearTxt
-      if titleTxt.isEmpty then head else appendPeriodSegs head [.plain titleTxt]
-    else if titleTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.plain titleTxt]
-      | .authorDate => appendPeriodSegs [.plain titleTxt] [.plain yearTxt]
-  let platOpt := r.platform <|> siteNameOf r
-  let s1 := addPeriodPlain s0 platOpt
+  let s0 := formatBibLeadWithTitle sys leadTxt (formatYearStatusChicago r.date effSuf)
+    (if titleTxt.isEmpty then [] else [.plain titleTxt])
+  let s1 := addPeriodPlain s0 (r.platform <|> siteNameOf r)
   let s2 := addCommaPlain s1 (r.medium <|> r.genre)
   let s3 := match sys with
     | .notesBib =>

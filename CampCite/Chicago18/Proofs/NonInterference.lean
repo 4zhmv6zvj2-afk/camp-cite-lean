@@ -34,7 +34,8 @@ theorem publisherPlace_nonInterference_book_note (r : Chicago18Record)
   | mk id sec cr ed tr he dt od ad ti tp st ct rw ra edn sr vol tv iss ch lp pub pp inst cn cl cd rn ver gn md hn pl lc crt jur os nt doi url =>
     simp only at hSec hNoEmit
     subst hSec
-    simp only [Notes.formatFullNoteSegments, Chicago18Section.isRefused, Chicago18Section.isUnsupported,
+    simp only [Notes.formatFullNoteSegments, Notes.formatFullNoteNormalized,
+      Chicago18Section.isRefused, Chicago18Section.isUnsupported,
       Chicago18Section.isImplemented, Bool.false_or, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
       FormatNormalize.normalizeRecord, FormatNormalize.normalizeOptionalFields,
       Sections.Ch14_Books.formatFullNoteBook, Sections.Ch14_Books.formatBookBaseNote,
@@ -83,7 +84,8 @@ theorem publisherPlace_nonInterference_book_chapter (sys : ChicagoSystem) (suf :
     simp only at hSec hNoEmit
     subst hSec
     refine ⟨?_, ?_⟩
-    . simp only [Notes.formatFullNoteSegments, Chicago18Section.isRefused, Chicago18Section.isUnsupported,
+    . simp only [Notes.formatFullNoteSegments, Notes.formatFullNoteNormalized,
+        Chicago18Section.isRefused, Chicago18Section.isUnsupported,
         Chicago18Section.isImplemented, Bool.false_or, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
         FormatNormalize.normalizeRecord, FormatNormalize.normalizeOptionalFields,
         Sections.Ch14_Books.formatFullNoteBookChapter,

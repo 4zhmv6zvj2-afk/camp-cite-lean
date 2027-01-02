@@ -181,6 +181,38 @@ def formatBibOrAdHead (sys : ChicagoSystem)
     if dateTxt.isEmpty then s0
     else appendPeriodSegs s0 [.plain dateTxt]
 
+def formatNoteLeadWithTitle (leadTxt : CleanText) (titleSegs : List ChicagoSegment) :
+    List ChicagoSegment :=
+  let s0 : List ChicagoSegment := if leadTxt.isEmpty then [] else [.plain leadTxt]
+  if titleSegs.isEmpty then s0 else appendCommaSegs s0 titleSegs
+
+def formatBibLeadWithTitle (sys : ChicagoSystem) (leadTxt yearTxt : CleanText)
+    (titleSegs : List ChicagoSegment) : List ChicagoSegment :=
+  if !leadTxt.isEmpty then
+    let head := formatBibOrAdHead sys leadTxt yearTxt
+    if titleSegs.isEmpty then head else appendPeriodSegs head titleSegs
+  else if titleSegs.isEmpty then []
+  else match sys with
+    | .notesBib => titleSegs
+    | .authorDate => appendPeriodSegs titleSegs [.plain yearTxt]
+
+def appendPubDateBib (sys : ChicagoSystem) (segs : List ChicagoSegment)
+    (pubOpt : Option CleanText) (nbDate : CleanText)
+    (adTail : Option CleanText := none) : List ChicagoSegment :=
+  match sys with
+  | .notesBib =>
+    let pubDate := match pubOpt with
+      | some pp => concatCleanLinear [pp, ct ", ", nbDate]
+      | none => nbDate
+    appendPeriodSegs segs [.plain pubDate]
+  | .authorDate =>
+    addCommaPlain (addPeriodPlain segs pubOpt) adTail
+
+def containerTitleText? (r : Chicago18Record) : Option CleanText :=
+  r.containerTitle.bind fun c =>
+    let t := stripStrayTrailingPeriod c.text
+    if t.isEmpty then none else some t
+
 def usesItalicShortTitle (r : Chicago18Record) : Bool :=
   match r.chicagoSection with
   | .ch14_book | .ch14_ebook | .ch14_edited_book | .ch14_translated_book | .ch14_multivolume
@@ -227,11 +259,13 @@ def formatShortNote (r : Chicago18Record) (pinpoint : Option Locator := none) : 
       let s0 := if titleTxt.isEmpty then [] else [.plain titleTxt]
       addCommaPlain s0 locTxt
     | .ch14_personal_comm =>
-      let commDesc := r.genre.getD (r.medium.getD (ct "personal communication"))
+      let commDesc := (Core.FormatNormalize.optTrimNonBlank r.genre <|>
+        Core.FormatNormalize.optTrimNonBlank r.medium).getD (ct "personal communication")
       let s0 := if authTxt.isEmpty then [] else [.plain authTxt]
       addCommaPlain s0 (some commDesc)
     | .ch14_generative_ai =>
-      let toolTxt := if !authTxt.isEmpty then authTxt else r.publisher.getD (ct "Generative AI")
+      let toolTxt := if !authTxt.isEmpty then authTxt
+        else (Core.FormatNormalize.optTrimNonBlank r.publisher).getD (ct "Generative AI")
       let s0 : List ChicagoSegment := [.plain toolTxt]
       let s1 := if titleTxt.isEmpty then addCommaPlain s0 (some (formatFullDateStatusChicago r.date))
         else appendCommaSegs s0 [.plain (quotePlain titleTxt)]

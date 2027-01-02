@@ -8,11 +8,14 @@ open CampCite.Core
 open CampCite.Chicago18.FormatText
 
 def normalizePersonChicago (p : Person) : Person :=
-  let p' := Core.FormatNormalize.normalizePerson p
-  { p' with
-    surname := stripTrailingCommasClean p'.surname
-    initials := stripTrailingCommasClean p'.initials
-    givenName := p'.givenName.map stripTrailingCommasClean }
+  { surname := stripTrailingCommasClean (Title.trimCollapseClean p.surname)
+    initials := stripTrailingCommasClean (Title.trimCollapseClean p.initials)
+    givenName := (Core.FormatNormalize.optTrimNonBlank p.givenName).map stripTrailingCommasClean
+    particle := Core.FormatNormalize.optTrimNonBlank p.particle
+    suffix := Core.FormatNormalize.optTrimNonBlank p.suffix
+    role := p.role
+    isStaticOrder := p.isStaticOrder
+    isMononym := p.isMononym }
 
 def normalizeOrgChicago (o : Organisation) : Organisation :=
   let o' := Core.FormatNormalize.normalizeOrg o
@@ -73,8 +76,7 @@ def personInvertedOrder (p : Person) : CleanText :=
       else concatCleanLinear [withPart, ct ", ", suf]
 
 def personShortSurname (p : Person) : CleanText :=
-  let p' := normalizePersonChicago p
-  p'.surname
+  stripTrailingCommasClean (Title.trimCollapseClean p.surname)
 
 def contributorNormal : Contributor → CleanText
   | .person p => personNormalOrder p

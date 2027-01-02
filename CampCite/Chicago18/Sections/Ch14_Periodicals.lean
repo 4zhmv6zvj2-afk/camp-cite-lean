@@ -22,14 +22,10 @@ private def formatVolIssueText (r : Chicago18Record) : Option CleanText :=
 
 private def appendJournalContainer (sys : ChicagoSystem) (segs : List ChicagoSegment)
     (r : Chicago18Record) (locOpt : Option Locator) (isNote : Bool) : List ChicagoSegment :=
-  let jTxt := match r.containerTitle with
-    | some c => stripStrayTrailingPeriod c.text
-    | none => CleanText.empty
-  let s1 := if jTxt.isEmpty then segs
-    else if isNote then appendCommaSegs segs [.italic jTxt]
-    else appendPeriodSegs segs [.italic jTxt]
-  let volIss := formatVolIssueText r
-  let s2 := addSpacePlain s1 volIss
+  let s1 := match containerTitleText? r with
+    | some jTxt => if isNote then appendCommaSegs segs [.italic jTxt] else appendPeriodSegs segs [.italic jTxt]
+    | none => segs
+  let s2 := addSpacePlain s1 (formatVolIssueText r)
   let bothVI := hasVolAndIssue r
   let s3 := match sys with
     | .notesBib =>
@@ -47,8 +43,7 @@ private def appendJournalContainer (sys : ChicagoSystem) (segs : List ChicagoSeg
 def formatFullNoteJournal (r : Chicago18Record) (pinpoint : Option Locator := none) : List ChicagoSegment :=
   let authTxt := formatNoteAuthors r.hasEtAl r.creators
   let artTxt := quoteWithComma (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let s0 : List ChicagoSegment := if authTxt.isEmpty then [] else [.plain authTxt]
-  let s1 := if artTxt.isEmpty then s0 else appendCommaSegs s0 [.plain artTxt]
+  let s1 := formatNoteLeadWithTitle authTxt (if artTxt.isEmpty then [] else [.plain artTxt])
   let s2 := appendJournalContainer .notesBib s1 r (pinpoint <|> r.locator) true
   ensureTerminalPeriod (appendOnlineTailNote s2 r)
 
@@ -56,27 +51,17 @@ def formatBibEntryJournal (sys : ChicagoSystem) (suffix : Option Char) (r : Chic
   let effSuf := effectiveSuffix sys suffix
   let authTxt := formatBibAuthors r.hasEtAl r.creators
   let artTxt := quoteWithPeriod (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let yearTxt := formatYearStatusChicago r.date effSuf
-  let s0 : List ChicagoSegment :=
-    if !authTxt.isEmpty then
-      let head := formatBibOrAdHead sys authTxt yearTxt
-      if artTxt.isEmpty then head else appendPeriodSegs head [.plain artTxt]
-    else if artTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.plain artTxt]
-      | .authorDate => appendPeriodSegs [.plain artTxt] [.plain yearTxt]
+  let s0 := formatBibLeadWithTitle sys authTxt (formatYearStatusChicago r.date effSuf)
+    (if artTxt.isEmpty then [] else [.plain artTxt])
   let s1 := appendJournalContainer sys s0 r r.locator false
   ensureTerminalPeriod (appendOnlineTailBib s1 r)
 
 private def formatMagNewsNote (r : Chicago18Record) (pinpoint : Option Locator) : List ChicagoSegment :=
   let authTxt := formatNoteAuthors r.hasEtAl r.creators
   let artTxt := quoteWithComma (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let s0 : List ChicagoSegment := if authTxt.isEmpty then [] else [.plain authTxt]
-  let s1 := if artTxt.isEmpty then s0 else appendCommaSegs s0 [.plain artTxt]
-  let s2 := match r.containerTitle with
-    | some c =>
-      let ctTxt := stripStrayTrailingPeriod c.text
-      if ctTxt.isEmpty then s1 else appendCommaSegs s1 [.italic ctTxt]
+  let s1 := formatNoteLeadWithTitle authTxt (if artTxt.isEmpty then [] else [.plain artTxt])
+  let s2 := match containerTitleText? r with
+    | some ctTxt => appendCommaSegs s1 [.italic ctTxt]
     | none => s1
   let s3 := addCommaPlain s2 (some (formatFullDateStatusChicago r.date none))
   let s4 := appendPinpointNote s3 pinpoint r.locator
@@ -87,19 +72,10 @@ private def formatMagNewsBib (sys : ChicagoSystem) (suffix : Option Char)
   let effSuf := effectiveSuffix sys suffix
   let authTxt := formatBibAuthors r.hasEtAl r.creators
   let artTxt := quoteWithPeriod (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let yearTxt := formatYearStatusChicago r.date effSuf
-  let s0 : List ChicagoSegment :=
-    if !authTxt.isEmpty then
-      let head := formatBibOrAdHead sys authTxt yearTxt
-      if artTxt.isEmpty then head else appendPeriodSegs head [.plain artTxt]
-    else if artTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.plain artTxt]
-      | .authorDate => appendPeriodSegs [.plain artTxt] [.plain yearTxt]
-  let s1 := match r.containerTitle with
-    | some c =>
-      let ctTxt := stripStrayTrailingPeriod c.text
-      if ctTxt.isEmpty then s0 else appendPeriodSegs s0 [.italic ctTxt]
+  let s0 := formatBibLeadWithTitle sys authTxt (formatYearStatusChicago r.date effSuf)
+    (if artTxt.isEmpty then [] else [.plain artTxt])
+  let s1 := match containerTitleText? r with
+    | some ctTxt => appendPeriodSegs s0 [.italic ctTxt]
     | none => s0
   let s2 := match sys with
     | .notesBib => addCommaPlain s1 (some (formatFullDateStatusChicago r.date none))
@@ -136,17 +112,14 @@ private def reviewClauseSegs (capitalize : Bool) (r : Chicago18Record) : List Ch
 def formatFullNoteBookReview (r : Chicago18Record) (pinpoint : Option Locator := none) : List ChicagoSegment :=
   let authTxt := formatNoteAuthors r.hasEtAl r.creators
   let titleTxt := quoteWithComma (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let s0 : List ChicagoSegment := if authTxt.isEmpty then [] else [.plain authTxt]
-  let s1 := if titleTxt.isEmpty then s0 else appendCommaSegs s0 [.plain titleTxt]
+  let s1 := formatNoteLeadWithTitle authTxt (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let s2 := appendCommaSegs s1 (reviewClauseSegs false r)
   let s3 :=
     if r.volume.isSome || r.issue.isSome then
       appendJournalContainer .notesBib s2 r (pinpoint <|> r.locator) true
     else
-      let jSeg := match r.containerTitle with
-        | some c =>
-          let ctTxt := stripStrayTrailingPeriod c.text
-          if ctTxt.isEmpty then s2 else appendCommaSegs s2 [.italic ctTxt]
+      let jSeg := match containerTitleText? r with
+        | some ctTxt => appendCommaSegs s2 [.italic ctTxt]
         | none => s2
       let dSeg := addCommaPlain jSeg (some (formatFullDateStatusChicago r.date none))
       appendPinpointNote dSeg pinpoint r.locator
@@ -156,24 +129,15 @@ def formatBibEntryBookReview (sys : ChicagoSystem) (suffix : Option Char) (r : C
   let effSuf := effectiveSuffix sys suffix
   let authTxt := formatBibAuthors r.hasEtAl r.creators
   let titleTxt := quoteWithPeriod (renderTitleCaseChicago r.titlePreserveCase r.title)
-  let yearTxt := formatYearStatusChicago r.date effSuf
-  let s0 : List ChicagoSegment :=
-    if !authTxt.isEmpty then
-      let head := formatBibOrAdHead sys authTxt yearTxt
-      if titleTxt.isEmpty then head else appendPeriodSegs head [.plain titleTxt]
-    else if titleTxt.isEmpty then []
-    else match sys with
-      | .notesBib => [.plain titleTxt]
-      | .authorDate => appendPeriodSegs [.plain titleTxt] [.plain yearTxt]
+  let s0 := formatBibLeadWithTitle sys authTxt (formatYearStatusChicago r.date effSuf)
+    (if titleTxt.isEmpty then [] else [.plain titleTxt])
   let s1 := appendPeriodSegs s0 (reviewClauseSegs true r)
   let s2 :=
     if r.volume.isSome || r.issue.isSome then
       appendJournalContainer sys s1 r r.locator false
     else
-      let jSeg := match r.containerTitle with
-        | some c =>
-          let ctTxt := stripStrayTrailingPeriod c.text
-          if ctTxt.isEmpty then s1 else appendPeriodSegs s1 [.italic ctTxt]
+      let jSeg := match containerTitleText? r with
+        | some ctTxt => appendPeriodSegs s1 [.italic ctTxt]
         | none => s1
       match sys with
       | .notesBib => addCommaPlain jSeg (some (formatFullDateStatusChicago r.date none))

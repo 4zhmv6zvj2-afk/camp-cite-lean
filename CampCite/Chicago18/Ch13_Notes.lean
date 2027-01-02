@@ -20,42 +20,44 @@ open CampCite.Chicago18.FormatText
 open CampCite.Chicago18.FormatNames
 open CampCite.Chicago18.Sections.Ch14_Common
 
+def formatFullNoteNormalized (nr : Chicago18Record) (pinpoint : Option Locator := none) :
+    List ChicagoSegment :=
+  match nr.chicagoSection with
+  | .ch14_book => Sections.Ch14_Books.formatFullNoteBook nr pinpoint
+  | .ch14_ebook => Sections.Ch14_Books.formatFullNoteEbook nr pinpoint
+  | .ch14_edited_book => Sections.Ch14_Books.formatFullNoteEditedBook nr pinpoint
+  | .ch14_book_chapter => Sections.Ch14_Books.formatFullNoteBookChapter nr pinpoint
+  | .ch14_translated_book => Sections.Ch14_Books.formatFullNoteTranslatedBook nr pinpoint
+  | .ch14_multivolume => Sections.Ch14_Books.formatFullNoteMultivolume nr pinpoint
+  | .ch14_journal => Sections.Ch14_Periodicals.formatFullNoteJournal nr pinpoint
+  | .ch14_magazine => Sections.Ch14_Periodicals.formatFullNoteMagazine nr pinpoint
+  | .ch14_newspaper => Sections.Ch14_Periodicals.formatFullNoteNewspaper nr pinpoint
+  | .ch14_book_review => Sections.Ch14_Periodicals.formatFullNoteBookReview nr pinpoint
+  | .ch14_website => Sections.Ch14_WebSocial.formatFullNoteWebsite nr pinpoint
+  | .ch14_blog => Sections.Ch14_WebSocial.formatFullNoteBlog nr pinpoint
+  | .ch14_social => Sections.Ch14_WebSocial.formatFullNoteSocial nr pinpoint
+  | .ch14_personal_comm => Sections.Ch14_PersonalAI.formatFullNotePersonalComm nr pinpoint
+  | .ch14_generative_ai => Sections.Ch14_PersonalAI.formatFullNoteGenAI nr pinpoint
+  | .ch14_thesis => Sections.Ch14_Unpublished.formatFullNoteThesis nr pinpoint
+  | .ch14_conference_paper => Sections.Ch14_Unpublished.formatFullNoteConferencePaper nr pinpoint
+  | .ch14_report => Sections.Ch14_Unpublished.formatFullNoteReport nr pinpoint
+  | .ch14_audiovisual => Sections.Ch14_MediaRef.formatFullNoteAudiovisual nr pinpoint
+  | .ch14_dataset_software => Sections.Ch14_MediaRef.formatFullNoteDatasetSoftware nr pinpoint
+  | .ch14_encyclopedia => Sections.Ch14_MediaRef.formatFullNoteEncyclopedia nr pinpoint
+  | .ch14_legal_case => Sections.Ch14_LegalSecondary.formatFullNoteLegalCase nr pinpoint
+  | .ch14_statute => Sections.Ch14_LegalSecondary.formatFullNoteStatute nr pinpoint
+  | .ch14_secondary => Sections.Ch14_LegalSecondary.formatFullNoteSecondary nr pinpoint
+  | .explicitlyUnsupported _ => []
+
 def formatFullNoteSegments (r : Chicago18Record) (pinpoint : Option Locator := none) :
     List ChicagoSegment :=
   if r.chicagoSection.isRefused then []
-  else
-    let nr := FormatNormalize.normalizeRecord r
-    match nr.chicagoSection with
-    | .ch14_book => Sections.Ch14_Books.formatFullNoteBook nr pinpoint
-    | .ch14_ebook => Sections.Ch14_Books.formatFullNoteEbook nr pinpoint
-    | .ch14_edited_book => Sections.Ch14_Books.formatFullNoteEditedBook nr pinpoint
-    | .ch14_book_chapter => Sections.Ch14_Books.formatFullNoteBookChapter nr pinpoint
-    | .ch14_translated_book => Sections.Ch14_Books.formatFullNoteTranslatedBook nr pinpoint
-    | .ch14_multivolume => Sections.Ch14_Books.formatFullNoteMultivolume nr pinpoint
-    | .ch14_journal => Sections.Ch14_Periodicals.formatFullNoteJournal nr pinpoint
-    | .ch14_magazine => Sections.Ch14_Periodicals.formatFullNoteMagazine nr pinpoint
-    | .ch14_newspaper => Sections.Ch14_Periodicals.formatFullNoteNewspaper nr pinpoint
-    | .ch14_book_review => Sections.Ch14_Periodicals.formatFullNoteBookReview nr pinpoint
-    | .ch14_website => Sections.Ch14_WebSocial.formatFullNoteWebsite nr pinpoint
-    | .ch14_blog => Sections.Ch14_WebSocial.formatFullNoteBlog nr pinpoint
-    | .ch14_social => Sections.Ch14_WebSocial.formatFullNoteSocial nr pinpoint
-    | .ch14_personal_comm => Sections.Ch14_PersonalAI.formatFullNotePersonalComm nr pinpoint
-    | .ch14_generative_ai => Sections.Ch14_PersonalAI.formatFullNoteGenAI nr pinpoint
-    | .ch14_thesis => Sections.Ch14_Unpublished.formatFullNoteThesis nr pinpoint
-    | .ch14_conference_paper => Sections.Ch14_Unpublished.formatFullNoteConferencePaper nr pinpoint
-    | .ch14_report => Sections.Ch14_Unpublished.formatFullNoteReport nr pinpoint
-    | .ch14_audiovisual => Sections.Ch14_MediaRef.formatFullNoteAudiovisual nr pinpoint
-    | .ch14_dataset_software => Sections.Ch14_MediaRef.formatFullNoteDatasetSoftware nr pinpoint
-    | .ch14_encyclopedia => Sections.Ch14_MediaRef.formatFullNoteEncyclopedia nr pinpoint
-    | .ch14_legal_case => Sections.Ch14_LegalSecondary.formatFullNoteLegalCase nr pinpoint
-    | .ch14_statute => Sections.Ch14_LegalSecondary.formatFullNoteStatute nr pinpoint
-    | .ch14_secondary => Sections.Ch14_LegalSecondary.formatFullNoteSecondary nr pinpoint
-    | .explicitlyUnsupported _ => []
+  else formatFullNoteNormalized (FormatNormalize.normalizeRecord r) pinpoint
 
 def formatShortNoteSegments (r : Chicago18Record) (pinpoint : Option Locator := none) :
     List ChicagoSegment :=
   if r.chicagoSection.isRefused then []
-  else formatShortNote (FormatNormalize.normalizeRecord r) pinpoint
+  else formatShortNote r pinpoint
 
 def collectItemPositions (pos : Nat) : List CitationItem → List (RecordId × Nat) × Nat
   | [] => ([], pos)
@@ -122,10 +124,10 @@ private def renderNoteItem (idx : ChicagoDocIndex) (firstPosTree : BST (RecordId
     let base :=
       match item.secondaryOf.bind idx.lookupRecord with
       | some origRec =>
-        let origBody := stripTrailingPeriodFromSegs (formatFullNoteSegments origRec item.primaryLocator)
+        let origBody := stripTrailingPeriodFromSegs (formatFullNoteNormalized origRec item.primaryLocator)
         let secBody :=
           if isFirstOccurrence firstPosTree item.recordId pos then
-            stripTrailingPeriodFromSegs (formatFullNoteSegments r item.locator)
+            stripTrailingPeriodFromSegs (formatFullNoteNormalized r item.locator)
           else
             stripTrailingPeriodFromSegs (formatShortNoteSegments r item.locator)
         if origBody.isEmpty then secBody
@@ -133,7 +135,7 @@ private def renderNoteItem (idx : ChicagoDocIndex) (firstPosTree : BST (RecordId
         else appendCommaSegs origBody ([.plain (ct "quoted in ")] ++ secBody)
       | none =>
         if isFirstOccurrence firstPosTree item.recordId pos then
-          stripTrailingPeriodFromSegs (formatFullNoteSegments r item.locator)
+          stripTrailingPeriodFromSegs (formatFullNoteNormalized r item.locator)
         else
           stripTrailingPeriodFromSegs (formatShortNoteSegments r item.locator)
     if base.isEmpty then []
