@@ -25,12 +25,19 @@ private def cmpOptClean (a b : Option CleanText) : Ordering :=
   | some _, none => .gt
   | some x, some y => cmpCharList x.chars y.chars
 
+private def cmpBool (a b : Bool) : Ordering :=
+  match a, b with
+  | false, false | true, true => .eq
+  | false, true => .lt
+  | true, false => .gt
+
 private def cmpDedupKey (a b : IndexedItem) : Ordering :=
   lexOrd (cmpOptNat a.numOpt b.numOpt)
     (lexOrd (cmpCharList a.item.recordId.chars b.item.recordId.chars)
-      (lexOrd (cmpOptClean a.prefixNorm b.prefixNorm)
-        (lexOrd (cmpOptClean a.locNorm b.locNorm)
-          (cmpOptClean a.suffixNorm b.suffixNorm))))
+      (lexOrd (cmpBool a.item.suppressAuthor b.item.suppressAuthor)
+        (lexOrd (cmpOptClean a.prefixNorm b.prefixNorm)
+          (lexOrd (cmpOptClean a.locNorm b.locNorm)
+            (cmpOptClean a.suffixNorm b.suffixNorm)))))
 
 private def sameDedupKey (a b : IndexedItem) : Bool :=
   cmpDedupKey a b == .eq
@@ -100,7 +107,7 @@ private def narrativeLeadSegments (r : IEEERecord) : List IEEESegment :=
     [.plain (CleanText.append first (ct " et al."))]
   | [] =>
     if r.ieeeSection == .secII_H_case then
-      let caseTitle := renderTitleCaseIEEE r.titlePreserveCase r.title
+      let caseTitle := renderCaseTitleIEEE r.titlePreserveCase r.title
       if !caseTitle.isEmpty then [.italic caseTitle]
       else []
     else

@@ -157,8 +157,8 @@ def isUnsupported : IEEESection → Bool
   | _ => false
 
 def isImplemented : IEEESection → Bool
-  | .secII_B_book | .secII_B_book_chapter | .secII_M_periodical => true
-  | _ => false
+  | .explicitlyUnsupported _ => false
+  | _ => true
 
 def isRefused (s : IEEESection) : Bool :=
   s.isUnsupported || !s.isImplemented

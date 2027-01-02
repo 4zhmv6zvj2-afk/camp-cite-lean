@@ -34,13 +34,7 @@ private def formatTranslNote (r : IEEERecord) : Option CleanText :=
     | none => some (concatCleanLinear [ct "(Transl.: ", trNames, ct ")"])
 
 def formatPeriodical (r : IEEERecord) : List IEEESegment :=
-  let authTxt := joinContributorsIEEE r.hasEtAl r.creators
-  let titleTxt := quoteWithComma (renderTitleSentenceIEEE r.titlePreserveCase r.title)
-  let s0 : List IEEESegment :=
-    if authTxt.isEmpty then
-      if titleTxt.isEmpty then [] else [.plain titleTxt]
-    else if titleTxt.isEmpty then [.plain authTxt]
-    else [.plain (concatCleanLinear [authTxt, ct ", ", titleTxt])]
+  let s0 := authorQuotedTitleSegs r
   let s1 :=
     if r.translators.isEmpty then
       match r.originalLanguage with
@@ -91,5 +85,48 @@ def diagnosePeriodical (r : IEEERecord) : List Diagnostic :=
       [missingDiag "MISSING_CONTAINER_TITLE" "Periodical record requires a non-empty periodical title." r.id]
     else []
   titleDiag ++ contDiag
+
+def formatVirtualJournal (r : IEEERecord) : List IEEESegment :=
+  let leadOpt : Option CleanText :=
+    match formatEditorsWithLabel r.editors with
+    | some edTxt => some edTxt
+    | none =>
+      let authTxt := joinContributorsIEEE r.hasEtAl r.creators
+      if authTxt.isEmpty then none else some authTxt
+  let titleTxt := quoteWithComma (renderTitleCaseIEEE r.titlePreserveCase r.title)
+  let s0 : List IEEESegment :=
+    match leadOpt with
+    | some lead =>
+      if titleTxt.isEmpty then [.plain lead]
+      else [.plain (concatCleanLinear [lead, ct ", ", titleTxt])]
+    | none =>
+      if titleTxt.isEmpty then [] else [.plain titleTxt]
+  let s1 :=
+    match r.containerTitle with
+    | some c =>
+      let ctTxt := stripTrailingCommasClean c.text
+      if ctTxt.isEmpty then s0
+      else appendSpaceSegs s0 [.plain (ct "in "), .italic ctTxt]
+    | none => s0
+  let (dateTxt, isNoDate) := formatDateStatusIEEE r.date r.pubStatus
+  let s2 :=
+    if isNoDate then appendPeriodSegs s1 [.plain dateTxt]
+    else addCommaPlain s1 (some dateTxt)
+  SecIII_Online.appendOnlineTail s2 r
+
+def diagnoseVirtualJournal (r : IEEERecord) : List Diagnostic :=
+  let titleDiag :=
+    if r.title.isEmpty then
+      [missingDiag "MISSING_TITLE" "Virtual journal record requires a non-empty issue title." r.id]
+    else []
+  let contDiag :=
+    if Core.FormatNormalize.isMissingContainer r.containerTitle then
+      [missingDiag "MISSING_CONTAINER_TITLE" "Virtual journal record requires a non-empty journal title." r.id]
+    else []
+  let urlDiag :=
+    if r.url.isNone && r.doi.isNone then
+      [missingDiag "MISSING_URL" "Virtual journal record is missing a URL." r.id .warning]
+    else []
+  titleDiag ++ contDiag ++ urlDiag
 
 end CampCite.IEEE.Sections.II_M_Periodicals

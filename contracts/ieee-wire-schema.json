@@ -299,9 +299,9 @@
           },
           {
             "id": "unimpl1",
-            "section": "II.A",
+            "section": "unsupported_generative_ai",
             "date": {"status": "published", "date": {"year": 2024}},
-            "title": [{"kind": "plainWord", "text": "Pending"}, {"kind": "plainWord", "text": "blog"}]
+            "title": [{"kind": "plainWord", "text": "Unsupported"}, {"kind": "plainWord", "text": "output"}]
           }
         ],
         "clusters": [

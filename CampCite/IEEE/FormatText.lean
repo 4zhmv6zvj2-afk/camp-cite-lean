@@ -193,6 +193,14 @@ def quoteWithComma (t : CleanText) : CleanText :=
   else
     concatCleanLinear [ct "\"", body, ct ",\""]
 
+def quoteWithPeriod (t : CleanText) : CleanText :=
+  let body := stripTrailingCommasClean (stripStrayTrailingPeriod t)
+  if body.isEmpty then CleanText.empty
+  else if endsWithQuestionOrBang body then
+    concatCleanLinear [ct "\"", body, ct "\""]
+  else
+    concatCleanLinear [ct "\"", body, ct ".\""]
+
 private def preservePlainWord : TitleToken → TitleToken
   | .plainWord w => .properNoun w
   | tok => tok
@@ -233,6 +241,17 @@ def renderTitleCaseIEEE (preserveCase : Bool) (wt : WorkTitle) : CleanText :=
     if preserveCase then { tokens := wt.tokens.map preservePlainWord }
     else { tokens := capAfterSubtitleBreaks wt.tokens }
   stripStrayTrailingPeriod wt'.renderTitleCase
+
+private def lowercaseVersusToken : TitleToken → TitleToken
+  | .plainWord w =>
+    let low := w.chars.map Title.asciiToLower
+    if low == "v.".toList || low == "vs.".toList then
+      .properNoun (Title.lowerClean w)
+    else .plainWord w
+  | tok => tok
+
+def renderCaseTitleIEEE (preserveCase : Bool) (wt : WorkTitle) : CleanText :=
+  renderTitleCaseIEEE preserveCase { tokens := wt.tokens.map lowercaseVersusToken }
 
 def formatIEEELocator : Locator → CleanText
   | .single p => concatCleanLinear [ct "p. ", CleanText.ofNat p]
@@ -294,6 +313,20 @@ def cleanSectionNum? (s : CleanText) : Option CleanText :=
 def cleanArticleNum? (a : CleanText) : Option CleanText :=
   stripPrefixesCI
     (["article no.", "article number ", "article ", "art. no.", "art no.", "art.", "art "].map String.toList) a
+
+def hasReportLabelPrefix (t : CleanText) : Bool :=
+  let low := (Title.trimCollapseClean t).chars.map Title.asciiToLower
+  let prefixes : List (List Char) :=
+    ["rep.", "rep ", "report ", "tech. rep", "tech. memo", "sci. rep",
+     "memo.", "final rep", "contract ", "no.", "white paper", "paper "].map String.toList
+  prefixes.any (listHasPrefix low)
+
+def formatPaperNumber? (opt : Option CleanText) : Option CleanText :=
+  opt.bind fun p =>
+    let p' := stripTrailingCommasClean (stripStrayTrailingPeriod p)
+    if p'.isEmpty then none
+    else if hasReportLabelPrefix p' then some p'
+    else some (CleanText.append (ct "Paper ") p')
 
 private def isEditionSuffixWord (cs : List Char) : Bool :=
   let low := cs.map Title.asciiToLower
