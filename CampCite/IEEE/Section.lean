@@ -157,7 +157,11 @@ def isUnsupported : IEEESection → Bool
   | _ => false
 
 def isImplemented : IEEESection → Bool
-  | .secII_B_book | .secII_B_book_chapter | .secII_M_periodical => true
+  | .secII_B_book | .secII_B_book_chapter | .secII_M_periodical
+  | .secII_M_virtual_journal | .secII_N_report | .secII_O_software
+  | .secII_P_standard | .secII_Q_thesis | .secII_R_us_government
+  | .secII_S_private_comm | .secII_S_unpublished | .secII_S_preprint_arxiv
+  | .secII_T_website | .secII_T_social_media => true
   | _ => false
 
 def isRefused (s : IEEESection) : Bool :=
