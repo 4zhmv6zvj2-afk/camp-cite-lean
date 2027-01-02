@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "IEEE Reference Guide (V 3.28.2025) Kernel Wire Contract",
+  "schemaVersion": 1,
+  "style": "ieee",
+  "bounds": {
+    "maxBytes": 1048576,
+    "maxDepth": 32,
+    "maxStringLen": 16384,
+    "maxElements": 1024
+  },
+  "inputTopLevelFields": [
+    "schemaVersion",
+    "style",
+    "records",
+    "clusters"
+  ],
+  "outputTopLevelFields": [
+    "verdict",
+    "renderedClusters",
+    "bibliography",
+    "diagnostics"
+  ],
+  "goldenValidVectors": [
+    {
+      "name": "ieee_books_chapters_periodicals_and_citation_order_numbering",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "p_early",
+            "section": "II.M",
+            "creators": [
+              {"kind": "person", "surname": "Patel", "initials": "R.K."},
+              {"kind": "person", "surname": "Etten", "initials": "J.-L.", "particle": "van"},
+              {"kind": "person", "surname": "Pratt", "initials": "W. P.", "suffix": "Jr."}
+            ],
+            "date": {"status": "advance_online", "date": {"year": 2025, "month": 3, "day": 14}},
+            "title": [
+              {"kind": "plainWord", "text": "Adaptive"},
+              {"kind": "plainWord", "text": "beamforming"},
+              {"kind": "punct", "text": ":"},
+              {"kind": "plainWord", "text": "A"},
+              {"kind": "plainWord", "text": "sparse"},
+              {"kind": "plainWord", "text": "approach"}
+            ],
+            "containerTitle": "IEEE Commun. Lett.",
+            "doi": "https://doi.org/10.5555/example.cl.2025"
+          },
+          {
+            "id": "bk1",
+            "section": "II.B",
+            "creators": [
+              {"kind": "person", "surname": "Sato", "initials": "K."},
+              {"kind": "person", "surname": "Lin", "initials": "M."}
+            ],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [
+              {"kind": "plainWord", "text": "Optical"},
+              {"kind": "plainWord", "text": "waveguides"}
+            ],
+            "edition": "2nd ed.",
+            "publisherPlace": "Boston, MA, USA",
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "ch1",
+            "section": "II.B_chapter",
+            "creators": [
+              {"kind": "person", "surname": "Vance", "initials": "T."},
+              {"kind": "person", "surname": "Bramwell", "initials": "N."},
+              {"kind": "person", "surname": "Kowalski", "initials": "D."}
+            ],
+            "editors": [
+              {"kind": "person", "surname": "Mercer", "initials": "A."},
+              {"kind": "person", "surname": "Gomez", "initials": "L."}
+            ],
+            "date": {"status": "published", "date": {"year": 2022}},
+            "title": [
+              {"kind": "plainWord", "text": "Low-noise"},
+              {"kind": "plainWord", "text": "amplifiers"}
+            ],
+            "containerTitle": "RF Circuit Design",
+            "series": "Circuit Theory Series 12",
+            "volume": "3",
+            "publisherPlace": "New York, NY, USA",
+            "publisher": "Beacon Books",
+            "chapterNumber": "4",
+            "locator": {"kind": "numericRange", "start": 88, "finish": 112},
+            "url": "https://example.org/books/rf-circuit-design"
+          },
+          {
+            "id": "p_art",
+            "section": "II.M",
+            "creators": [
+              {"kind": "person", "surname": "Chen", "initials": "L."},
+              {"kind": "person", "surname": "Alvarez", "initials": "M."},
+              {"kind": "person", "surname": "Basset", "initials": "R."},
+              {"kind": "person", "surname": "Hudson", "initials": "W."},
+              {"kind": "person", "surname": "Bolton", "initials": "G."},
+              {"kind": "person", "surname": "Larsen", "initials": "K."},
+              {"kind": "person", "surname": "Nolan", "initials": "E."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024, "month": 7, "endMonth": 8}},
+            "title": [
+              {"kind": "plainWord", "text": "Wideband"},
+              {"kind": "plainWord", "text": "array"},
+              {"kind": "plainWord", "text": "calibration"}
+            ],
+            "containerTitle": "IEEE Trans. Antennas Propag.",
+            "volume": "72",
+            "issue": "5",
+            "articleNumber": "5501204",
+            "doi": "https://doi.org/10.5555/example.tap.2024"
+          },
+          {
+            "id": "bk_uncited",
+            "section": "II.B",
+            "editors": [
+              {"kind": "person", "surname": "Kerr", "initials": "H."},
+              {"kind": "person", "surname": "Diaz", "initials": "S."}
+            ],
+            "date": {"status": "no_date"},
+            "title": [
+              {"kind": "plainWord", "text": "Applied"},
+              {"kind": "plainWord", "text": "photonics"}
+            ],
+            "publisherPlace": "London, U.K.",
+            "publisher": "Fjord Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_first",
+            "mode": "narrative",
+            "items": [{"recordId": "bk1"}]
+          },
+          {
+            "id": "c_second",
+            "mode": "parenthetical",
+            "items": [{"recordId": "p_art", "locator": {"kind": "custom", "text": "Thm. 1"}}]
+          },
+          {
+            "id": "c_third",
+            "mode": "narrative",
+            "items": [{"recordId": "ch1", "locator": {"kind": "numericRange", "start": 90, "finish": 94}}]
+          },
+          {
+            "id": "c_fourth",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "p_early"},
+              {"recordId": "bk1"},
+              {"recordId": "ch1"},
+              {"recordId": "p_art"}
+            ]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_first": "Sato and Lin [1]",
+        "c_second": "[2, Thm. 1]",
+        "c_third": "Vance et al. [3, pp. 90–94]",
+        "c_fourth": "[1], [2], [3], [4]"
+      },
+      "expectedBibliography": {
+        "bk1": "[1] K. Sato and M. Lin, Optical Waveguides, 2nd ed. Boston, MA, USA: Harbour Press, 2023.",
+        "p_art": "[2] L. Chen et al., \"Wideband array calibration,\" IEEE Trans. Antennas Propag., vol. 72, no. 5, Jul./Aug. 2024, Art. no. 5501204, doi: 10.5555/example.tap.2024.",
+        "ch1": "[3] T. Vance, N. Bramwell, and D. Kowalski, \"Low-noise amplifiers,\" in RF Circuit Design (Circuit Theory Series 12), vol. 3, A. Mercer and L. Gomez, Eds., New York, NY, USA: Beacon Books, 2022, ch. 4, pp. 88–112. [Online]. Available: https://example.org/books/rf-circuit-design",
+        "p_early": "[4] R. K. Patel, J.-L. van Etten, and W. P. Pratt Jr., \"Adaptive beamforming: A sparse approach,\" IEEE Commun. Lett., early access, Mar. 14, 2025, doi: 10.5555/example.cl.2025.",
+        "bk_uncited": "[5] H. Kerr and S. Diaz, Eds. Applied Photonics. London, U.K.: Fjord Press. (n.d.)."
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_periodical_statuses_foreign_and_online_tails",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "p_tbp",
+            "section": "II.M",
+            "creators": [{"kind": "person", "surname": "Kopyt", "initials": "P."}],
+            "hasEtAl": true,
+            "date": {"status": "in_press"},
+            "title": [
+              {"kind": "plainWord", "text": "Conductive"},
+              {"kind": "plainWord", "text": "thin"},
+              {"kind": "plainWord", "text": "layers"}
+            ],
+            "containerTitle": "IEEE J. Solid-State Circuits",
+            "doi": "https://doi.org/10.5555/example.jssc.2025"
+          },
+          {
+            "id": "p_sub",
+            "section": "II.M",
+            "creators": [{"kind": "person", "surname": "Kim", "initials": "C. K."}],
+            "pubStatus": "submitted_for_publication",
+            "date": {"status": "no_date"},
+            "title": [
+              {"kind": "plainWord", "text": "Plasma"},
+              {"kind": "plainWord", "text": "shielding"},
+              {"kind": "plainWord", "text": "bounds"}
+            ]
+          },
+          {
+            "id": "p_lang",
+            "section": "II.M",
+            "creators": [{"kind": "person", "surname": "Richter", "initials": "E. P."}],
+            "date": {"status": "published", "date": {"year": 2019}},
+            "title": [
+              {"kind": "plainWord", "text": "Acoustic"},
+              {"kind": "plainWord", "text": "wave"},
+              {"kind": "plainWord", "text": "modes"}
+            ],
+            "originalLanguage": "German",
+            "containerTitle": "J. Acoust. Meas.",
+            "volume": "53",
+            "locator": {"kind": "single", "page": 42}
+          },
+          {
+            "id": "p_full_tail",
+            "section": "II.M",
+            "creators": [{"kind": "person", "surname": "Osei", "initials": "A."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 5}},
+            "title": [
+              {"kind": "plainWord", "text": "Photonic"},
+              {"kind": "plainWord", "text": "switches"}
+            ],
+            "containerTitle": "Opt. Lett.",
+            "volume": "49",
+            "issue": "9",
+            "locator": {"kind": "numericRange", "start": 101, "finish": 109},
+            "accessedDate": {"year": 2025, "month": 2, "day": 28},
+            "doi": "https://doi.org/10.5555/example.ol.2024",
+            "url": "https://example.org/ol/49/9/101"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_same_src_locs",
+            "mode": "parenthetical",
+            "items": [
+              {"recordId": "p_lang", "prefixText": "see", "locator": {"kind": "single", "page": 42}},
+              {"recordId": "p_lang", "locator": {"kind": "single", "page": 43}},
+              {"recordId": "p_lang", "locator": {"kind": "single", "page": 43}}
+            ]
+          },
+          {
+            "id": "c_suppress",
+            "mode": "narrative",
+            "items": [{"recordId": "p_tbp", "suppressAuthor": true}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_same_src_locs": "[see 1, p. 42], [1, p. 43]",
+        "c_suppress": "[2]"
+      },
+      "expectedBibliography": {
+        "p_lang": "[1] E. P. Richter, \"Acoustic wave modes,\" (in German), J. Acoust. Meas., vol. 53, p. 42, 2019.",
+        "p_tbp": "[2] P. Kopyt et al., \"Conductive thin layers,\" IEEE J. Solid-State Circuits, to be published, doi: 10.5555/example.jssc.2025.",
+        "p_sub": "[3] C. K. Kim, \"Plasma shielding bounds,\" submitted for publication.",
+        "p_full_tail": "[4] A. Osei, \"Photonic switches,\" Opt. Lett., vol. 49, no. 9, pp. 101–109, May 2024. Accessed: Feb. 28, 2025. doi: 10.5555/example.ol.2024. [Online]. Available: https://example.org/ol/49/9/101"
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "ieee_refused_unsupported_and_unimplemented_sections",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "unsup1",
+            "section": "unsupported_custom",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Synthetic"}]
+          },
+          {
+            "id": "unimpl1",
+            "section": "II.A",
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Pending"}, {"kind": "plainWord", "text": "blog"}]
+          }
+        ],
+        "clusters": [
+          {"id": "cl_u", "mode": "parenthetical", "items": [{"recordId": "unsup1"}]}
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": {},
+      "expectedBibliography": {},
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECTION", "UNSUPPORTED_SECTION"]
+    },
+    {
+      "name": "ieee_secondary_citation_flagged_as_error",
+      "input": {
+        "schemaVersion": 1,
+        "style": "ieee",
+        "records": [
+          {
+            "id": "b1",
+            "section": "II.B",
+            "creators": [{"kind": "person", "surname": "Sato", "initials": "K."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Optics"}],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "b2",
+            "section": "II.B",
+            "creators": [{"kind": "person", "surname": "Lin", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Photonics"}],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_sec",
+            "mode": "parenthetical",
+            "items": [{"recordId": "b1", "secondaryOf": "b2"}]
+          }
+        ]
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": {
+        "c_sec": "[1]"
+      },
+      "expectedBibliography": {
+        "b1": "[1] K. Sato, Optics. Harbour Press, 2023.",
+        "b2": "[2] M. Lin, Photonics. Harbour Press, 2024."
+      },
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECONDARY_CITATION"]
+    }
+  ],
+  "goldenRejectionVectors": [
+    {
+      "name": "reject_ieee_unknown_top_field",
+      "rawInput": "{\"style\":\"ieee\",\"records\":[],\"bogus\":1}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_ieee_unknown_record_field",
+      "rawInput": "{\"style\":\"ieee\",\"records\":[{\"id\":\"r1\",\"section\":\"II.B\",\"bogus\":1}]}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_ieee_duplicate_keys",
+      "rawInput": "{\"style\":\"ieee\",\"records\":[],\"records\":[]}",
+      "expectedError": "DUPLICATE_KEY"
+    },
+    {
+      "name": "reject_ieee_bidi_escape",
+      "rawInput": "{\"style\":\"ieee\",\"records\":[{\"id\":\"r\\u202e1\",\"section\":\"II.B\"}]}",
+      "expectedError": "INVALID_CLEAN_TEXT"
+    },
+    {
+      "name": "reject_ieee_trailing_dot_url",
+      "rawInput": "{\"style\":\"ieee\",\"records\":[{\"id\":\"r1\",\"section\":\"II.M\",\"url\":\"https://example.org/a.\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_ieee_non_doi_url_in_doi",
+      "rawInput": "{\"style\":\"ieee\",\"records\":[{\"id\":\"r1\",\"section\":\"II.M\",\"doi\":\"https://example.org/not-a-doi\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_ieee_invalid_section",
+      "rawInput": "{\"style\":\"ieee\",\"records\":[{\"id\":\"r1\",\"section\":\"G1.1\"}]}",
+      "expectedError": "INVALID_VALUE"
+    },
+    {
+      "name": "reject_ieee_invalid_pub_status",
+      "rawInput": "{\"style\":\"ieee\",\"records\":[{\"id\":\"r1\",\"section\":\"II.M\",\"pubStatus\":\"forthcoming_soon\"}]}",
+      "expectedError": "INVALID_VALUE"
+    }
+  ]
+}

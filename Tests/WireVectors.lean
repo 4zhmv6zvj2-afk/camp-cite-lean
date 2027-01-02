@@ -2,6 +2,7 @@ import CampCite.Core
 import CampCite.CTR13
 import CampCite.APA7
 import CampCite.HarvardAU
+import CampCite.IEEE
 import CampCite.Export
 import Tests.HardeningCore
 import Tests.HardeningWire
@@ -193,7 +194,59 @@ def runChecks : IO Unit := do
   let auBib := (auPlan.bibliography.head?.map (fun e => e.content.plainText)).getD ""
   if auBib != "Harbour, G 2021, The coast: life in Sydney, 2nd edn, Bayside Press, Melbourne." then
     throw <| IO.userError s!"WireVectors: HarvardAU book bibliography mismatch: {auBib}"
-  IO.println "Tests.WireVectors: PASS (7 kernel theorems + 16 runtime checks)"
+  let ieeeDoc : CampCite.IEEE.IEEEDocument :=
+    { records :=
+        [ { id := cleanLit "ie_p1"
+            ieeeSection := .secII_M_periodical
+            creators :=
+              [ { surname := cleanLit "Pratt", initials := cleanLit "W.P.", suffix := some (cleanLit "Jr.") },
+                { surname := cleanLit "Etten", initials := cleanLit "J.", particle := some (cleanLit "van") },
+                { surname := cleanLit "Nolan", initials := cleanLit "E." } ].map Contributor.person
+            date := .published { year := 2024, month := some 7, endMonth := some 8 }
+            title := { tokens := [.plainWord (cleanLit "Signal"), .plainWord (cleanLit "filters"), .punct (cleanLit ":"),
+                                  .plainWord (cleanLit "An"), .plainWord (cleanLit "adaptive"), .plainWord (cleanLit "design")] }
+            containerTitle := some { text := cleanLit "IEEE Trans. Signal Process." }
+            volume := some (cleanLit "72")
+            issue := some (cleanLit "4")
+            articleNumber := some (cleanLit "980142")
+            doi := some (NormalizedUrl.mkUrl "https://doi.org/10.5555/example.tsp.2024") },
+          { id := cleanLit "ie_b1"
+            ieeeSection := .secII_B_book
+            creators := [mkPerson "Sato" "K.", mkPerson "Lin" "M."]
+            date := .published { year := 2023 }
+            title := { tokens := [.plainWord (cleanLit "Optical"), .plainWord (cleanLit "waveguides")] }
+            edition := some (cleanLit "2nd ed.")
+            publisherPlace := some (cleanLit "Boston, MA, USA")
+            publisher := some (cleanLit "Harbour Press") } ]
+      clusters :=
+        [ { id := cleanLit "ie_c1"
+            mode := .narrative
+            items := [{ recordId := cleanLit "ie_b1" }] },
+          { id := cleanLit "ie_c2"
+            mode := .parenthetical
+            items := [{ recordId := cleanLit "ie_p1", locator := some (.custom (cleanLit "Thm. 1")) },
+                      { recordId := cleanLit "ie_b1", locator := some (.numericRange 5 10) }] } ] }
+  match decodeStyleRequestJson defaultBounds (encodeIEEEDocumentJson ieeeDoc) with
+  | .ok (.ieee decoded) =>
+    if decoded != ieeeDoc then
+      throw <| IO.userError "WireVectors: IEEE JSON round-trip mismatch"
+  | _ => throw <| IO.userError "WireVectors: IEEE JSON round-trip failed"
+  let ieeePlan := CampCite.IEEE.planDocument ieeeDoc
+  if ieeePlan.verdict != .ready then
+    throw <| IO.userError "WireVectors: IEEE expected ready verdict"
+  let ieCl1 := (ieeePlan.renderedClusters.head?.map (fun rc => rc.content.plainText)).getD ""
+  if ieCl1 != "Sato and Lin [1]" then
+    throw <| IO.userError s!"WireVectors: IEEE narrative cluster mismatch: {ieCl1}"
+  let ieCl2 := ((ieeePlan.renderedClusters.drop 1).head?.map (fun rc => rc.content.plainText)).getD ""
+  if ieCl2 != "[1, pp. 5–10], [2, Thm. 1]" then
+    throw <| IO.userError s!"WireVectors: IEEE sorted cluster mismatch: {ieCl2}"
+  let ieBib1 := (ieeePlan.bibliography.head?.map (fun e => e.content.plainText)).getD ""
+  if ieBib1 != "[1] K. Sato and M. Lin, Optical Waveguides, 2nd ed. Boston, MA, USA: Harbour Press, 2023." then
+    throw <| IO.userError s!"WireVectors: IEEE book bibliography mismatch: {ieBib1}"
+  let ieBib2 := ((ieeePlan.bibliography.drop 1).head?.map (fun e => e.content.plainText)).getD ""
+  if ieBib2 != "[2] W. P. Pratt Jr., J. van Etten, and E. Nolan, \"Signal filters: An adaptive design,\" IEEE Trans. Signal Process., vol. 72, no. 4, Jul./Aug. 2024, Art. no. 980142, doi: 10.5555/example.tsp.2024." then
+    throw <| IO.userError s!"WireVectors: IEEE periodical bibliography mismatch: {ieBib2}"
+  IO.println "Tests.WireVectors: PASS (7 kernel theorems + 22 runtime checks)"
   Tests.HardeningCore.runChecks
   Tests.HardeningWire.runChecks
   Tests.HardeningSections.runChecks

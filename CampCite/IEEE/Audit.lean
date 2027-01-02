@@ -1,0 +1,139 @@
+import CampCite.Core
+import CampCite.IEEE.Section
+import CampCite.IEEE.FormatText
+import CampCite.IEEE.SecI_Numbering
+import CampCite.IEEE.Sections.II_B_Books
+import CampCite.IEEE.Sections.II_M_Periodicals
+
+namespace CampCite.IEEE.Audit
+
+open CampCite.Core
+open CampCite.IEEE.FormatText
+
+def unsupportedDiagnostic (r : IEEERecord) : Diagnostic :=
+  let sid := match CleanText.ofString? r.ieeeSection.code with
+    | some t => t
+    | none => ct "unknown"
+  { code := ct "UNSUPPORTED_SECTION"
+    severity := .error
+    recordId := some r.id
+    message := concatCleanLinear
+      [ct "IEEE section '", sid, ct "' is unsupported in this kernel."] }
+
+private def hasBlankCreator (cs : List Contributor) : Bool :=
+  cs.any fun c => match c with
+    | .person p => CleanText.isBlank p.surname
+    | .organisation o => CleanText.isBlank o.name
+
+def commonRecordDiags (r : IEEERecord) : List Diagnostic :=
+  let idDiag :=
+    if CleanText.isBlank r.id then
+      [missingDiag "EMPTY_RECORD_ID" "Record ID must not be empty or blank." r.id]
+    else []
+  let dateDiag :=
+    if !r.date.isValid then
+      [missingDiag "INVALID_DATE" "Date fields fail calendar validity bounds." r.id]
+    else []
+  let confDateDiag :=
+    match r.conferenceDate with
+    | some cd =>
+      if !cd.isValid then
+        [missingDiag "INVALID_CONFERENCE_DATE" "Conference date fails calendar validity bounds." r.id]
+      else []
+    | none => []
+  let accessedDiag :=
+    match r.accessedDate with
+    | some acc =>
+      if !acc.isValid then
+        [missingDiag "INVALID_ACCESSED_DATE" "Accessed date fails calendar validity bounds." r.id]
+      else []
+    | none => []
+  let creatorDiag :=
+    if hasBlankCreator r.creators || hasBlankCreator r.editors || hasBlankCreator r.translators then
+      [missingDiag "EMPTY_CREATOR_NAME" "Contributor name must not be empty or blank." r.id]
+    else []
+  let locDiag :=
+    match r.locator with
+    | some l =>
+      if !l.isValid then
+        [missingDiag "INVALID_LOCATOR" "Record locator is empty, zero, or has an inverted range." r.id]
+      else []
+    | none => []
+  idDiag ++ dateDiag ++ confDateDiag ++ accessedDiag ++ creatorDiag ++ locDiag
+
+def diagnoseSection (nr : IEEERecord) : List Diagnostic :=
+  match nr.ieeeSection with
+  | .secII_B_book => Sections.II_B_Books.diagnoseBook nr
+  | .secII_B_book_chapter => Sections.II_B_Books.diagnoseBookChapter nr
+  | .secII_M_periodical => Sections.II_M_Periodicals.diagnosePeriodical nr
+  | _ => [unsupportedDiagnostic nr]
+
+def diagnoseRecord (r : IEEERecord) : List Diagnostic :=
+  if r.ieeeSection.isRefused then
+    [unsupportedDiagnostic r]
+  else
+    let nr := FormatNormalize.normalizeOptionalFields r
+    diagnoseSection nr ++ commonRecordDiags nr
+
+def diagnoseClusterWithIndex (idx : IEEEDocIndex) (c : CitationCluster) : List Diagnostic :=
+  let emptyClusterDiag :=
+    if c.items.isEmpty then
+      [{ code := ct "EMPTY_CLUSTER", severity := .error, recordId := none,
+         message := ct "Citation cluster must contain at least one citation item." }]
+    else []
+  let itemDiags := c.items.flatMap fun item =>
+    let unknownDiag :=
+      if (idx.lookupRecord item.recordId).isNone && !idx.isDuplicateId item.recordId then
+        [missingDiag "UNKNOWN_RECORD_ID" "Citation references an unknown record ID." item.recordId]
+      else []
+    let secondaryDiag :=
+      match item.secondaryOf with
+      | some _ =>
+        [missingDiag "UNSUPPORTED_SECONDARY_CITATION"
+          "IEEE style does not support secondary 'cited in' citations; cite the source consulted directly."
+          item.recordId]
+      | none => []
+    let invalidLocDiag :=
+      match item.locator with
+      | some l =>
+        if !l.isValid then
+          [missingDiag "INVALID_LOCATOR"
+            "Citation locator is empty, zero, or has an inverted range." item.recordId]
+        else []
+      | none => []
+    let hasValidLocator := match item.locator with
+      | some l => l.isValid
+      | none => false
+    let quoteLocDiag :=
+      if c.mode == .quote && !hasValidLocator then
+        [missingDiag "QUOTE_MISSING_LOCATOR"
+          "Direct quotation citation should include a page, paragraph, or section locator."
+          item.recordId .warning]
+      else []
+    unknownDiag ++ secondaryDiag ++ invalidLocDiag ++ quoteLocDiag
+  emptyClusterDiag ++ itemDiags
+
+def hasDuplicateIds (records : List IEEERecord) : List Diagnostic :=
+  let sorted := mergeSort (fun a b => cmpCharList a.chars b.chars) (records.map IEEERecord.id)
+  let rec go : List RecordId → List Diagnostic
+    | [] | [_] => []
+    | a :: b :: rest =>
+      if a == b then
+        missingDiag "DUPLICATE_RECORD_ID" "Duplicate record ID in IEEEDocument." b :: go (b :: rest)
+      else go (b :: rest)
+  go sorted
+
+def diagnoseDocumentWithIndex (idx : IEEEDocIndex) (doc : IEEEDocument) : List Diagnostic :=
+  hasDuplicateIds doc.records ++
+  doc.records.flatMap diagnoseRecord ++
+  doc.clusters.flatMap (diagnoseClusterWithIndex idx)
+
+def computeVerdict (doc : IEEEDocument) (diags : List Diagnostic) : Verdict :=
+  if doc.records.any (fun r => r.ieeeSection.isRefused) then
+    .refused
+  else if diags.any (fun d => d.severity == .error) then
+    .needsInput
+  else
+    .ready
+
+end CampCite.IEEE.Audit
