@@ -245,7 +245,7 @@ def renderTitleCaseIEEE (preserveCase : Bool) (wt : WorkTitle) : CleanText :=
 private def lowercaseVersusToken : TitleToken → TitleToken
   | .plainWord w =>
     let low := w.chars.map Title.asciiToLower
-    if low == "v.".toList || low == "vs.".toList then
+    if low == "v".toList || low == "v.".toList || low == "vs.".toList then
       .properNoun (Title.lowerClean w)
     else .plainWord w
   | tok => tok

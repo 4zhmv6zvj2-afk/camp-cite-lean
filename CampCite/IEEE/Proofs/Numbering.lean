@@ -97,12 +97,6 @@ private theorem cmpOcc_asymm (a b : RecordId × Nat) :
     cmpOcc a b = .lt ↔ cmpOcc b a = .gt :=
   lexOrd_cmp_asymm cmpCharList cmpCharList_eq_iff cmpCharList_asymm (cmpNat_asymm a.2 b.2)
 
-private theorem cmpOptNat_asymm (a b : Option Nat) : cmpOptNat a b = .lt ↔ cmpOptNat b a = .gt := by
-  cases a <;> cases b <;> simp [cmpOptNat, cmpNat_asymm]
-
-private theorem cmpOptNat_eq_iff (a b : Option Nat) : cmpOptNat a b = .eq ↔ a = b := by
-  cases a <;> cases b <;> simp [cmpOptNat, cmpNat_eq_iff]
-
 private theorem isSortedBy_mem_le {α : Type} (cmp : α → α → Ordering)
     (hTransLe : ∀ a b c, cmp a b ≠ .gt → cmp b c ≠ .gt → cmp a c ≠ .gt) :
     ∀ {x : α} {xs : List α}, isSortedBy cmp (x :: xs) = true → ∀ y ∈ xs, cmp x y ≠ .gt
@@ -385,7 +379,7 @@ theorem prepareClusterItems_sorted (idx : IEEEDocIndex) (items : List CitationIt
     isSortedBy (fun a b => cmpOptNat a.numOpt b.numOpt) (prepareClusterItems idx items) = true := by
   unfold prepareClusterItems; dsimp only
   apply isSortedBy_of_lex_fst
-  exact mergeSort_sorted _ (fun a b => lexOrd_cmp_asymm cmpOptNat cmpOptNat_eq_iff cmpOptNat_asymm (cmpNat_asymm a.origIdx b.origIdx)) _
+  exact mergeSort_sorted _ (fun a b => lexOrd_cmp_asymm cmpOptNat Core.cmpOptNat_eq_iff Core.cmpOptNat_asymm (cmpNat_asymm a.origIdx b.origIdx)) _
 
 theorem parenthetical_no_en_dash_range_separator (b1 b2 : CleanText) (rest : List CleanText) :
     (intercalateCleanLinear (ct ", ") (b1 :: b2 :: rest)).chars =

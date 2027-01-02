@@ -17,16 +17,17 @@ private theorem listHasPrefix_append_self (xs ys : List Char) :
     simp only [List.cons_append, listHasPrefix, beq_self_eq_true, Bool.true_and]
     exact ih
 
+private theorem listHasPrefix_len : ∀ {xs ys : List Char},
+    listHasPrefix xs ys = true → ys.length ≤ xs.length
+  | _, [], _ => Nat.zero_le _
+  | [], _ :: _, h => by simp [listHasPrefix] at h
+  | x :: xs, y :: ys, h => by
+    simp only [listHasPrefix, Bool.and_eq_true] at h
+    exact Nat.succ_le_succ (listHasPrefix_len h.2)
+
 private theorem prefixNumText_nonempty (num : Nat) :
     (prefixNumText num).isEmpty = false := by
   simp [prefixNumText, concatCleanLinear, CleanText.isEmpty, ct, CleanText.mkClean]
-
-private theorem append_nonempty_of_left (a b : CleanText) (ha : a.isEmpty = false) :
-    (CleanText.append a b).isEmpty = false := by
-  simp only [CleanText.isEmpty, CleanText.append] at *
-  cases h : a.chars with
-  | nil => simp [h] at ha
-  | cons _ _ => rfl
 
 theorem renderNumberedReference_isNormalized (num : Nat) (r : IEEERecord) :
     StyledText.isNormalized (renderNumberedReference num r) = true := by
@@ -45,7 +46,8 @@ theorem renderNumberedReference_isNormalized (num : Nat) (r : IEEERecord) :
       rcases first with ⟨st, txt⟩
       cases st with
       | plain =>
-        have hApp := append_nonempty_of_left (prefixNumText num) txt hPref
+        have hApp : (CleanText.append (prefixNumText num) txt).isEmpty = false := by
+          simp [prefixNumText, concatCleanLinear, CleanText.isEmpty, CleanText.append, ct, CleanText.mkClean]
         cases rest with
         | nil => simp [StyledText.isNormalized, StyledText.plainRun, hApp]
         | cons r2 rs =>
@@ -72,25 +74,14 @@ theorem renderNumberedReference_starts_with_bracket_plain (num : Nat) (r : IEEER
     rcases first with ⟨st, txt⟩
     cases st with
     | plain =>
-      refine ⟨StyledText.plainRun (CleanText.append (prefixNumText num) txt), rest, rfl, rfl,
-        append_nonempty_of_left (prefixNumText num) txt hPref, ?_⟩
+      have hApp : (CleanText.append (prefixNumText num) txt).isEmpty = false := by
+        simp [prefixNumText, concatCleanLinear, CleanText.isEmpty, CleanText.append, ct, CleanText.mkClean]
+      refine ⟨StyledText.plainRun (CleanText.append (prefixNumText num) txt), rest, rfl, rfl, hApp, ?_⟩
       exact listHasPrefix_append_self (prefixNumText num).chars txt.chars
     | italic | bold | superscript | smallCaps =>
       refine ⟨StyledText.plainRun (prefixNumText num), { style := _, text := txt } :: rest,
         rfl, rfl, hPref, ?_⟩
       simpa [StyledText.plainRun] using listHasPrefix_append_self (prefixNumText num).chars []
-
-theorem planDocument_clusters_allClean (doc : IEEEDocument) :
-    (planDocument doc).renderedClusters.all (fun c => StyledText.allClean c.content) = true := by
-  rw [List.all_eq_true]
-  intro c _
-  exact StyledText.allClean_of_runs c.content
-
-theorem planDocument_bib_allClean (doc : IEEEDocument) :
-    (planDocument doc).bibliography.all (fun e => StyledText.allClean e.content) = true := by
-  rw [List.all_eq_true]
-  intro e _
-  exact StyledText.allClean_of_runs e.content
 
 private theorem renderClusterWithIndex_isNormalized (idx : IEEEDocIndex) (c : CitationCluster) :
     StyledText.isNormalized (InText.renderClusterWithIndex idx c).content = true := by
@@ -186,23 +177,59 @@ theorem section_parse_code_named (s : IEEESection)
     (h : s.isUnsupported = false) : IEEESection.parse s.code = some s := by
   cases s <;> simp_all [IEEESection.isUnsupported, IEEESection.code, IEEESection.parse]
 
-theorem formatDateInParensIEEE_no_double_parens :
-    formatDateInParensIEEE .noDate none = ct "(n.d.)" := rfl
+theorem formatDateInParensIEEE_no_double_parens (pubStatus : Option IEEEPubStatus) :
+    listHasPrefix (formatDateInParensIEEE .noDate pubStatus).chars ['(', '('] = false ∧
+    (formatDateInParensIEEE .noDate pubStatus).chars.head? = some '(' := by
+  cases pubStatus with
+  | none => exact ⟨rfl, rfl⟩
+  | some ps => cases ps <;> exact ⟨rfl, rfl⟩
 
-theorem monthAbbrevIEEE_may_no_period :
-    monthAbbrevIEEE 5 = ct "May" := rfl
+theorem formatDateStatusIEEE_nodate_flag_iff (ds : DateStatus) (pubStatus : Option IEEEPubStatus) :
+    (formatDateStatusIEEE ds pubStatus).2 = true ↔ (pubStatus = none ∧ ds = .noDate) := by
+  cases pubStatus with
+  | none => cases ds <;> simp [formatDateStatusIEEE]
+  | some ps => cases ps <;> cases ds <;> simp [formatDateStatusIEEE]
 
-theorem monthAbbrevIEEE_other_months_dotted (m : Nat)
-    (hLo : 1 ≤ m) (hHi : m ≤ 12) (hNotMay : m ≠ 5) :
-    (monthAbbrevIEEE m).chars.getLast? = some '.' := by
+theorem monthAbbrevIEEE_period_rule (m : Nat) (hLo : 1 ≤ m) (hHi : m ≤ 12) :
+    (monthAbbrevIEEE m).isEmpty = false ∧
+    ((monthAbbrevIEEE m).chars.getLast? = some '.' ↔ m ≠ 5) := by
   match m with
-  | 1 | 2 | 3 | 4 | 6 | 7 | 8 | 9 | 10 | 11 | 12 => rfl
-  | 5 => exact False.elim (hNotMay rfl)
+  | 1 | 2 | 3 | 4 | 6 | 7 | 8 | 9 | 10 | 11 | 12 =>
+    exact ⟨rfl, by simp [monthAbbrevIEEE, ct, CleanText.mkClean]⟩
+  | 5 =>
+    exact ⟨rfl, by simp [monthAbbrevIEEE, ct, CleanText.mkClean]⟩
   | 0 => omega
   | n + 13 => omega
 
-theorem displayDoiIEEE_useDoiUrl_true (u : NormalizedUrl) :
-    displayDoiIEEE true u = u.raw := rfl
+theorem displayDoiIEEE_prefix_behavior (u : NormalizedUrl) :
+    displayDoiIEEE true u = u.raw ∧
+    (displayDoiIEEE false u).chars.length ≤ u.raw.chars.length ∧
+    (listHasPrefix (u.raw.chars.map Title.asciiToLower) "https://doi.org/".toList = true →
+      (displayDoiIEEE false u).chars = u.raw.chars.drop 16) := by
+  refine ⟨rfl, ?_, ?_⟩
+  . unfold displayDoiIEEE
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    have hLe : ∀ (n : Nat),
+        (if (n == 0) = true then u.raw
+         else ⟨u.raw.chars.drop n, isCleanChars_drop n u.raw.chars u.raw.clean⟩).chars.length ≤
+          u.raw.chars.length := fun n => by
+      by_cases h : (n == 0) = true
+      . simp [h]
+      . simp [h]
+    exact hLe _
+  . intro hPre
+    have hLen : 16 ≤ u.raw.chars.length := by
+      simpa using listHasPrefix_len hPre
+    have hStep : ∀ (n : Nat), n = 16 →
+        (if (n == 0) = true then u.raw
+         else ⟨u.raw.chars.drop n, isCleanChars_drop n u.raw.chars u.raw.clean⟩).chars =
+          u.raw.chars.drop 16 := by
+      intro n hn; subst hn; rfl
+    unfold displayDoiIEEE
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    apply hStep
+    simp only [stripDoiPrefixChars, hPre, ↓reduceIte, List.length_drop, List.length_map]
+    exact Nat.sub_sub_self hLen
 
 theorem appendOnlineTail_print_ensures_period (segs : List IEEESegment) (r : IEEERecord)
     (hAcc : r.accessedDate = none) (hDoi : r.doi = none) (hUrl : r.url = none) :

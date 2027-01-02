@@ -94,7 +94,7 @@ class TestIEEEPerfBounds(unittest.TestCase):
             for i in range(32)
         ]
         items = [
-            {"recordId": f"k{(31 - (i % 32)):02d}", "locator": {"kind": "single", "page": (i % 8) + 1}}
+            {"recordId": f"k{(31 - (i % 32)):02d}", "locator": {"kind": "single", "page": ((i // 32) % 4) + 1}}
             for i in range(1024)
         ]
         plan, elapsed = self._run_timed(
@@ -106,9 +106,12 @@ class TestIEEEPerfBounds(unittest.TestCase):
             }
         )
         self.assertEqual(plan.get("verdict"), "ready")
-        self.assertEqual(len(plan.get("bibliography", [])), 32)
+        bib = plan.get("bibliography", [])
+        self.assertEqual(len(bib), 32)
+        self.assertEqual([entry["recordId"] for entry in bib], [f"k{31 - i:02d}" for i in range(32)])
         self.assertEqual(len(plan.get("renderedClusters", [])), 1)
-        self.assertTrue(plan["renderedClusters"][0]["plain"].startswith("[1, p. 1]"))
+        expected_cluster = ", ".join(f"[{n}, p. {p}]" for n in range(1, 33) for p in range(1, 5))
+        self.assertEqual(plan["renderedClusters"][0]["plain"], expected_cluster)
         self.assertLess(elapsed, 2.0, f"1024-item IEEE cluster took {elapsed:.3f}s (expected < 2.0s)")
 
 

@@ -114,7 +114,7 @@ class TestIEEESecurityBounds(unittest.TestCase):
                 proc, _ = self._run_cli(payload)
                 self.assertEqual(proc.returncode, 2, f"{label}: expected rc=2, got {proc.returncode}")
                 err = json.loads(proc.stderr)
-                self.assertTrue(err.get("error"), f"{label}: missing error field")
+                self.assertEqual(err.get("error"), "INVALID_URL", f"{label}: unexpected error payload {err}")
 
     def test_oversized_narrative_surname_amplification_rejected_output_too_large(self) -> None:
         payload = {

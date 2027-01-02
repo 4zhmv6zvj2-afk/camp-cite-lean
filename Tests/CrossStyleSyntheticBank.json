@@ -1010,7 +1010,7 @@
         "ieee": {
           "section": "II.H_case",
           "expectedVerdict": "ready",
-          "bibSubstrings": ["[1] Alder V Maritime Regulator, [2022] UKSC 31, 2022 (UK Supreme Court).", "Accessed: Apr. 3, 2025. [Online]. Available: https://example.org/cases/2022/31"],
+          "bibSubstrings": ["[1] Alder v Maritime Regulator, [2022] UKSC 31, 2022 (UK Supreme Court).", "Accessed: Apr. 3, 2025. [Online]. Available: https://example.org/cases/2022/31"],
           "inTextSubstrings": ["[1]"],
           "expectedItalics": []
         }

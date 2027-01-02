@@ -48,8 +48,6 @@
       "proofNames": [
         "renderNumberedReference_isNormalized",
         "renderNumberedReference_starts_with_bracket_plain",
-        "planDocument_clusters_allClean",
-        "planDocument_bib_allClean",
         "planDocument_clusters_normalized",
         "planDocument_bib_normalized",
         "refused_yields_refused",
@@ -98,8 +96,8 @@
       "proofModule": "CampCite/IEEE/Proofs/Totality.lean",
       "proofNames": [
         "formatDateInParensIEEE_no_double_parens",
-        "monthAbbrevIEEE_may_no_period",
-        "monthAbbrevIEEE_other_months_dotted"
+        "formatDateStatusIEEE_nodate_flag_iff",
+        "monthAbbrevIEEE_period_rule"
       ],
       "sourceType": null,
       "crossRefs": [
@@ -119,7 +117,7 @@
       "module": "CampCite/IEEE/SecIII_Online.lean",
       "proofModule": "CampCite/IEEE/Proofs/Totality.lean",
       "proofNames": [
-        "displayDoiIEEE_useDoiUrl_true",
+        "displayDoiIEEE_prefix_behavior",
         "appendOnlineTail_print_ensures_period"
       ],
       "sourceType": null,

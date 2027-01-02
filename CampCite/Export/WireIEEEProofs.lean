@@ -261,32 +261,83 @@ theorem decodeStyleRequestVal_routes_ieee (kvs : List (String × JsonVal))
   unfold decodeStyleRequestVal
   simp [reqObj, bind_ok, h]
 
-theorem decodeStyleRequestJson_ieee_rejects_unknown_field :
-    decodeStyleRequestJson defaultBounds "{\"style\":\"ieee\",\"records\":[],\"bogus\":1}" =
-      .error (.unknownField "bogus") := rfl
+theorem decodeIEEEDocumentVal_rejects_unknown_field (kvs : List (String × JsonVal))
+    (bad : String) (v : JsonVal)
+    (hMem : (bad, v) ∈ kvs)
+    (hNotAllowed : ["schemaVersion", "style", "records", "clusters"].contains bad = false) :
+    ∃ k, decodeIEEEDocumentVal (.jobj kvs) = .error (.unknownField k) ∧
+         ["schemaVersion", "style", "records", "clusters"].contains k = false := by
+  unfold decodeIEEEDocumentVal
+  simp only [reqObj, bind_ok, checkAllowedKeys]
+  cases hFind : kvs.find? (fun p => !(["schemaVersion", "style", "records", "clusters"].contains p.1)) with
+  | none =>
+    have hAll := List.find?_eq_none.mp hFind (bad, v) hMem
+    exact absurd (by dsimp only; rw [hNotAllowed]; rfl) hAll
+  | some kv =>
+    have hPred := List.find?_some hFind
+    simp only [Bool.not_eq_true'] at hPred
+    exact ⟨kv.1, rfl, hPred⟩
 
-theorem decodeStyleRequestJson_ieee_rejects_dup_key :
-    decodeStyleRequestJson defaultBounds "{\"style\":\"ieee\",\"records\":[],\"records\":[]}" =
-      .error (.duplicateKey "records") := rfl
+theorem decodeIEEERecord_rejects_unknown_field (kvs : List (String × JsonVal))
+    (bad : String) (v : JsonVal)
+    (hMem : (bad, v) ∈ kvs)
+    (hNotAllowed : ieeeRecordAllowedKeys.contains bad = false) :
+    ∃ k, decodeIEEERecord (.jobj kvs) = .error (.unknownField k) ∧
+         ieeeRecordAllowedKeys.contains k = false := by
+  unfold decodeIEEERecord
+  simp only [reqObj, bind_ok, checkAllowedKeys]
+  cases hFind : kvs.find? (fun p => !(ieeeRecordAllowedKeys.contains p.1)) with
+  | none =>
+    have hAll := List.find?_eq_none.mp hFind (bad, v) hMem
+    exact absurd (by dsimp only; rw [hNotAllowed]; rfl) hAll
+  | some kv =>
+    have hPred := List.find?_some hFind
+    simp only [Bool.not_eq_true'] at hPred
+    exact ⟨kv.1, rfl, hPred⟩
 
-theorem decodeStyleRequestJson_ieee_rejects_bidi :
-    decodeStyleRequestJson defaultBounds
-      "{\"style\":\"ieee\",\"records\":[{\"id\":\"r\\u202e1\",\"section\":\"II.B\"}]}" =
-      .error (.invalidCleanText "id") := rfl
+theorem decodeIEEESection_rejects_forbidden_char (s : String) (c : Char)
+    (hc : c ∈ s.toList) (hForbid : isForbiddenControl c = true) :
+    decodeIEEESection (.jstr s) = .error (.invalidCleanText "section") := by
+  have hNotClean : isCleanChars s.toList = false := by
+    unfold isCleanChars
+    rw [List.all_eq_false]
+    exact ⟨c, hc, by simp [hForbid]⟩
+  simp only [decodeIEEESection, reqClean, reqStr, bind_ok, CleanText.ofString?, CleanText.ofChars?,
+    hNotClean, Bool.false_eq_true, ↓reduceDIte]
+  rfl
 
-theorem decodeStyleRequestJson_ieee_rejects_ctr_section :
-    decodeStyleRequestJson defaultBounds
-      "{\"style\":\"ieee\",\"records\":[{\"id\":\"r1\",\"section\":\"G2.1\"}]}" =
-      .error (.invalidValue "section" "G2.1") := rfl
+theorem decodeIEEESection_rejects_unknown (ct : CleanText)
+    (hParse : IEEESection.parse ct.val = none)
+    (hNotUnsup : isUnsupportedIEEECode ct.chars = false) :
+    decodeIEEESection (.jstr ct.val) = .error (.invalidValue "section" ct.val) := by
+  simp [decodeIEEESection, reqClean_of_clean, bind_ok, hParse, hNotUnsup]
 
-theorem decodeStyleRequestJson_ieee_rejects_apa_section :
-    decodeStyleRequestJson defaultBounds
-      "{\"style\":\"ieee\",\"records\":[{\"id\":\"r1\",\"section\":\"10.1\"}]}" =
-      .error (.invalidValue "section" "10.1") := rfl
+theorem decodeIEEESection_rejects_all_ctr_sections (sec : CampCite.CTR13.CTRSection)
+    (h : sec.isUnsupported = false) :
+    decodeIEEESection (.jstr sec.code) = .error (.invalidValue "section" sec.code) := by
+  cases sec <;>
+    first
+    | (simp [CampCite.CTR13.CTRSection.isUnsupported] at h; done)
+    | (rename_i s; cases s <;>
+        first
+        | (simp [CampCite.CTR13.CTRSection.isUnsupported] at h; done)
+        | rfl)
+    | rfl
 
-theorem decodeStyleRequestJson_ieee_rejects_harvard_au_section :
-    decodeStyleRequestJson defaultBounds
-      "{\"style\":\"ieee\",\"records\":[{\"id\":\"r1\",\"section\":\"unsw_journal\"}]}" =
-      .error (.invalidValue "section" "unsw_journal") := rfl
+theorem decodeIEEESection_rejects_all_apa_sections (sec : CampCite.APA7.APASection)
+    (h : sec.isUnsupported = false) :
+    decodeIEEESection (.jstr sec.code) = .error (.invalidValue "section" sec.code) := by
+  cases sec <;>
+    first
+    | (simp [CampCite.APA7.APASection.isUnsupported] at h; done)
+    | rfl
+
+theorem decodeIEEESection_rejects_all_harvard_au_sections (sec : CampCite.HarvardAU.HarvardAUSection)
+    (h : sec.isUnsupported = false) :
+    decodeIEEESection (.jstr sec.code) = .error (.invalidValue "section" sec.code) := by
+  cases sec <;>
+    first
+    | (simp [CampCite.HarvardAU.HarvardAUSection.isUnsupported] at h; done)
+    | rfl
 
 end CampCite.Export.Proofs

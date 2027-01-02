@@ -20,29 +20,30 @@ for p in (str(SCRIPTS), str(TESTS_DIR)):
 from _golden_fixture import write_golden_file  # noqa: E402
 import check_ieee_traceability  # noqa: E402
 
+TOC_LETTERS = tuple("ABCDEFGHIJKLMNOPQRST")
+
 
 def _base_section_lean(
     extra_code: str = "",
     extra_parse: str = "",
     extra_basis: str = "",
     extra_unsup: str = "",
+    omit_letters: set[str] | None = None,
 ) -> str:
+    omit = omit_letters or set()
+    letters = [ch for ch in TOC_LETTERS if ch not in omit]
+    code_arms = "".join(f'  | .secII_{ch}_leaf => "II.{ch}"\n' for ch in letters)
+    parse_arms = "".join(f'  | "II.{ch}" => some .secII_{ch}_leaf\n' for ch in letters)
     return (
         "namespace CampCite.IEEE\n"
         "inductive IEEEBasis where\n"
         "  | ieeeOfficial | unsupported\n"
         "namespace IEEESection\n"
         "def code : IEEESection → String\n"
-        '  | .secII_A_blog => "II.A"\n'
-        '  | .secII_B_book => "II.B"\n'
-        '  | .secII_M_periodical => "II.M"\n'
-        f"{extra_code}"
+        f"{code_arms}{extra_code}"
         "  | .explicitlyUnsupported sid => sid.val\n\n"
         "def parse : String → Option IEEESection\n"
-        '  | "II.A" => some .secII_A_blog\n'
-        '  | "II.B" => some .secII_B_book\n'
-        '  | "II.M" => some .secII_M_periodical\n'
-        f"{extra_parse}"
+        f"{parse_arms}{extra_parse}"
         "  | _ => none\n\n"
         "def basis : IEEESection → IEEEBasis\n"
         f"{extra_basis}"
@@ -88,12 +89,8 @@ def _entry(
     }
 
 
-def _full_valid_entries() -> list[dict[str, object]]:
-    leaves = (
-        ("II.A", ".secII_A_blog", "CampCite/IEEE/Sections/II_A_Blogs.lean", "blog", []),
-        ("II.B", ".secII_B_book", "CampCite/IEEE/Sections/II_B_Books.lean", "book", []),
-        ("II.M", ".secII_M_periodical", "CampCite/IEEE/Sections/II_M_Periodicals.lean", "journal_article", ["II.B"]),
-    )
+def _full_valid_entries(omit_letters: set[str] | None = None) -> list[dict[str, object]]:
+    omit = omit_letters or set()
     entries = [
         _entry(
             "I.A",
@@ -105,19 +102,22 @@ def _full_valid_entries() -> list[dict[str, object]]:
             proof_names=["ieee_numbering_ok"],
         )
     ]
-    for eid, ctor, mod, stype, crefs in leaves:
+    for ch in TOC_LETTERS:
+        if ch in omit:
+            continue
+        eid = f"II.{ch}"
         entries.append(
             _entry(
                 eid,
                 basis="ieee_official",
                 kind="leaf",
                 status="implemented",
-                ctor=ctor,
-                module=mod,
+                ctor=f".secII_{ch}_leaf",
+                module=f"CampCite/IEEE/Sections/II_{ch}_Leaf.lean",
                 golden_file="Tests/IEEEGoldenVectors.json",
-                golden_vectors=[f"vec_{eid.replace('.', '_').lower()}"],
-                source_type=stype,
-                cross_refs=crefs,
+                golden_vectors=[f"vec_ii_{ch.lower()}"],
+                source_type="book",
+                cross_refs=["II.B"] if ch == "M" and "B" not in omit else [],
             )
         )
     return entries
@@ -125,7 +125,7 @@ def _full_valid_entries() -> list[dict[str, object]]:
 
 def _write_fixture(
     root: Path,
-    entries: list[dict[str, object]],
+    entries: list[object],
     section_lean: str | None = None,
     bases_covered: list[str] | None = None,
     write_golden: bool = True,
@@ -146,13 +146,13 @@ def _write_fixture(
     sec_path.write_text(
         section_lean if section_lean is not None else _base_section_lean(), encoding="utf-8"
     )
-    for rel, content in {
+    stubs = {
         "CampCite/IEEE/SecI_Numbering.lean": "-- stub\n",
-        "CampCite/IEEE/Sections/II_A_Blogs.lean": "-- stub\n",
-        "CampCite/IEEE/Sections/II_B_Books.lean": "-- stub\n",
-        "CampCite/IEEE/Sections/II_M_Periodicals.lean": "-- stub\n",
         "CampCite/IEEE/Proofs/Numbering.lean": "theorem ieee_numbering_ok (n : Nat) : n = n := rfl\n",
-    }.items():
+    }
+    for ch in TOC_LETTERS:
+        stubs[f"CampCite/IEEE/Sections/II_{ch}_Leaf.lean"] = "-- stub\n"
+    for rel, content in stubs.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
@@ -160,11 +160,7 @@ def _write_fixture(
         write_golden_file(
             root,
             "Tests/IEEEGoldenVectors.json",
-            [
-                ("vec_ii_a", ["II.A"]),
-                ("vec_ii_b", ["II.B"]),
-                ("vec_ii_m", ["II.M"]),
-            ],
+            [(f"vec_ii_{ch.lower()}", [f"II.{ch}"]) for ch in TOC_LETTERS],
             style="ieee",
         )
 
@@ -176,8 +172,8 @@ class TestIEEETraceabilityGate(unittest.TestCase):
             _write_fixture(root, _full_valid_entries())
             errors, stats = check_ieee_traceability.validate_traceability(root, strict_freeze=True)
             self.assertEqual(errors, [])
-            self.assertEqual(stats["frozen_ctors"], 3)
-            self.assertEqual(stats["implemented_leaves"], 3)
+            self.assertEqual(stats["frozen_ctors"], 20)
+            self.assertEqual(stats["implemented_leaves"], 20)
             self.assertEqual(stats["planned"], 0)
 
     def test_rejects_missing_ledger(self) -> None:
@@ -189,19 +185,68 @@ class TestIEEETraceabilityGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             lean = _base_section_lean(
-                extra_code='  | .secII_P_standard => "II.P"\n',
-                extra_parse='  | "II.P" => some .secII_P_standard\n',
+                extra_code='  | .secII_B_chapter => "II.B_chapter"\n',
+                extra_parse='  | "II.B_chapter" => some .secII_B_chapter\n',
             )
             _write_fixture(root, _full_valid_entries(), section_lean=lean)
             errors, _ = check_ieee_traceability.validate_traceability(root)
-            self.assertTrue(any("II.P" in e for e in errors), errors)
+            self.assertTrue(any("II.B_chapter" in e for e in errors), errors)
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            lean = _base_section_lean().replace('  | "II.M" => some .secII_M_periodical\n', "")
+            lean = _base_section_lean().replace('  | "II.M" => some .secII_M_leaf\n', "")
             _write_fixture(root, _full_valid_entries(), section_lean=lean)
             errors, _ = check_ieee_traceability.validate_traceability(root)
             self.assertTrue(any("II.M" in e and "parse" in e for e in errors), errors)
+
+    def test_rejects_deleted_toc_letter_even_when_section_and_ledger_agree(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries = _full_valid_entries(omit_letters={"F"})
+            lean = _base_section_lean(omit_letters={"F"})
+            _write_fixture(root, entries, section_lean=lean)
+            errors, _ = check_ieee_traceability.validate_traceability(root, strict_freeze=True)
+            self.assertTrue(any("II.F" in e and "TOC" in e for e in errors), errors)
+
+    def test_rejects_implemented_rule_missing_proof_bindings(self) -> None:
+        cases = (
+            ("missing_both", None, []),
+            ("missing_module", None, ["ieee_numbering_ok"]),
+            ("empty_names", "CampCite/IEEE/Proofs/Numbering.lean", []),
+        )
+        for label, pmod, pnames in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                entries = _full_valid_entries()
+                entries[0]["proofModule"] = pmod
+                entries[0]["proofNames"] = pnames
+                _write_fixture(root, entries)
+                errors, _ = check_ieee_traceability.validate_traceability(root)
+                self.assertTrue(
+                    any("I.A" in e and "proofModule" in e and "proofNames" in e for e in errors),
+                    f"{label}: {errors}",
+                )
+
+    def test_rejects_malformed_entries_without_raising(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entries: list[object] = _full_valid_entries()
+            entries.extend([
+                "not_a_dict",
+                {"status": "planned", "kind": "leaf"},
+                {"id": 123, "status": "implemented", "kind": "leaf"},
+            ])
+            _write_fixture(root, entries)
+            errors, _ = check_ieee_traceability.validate_traceability(root, strict_freeze=True)
+            self.assertTrue(any("JSON object" in e for e in errors), errors)
+            self.assertTrue(any("missing or empty 'id'" in e for e in errors), errors)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "contracts").mkdir(parents=True, exist_ok=True)
+            (root / "contracts" / "ieee-traceability.json").write_text("[]\n", encoding="utf-8")
+            errors, _ = check_ieee_traceability.validate_traceability(root)
+            self.assertTrue(any("top-level JSON value must be an object" in e for e in errors), errors)
 
     def test_rejects_invalid_basis_and_basis_parity_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -214,7 +259,7 @@ class TestIEEETraceabilityGate(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            lean = _base_section_lean(extra_basis="  | .secII_B_book => .unsupported\n")
+            lean = _base_section_lean(extra_basis="  | .secII_B_leaf => .unsupported\n")
             _write_fixture(root, _full_valid_entries(), section_lean=lean)
             errors, _ = check_ieee_traceability.validate_traceability(root)
             self.assertTrue(any("II.B" in e and "basis mismatch" in e for e in errors), errors)
@@ -224,7 +269,7 @@ class TestIEEETraceabilityGate(unittest.TestCase):
             root = Path(tmp)
             entries = _full_valid_entries()
             entries[0]["proofNames"] = ["missing_theorem_name"]
-            entries[3]["crossRefs"] = ["nonexistent_id"]
+            entries[13]["crossRefs"] = ["nonexistent_id"]
             _write_fixture(root, entries)
             errors, _ = check_ieee_traceability.validate_traceability(root)
             joined = "\n".join(errors)
@@ -243,7 +288,7 @@ class TestIEEETraceabilityGate(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             entries = _full_valid_entries()
-            entries[3]["status"] = "planned"
+            entries[13]["status"] = "planned"
             _write_fixture(root, entries)
             non_strict, _ = check_ieee_traceability.validate_traceability(root, strict_freeze=False)
             self.assertEqual(non_strict, [])

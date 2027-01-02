@@ -100,7 +100,7 @@ _ieee_setup = _make_setup(
     1,
     "Tests/IEEEGoldenVectors.json",
     "vec_ii_a",
-    [("vec_ii_a", ["II.A"]), ("vec_ii_b", ["II.B"]), ("vec_ii_m", ["II.M"]), ("vec_other", ["II.M"])],
+    [(f"vec_ii_{ch.lower()}", [f"II.{ch}"]) for ch in "ABCDEFGHIJKLMNOPQRST"] + [("vec_other", ["II.M"])],
     "ieee",
 )
 

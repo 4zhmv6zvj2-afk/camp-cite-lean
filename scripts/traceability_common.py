@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helpers for CTR 13th (Gate 9), APA 7th (Gate 9b), and Harvard AU (Gate 9c) traceability parity checks."""
+"""Shared helpers for CTR 13th (Gate 9), APA 7th (Gate 9b), Harvard AU (Gate 9c), and IEEE (Gate 9d) traceability parity checks."""
 
 from __future__ import annotations
 
