@@ -148,6 +148,7 @@ def encodePersonFields (p : Person) : List (String × Option JsonVal) :=
   [ ("kind", some (.jstr "person")),
     ("surname", some (.jstr p.surname.val)),
     ("initials", some (.jstr p.initials.val)),
+    ("givenName", p.givenName.map (fun t => .jstr t.val)),
     ("particle", p.particle.map (fun t => .jstr t.val)),
     ("suffix", p.suffix.map (fun t => .jstr t.val)),
     ("role", some (encodeRole p.role)),
@@ -169,9 +170,16 @@ def decodeContributor (v : JsonVal) : Except WireError Contributor := do
   let kind ← reqCleanField kvs "kind"
   match kind.val with
   | "person" =>
-    checkAllowedKeys ["kind", "surname", "initials", "particle", "suffix", "role", "isStaticOrder", "isMononym"] kvs
+    checkAllowedKeys
+      ["kind", "surname", "initials", "givenName", "particle", "suffix", "role", "isStaticOrder", "isMononym"]
+      kvs
     let surname ← reqCleanField kvs "surname"
-    let initials ← reqCleanField kvs "initials"
+    let givenName ← optCleanField kvs "givenName"
+    let initials ← match objField? kvs "initials" with
+      | none | some .jnull =>
+        if givenName.isSome then .ok CleanText.empty
+        else .error (.missingField "initials")
+      | some iv => reqClean "initials" iv
     let particle ← optCleanField kvs "particle"
     let suffix ← optCleanField kvs "suffix"
     let role ← match objField? kvs "role" with
@@ -179,7 +187,7 @@ def decodeContributor (v : JsonVal) : Except WireError Contributor := do
       | some rv => decodeRole rv
     let isStaticOrder ← optBoolField kvs "isStaticOrder" false
     let isMononym ← optBoolField kvs "isMononym" false
-    .ok (.person { surname, initials, particle, suffix, role, isStaticOrder, isMononym })
+    .ok (.person { surname, initials, givenName, particle, suffix, role, isStaticOrder, isMononym })
   | "organisation" =>
     checkAllowedKeys ["kind", "name", "shortName", "parentName"] kvs
     let name ← reqCleanField kvs "name"
@@ -358,47 +366,6 @@ def decodeCluster (v : JsonVal) : Except WireError CitationCluster := do
     | some iv => decodeList "items" decodeCitationItem iv
     | none => .error (.missingField "items")
   .ok { id, mode, items }
-
-def encodeTextStyle : TextStyle → JsonVal
-  | .plain => .jstr "plain"
-  | .italic => .jstr "italic"
-  | .bold => .jstr "bold"
-  | .superscript => .jstr "superscript"
-  | .smallCaps => .jstr "small_caps"
-
-def encodeTextRun (r : TextRun) : JsonVal :=
-  .jobj [("style", encodeTextStyle r.style), ("text", .jstr r.text.val)]
-
-def encodeStyledText (st : StyledText) : JsonVal :=
-  .jarr (st.map encodeTextRun)
-
-def encodeSeverity : Severity → JsonVal
-  | .error => .jstr "error"
-  | .warning => .jstr "warning"
-  | .info => .jstr "info"
-
-def encodeDiagnostic (d : Diagnostic) : JsonVal :=
-  .jobj (optFields [
-    ("code", some (.jstr d.code.val)),
-    ("severity", some (encodeSeverity d.severity)),
-    ("recordId", d.recordId.map (fun t => .jstr t.val)),
-    ("message", some (.jstr d.message.val))
-  ])
-
-def encodeVerdict : Verdict → JsonVal
-  | .ready => .jstr "ready"
-  | .needsInput => .jstr "needs_input"
-  | .refused => .jstr "refused"
-
-def encodePlan (p : DocumentPlan) : JsonVal :=
-  .jobj [
-    ("verdict", encodeVerdict p.verdict),
-    ("renderedClusters", .jarr (p.renderedClusters.map fun c =>
-      .jobj [("id", .jstr c.id.val), ("runs", encodeStyledText c.content), ("plain", .jstr c.content.plainText)])),
-    ("bibliography", .jarr (p.bibliography.map fun e =>
-      .jobj [("recordId", .jstr e.recordId.val), ("runs", encodeStyledText e.content), ("plain", .jstr e.content.plainText)])),
-    ("diagnostics", .jarr (p.diagnostics.map encodeDiagnostic))
-  ]
 
 def optContributorsField (kvs : List (String × JsonVal)) (k : String) :
     Except WireError (List Contributor) :=

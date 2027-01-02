@@ -1,3 +1,4 @@
+import CampCite.Core.SuffixProofs
 import CampCite.HarvardAU.Plan
 import CampCite.HarvardAU.Proofs.SortOrder
 

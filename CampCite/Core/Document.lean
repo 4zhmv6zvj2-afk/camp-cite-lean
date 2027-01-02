@@ -65,11 +65,18 @@ structure RenderedEntry where
   content : StyledText
   deriving DecidableEq, Repr
 
+structure RenderedNote where
+  number : Nat
+  clusterId : CleanText
+  content : StyledText
+  deriving DecidableEq, Repr
+
 structure DocumentPlan where
   verdict : Verdict
   renderedClusters : List RenderedCluster
   bibliography : List RenderedEntry
   diagnostics : List Diagnostic
+  notes : List RenderedNote := []
   deriving DecidableEq, Repr
 
 end CampCite.Core

@@ -38,11 +38,15 @@ def normalizeRole : ContributorRole → ContributorRole
 def normalizePerson (p : Person) : Person :=
   { surname := Title.trimCollapseClean p.surname
     initials := Title.trimCollapseClean p.initials
+    givenName := optTrimNonBlank p.givenName
     particle := optTrimNonBlank p.particle
     suffix := optTrimNonBlank p.suffix
     role := normalizeRole p.role
     isStaticOrder := p.isStaticOrder
     isMononym := p.isMononym }
+
+theorem normalizePerson_preserves_givenName (p : Person) :
+    (normalizePerson p).givenName = optTrimNonBlank p.givenName := rfl
 
 def normalizeOrg (o : Organisation) : Organisation :=
   { name := Title.trimCollapseClean o.name

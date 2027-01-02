@@ -1,3 +1,4 @@
+import CampCite.Core.OrderProofs
 import CampCite.APA7.Ch09_Sort
 
 namespace CampCite.APA7.Proofs
