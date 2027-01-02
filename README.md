@@ -17,7 +17,7 @@ The formatting rules for each style are written in Lean 4, a programming languag
    - **APA 7th:** `192/192` unified local official-guide check across all `37/37` named leaves.
    - **UNSW Australian Harvard:** `100/100` unified local official-guide check across all `25/25` named leaves (16 UNSW official + 9 AGPS/Style Manual, APA 7th, and AGLC4 fallback adaptations).
    - **IEEE (*IEEE Reference Guide*, V 3.28.2025):** `143/143` local official-guide check across all `32/32` named leaves (`II.A`–`II.T`) plus §I.A/§I.B in-text citations.
-   - **Public synthetic cross-style bank:** `74/74` supported across all 4 styles (`2` explicitly refused for IEEE where the official guide defines no secondary-citation or generative-AI reference format).
+   - **Public synthetic cross-style bank:** `74/74` supported across all 4 styles (`2` marked unsupported for IEEE — generative-AI chat and feature film — where the official guide defines no reference format).
 
 Always check your final reference list against your university's own guidelines before submitting.
 
