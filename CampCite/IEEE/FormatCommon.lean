@@ -90,15 +90,33 @@ private def trimTrailingCommasFromSegs : List IEEESegment → List IEEESegment
     if rest'.isEmpty then trimSingleSeg s
     else s :: rest'
 
+private def replaceTrailingQuoteCommaWithPeriod (t : CleanText) : Option CleanText :=
+  match t.chars.reverse.dropWhile isUnicodeWhitespace with
+  | '"' :: ',' :: revRest =>
+    CleanText.ofChars? (('"' :: '.' :: revRest).reverse)
+  | _ => none
+
+private def replaceQuoteCommaInSegs : List IEEESegment → Option (List IEEESegment)
+  | [] => none
+  | [s] =>
+    (replaceTrailingQuoteCommaWithPeriod (segText s)).map fun t' =>
+      match s with
+      | .plain _ => [.plain t']
+      | .italic _ => [.italic t']
+  | s :: rest => (replaceQuoteCommaInSegs rest).map (fun rest' => s :: rest')
+
 def ensureTerminalPeriod (segs : List IEEESegment) : List IEEESegment :=
   let s := nonEmptySegs segs
   if s.isEmpty then []
   else if endsWithTerminalPunct s then s
   else
-    let cleaned := trimTrailingCommasFromSegs s
-    if cleaned.isEmpty then []
-    else if endsWithTerminalPunct cleaned then cleaned
-    else cleaned ++ [.plain (ct ".")]
+    match replaceQuoteCommaInSegs s with
+    | some s' => s'
+    | none =>
+      let cleaned := trimTrailingCommasFromSegs s
+      if cleaned.isEmpty then []
+      else if endsWithTerminalPunct cleaned then cleaned
+      else cleaned ++ [.plain (ct ".")]
 
 def appendPeriodSegs (segs piece : List IEEESegment) : List IEEESegment :=
   let s := nonEmptySegs segs

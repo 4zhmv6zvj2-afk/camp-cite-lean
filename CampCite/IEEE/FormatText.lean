@@ -234,6 +234,17 @@ def renderTitleCaseIEEE (preserveCase : Bool) (wt : WorkTitle) : CleanText :=
     else { tokens := capAfterSubtitleBreaks wt.tokens }
   stripStrayTrailingPeriod wt'.renderTitleCase
 
+private def lowercaseVersusToken : TitleToken → TitleToken
+  | .plainWord w =>
+    let low := w.chars.map Title.asciiToLower
+    if low == "v.".toList || low == "vs.".toList then
+      .properNoun (Title.lowerClean w)
+    else .plainWord w
+  | tok => tok
+
+def renderCaseTitleIEEE (preserveCase : Bool) (wt : WorkTitle) : CleanText :=
+  renderTitleCaseIEEE preserveCase { tokens := wt.tokens.map lowercaseVersusToken }
+
 def formatIEEELocator : Locator → CleanText
   | .single p => concatCleanLinear [ct "p. ", CleanText.ofNat p]
   | .numericRange s f =>

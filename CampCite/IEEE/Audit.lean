@@ -2,7 +2,18 @@ import CampCite.Core
 import CampCite.IEEE.Section
 import CampCite.IEEE.FormatText
 import CampCite.IEEE.SecI_Numbering
+import CampCite.IEEE.Sections.II_A_Blogs
 import CampCite.IEEE.Sections.II_B_Books
+import CampCite.IEEE.Sections.II_C_Conferences
+import CampCite.IEEE.Sections.II_D_Course
+import CampCite.IEEE.Sections.II_E_Datasets
+import CampCite.IEEE.Sections.II_F_Handbooks
+import CampCite.IEEE.Sections.II_G_Lectures
+import CampCite.IEEE.Sections.II_H_Legal
+import CampCite.IEEE.Sections.II_I_Manuals
+import CampCite.IEEE.Sections.II_J_News
+import CampCite.IEEE.Sections.II_K_OnlineVideo
+import CampCite.IEEE.Sections.II_L_Patent
 import CampCite.IEEE.Sections.II_M_Periodicals
 
 namespace CampCite.IEEE.Audit
@@ -63,8 +74,26 @@ def commonRecordDiags (r : IEEERecord) : List Diagnostic :=
 
 def diagnoseSection (nr : IEEERecord) : List Diagnostic :=
   match nr.ieeeSection with
+  | .secII_A_blog => Sections.II_A_Blogs.diagnoseBlog nr
   | .secII_B_book => Sections.II_B_Books.diagnoseBook nr
   | .secII_B_book_chapter => Sections.II_B_Books.diagnoseBookChapter nr
+  | .secII_C_presented => Sections.II_C_Conferences.diagnosePresented nr
+  | .secII_C_proceedings => Sections.II_C_Conferences.diagnoseProceedings nr
+  | .secII_C_online_paper => Sections.II_C_Conferences.diagnoseOnlinePaper nr
+  | .secII_D_course => Sections.II_D_Course.diagnoseCourse nr
+  | .secII_D_coursepack => Sections.II_D_Course.diagnoseCoursepack nr
+  | .secII_E_dataset => Sections.II_E_Datasets.diagnoseDataset nr
+  | .secII_F_handbook => Sections.II_F_Handbooks.diagnoseHandbook nr
+  | .secII_G_lecture_notes => Sections.II_G_Lectures.diagnoseLectureNotes nr
+  | .secII_G_lecture_online => Sections.II_G_Lectures.diagnoseLectureOnline nr
+  | .secII_H_case => Sections.II_H_Legal.diagnoseCase nr
+  | .secII_H_law => Sections.II_H_Legal.diagnoseLaw nr
+  | .secII_I_manual_print => Sections.II_I_Manuals.diagnoseManualPrint nr
+  | .secII_I_manual_online => Sections.II_I_Manuals.diagnoseManualOnline nr
+  | .secII_J_news => Sections.II_J_News.diagnoseNews nr
+  | .secII_K_online_video => Sections.II_K_OnlineVideo.diagnoseOnlineVideo nr
+  | .secII_L_patent => Sections.II_L_Patent.diagnosePatent nr
+  | .secII_L_patent_online => Sections.II_L_Patent.diagnosePatentOnline nr
   | .secII_M_periodical => Sections.II_M_Periodicals.diagnosePeriodical nr
   | _ => [unsupportedDiagnostic nr]
 

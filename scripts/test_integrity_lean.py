@@ -12,6 +12,7 @@ GOLDEN_VECTOR_FILES = (
     Path("Tests") / "APAGoldenVectors.json",
     Path("Tests") / "HarvardAUGoldenVectors.json",
     Path("Tests") / "CTR13LeafVectors.json",
+    Path("Tests") / "IEEEGoldenVectors.json",
 )
 CROSS_STYLE_BANK = Path("Tests") / "CrossStyleSyntheticBank.json"
 

@@ -98,4 +98,18 @@ def formatDateStatusIEEE (ds : DateStatus) (pubStatus : Option IEEEPubStatus) :
     | .inPress | .forthcoming => (ct "to be published", false)
     | .noDate => (ct "(n.d.)", true)
 
+def formatDateInParensIEEE (ds : DateStatus) (pubStatus : Option IEEEPubStatus) : CleanText :=
+  let (dateTxt, isNoDate) := formatDateStatusIEEE ds pubStatus
+  if isNoDate then dateTxt
+  else concatCleanLinear [ct "(", dateTxt, ct ")"]
+
+private def hasFourDigitYearChars : List Char → Bool
+  | a :: b :: c :: d :: rest =>
+    if (a == '1' || a == '2') && isAsciiDigit b && isAsciiDigit c && isAsciiDigit d then true
+    else hasFourDigitYearChars (b :: c :: d :: rest)
+  | _ => false
+
+def containsFourDigitYear (t : CleanText) : Bool :=
+  hasFourDigitYearChars t.chars
+
 end CampCite.IEEE.FormatDates
