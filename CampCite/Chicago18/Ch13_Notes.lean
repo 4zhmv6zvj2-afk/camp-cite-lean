@@ -84,9 +84,6 @@ def buildFirstPosTree (clusters : List CitationCluster) : BST (RecordId × Nat) 
   let deduped := dedupFirstByKey (fun p => p.1.chars) sorted
   bstOfSorted deduped
 
-def lookupFirstPos (tree : BST (RecordId × Nat)) (rid : RecordId) : Option Nat :=
-  (bstFind (fun k (e : RecordId × Nat) => cmpCharList k e.1.chars) rid.chars tree).map Prod.snd
-
 def isFirstOccurrence (tree : BST (RecordId × Nat)) (rid : RecordId) (pos : Nat) : Bool :=
   match bstFind (fun k (e : RecordId × Nat) => cmpCharList k e.1.chars) rid.chars tree with
   | some (_, fp) => fp == pos
@@ -141,11 +138,6 @@ private def renderNoteItem (idx : ChicagoDocIndex) (firstPosTree : BST (RecordId
     if base.isEmpty then []
     else wrapItemAffixes item base
 
-private def joinNoteItemSegs : List (List ChicagoSegment) → List ChicagoSegment
-  | [] => []
-  | [x] => x
-  | x :: xs => x ++ [.plain (ct "; ")] ++ joinNoteItemSegs xs
-
 def renderClusterItemsNote (idx : ChicagoDocIndex) (firstPosTree : BST (RecordId × Nat))
     (pos : Nat) : List CitationItem → List (List ChicagoSegment) × Nat
   | [] => ([], pos)
@@ -159,7 +151,7 @@ def renderNotesGo (idx : ChicagoDocIndex) (firstPosTree : BST (RecordId × Nat))
   | [] => []
   | c :: cs =>
     let (itemSegs, nextPos) := renderClusterItemsNote idx firstPosTree pos c.items
-    let combined := ensureTerminalPeriod (joinNoteItemSegs itemSegs)
+    let combined := ensureTerminalPeriod (joinSemiSegs itemSegs)
     let note : RenderedNote :=
       { number := noteNum
         clusterId := c.id

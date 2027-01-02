@@ -75,11 +75,6 @@ private def formatParentheticalItem (idx : ChicagoDocIndex) (item : CitationItem
         | some suf => appendCommaSegs s0 [.plain suf]
         | none => s0
 
-private def joinSemiSegs : List (List ChicagoSegment) → List ChicagoSegment
-  | [] => []
-  | [x] => x
-  | x :: xs => x ++ [.plain (ct "; ")] ++ joinSemiSegs xs
-
 private def formatNarrativeItem (idx : ChicagoDocIndex) (item : CitationItem) :
     List ChicagoSegment :=
   match idx.lookupRecord item.recordId with

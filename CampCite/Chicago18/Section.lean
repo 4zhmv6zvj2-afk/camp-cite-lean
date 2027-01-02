@@ -133,10 +133,6 @@ def isImplemented : Chicago18Section → Bool
 def isRefused (s : Chicago18Section) : Bool :=
   s.isUnsupported || !s.isImplemented
 
-def isLegal : Chicago18Section → Bool
-  | .ch14_legal_case | .ch14_statute => true
-  | _ => false
-
 /-- CMOS 18th §14.111 (personal comm) and §14.112 (unshared generative AI): note/text only. -/
 def isNoteOrTextOnly (s : Chicago18Section) (hasShareableUrl : Bool := false) : Bool :=
   match s with

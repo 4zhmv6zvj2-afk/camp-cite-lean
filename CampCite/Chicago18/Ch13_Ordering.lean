@@ -112,7 +112,6 @@ structure ChicagoDocIndex where
   recordMap : BST (RecordId × Chicago18Record)
   duplicateIds : BST (List Char)
   suffixMap : BST (RecordId × Option Char)
-  sortRankMap : BST (RecordId × Nat)
   overflowGroupIds : List RecordId
 
 def buildDuplicateIds (records : List Chicago18Record) : BST (List Char) :=
@@ -128,19 +127,6 @@ def buildRecordMap (dupTree : BST (List Char)) (records : List Chicago18Record) 
     if isDupInTree dupTree r.id then none else some (r.id, r)
   let sorted := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) pairs
   bstOfSorted (dedupFirstByKey (fun p => p.1.chars) sorted)
-
-private def zipWithRank (n : Nat) : List (ChicagoSortKey × Chicago18Record) → List (RecordId × Nat)
-  | [] => []
-  | (_, r) :: rest => (r.id, n) :: zipWithRank (n + 1) rest
-
-private def buildSortRankMap (dupTree : BST (List Char))
-    (keyed : List (ChicagoSortKey × Chicago18Record)) : BST (RecordId × Nat) :=
-  let uniqueKeyed := keyed.filter (fun p => !isDupInTree dupTree p.2.id)
-  let ordered := mergeSort
-    (fun a b => lexOrd (chicagoCompareKey a.1 b.1) (cmpCharList a.2.id.chars b.2.id.chars)) uniqueKeyed
-  let ranked := zipWithRank 0 ordered
-  let byId := mergeSort (fun a b => cmpCharList a.1.chars b.1.chars) ranked
-  bstOfSorted (dedupFirstByKey (fun p => p.1.chars) byId)
 
 def adCreatorCollisionChars (r : Chicago18Record) : List Char :=
   let (leadCs, _) := effectiveLeadContributors r
@@ -178,12 +164,11 @@ def buildChicagoDocIndex (sys : ChicagoSystem) (records : List Chicago18Record) 
   let normRecs := records.map FormatNormalize.normalizeRecord
   let dupTree := buildDuplicateIds normRecs
   let recMap := buildRecordMap dupTree normRecs
-  let keyedAll := normRecs.map fun r => (makeChicagoSortKey r, r)
-  let rankTree := buildSortRankMap dupTree keyedAll
   let (suffixTree, overflowIds) :=
     match sys with
     | .notesBib => (BST.leaf, [])
     | .authorDate =>
+      let keyedAll := normRecs.map fun r => (makeChicagoSortKey r, r)
       let items := buildAdSuffixItems dupTree keyedAll
       let sortedItems := mergeSort cmpChicagoSuffixItem items
       buildSuffixMapBy ChicagoSuffixItem.collKey ChicagoSuffixItem.recordId sortedItems
@@ -191,7 +176,6 @@ def buildChicagoDocIndex (sys : ChicagoSystem) (records : List Chicago18Record) 
     recordMap := recMap
     duplicateIds := dupTree
     suffixMap := suffixTree
-    sortRankMap := rankTree
     overflowGroupIds := overflowIds }
 
 namespace ChicagoDocIndex
@@ -209,12 +193,6 @@ def suffixFor (idx : ChicagoDocIndex) (rid : RecordId) : Option Char :=
     match bstFind (fun k (e : RecordId × Option Char) => cmpCharList k e.1.chars) rid.chars idx.suffixMap with
     | some (_, suf) => suf
     | none => none
-
-def sortRankFor (idx : ChicagoDocIndex) (rid : RecordId) : Option Nat :=
-  (bstFind (fun k (e : RecordId × Nat) => cmpCharList k e.1.chars) rid.chars idx.sortRankMap).map Prod.snd
-
-theorem notesBib_suffixFor_none (records : List Chicago18Record) (rid : RecordId) :
-    (buildChicagoDocIndex .notesBib records).suffixFor rid = none := rfl
 
 end ChicagoDocIndex
 

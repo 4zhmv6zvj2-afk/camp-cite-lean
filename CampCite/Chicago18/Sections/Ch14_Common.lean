@@ -141,6 +141,11 @@ def appendColonSegs (segs piece : List ChicagoSegment) : List ChicagoSegment :=
   else if s.isEmpty then p
   else s ++ [.plain (ct ": ")] ++ p
 
+def joinSemiSegs : List (List ChicagoSegment) → List ChicagoSegment
+  | [] => []
+  | [x] => x
+  | x :: xs => x ++ [.plain (ct "; ")] ++ joinSemiSegs xs
+
 def effectiveSuffix (sys : ChicagoSystem) (suffix : Option Char) : Option Char :=
   match sys with
   | .notesBib => none

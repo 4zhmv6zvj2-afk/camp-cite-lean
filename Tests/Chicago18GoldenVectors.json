@@ -621,7 +621,7 @@
                 "text": "studies"
               }
             ],
-            "publisher": "Beacon Press"
+            "publisher": "Tidewater Press"
           }
         ],
         "clusters": [
@@ -664,7 +664,7 @@
         },
         {
           "recordId": "ed1",
-          "plain": "Mercer, Alan, and Lucia Gomez, eds. Handbook of Citation Studies. Beacon Press, 2022.",
+          "plain": "Mercer, Alan, and Lucia Gomez, eds. Handbook of Citation Studies. Tidewater Press, 2022.",
           "expectedItalics": [
             "Handbook of Citation Studies"
           ]
@@ -675,7 +675,7 @@
         {
           "number": 1,
           "clusterId": "c1",
-          "plain": "Hannah Kerr, Digital Archives in Practice (North Press, 2023), EPUB, https://example.org/ebooks/digital-archives; Alan Mercer and Lucia Gomez, eds., Handbook of Citation Studies (Beacon Press, 2022), 19.",
+          "plain": "Hannah Kerr, Digital Archives in Practice (North Press, 2023), EPUB, https://example.org/ebooks/digital-archives; Alan Mercer and Lucia Gomez, eds., Handbook of Citation Studies (Tidewater Press, 2022), 19.",
           "expectedItalics": [
             "Digital Archives in Practice",
             "Handbook of Citation Studies"
@@ -770,7 +770,7 @@
                 "text": "studies"
               }
             ],
-            "publisher": "Beacon Press"
+            "publisher": "Tidewater Press"
           }
         ],
         "clusters": [
@@ -810,7 +810,7 @@
         },
         {
           "recordId": "ed1",
-          "plain": "Mercer, Alan, and Lucia Gomez, eds. 2022. Handbook of Citation Studies. Beacon Press.",
+          "plain": "Mercer, Alan, and Lucia Gomez, eds. 2022. Handbook of Citation Studies. Tidewater Press.",
           "expectedItalics": [
             "Handbook of Citation Studies"
           ]
@@ -861,7 +861,7 @@
               }
             ],
             "containerTitle": "Collected Papers on Verification",
-            "publisher": "Academic Press",
+            "publisher": "Meridian Press",
             "publisherPlace": "Boston",
             "locator": {
               "kind": "numericRange",
@@ -972,7 +972,7 @@
         },
         {
           "recordId": "ch1",
-          "plain": "Vance, Theo. \"Structured Metadata.\" In Collected Papers on Verification, edited by Alan Mercer. Academic Press, 2024.",
+          "plain": "Vance, Theo. \"Structured Metadata.\" In Collected Papers on Verification, edited by Alan Mercer. Meridian Press, 2024.",
           "expectedItalics": [
             "Collected Papers on Verification"
           ]
@@ -983,7 +983,7 @@
         {
           "number": 1,
           "clusterId": "c1",
-          "plain": "Theo Vance, \"Structured Metadata,\" in Collected Papers on Verification, ed. Alan Mercer (Academic Press, 2024), 105.",
+          "plain": "Theo Vance, \"Structured Metadata,\" in Collected Papers on Verification, ed. Alan Mercer (Meridian Press, 2024), 105.",
           "expectedItalics": [
             "Collected Papers on Verification"
           ]
@@ -1041,7 +1041,7 @@
               }
             ],
             "containerTitle": "Collected Papers on Verification",
-            "publisher": "Academic Press",
+            "publisher": "Meridian Press",
             "locator": {
               "kind": "numericRange",
               "start": 101,
@@ -1145,7 +1145,7 @@
         },
         {
           "recordId": "ch1",
-          "plain": "Vance, Theo. 2024. \"Structured Metadata.\" In Collected Papers on Verification, edited by Alan Mercer. Academic Press.",
+          "plain": "Vance, Theo. 2024. \"Structured Metadata.\" In Collected Papers on Verification, edited by Alan Mercer. Meridian Press.",
           "expectedItalics": [
             "Collected Papers on Verification"
           ]

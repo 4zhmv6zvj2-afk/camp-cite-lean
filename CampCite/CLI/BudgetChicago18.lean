@@ -47,11 +47,18 @@ def chicago18RecordFullNoteJsonBytes (r : Chicago18Record) : Nat :=
 def chicago18RecordShortNoteJsonBytes (r : Chicago18Record) : Nat :=
   let creatorLen := contributorsJsonBytes r.creators + estCustomRolesJsonBytes r.creators
   let editorLen := contributorsJsonBytes r.editors + estCustomRolesJsonBytes r.editors
+  let transLen := contributorsJsonBytes r.translators + estCustomRolesJsonBytes r.translators
   let titleLen := estWorkTitleJsonBytes r.title
   let shortLen := (r.shortTitle.map estWorkTitleJsonBytes).getD 0
-  let authMax := max creatorLen editorLen
-  let titleMax := max titleLen shortLen
-  2 * (authMax + titleMax) + 128
+  let contLen := (r.containerTitle.map (fun c => estJsonTextBytes c.text)).getD 0
+  let locLen := (r.locator.map (fun l => estJsonTextBytes l.renderInText)).getD 0
+  let secExtra := match r.chicagoSection with
+    | .ch14_personal_comm => estOptTextBytes r.genre + estOptTextBytes r.medium
+    | .ch14_generative_ai => estOptTextBytes r.publisher + estSeasonJsonBytes r.date
+    | _ => 0
+  let authMax := max creatorLen (max editorLen transLen)
+  let titleMax := max titleLen (max shortLen contLen)
+  2 * (authMax + titleMax + locLen + secExtra) + 128
 
 def chicago18RecordInTextJsonBytes (r : Chicago18Record) : Nat :=
   if r.isNoteOrTextOnly then
@@ -61,7 +68,7 @@ def chicago18RecordInTextJsonBytes (r : Chicago18Record) : Nat :=
 
 def noteClusterBaseBytes : Nat := 128
 
-/-- Charge `fullNoteBytes` once per record in `baseBytes` (NB) plus `shortNoteBytes` per cluster item. -/
+/-- Charge `fullNoteBytes` once per record in `baseBytes` (NB) plus `shortNoteBytes` per cluster item and `fullNoteBytes` per `secondaryOf` target. -/
 def exceedsEstimatedOutputChicago18 (doc : Chicago18Document) (maxEstBytes : Nat) : Bool :=
   match doc.system with
   | .notesBib =>
@@ -69,7 +76,9 @@ def exceedsEstimatedOutputChicago18 (doc : Chicago18Document) (maxEstBytes : Nat
       acc + chicago18RecordBibJsonBytes r + chicago18RecordFullNoteJsonBytes r) 0
     let clusterNoteOverhead := doc.clusters.length * noteClusterBaseBytes
     let pairs := doc.records.map fun r => (r.id, chicago18RecordShortNoteJsonBytes r)
+    let secPairs := doc.records.map fun r => (r.id, chicago18RecordFullNoteJsonBytes r)
     exceedsEstimatedOutputPairs pairs (baseBytes + clusterNoteOverhead) doc.clusters maxEstBytes
+      (secPairs := some secPairs)
   | .authorDate =>
     let baseBytes := doc.records.foldl (fun acc r => acc + chicago18RecordBibJsonBytes r) 0
     let pairs := doc.records.map fun r => (r.id, chicago18RecordInTextJsonBytes r)

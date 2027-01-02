@@ -157,9 +157,6 @@ def joinSecondaryNormalNames (bibMode : Bool) (names : List CleanText) : CleanTe
         | last :: revInit =>
           concatCleanLinear [intercalateCleanLinear (ct ", ") revInit.reverse, ct ", and ", last]
 
-def formatSecondaryNormalNames (bibMode : Bool) (cs : List Contributor) : CleanText :=
-  joinSecondaryNormalNames bibMode (cs.map contributorNormal)
-
 def formatLeadEditorsNote (hasEtAl : Bool) (eds : List Contributor) : CleanText :=
   let names := formatNoteAuthors hasEtAl eds
   if names.isEmpty then CleanText.empty

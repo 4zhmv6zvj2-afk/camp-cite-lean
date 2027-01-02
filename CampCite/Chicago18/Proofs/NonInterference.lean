@@ -18,12 +18,6 @@ theorem shouldEmitPlace_undated :
     shouldEmitPlace .forthcoming = false ∧
     shouldEmitPlace .inPress = false := ⟨rfl, rfl, rfl⟩
 
-theorem formatPlacePublisherChicago_independent_of_place (ds : DateStatus)
-    (hNoEmit : shouldEmitPlace ds = false) (p1 p2 pub : Option CleanText) :
-    formatPlacePublisherChicago ds p1 pub = formatPlacePublisherChicago ds p2 pub := by
-  rw [formatPlacePublisherChicago_of_not_emit ds p1 pub hNoEmit,
-      formatPlacePublisherChicago_of_not_emit ds p2 pub hNoEmit]
-
 theorem publisherPlace_nonInterference_book_note (r : Chicago18Record)
     (hSec : r.chicagoSection = .ch14_book)
     (hNoEmit : shouldEmitPlace r.date = false)

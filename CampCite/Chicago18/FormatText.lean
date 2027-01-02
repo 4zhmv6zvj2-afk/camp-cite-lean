@@ -236,9 +236,6 @@ def cleanVolumeNum? (v : CleanText) : Option CleanText :=
 def cleanIssueNum? (i : CleanText) : Option CleanText :=
   stripPrefixesCI (["issue ", "iss.", "iss ", "no.", "no ", "#"].map String.toList) i
 
-def cleanChapterNum? (c : CleanText) : Option CleanText :=
-  stripPrefixesCI (["chapter ", "chap.", "chap ", "ch.", "ch "].map String.toList) c
-
 private def isEditionSuffixWord (cs : List Char) : Bool :=
   let low := cs.map Title.asciiToLower
   low == "ed".toList || low == "ed.".toList ||

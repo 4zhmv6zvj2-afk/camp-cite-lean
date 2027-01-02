@@ -290,6 +290,72 @@ class TestChicago18SecurityBounds(unittest.TestCase):
         self.assertEqual(proc_cap.returncode, 2)
         self.assertEqual(json.loads(proc_cap.stderr).get("error"), "COLLECTION_TOO_LARGE")
 
+    def test_nb_secondary_of_full_note_amplification_blocked(self) -> None:
+        payload = {
+            "schemaVersion": 1, "style": "chicago_nb",
+            "records": [
+                {
+                    "id": "orig", "section": "ch14_book",
+                    "creators": [{"kind": "person", "surname": "Alden", "givenName": "Clara"}],
+                    "date": {"status": "published", "date": {"year": 2020}},
+                    "title": [{"kind": "plainWord", "text": "Origin"}],
+                    "publisher": "P" * 5000,
+                },
+                {
+                    "id": "sec", "section": "ch14_book",
+                    "creators": [{"kind": "person", "surname": "Boyd", "givenName": "Evan"}],
+                    "date": {"status": "published", "date": {"year": 2024}},
+                    "title": [{"kind": "plainWord", "text": "Survey"}],
+                    "publisher": "North Press",
+                },
+            ],
+            "clusters": [
+                {"id": f"s{j:03d}", "mode": "parenthetical", "items": [{"recordId": "sec", "secondaryOf": "orig"}]}
+                for j in range(150)
+            ],
+        }
+        self.assertLess(len(json.dumps(payload).encode("utf-8")), 1048576)
+        proc, elapsed = self._run_cli(payload, timeout=4.0)
+        self.assertEqual(proc.returncode, 2, f"expected rc=2, got {proc.returncode}")
+        self.assertEqual(json.loads(proc.stderr).get("error"), "OUTPUT_TOO_LARGE")
+        self.assertLess(elapsed, 2.0)
+
+    def test_short_note_translator_container_and_locator_amplification_blocked(self) -> None:
+        cases = (
+            ("translators_nb", "chicago_nb", {
+                "id": "t1", "section": "ch14_translated_book",
+                "translators": [{"kind": "person", "surname": "T" * 5000, "givenName": "Eve"}],
+                "date": {"status": "published", "date": {"year": 2024}},
+                "title": [{"kind": "plainWord", "text": "Work"}],
+            }),
+            ("container_title_ad", "chicago_ad", {
+                "id": "c1", "section": "ch14_journal",
+                "date": {"status": "published", "date": {"year": 2024}},
+                "title": [], "containerTitle": "C" * 5000,
+            }),
+            ("record_locator_nb", "chicago_nb", {
+                "id": "l1", "section": "ch14_book",
+                "creators": [{"kind": "person", "surname": "Lee", "givenName": "Sam"}],
+                "date": {"status": "published", "date": {"year": 2024}},
+                "title": [{"kind": "plainWord", "text": "Book"}],
+                "locator": {"kind": "custom", "text": "L" * 5000},
+            }),
+        )
+        for label, style, rec in cases:
+            with self.subTest(case=label):
+                payload = {
+                    "schemaVersion": 1, "style": style, "records": [rec],
+                    "clusters": [
+                        {"id": f"k{j:03d}", "mode": "parenthetical", "items": [{"recordId": rec["id"]}]}
+                        for j in range(150)
+                    ],
+                }
+                self.assertLess(len(json.dumps(payload).encode("utf-8")), 1048576)
+                proc, elapsed = self._run_cli(payload, timeout=4.0)
+                self.assertEqual(proc.returncode, 2, f"{label}: expected rc=2, got {proc.returncode}")
+                self.assertEqual(json.loads(proc.stderr).get("error"), "OUTPUT_TOO_LARGE")
+                self.assertLess(elapsed, 2.0)
+
 
 if __name__ == "__main__":
     unittest.main()

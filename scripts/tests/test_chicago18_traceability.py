@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Negative self-tests for Gate 9e (scripts/check_chicago18_traceability.py)."""
+"""Negative self-tests for Gate 9g (scripts/check_chicago18_traceability.py)."""
 
 from __future__ import annotations
 
