@@ -5,6 +5,7 @@ import CampCite.HarvardAU.Section
 import CampCite.IEEE.Section
 import CampCite.Vancouver.Section
 import CampCite.MLA9.Section
+import CampCite.Chicago18.Section
 import CampCite.Export.Json
 import CampCite.Export.WireCore
 import CampCite.Export.WireCodec
@@ -13,6 +14,7 @@ import CampCite.Export.WireCodecHarvardAU
 import CampCite.Export.WireCodecIEEE
 import CampCite.Export.WireCodecVancouver
 import CampCite.Export.WireCodecMLA9
+import CampCite.Export.WireCodecChicago18
 
 namespace CampCite.Export
 
@@ -23,6 +25,7 @@ open CampCite.HarvardAU
 open CampCite.IEEE
 open CampCite.Vancouver
 open CampCite.MLA9
+open CampCite.Chicago18
 open CampCite.Export.WireCore
 
 inductive StyleRequest where
@@ -32,6 +35,7 @@ inductive StyleRequest where
   | ieee (doc : IEEEDocument)
   | vancouver (doc : VancouverDocument)
   | mla9 (doc : MLADocument)
+  | chicago18 (doc : Chicago18Document)
   deriving DecidableEq, Repr
 
 def decodeStyleRequestVal (v : JsonVal) : Except WireError StyleRequest := do
@@ -49,6 +53,8 @@ def decodeStyleRequestVal (v : JsonVal) : Except WireError StyleRequest := do
     .vancouver <$> decodeVancouverDocumentVal v
   | some (.jstr "mla9") =>
     .mla9 <$> decodeMLADocumentVal v
+  | some (.jstr "chicago_nb") | some (.jstr "chicago_ad") =>
+    .chicago18 <$> decodeChicago18DocumentVal v
   | some (.jstr s) =>
     .error (.invalidValue "style" s)
   | some _ =>

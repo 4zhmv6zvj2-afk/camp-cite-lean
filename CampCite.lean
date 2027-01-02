@@ -5,5 +5,6 @@ import CampCite.HarvardAU
 import CampCite.IEEE
 import CampCite.Vancouver
 import CampCite.MLA9
+import CampCite.Chicago18
 import CampCite.Export
 import CampCite.CLI.Main

@@ -188,6 +188,40 @@
           "expectedItalics": [
             "Journal of Tidal Systems"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_journal",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Nora Bramwell and Soren Lindholm, \"Estuarine Salinity Gradients: A Field Synthesis,\" Journal of Tidal Systems 19, no. 2 (2024): 105, https://doi.org/10.5555/example.jts.2024.101.",
+            "Bramwell and Lindholm, \"Estuarine Salinity Gradients,\" 101–18."
+          ],
+          "expectedNoteItalics": [
+            [
+              "Journal of Tidal Systems"
+            ],
+            []
+          ],
+          "bibSubstrings": [
+            "Bramwell, Nora, and Soren Lindholm. \"Estuarine Salinity Gradients: A Field Synthesis.\" Journal of Tidal Systems 19, no. 2 (2024): 101–18. https://doi.org/10.5555/example.jts.2024.101."
+          ],
+          "expectedItalics": [
+            "Journal of Tidal Systems"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_journal",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Bramwell and Lindholm 2024, 105)",
+            "Bramwell and Lindholm (2024)"
+          ],
+          "bibSubstrings": [
+            "Bramwell, Nora, and Soren Lindholm. 2024. \"Estuarine Salinity Gradients: A Field Synthesis.\" Journal of Tidal Systems 19, no. 2: 101–18. https://doi.org/10.5555/example.jts.2024.101."
+          ],
+          "expectedItalics": [
+            "Journal of Tidal Systems"
+          ]
         }
       }
     },
@@ -343,6 +377,37 @@
           ],
           "inTextSubstrings": [
             "(Osei 49)"
+          ],
+          "expectedItalics": [
+            "Bulletin of Structural Maintenance"
+          ]
+        },
+        "chicago_nb": {
+          "section": "ch14_journal",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Kofi Osei, \"Timber Bridge Inspection Intervals,\" Bulletin of Structural Maintenance 12, no. 4 (2023): 49, accessed February 11, 2025, https://example.org/journals/bsm/12-4-44."
+          ],
+          "expectedNoteItalics": [
+            [
+              "Bulletin of Structural Maintenance"
+            ]
+          ],
+          "bibSubstrings": [
+            "Osei, Kofi. \"Timber Bridge Inspection Intervals.\" Bulletin of Structural Maintenance 12, no. 4 (2023): 44–59. Accessed February 11, 2025. https://example.org/journals/bsm/12-4-44."
+          ],
+          "expectedItalics": [
+            "Bulletin of Structural Maintenance"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_journal",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Osei 2023, 49)"
+          ],
+          "bibSubstrings": [
+            "Osei, Kofi. 2023. \"Timber Bridge Inspection Intervals.\" Bulletin of Structural Maintenance 12, no. 4: 44–59. Accessed February 11, 2025. https://example.org/journals/bsm/12-4-44."
           ],
           "expectedItalics": [
             "Bulletin of Structural Maintenance"
@@ -511,6 +576,42 @@
           "inTextSubstrings": [
             "(Takahashi 28)",
             "Takahashi"
+          ],
+          "expectedItalics": [
+            "Urban Drainage Planning: Principles and Practice"
+          ]
+        },
+        "chicago_nb": {
+          "section": "ch14_book",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Maya Takahashi, Urban Drainage Planning: Principles and Practice, 4th ed. (Northshore Academic Press, 2024), 28.",
+            "Takahashi, Urban Drainage Planning."
+          ],
+          "expectedNoteItalics": [
+            [
+              "Urban Drainage Planning: Principles and Practice"
+            ],
+            [
+              "Urban Drainage Planning"
+            ]
+          ],
+          "bibSubstrings": [
+            "Takahashi, Maya. Urban Drainage Planning: Principles and Practice. 4th ed. Northshore Academic Press, 2024."
+          ],
+          "expectedItalics": [
+            "Urban Drainage Planning: Principles and Practice"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_book",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Takahashi 2024, 28)",
+            "Takahashi (2024)"
+          ],
+          "bibSubstrings": [
+            "Takahashi, Maya. 2024. Urban Drainage Planning: Principles and Practice. 4th ed. Northshore Academic Press."
           ],
           "expectedItalics": [
             "Urban Drainage Planning: Principles and Practice"
@@ -685,6 +786,37 @@
           "expectedItalics": [
             "Hydrology for Engineers"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_book_chapter",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Lucas Ferreira, \"Sensor Placement in Mountain Catchments,\" in Hydrology for Engineers, ed. David Halvorsen and Rina Menon (Redcliff Press, 2023), 81."
+          ],
+          "expectedNoteItalics": [
+            [
+              "Hydrology for Engineers"
+            ]
+          ],
+          "bibSubstrings": [
+            "Ferreira, Lucas. \"Sensor Placement in Mountain Catchments.\" In Hydrology for Engineers, edited by David Halvorsen and Rina Menon. Redcliff Press, 2023."
+          ],
+          "expectedItalics": [
+            "Hydrology for Engineers"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_book_chapter",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Ferreira 2023, 81)"
+          ],
+          "bibSubstrings": [
+            "Ferreira, Lucas. 2023. \"Sensor Placement in Mountain Catchments.\" In Hydrology for Engineers, edited by David Halvorsen and Rina Menon. Redcliff Press."
+          ],
+          "expectedItalics": [
+            "Hydrology for Engineers"
+          ]
         }
       }
     },
@@ -820,6 +952,37 @@
           ],
           "inTextSubstrings": [
             "(Maritime Safety Council)"
+          ],
+          "expectedItalics": [
+            "Harbour Lighting Audit"
+          ]
+        },
+        "chicago_nb": {
+          "section": "ch14_report",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Maritime Safety Council, Harbour Lighting Audit, MSC-2024-11 (Maritime Safety Council, 2024), accessed March 4, 2025, https://example.org/reports/msc-2024-11."
+          ],
+          "expectedNoteItalics": [
+            [
+              "Harbour Lighting Audit"
+            ]
+          ],
+          "bibSubstrings": [
+            "Maritime Safety Council. Harbour Lighting Audit. MSC-2024-11. Maritime Safety Council, 2024. Accessed March 4, 2025. https://example.org/reports/msc-2024-11."
+          ],
+          "expectedItalics": [
+            "Harbour Lighting Audit"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_report",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Maritime Safety Council 2024)"
+          ],
+          "bibSubstrings": [
+            "Maritime Safety Council. 2024. Harbour Lighting Audit. MSC-2024-11. Maritime Safety Council. Accessed March 4, 2025. https://example.org/reports/msc-2024-11."
           ],
           "expectedItalics": [
             "Harbour Lighting Audit"
@@ -974,6 +1137,31 @@
           "expectedItalics": [
             "Peatland Carbon Flux under Intermittent Drought"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_thesis",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Tomas Novak, \"Peatland Carbon Flux under Intermittent Drought\" (PhD thesis, University of Westfield, 2022), accessed January 19, 2025, https://example.org/theses/novak-2022."
+          ],
+          "expectedNoteItalics": [
+            []
+          ],
+          "bibSubstrings": [
+            "Novak, Tomas. \"Peatland Carbon Flux under Intermittent Drought.\" PhD thesis, University of Westfield, 2022. Accessed January 19, 2025. https://example.org/theses/novak-2022."
+          ],
+          "expectedItalics": []
+        },
+        "chicago_ad": {
+          "section": "ch14_thesis",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Novak 2022)"
+          ],
+          "bibSubstrings": [
+            "Novak, Tomas. 2022. \"Peatland Carbon Flux under Intermittent Drought.\" PhD thesis, University of Westfield. Accessed January 19, 2025. https://example.org/theses/novak-2022."
+          ],
+          "expectedItalics": []
         }
       }
     },
@@ -1120,6 +1308,31 @@
           "expectedItalics": [
             "Countryside Trust"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_website",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Hannah Calder, \"Guide to Native Hedgerow Planting,\" Countryside Trust, April 8, 2024, accessed April 12, 2025, https://example.org/guides/hedgerow-planting."
+          ],
+          "expectedNoteItalics": [
+            []
+          ],
+          "bibSubstrings": [
+            "Calder, Hannah. \"Guide to Native Hedgerow Planting.\" Countryside Trust. April 8, 2024. Accessed April 12, 2025. https://example.org/guides/hedgerow-planting."
+          ],
+          "expectedItalics": []
+        },
+        "chicago_ad": {
+          "section": "ch14_website",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Calder 2024)"
+          ],
+          "bibSubstrings": [
+            "Calder, Hannah. 2024. \"Guide to Native Hedgerow Planting.\" Countryside Trust, April 8. Accessed April 12, 2025. https://example.org/guides/hedgerow-planting."
+          ],
+          "expectedItalics": []
         }
       }
     },
@@ -1255,6 +1468,31 @@
           "expectedItalics": [
             "Harbour Transit Portal"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_website",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Harbour Transit Board, \"Live Ferry Berth Status,\" Harbour Transit Portal, accessed April 14, 2025, https://example.org/ferries/live-status."
+          ],
+          "expectedNoteItalics": [
+            []
+          ],
+          "bibSubstrings": [
+            "Harbour Transit Board. \"Live Ferry Berth Status.\" Harbour Transit Portal. Accessed April 14, 2025. https://example.org/ferries/live-status."
+          ],
+          "expectedItalics": []
+        },
+        "chicago_ad": {
+          "section": "ch14_website",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Harbour Transit Board n.d.)"
+          ],
+          "bibSubstrings": [
+            "Harbour Transit Board. n.d. \"Live Ferry Berth Status.\" Harbour Transit Portal. Accessed April 14, 2025. https://example.org/ferries/live-status."
+          ],
+          "expectedItalics": []
         }
       }
     },
@@ -1406,6 +1644,37 @@
           "expectedItalics": [
             "The Westbridge Gazette"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_newspaper",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Alicia Delgado, \"Regional Library Extends Evening Hours,\" The Westbridge Gazette, September 17, 2024, accessed September 20, 2024, https://example.org/news/library-hours."
+          ],
+          "expectedNoteItalics": [
+            [
+              "The Westbridge Gazette"
+            ]
+          ],
+          "bibSubstrings": [
+            "Delgado, Alicia. \"Regional Library Extends Evening Hours.\" The Westbridge Gazette, September 17, 2024. Accessed September 20, 2024. https://example.org/news/library-hours."
+          ],
+          "expectedItalics": [
+            "The Westbridge Gazette"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_newspaper",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "Delgado (2024)"
+          ],
+          "bibSubstrings": [
+            "Delgado, Alicia. 2024. \"Regional Library Extends Evening Hours.\" The Westbridge Gazette, September 17. Accessed September 20, 2024. https://example.org/news/library-hours."
+          ],
+          "expectedItalics": [
+            "The Westbridge Gazette"
+          ]
         }
       }
     },
@@ -1550,6 +1819,37 @@
           "expectedItalics": [
             "OpenRxiv"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_report",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Priya Subramanian, Lightweight Acoustic Anomaly Detection (OpenRxiv, 2025), accessed February 2, 2025, https://doi.org/10.5555/example.openrxiv.2025.09."
+          ],
+          "expectedNoteItalics": [
+            [
+              "Lightweight Acoustic Anomaly Detection"
+            ]
+          ],
+          "bibSubstrings": [
+            "Subramanian, Priya. Lightweight Acoustic Anomaly Detection. OpenRxiv, 2025. Accessed February 2, 2025. https://doi.org/10.5555/example.openrxiv.2025.09."
+          ],
+          "expectedItalics": [
+            "Lightweight Acoustic Anomaly Detection"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_report",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Subramanian 2025)"
+          ],
+          "bibSubstrings": [
+            "Subramanian, Priya. 2025. Lightweight Acoustic Anomaly Detection. OpenRxiv. Accessed February 2, 2025. https://doi.org/10.5555/example.openrxiv.2025.09."
+          ],
+          "expectedItalics": [
+            "Lightweight Acoustic Anomaly Detection"
+          ]
         }
       }
     },
@@ -1684,6 +1984,37 @@
           "expectedItalics": [
             "CanalFlow"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_dataset_software",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Gridworks Collective, CanalFlow, version 3.2, Gridworks Collective, 2024, accessed January 28, 2025, https://example.org/software/canalflow."
+          ],
+          "expectedNoteItalics": [
+            [
+              "CanalFlow"
+            ]
+          ],
+          "bibSubstrings": [
+            "Gridworks Collective. CanalFlow. Version 3.2. Gridworks Collective, 2024. Accessed January 28, 2025. https://example.org/software/canalflow."
+          ],
+          "expectedItalics": [
+            "CanalFlow"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_dataset_software",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Gridworks Collective 2024)"
+          ],
+          "bibSubstrings": [
+            "Gridworks Collective. 2024. CanalFlow. Version 3.2. Gridworks Collective. Accessed January 28, 2025. https://example.org/software/canalflow."
+          ],
+          "expectedItalics": [
+            "CanalFlow"
+          ]
         }
       }
     },
@@ -1807,6 +2138,31 @@
           "expectedItalics": [
             "HelioChat"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_generative_ai",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "HelioChat, response to \"Explain Culvert Sizing Assumptions\" (2.1), HelioLabs, February 18, 2025, accessed February 20, 2025, https://example.org/ai/share/culvert-42."
+          ],
+          "expectedNoteItalics": [
+            []
+          ],
+          "bibSubstrings": [
+            "HelioLabs. HelioChat (2.1). Response to \"Explain Culvert Sizing Assumptions.\" February 18, 2025. Accessed February 20, 2025. https://example.org/ai/share/culvert-42."
+          ],
+          "expectedItalics": []
+        },
+        "chicago_ad": {
+          "section": "ch14_generative_ai",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(HelioChat 2025)"
+          ],
+          "bibSubstrings": [
+            "HelioLabs. 2025. HelioChat (2.1). Response to \"Explain Culvert Sizing Assumptions.\" February 18. Accessed February 20, 2025. https://example.org/ai/share/culvert-42."
+          ],
+          "expectedItalics": []
         }
       }
     },
@@ -1948,6 +2304,31 @@
           "expectedItalics": [
             "X"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_social",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Civic Cycle Network (@CivicCycleNet), \"New Riverside Bike Counter Opened,\" X, Post, June 5, 2024, accessed June 7, 2024, https://example.org/civiccyclenet/status/88."
+          ],
+          "expectedNoteItalics": [
+            []
+          ],
+          "bibSubstrings": [
+            "Civic Cycle Network (@CivicCycleNet). \"New Riverside Bike Counter Opened.\" X, Post, June 5, 2024. Accessed June 7, 2024. https://example.org/civiccyclenet/status/88."
+          ],
+          "expectedItalics": []
+        },
+        "chicago_ad": {
+          "section": "ch14_social",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Civic Cycle Network 2024)"
+          ],
+          "bibSubstrings": [
+            "Civic Cycle Network (@CivicCycleNet). 2024. \"New Riverside Bike Counter Opened.\" X, Post, June 5. Accessed June 7, 2024. https://example.org/civiccyclenet/status/88."
+          ],
+          "expectedItalics": []
         }
       }
     },
@@ -2074,6 +2455,37 @@
           ],
           "inTextSubstrings": [
             "(Saltmarsh Lines, 00:18:40)"
+          ],
+          "expectedItalics": [
+            "Saltmarsh Lines"
+          ]
+        },
+        "chicago_nb": {
+          "section": "ch14_audiovisual",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Claire Moreau and Yuki Sato, Saltmarsh Lines (Alderbrook Cinema, 2021), 00:18:40."
+          ],
+          "expectedNoteItalics": [
+            [
+              "Saltmarsh Lines"
+            ]
+          ],
+          "bibSubstrings": [
+            "Moreau, Claire, and Yuki Sato. Saltmarsh Lines. Alderbrook Cinema, 2021."
+          ],
+          "expectedItalics": [
+            "Saltmarsh Lines"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_audiovisual",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Moreau and Sato 2021, 00:18:40)"
+          ],
+          "bibSubstrings": [
+            "Moreau, Claire, and Yuki Sato. 2021. Saltmarsh Lines. Alderbrook Cinema."
           ],
           "expectedItalics": [
             "Saltmarsh Lines"
@@ -2249,6 +2661,31 @@
           "expectedItalics": [
             "Proceedings of the Northern Architecture Symposium"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_conference_paper",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Rami Al-Mansoor, \"Passive Cooling for Timber Pavilions\" (paper presented at Proceedings of the Northern Architecture Symposium, Oslo, 2023), 215, https://doi.org/10.5555/example.nas.2023.210."
+          ],
+          "expectedNoteItalics": [
+            []
+          ],
+          "bibSubstrings": [
+            "Al-Mansoor, Rami. \"Passive Cooling for Timber Pavilions.\" Paper presented at Proceedings of the Northern Architecture Symposium, Oslo, 2023. https://doi.org/10.5555/example.nas.2023.210."
+          ],
+          "expectedItalics": []
+        },
+        "chicago_ad": {
+          "section": "ch14_conference_paper",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Al-Mansoor 2023, 215)"
+          ],
+          "bibSubstrings": [
+            "Al-Mansoor, Rami. 2023. \"Passive Cooling for Timber Pavilions.\" Paper presented at Proceedings of the Northern Architecture Symposium, Oslo. https://doi.org/10.5555/example.nas.2023.210."
+          ],
+          "expectedItalics": []
         }
       }
     },
@@ -2387,6 +2824,37 @@
           "expectedItalics": [
             "National Hydro Archive"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_dataset_software",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Inland Waterways Bureau, River Gauge Records 2015-2022, version 1.4, Inland Waterways Bureau, 2023, accessed March 11, 2025, https://doi.org/10.5555/example.nha.2023.07."
+          ],
+          "expectedNoteItalics": [
+            [
+              "River Gauge Records 2015-2022"
+            ]
+          ],
+          "bibSubstrings": [
+            "Inland Waterways Bureau. River Gauge Records 2015-2022. Version 1.4. Inland Waterways Bureau, 2023. Accessed March 11, 2025. https://doi.org/10.5555/example.nha.2023.07."
+          ],
+          "expectedItalics": [
+            "River Gauge Records 2015-2022"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_dataset_software",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Inland Waterways Bureau 2023)"
+          ],
+          "bibSubstrings": [
+            "Inland Waterways Bureau. 2023. River Gauge Records 2015-2022. Version 1.4. Inland Waterways Bureau. Accessed March 11, 2025. https://doi.org/10.5555/example.nha.2023.07."
+          ],
+          "expectedItalics": [
+            "River Gauge Records 2015-2022"
+          ]
         }
       }
     },
@@ -2522,6 +2990,37 @@
           "expectedItalics": [
             "Small Craft Mooring Fixtures"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_report",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Technical Standards Association, Small Craft Mooring Fixtures, TSA 4102:2022 (Technical Standards Association, 2022)."
+          ],
+          "expectedNoteItalics": [
+            [
+              "Small Craft Mooring Fixtures"
+            ]
+          ],
+          "bibSubstrings": [
+            "Technical Standards Association. Small Craft Mooring Fixtures. TSA 4102:2022. Technical Standards Association, 2022."
+          ],
+          "expectedItalics": [
+            "Small Craft Mooring Fixtures"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_report",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Technical Standards Association 2022)"
+          ],
+          "bibSubstrings": [
+            "Technical Standards Association. 2022. Small Craft Mooring Fixtures. TSA 4102:2022. Technical Standards Association."
+          ],
+          "expectedItalics": [
+            "Small Craft Mooring Fixtures"
+          ]
         }
       }
     },
@@ -2647,6 +3146,31 @@
           "expectedItalics": [
             "Coastal Footpaths Act 2021"
           ]
+        },
+        "chicago_nb": {
+          "section": "ch14_statute",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Coastal Footpaths Act 2021, c. 19 (UK 2021), accessed April 2, 2025, https://example.org/acts/2021/19."
+          ],
+          "expectedNoteItalics": [
+            []
+          ],
+          "bibSubstrings": [
+            "Coastal Footpaths Act 2021, c. 19 (UK 2021). Accessed April 2, 2025. https://example.org/acts/2021/19."
+          ],
+          "expectedItalics": []
+        },
+        "chicago_ad": {
+          "section": "ch14_statute",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Coastal Footpaths Act 2021 2021)"
+          ],
+          "bibSubstrings": [
+            "Coastal Footpaths Act 2021. 2021. c. 19 (UK). Accessed April 2, 2025. https://example.org/acts/2021/19."
+          ],
+          "expectedItalics": []
         }
       }
     },
@@ -2777,6 +3301,37 @@
           ],
           "expectedItalics": [
             "Public Law Archive"
+          ]
+        },
+        "chicago_nb": {
+          "section": "ch14_legal_case",
+          "expectedVerdict": "ready",
+          "noteSubstrings": [
+            "Alder v Maritime Regulator, [2022] UKSC 31 (UK Supreme Court 2022), accessed April 3, 2025, https://example.org/cases/2022/31."
+          ],
+          "expectedNoteItalics": [
+            [
+              "Alder v Maritime Regulator"
+            ]
+          ],
+          "bibSubstrings": [
+            "Alder v Maritime Regulator, [2022] UKSC 31 (UK Supreme Court 2022). Accessed April 3, 2025. https://example.org/cases/2022/31."
+          ],
+          "expectedItalics": [
+            "Alder v Maritime Regulator"
+          ]
+        },
+        "chicago_ad": {
+          "section": "ch14_legal_case",
+          "expectedVerdict": "ready",
+          "inTextSubstrings": [
+            "(Alder v Maritime Regulator 2022)"
+          ],
+          "bibSubstrings": [
+            "Alder v Maritime Regulator. 2022. [2022] UKSC 31 (UK Supreme Court). Accessed April 3, 2025. https://example.org/cases/2022/31."
+          ],
+          "expectedItalics": [
+            "Alder v Maritime Regulator"
           ]
         }
       }

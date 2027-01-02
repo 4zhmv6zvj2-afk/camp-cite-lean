@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate 9e: Verify parity of contracts/chicago18-traceability.json with Chicago18Section and proofs."""
+"""Gate 9g: Verify parity of contracts/chicago18-traceability.json with Chicago18Section and proofs."""
 
 from __future__ import annotations
 

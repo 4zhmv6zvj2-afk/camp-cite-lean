@@ -39,6 +39,8 @@ class TestWireFoundation(unittest.TestCase):
             ("ieee", "II.B", {"publisher": "Example Press"}),
             ("vancouver", "CM02", {"publisher": "Example Press"}),
             ("mla9", "5.100_book", {"publisher": "Example Press"}),
+            ("chicago_ad", "ch14_book", {"publisher": "Example Press"}),
+            ("chicago_nb", "ch14_book", {"publisher": "Example Press"}),
         )
         for style, section, extra in style_cases:
             for label, creator in (
@@ -71,7 +73,11 @@ class TestWireFoundation(unittest.TestCase):
                     self.assertEqual(plan.get("verdict"), "ready")
                     self.assertEqual(len(plan.get("renderedClusters", [])), 1)
                     self.assertIn("Lovelace", plan["bibliography"][0]["plain"])
-                    self.assertNotIn("notes", plan)
+                    if style == "chicago_nb":
+                        self.assertEqual(len(plan.get("notes", [])), 1)
+                        self.assertIn("Ada Lovelace", plan["notes"][0]["plain"])
+                    else:
+                        self.assertNotIn("notes", plan)
 
     def test_missing_initials_without_given_name_rejected_with_missing_field(self) -> None:
         bad_creators = (
@@ -143,6 +149,7 @@ class TestWireFoundation(unittest.TestCase):
             ("ieee", "II.B", {"publisher": "Example Press"}),
             ("vancouver", "CM02", {"publisher": "Example Press"}),
             ("mla9", "5.100_book", {"publisher": "Example Press"}),
+            ("chicago_ad", "ch14_book", {"publisher": "Example Press"}),
         )
         for style, section, extra in cases:
             with self.subTest(style=style):

@@ -3,11 +3,14 @@ import CampCite.CTR13.Section
 import CampCite.APA7.Section
 import CampCite.HarvardAU.Section
 import CampCite.IEEE.Section
+import CampCite.Vancouver.Section
+import CampCite.MLA9.Section
 import CampCite.Export.JsonProofs
 import CampCite.Export.WireCoreProofs
 import CampCite.Export.WireCoreContributorProofs
 import CampCite.Export.WireCoreItemProofs
 import CampCite.Export.WireCodecChicago18
+import CampCite.Export.WireDispatch
 
 namespace CampCite.Export.Proofs
 
@@ -282,5 +285,44 @@ theorem decodeChicago18Section_rejects_all_ieee_sections (sec : CampCite.IEEE.IE
     first
     | (simp [CampCite.IEEE.IEEESection.isUnsupported] at h; done)
     | rfl
+
+theorem decodeChicago18Section_rejects_all_vancouver_sections (sec : CampCite.Vancouver.VancouverSection)
+    (h : sec.isUnsupported = false) :
+    decodeChicago18Section (.jstr sec.code) = .error (.invalidValue "section" sec.code) := by
+  cases sec <;>
+    first
+    | (simp [CampCite.Vancouver.VancouverSection.isUnsupported] at h; done)
+    | rfl
+
+theorem decodeChicago18Section_rejects_all_mla9_sections (sec : CampCite.MLA9.MLASection)
+    (h : sec.isUnsupported = false) :
+    decodeChicago18Section (.jstr sec.code) = .error (.invalidValue "section" sec.code) := by
+  cases sec <;>
+    first
+    | (simp [CampCite.MLA9.MLASection.isUnsupported] at h; done)
+    | rfl
+
+theorem decodeStyleRequestJson_chicago18_roundtrip (b : JsonBounds) (doc : Chicago18Document)
+    (hBounds : withinChicago18WireBounds b doc = true) :
+    decodeStyleRequestJson b (encodeChicago18DocumentJson doc) = .ok (.chicago18 doc) := by
+  simp only [withinChicago18WireBounds, Bool.and_eq_true, decide_eq_true_eq] at hBounds
+  unfold decodeStyleRequestJson encodeChicago18DocumentJson
+  rw [parseJson_printJson b (encodeChicago18Document doc) hBounds.1.1.1 hBounds.1.1.2]
+  have hDoc := decodeChicago18DocumentVal_encodeChicago18Document doc hBounds.1.2 hBounds.2
+  have hStep : decodeStyleRequestVal (encodeChicago18Document doc) =
+      StyleRequest.chicago18 <$> decodeChicago18DocumentVal (encodeChicago18Document doc) := by
+    unfold decodeStyleRequestVal
+    cases hSys : doc.system <;>
+      simp [encodeChicago18Document, reqObj, objField?, hSys, ChicagoSystem.code, bind_ok]
+  rw [bind_ok, hStep, hDoc]
+  rfl
+
+theorem decodeStyleRequestVal_routes_chicago18 (kvs : List (String × JsonVal))
+    (h : objField? kvs "style" = some (.jstr "chicago_nb") ∨
+         objField? kvs "style" = some (.jstr "chicago_ad")) :
+    decodeStyleRequestVal (.jobj kvs) =
+      StyleRequest.chicago18 <$> decodeChicago18DocumentVal (.jobj kvs) := by
+  unfold decodeStyleRequestVal
+  rcases h with h | h <;> simp [reqObj, bind_ok, h]
 
 end CampCite.Export.Proofs
