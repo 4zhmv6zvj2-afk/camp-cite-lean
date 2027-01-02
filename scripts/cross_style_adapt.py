@@ -103,6 +103,34 @@ _IEEE_KEYS = (
     "note",
     "useDoiUrl",
 )
+_VANCOUVER_KEYS = (
+    "translators",
+    "hasEtAl",
+    "updatedDate",
+    "titlePreserveCase",
+    "originalLanguage",
+    "series",
+    "partLabel",
+    "supplement",
+    "articleNumber",
+    "institution",
+    "eventName",
+    "eventLocation",
+    "reportNumber",
+    "patentNumber",
+    "patentCountry",
+    "degreeType",
+    "medium",
+    "version",
+    "repository",
+    "legalCitation",
+    "sectionColumn",
+    "scale",
+    "extent",
+    "pmid",
+    "pmcid",
+    "note",
+)
 _STYLE_EXTRA = {
     "apa7": (
         "originalDate",
@@ -161,6 +189,30 @@ def adapt_record(
             rec["containerTitle"] = merged["medium"]
         if "standardNumber" not in rec and section == "II.P" and "partLabel" in merged:
             rec["standardNumber"] = merged["partLabel"]
+        return rec
+    if style == "vancouver":
+        rec.pop("inTextOnly", None)
+        rec.pop("jurisdiction", None)
+        rec.update({k: merged[k] for k in _VANCOUVER_KEYS if k in merged})
+        if isinstance(merged.get("eventDate"), dict):
+            rec["eventDate"] = merged["eventDate"]
+        if "repository" not in rec and "archive" in merged:
+            rec["repository"] = merged["archive"]
+        if "eventLocation" not in rec:
+            for src in ("conferenceLocation", "venue"):
+                if src in merged:
+                    rec["eventLocation"] = merged[src]
+                    break
+        if "degreeType" not in rec and section == "CM05" and "genre" in merged:
+            rec["degreeType"] = merged["genre"]
+        if "reportNumber" not in rec and section == "CM04" and "partLabel" in merged:
+            rec["reportNumber"] = merged["partLabel"]
+        if "creators" not in rec and isinstance(merged.get("otherContributors"), list):
+            rec["creators"] = merged["otherContributors"]
+        if "medium" not in rec and section == "CM15":
+            rec["medium"] = "motion picture"
+        if "containerTitle" not in rec and "medium" in rec and section == "CM26_blog":
+            rec["containerTitle"] = rec.pop("medium")
         return rec
     rec.update({k: merged[k] for k in (*_APA_AU_KEYS, *_STYLE_EXTRA[style]) if k in merged})
     if "containerTitle" not in rec and "medium" in merged:

@@ -4,6 +4,7 @@ import CampCite.CLI.BudgetCTR13
 import CampCite.CLI.BudgetAPA7
 import CampCite.CLI.BudgetHarvardAU
 import CampCite.CLI.BudgetIEEE
+import CampCite.CLI.BudgetVancouver
 
 namespace CampCite.CLI
 
@@ -26,6 +27,10 @@ def exceedsEstimatedOutput (req : StyleRequest) (maxEstBytes : Nat) : Bool :=
   | .ieee doc =>
     let bibBytes := doc.records.foldl (fun acc r => acc + ieeeRecordBibJsonBytes r) 0
     exceedsEstimatedOutputPairs (doc.records.map fun r => (r.id, ieeeRecordInTextJsonBytes r))
+      bibBytes doc.clusters maxEstBytes true
+  | .vancouver doc =>
+    let bibBytes := doc.records.foldl (fun acc r => acc + vancouverRecordBibJsonBytes r) 0
+    exceedsEstimatedOutputPairs (doc.records.map fun r => (r.id, vancouverRecordInTextJsonBytes r))
       bibBytes doc.clusters maxEstBytes true
 
 end CampCite.CLI

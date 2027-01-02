@@ -127,6 +127,29 @@ STYLE_SPECS: tuple[StyleSpec, ...] = (
         wire_styles=("ieee",),
         official_oracle_subdirs=(("ieee", "ieee"),),
     ),
+    StyleSpec(
+        compartment="Vancouver",
+        slug="vancouver",
+        display_name="Vancouver",
+        wire_codec_module="CampCite.Export.WireCodecVancouver",
+        wire_proof_modules=("CampCite.Export.WireVancouverProofs",),
+        wire_schema="contracts/vancouver-wire-schema.json",
+        traceability_ledger="contracts/vancouver-traceability.json",
+        traceability_script="scripts/check_vancouver_traceability.py",
+        traceability_gate_code="9e",
+        traceability_summary_label="Vancouver coverage",
+        traceability_line_prefix="check_vancouver_traceability:",
+        golden_vector_gates=(
+            (
+                "8g",
+                "Vancouver golden CLI regression vectors",
+                "Vancouver golden CLI vectors",
+                "Tests/VancouverGoldenVectors.json",
+            ),
+        ),
+        wire_styles=("vancouver",),
+        official_oracle_subdirs=(("vancouver", "vancouver"),),
+    ),
 )
 
 

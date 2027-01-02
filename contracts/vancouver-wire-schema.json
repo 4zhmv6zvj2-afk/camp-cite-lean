@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vancouver (ICMJE / NLM Citing Medicine 2nd Ed.) Kernel Wire Contract",
+  "schemaVersion": 1,
+  "style": "vancouver",
+  "bounds": {
+    "maxBytes": 1048576,
+    "maxDepth": 32,
+    "maxStringLen": 16384,
+    "maxElements": 1024
+  },
+  "inputTopLevelFields": [
+    "schemaVersion",
+    "style",
+    "records",
+    "clusters"
+  ],
+  "outputTopLevelFields": [
+    "verdict",
+    "renderedClusters",
+    "bibliography",
+    "diagnostics"
+  ],
+  "goldenValidVectors": [
+    {
+      "name": "vancouver_citation_sequence_range_collapse_and_elision",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "j1",
+            "section": "CM01",
+            "creators": [
+              {"kind": "person", "surname": "Bramwell", "initials": "N. R."},
+              {"kind": "person", "surname": "Lindholm", "initials": "S."}
+            ],
+            "date": {"status": "published", "date": {"year": 2024, "month": 7, "day": 25}},
+            "title": [
+              {"kind": "plainWord", "text": "Airway"},
+              {"kind": "plainWord", "text": "Remodeling"},
+              {"kind": "plainWord", "text": "in"},
+              {"kind": "plainWord", "text": "Chronic"},
+              {"kind": "plainWord", "text": "Hypoxia"}
+            ],
+            "containerTitle": "J Respir Clin",
+            "volume": "347",
+            "issue": "4",
+            "locator": {"kind": "numericRange", "start": 284, "finish": 287},
+            "doi": "https://doi.org/10.5555/example.jrc.2024.284",
+            "pmid": "38123456",
+            "pmcid": "PMC1098765"
+          },
+          {
+            "id": "bk1",
+            "section": "CM02",
+            "creators": [
+              {"kind": "person", "surname": "Sato", "initials": "K."},
+              {"kind": "person", "surname": "Lin", "initials": "M."}
+            ],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [
+              {"kind": "plainWord", "text": "Clinical"},
+              {"kind": "plainWord", "text": "Biostatistics"}
+            ],
+            "edition": "2nd ed.",
+            "publisherPlace": "Boston",
+            "publisher": "Harbour Medical Press"
+          },
+          {
+            "id": "oj1",
+            "section": "CM23",
+            "creators": [
+              {"kind": "person", "surname": "Chen", "initials": "L."},
+              {"kind": "person", "surname": "Alvarez", "initials": "M."},
+              {"kind": "person", "surname": "Basset", "initials": "R."},
+              {"kind": "person", "surname": "Hudson", "initials": "W."},
+              {"kind": "person", "surname": "Bolton", "initials": "G."},
+              {"kind": "person", "surname": "Larsen", "initials": "K."},
+              {"kind": "person", "surname": "Nolan", "initials": "E."}
+            ],
+            "date": {"status": "published", "date": {"year": 2025, "month": 1}},
+            "accessedDate": {"year": 2025, "month": 3, "day": 14},
+            "title": [
+              {"kind": "plainWord", "text": "Multicenter"},
+              {"kind": "plainWord", "text": "Sepsis"},
+              {"kind": "plainWord", "text": "Triage"}
+            ],
+            "containerTitle": "Crit Care Open",
+            "volume": "14",
+            "issue": "2",
+            "locator": {"kind": "numericRange", "start": 112, "finish": 119},
+            "url": "https://example.org/cco/14/2/112"
+          },
+          {
+            "id": "pc1",
+            "section": "CM13",
+            "creators": [{"kind": "person", "surname": "Osei", "initials": "A. B."}],
+            "date": {"status": "published", "date": {"year": 2024, "month": 6, "day": 12}}
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_pc_first",
+            "mode": "parenthetical",
+            "items": [{"recordId": "pc1"}]
+          },
+          {
+            "id": "c_pair",
+            "mode": "parenthetical",
+            "items": [{"recordId": "bk1"}, {"recordId": "j1"}]
+          },
+          {
+            "id": "c_range",
+            "mode": "parenthetical",
+            "items": [{"recordId": "oj1"}, {"recordId": "bk1"}, {"recordId": "j1"}]
+          },
+          {
+            "id": "c_mixed",
+            "mode": "parenthetical",
+            "items": [{"recordId": "j1"}, {"recordId": "pc1"}]
+          },
+          {
+            "id": "c_nar",
+            "mode": "narrative",
+            "items": [{"recordId": "j1", "locator": {"kind": "single", "page": 285}}]
+          }
+        ]
+      },
+      "expectedVerdict": "ready",
+      "expectedClusters": {
+        "c_pc_first": "(Osei AB, personal communication, 2024 Jun 12)",
+        "c_pair": "(1,2)",
+        "c_range": "(1-3)",
+        "c_mixed": "(2; Osei AB, personal communication, 2024 Jun 12)",
+        "c_nar": "Bramwell and Lindholm (2, p. 285)"
+      },
+      "expectedBibliography": {
+        "bk1": "1. Sato K, Lin M. Clinical biostatistics. 2nd ed. Boston: Harbour Medical Press; 2023.",
+        "j1": "2. Bramwell NR, Lindholm S. Airway remodeling in chronic hypoxia. J Respir Clin. 2024 Jul 25;347(4):284-7. doi: 10.5555/example.jrc.2024.284. PMID: 38123456; PMCID: PMC1098765.",
+        "oj1": "3. Chen L, Alvarez M, Basset R, Hudson W, Bolton G, Larsen K, et al. Multicenter sepsis triage. Crit Care Open [Internet]. 2025 Jan [cited 2025 Mar 14];14(2):112-9. Available from: https://example.org/cco/14/2/112"
+      },
+      "expectedDiagnosticCodes": []
+    },
+    {
+      "name": "vancouver_refused_archaic_cm06_and_unsupported_custom",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "arch1",
+            "section": "CM06",
+            "date": {"status": "published", "date": {"year": 1998}},
+            "title": [{"kind": "plainWord", "text": "Legacy"}, {"kind": "plainWord", "text": "bibliography"}]
+          },
+          {
+            "id": "unsup1",
+            "section": "unsupported_generative_ai",
+            "date": {"status": "published", "date": {"year": 2025}},
+            "title": [{"kind": "plainWord", "text": "Synthetic"}, {"kind": "plainWord", "text": "prompt"}]
+          }
+        ],
+        "clusters": [
+          {"id": "cl_u", "mode": "parenthetical", "items": [{"recordId": "arch1"}]}
+        ]
+      },
+      "expectedVerdict": "refused",
+      "expectedClusters": {},
+      "expectedBibliography": {},
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECTION", "UNSUPPORTED_SECTION"]
+    },
+    {
+      "name": "vancouver_secondary_citation_flagged_as_error",
+      "input": {
+        "schemaVersion": 1,
+        "style": "vancouver",
+        "records": [
+          {
+            "id": "b1",
+            "section": "CM02",
+            "creators": [{"kind": "person", "surname": "Sato", "initials": "K."}],
+            "date": {"status": "published", "date": {"year": 2023}},
+            "title": [{"kind": "plainWord", "text": "Immunology"}],
+            "publisher": "Harbour Press"
+          },
+          {
+            "id": "b2",
+            "section": "CM02",
+            "creators": [{"kind": "person", "surname": "Lin", "initials": "M."}],
+            "date": {"status": "published", "date": {"year": 2024}},
+            "title": [{"kind": "plainWord", "text": "Pathology"}],
+            "publisher": "Harbour Press"
+          }
+        ],
+        "clusters": [
+          {
+            "id": "c_sec",
+            "mode": "parenthetical",
+            "items": [{"recordId": "b1", "secondaryOf": "b2"}]
+          }
+        ]
+      },
+      "expectedVerdict": "needs_input",
+      "expectedClusters": {
+        "c_sec": "(1)"
+      },
+      "expectedBibliography": {
+        "b1": "1. Sato K. Immunology. Harbour Press; 2023.",
+        "b2": "2. Lin M. Pathology. Harbour Press; 2024."
+      },
+      "expectedDiagnosticCodes": ["UNSUPPORTED_SECONDARY_CITATION"]
+    }
+  ],
+  "goldenRejectionVectors": [
+    {
+      "name": "reject_vancouver_unknown_top_field",
+      "rawInput": "{\"style\":\"vancouver\",\"records\":[],\"bogus\":1}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_vancouver_unknown_record_field",
+      "rawInput": "{\"style\":\"vancouver\",\"records\":[{\"id\":\"r1\",\"section\":\"CM01\",\"bogus\":1}]}",
+      "expectedError": "UNKNOWN_FIELD"
+    },
+    {
+      "name": "reject_vancouver_duplicate_keys",
+      "rawInput": "{\"style\":\"vancouver\",\"records\":[],\"records\":[]}",
+      "expectedError": "DUPLICATE_KEY"
+    },
+    {
+      "name": "reject_vancouver_bidi_escape",
+      "rawInput": "{\"style\":\"vancouver\",\"records\":[{\"id\":\"r\\u202e1\",\"section\":\"CM01\"}]}",
+      "expectedError": "INVALID_CLEAN_TEXT"
+    },
+    {
+      "name": "reject_vancouver_trailing_dot_url",
+      "rawInput": "{\"style\":\"vancouver\",\"records\":[{\"id\":\"r1\",\"section\":\"CM23\",\"url\":\"https://example.org/a.\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_vancouver_non_doi_url_in_doi",
+      "rawInput": "{\"style\":\"vancouver\",\"records\":[{\"id\":\"r1\",\"section\":\"CM01\",\"doi\":\"https://example.org/not-a-doi\"}]}",
+      "expectedError": "INVALID_URL"
+    },
+    {
+      "name": "reject_vancouver_cross_style_ctr_section",
+      "rawInput": "{\"style\":\"vancouver\",\"records\":[{\"id\":\"r1\",\"section\":\"G2.1\"}]}",
+      "expectedError": "INVALID_VALUE"
+    },
+    {
+      "name": "reject_vancouver_cross_style_ieee_section",
+      "rawInput": "{\"style\":\"vancouver\",\"records\":[{\"id\":\"r1\",\"section\":\"II.M\"}]}",
+      "expectedError": "INVALID_VALUE"
+    }
+  ]
+}

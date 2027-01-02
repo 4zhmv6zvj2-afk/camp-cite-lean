@@ -723,6 +723,8 @@ jobs:
             contracts/harvard-au-traceability.json
             contracts/ieee-wire-schema.json
             contracts/ieee-traceability.json
+            contracts/vancouver-wire-schema.json
+            contracts/vancouver-traceability.json
             LICENSE
             THIRD_PARTY.md
           )
