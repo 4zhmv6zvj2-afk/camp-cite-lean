@@ -82,13 +82,45 @@ theorem chicagoCompareRecord_trichotomy (r1 r2 : Chicago18Record) (hNe : r1.id �
   recordCmp_trichotomy chicagoCompareKey chicagoCompareKey_eq_iff
     makeChicagoSortKey Chicago18Record.id r1 r2 hNe
 
+theorem chicagoCompareKeyed_asymm (a b : ChicagoSortKey × Chicago18Record) :
+    chicagoCompareKeyed a b = .lt ↔ chicagoCompareKeyed b a = .gt :=
+  recordCmp_asymm chicagoCompareKey chicagoCompareKey_eq_iff chicagoCompareKey_asymm
+    Prod.fst (fun p : ChicagoSortKey × Chicago18Record => p.2.id) a b
+
+private theorem isSortedBy_map_keyed :
+    ∀ xs : List (ChicagoSortKey × Chicago18Record),
+      (∀ p ∈ xs, p.1 = makeChicagoSortKey p.2) →
+      isSortedBy chicagoCompareKeyed xs = true →
+      isSortedBy chicagoCompareRecord (xs.map Prod.snd) = true
+  | [], _, _ => rfl
+  | [_], _, _ => rfl
+  | p1 :: p2 :: rest, hKey, hSorted => by
+    have h1 : p1.1 = makeChicagoSortKey p1.2 := hKey p1 (by simp)
+    have h2 : p2.1 = makeChicagoSortKey p2.2 := hKey p2 (by simp)
+    simp only [isSortedBy, Bool.and_eq_true] at hSorted
+    simp only [List.map_cons, isSortedBy, Bool.and_eq_true, chicagoCompareRecord]
+    have hHead : (chicagoCompareKeyed (makeChicagoSortKey p1.2, p1.2)
+        (makeChicagoSortKey p2.2, p2.2) != .gt) = true := by
+      rw [← h1, ← h2]
+      exact hSorted.1
+    exact ⟨hHead, isSortedBy_map_keyed (p2 :: rest)
+      (fun q hq => hKey q (List.mem_cons_of_mem p1 hq)) hSorted.2⟩
+
 theorem sortRecords_sorted (rs : List Chicago18Record) :
-    isSortedBy chicagoCompareRecord (sortRecords rs) = true :=
-  mergeSort_sorted chicagoCompareRecord chicagoCompareRecord_asymm rs
+    isSortedBy chicagoCompareRecord (sortRecords rs) = true := by
+  unfold sortRecords
+  apply isSortedBy_map_keyed
+  . intro p hp
+    rw [mem_mergeSort, List.mem_map] at hp
+    rcases hp with ⟨r, _, rfl⟩
+    rfl
+  . exact mergeSort_sorted chicagoCompareKeyed chicagoCompareKeyed_asymm _
 
 theorem sortRecords_perm (rs : List Chicago18Record) :
-    List.Perm (sortRecords rs) rs :=
-  mergeSort_perm chicagoCompareRecord rs
+    List.Perm (sortRecords rs) rs := by
+  unfold sortRecords
+  have hMap := (mergeSort_perm chicagoCompareKeyed (rs.map fun r => (makeChicagoSortKey r, r))).map Prod.snd
+  simpa [List.map_map, Function.comp_def] using hMap
 
 theorem notesBib_never_has_year_suffix (records : List Chicago18Record) (rid : RecordId) :
     (buildChicagoDocIndex .notesBib records).suffixFor rid = none := rfl

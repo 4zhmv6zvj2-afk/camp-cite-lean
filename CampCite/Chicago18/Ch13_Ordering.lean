@@ -96,12 +96,16 @@ def chicagoCompareKey (k1 k2 : ChicagoSortKey) : Ordering :=
     (lexOrd (cmpChicagoDateSortKey k1.dateKey k2.dateKey)
       (cmpCharList k1.titleKey k2.titleKey))
 
-def chicagoCompareRecord (r1 r2 : Chicago18Record) : Ordering :=
-  lexOrd (chicagoCompareKey (makeChicagoSortKey r1) (makeChicagoSortKey r2))
-    (cmpCharList r1.id.chars r2.id.chars)
+def chicagoCompareKeyed (a b : ChicagoSortKey × Chicago18Record) : Ordering :=
+  lexOrd (chicagoCompareKey a.1 b.1) (cmpCharList a.2.id.chars b.2.id.chars)
 
+def chicagoCompareRecord (r1 r2 : Chicago18Record) : Ordering :=
+  chicagoCompareKeyed (makeChicagoSortKey r1, r1) (makeChicagoSortKey r2, r2)
+
+/-- Schwartzian transform: precompute each record's `ChicagoSortKey` once before `mergeSort`. -/
 def sortRecords (rs : List Chicago18Record) : List Chicago18Record :=
-  mergeSort chicagoCompareRecord rs
+  let keyed := rs.map fun r => (makeChicagoSortKey r, r)
+  (mergeSort chicagoCompareKeyed keyed).map Prod.snd
 
 structure ChicagoDocIndex where
   system : ChicagoSystem

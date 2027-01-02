@@ -107,8 +107,12 @@ theorem bibliographyRecords_excludes_noteOrTextOnly (idx : ChicagoDocIndex)
     (records : List Chicago18Record) (r : Chicago18Record)
     (hMem : r ∈ bibliographyRecords idx records) :
     r.isNoteOrTextOnly = false ∧ r.chicagoSection.isUnsupported = false := by
-  unfold bibliographyRecords at hMem
-  have hInFilt := (mem_mergeSort chicagoCompareRecord r _).mp hMem
+  unfold bibliographyRecords sortRecords at hMem
+  obtain ⟨⟨_, r'⟩, hInSorted, rfl⟩ := List.mem_map.mp hMem
+  have hInKeyed := (mem_mergeSort chicagoCompareKeyed _ _).mp hInSorted
+  obtain ⟨r0, hInFilt, hPairEq⟩ := List.mem_map.mp hInKeyed
+  injection hPairEq with _ hEqR
+  subst hEqR
   have ⟨_, hPred⟩ := List.mem_filter.mp hInFilt
   simp only [includeInBibliography, Bool.and_eq_true, Bool.not_eq_true'] at hPred
   exact ⟨hPred.1.2, hPred.1.1⟩
